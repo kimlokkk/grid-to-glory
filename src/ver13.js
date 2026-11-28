@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.9', date: '25 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.10', date: '25 Nov 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.10', d: 'Faster saves and save files', date: '28 Nov 2026', l: [
+    "Saving is much faster: your career is now kept in the browser's larger database (IndexedDB) instead of the small storage it used before, so the game no longer packs it at every save (in testing 53 ms down to 8 ms for a two-season career, more for longer ones). Your career moves across by itself the first time you open this version; nothing to do.",
+    "Save as a file: Export now saves a small .gtg file (about 250 KB for a nine-season career) instead of a code of a quarter of a million characters. On a phone you can share it straight to Drive, WhatsApp or Files. Import reads the file back. The text code is still there if you want it.",
+    "A Back up button on the season review saves that season to a file in one tap, so a browser that clears its storage never takes your career with it.",
+    "If the new storage is not available (some private-browsing modes), the game keeps saving the old way."
+  ] },
   { v: '2.6.9', d: 'Stewards, team sponsors and real circuits', date: '28 Nov 2026', l: [
     "Stewards now judge every contact. A hopeful lunge is the attacker's fault: 5 seconds, or 10 when the other car lost real time. A fair attempt is a racing incident with no action. In testing about two in three contacts were racing incidents.",
     "Time penalties are served at the next pit stop: the car is held for the penalty before the crew works. If the car does not stop again, the time is added at the flag. A driver who caused a collision and retired gets a grid drop at the next race instead.",

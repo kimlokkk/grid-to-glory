@@ -108,4 +108,4 @@ A['new-go'] = function () {
   UI.draft.v8 = 0;
   save(); UI.screen = 'hub'; UI.tab = 'utama'; render();
 };
-render();
+if (typeof storeReady === 'function') storeReady(render); else render();   /* 2.6.10: the first render waits until the save has been read */

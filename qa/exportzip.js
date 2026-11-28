@@ -22,7 +22,7 @@ const path = require('node:path');
       ck('the compressed code imports back exactly', (await expUnzip(code)) === json);
       ck('an old plain code still imports', (await expUnzip(oldCode)) === json);
       A['export'](); await new Promise(r => setTimeout(r, 300)); const ta = document.getElementById('exp');
-      ck('the Export screen shows the compressed code and how much shorter it is', ta && ta.value.indexOf('GTG2.') === 0 && /times shorter/.test(document.querySelector('#modal').textContent));
+      ck('the Export screen offers the file and still shows the compressed code (2.6.10)', ta && ta.value.indexOf('GTG2.') === 0 && /KB file/.test(document.querySelector('#modal').textContent) && !!document.querySelector('#modal [data-act=sf-save]'));
       closeModal(); const before = S.season; A.import(); document.getElementById('imp').value = code; A['import-go'](); await new Promise(r => setTimeout(r, 500));
       ck('importing the code from the screen restores the career', S && S.season === before && JSON.stringify(S.teams.map(t => t.pts)) === JSON.stringify(JSON.parse(json).teams.map(t => t.pts)));
       return rows;

@@ -19,6 +19,7 @@ const path = require('node:path');
       const json = JSON.stringify(S), z = lzPack(json);
       ck('compressed at least 3x smaller', json.length / z.length >= 3, [json.length, z.length]);
       ck('unicode survives the round trip', JSON.stringify(JSON.parse(lzUnpack(z))) === json);
+      STORE.mode = 'ls'; /* 2.6.10: this test covers the localStorage fallback path */
       UI.zipN = 0; UI.noZip = false; ck('save() stores the compressed form', save() && localStorage.getItem(KEY).startsWith('z1:'));
       const L = loadSave(); ck('loadSave restores the exact career', JSON.stringify(L) === JSON.stringify(S) && L.me === undefined && L.drivers[L.pi].name === S.drivers[S.pi].name);
       ck('verification never fell back to plain JSON', !UI.noZip);
