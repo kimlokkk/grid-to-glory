@@ -161,7 +161,7 @@ function newsStory(n, game) {
         sub: L + ' laps around ' + c.loc + '. ' + (rain >= 40 ? 'A ' + rain + '% chance of rain could throw strategy into chaos.' : rain >= 20 ? 'Rain risk sits at ' + rain + '%, so keep an eye on the radar.' : 'Dry weather expected.') + ' Overtaking is ' + (c.ot < 0.5 ? 'easy here, so expect action.' : c.ot < 0.7 ? 'possible with a good run.' : 'hard, so qualifying is everything.') };
     }
     case 'season': {
-      var fav = game.teams.filter(function (x) { return teamRank(game, x.id) === 1; })[0] || game.teams[0], sec = game.teams.filter(function (x) { return teamRank(game, x.id) === 2; })[0], mt = game.teams[game.drivers[game.pi].team];
+      var fav = game.teams.filter(function (x) { return teamPaceRank(game, x.id) === 1; })[0] || game.teams[0], sec = game.teams.filter(function (x) { return teamPaceRank(game, x.id) === 2; })[0], mt = game.teams[game.drivers[game.pi].team];
       return { kick: 'SEASON PREVIEW', kc: 'k-int', col: fav.color, team: fav,
         head: nPick(n, [fav.name + ' start as title favourites', 'Season ' + n.s + ': can anyone stop ' + fav.name + '?']),
         sub: 'Pre-season data puts ' + fav.short + ' ahead' + (sec ? ' of ' + sec.short : '') + '. ' + (mt === fav ? 'No pressure, then.' : 'Your team, ' + mt.name + ', starts with the #' + teamRank(game, mt.id) + ' car.') };

@@ -7063,7 +7063,7 @@ function tPemandu() {
 A['buy'] = function (d) { if (buySkill(S, d.k)) { save(); render(); } };
 
 function tKereta() {
-  var t = myTeam(), h = '<div class="cols two"><div class="card stack"><div class="row sp"><h2>' + t.name + '</h2>' + chip('Car performance', '#' + teamRank(S, t.id)) + '</div>';
+  var t = myTeam(), h = '<div class="cols two"><div class="card stack"><div class="row sp"><h2>' + t.name + '</h2>' + chip('Car pace', '#' + teamPaceRank(S, t.id)) + '</div>';
   [['aero', 'Aero'], ['engine', 'Engine'], ['chassis', 'Chassis'], ['rel', 'Reliability']].forEach(function (k) {
     var rank = S.teams.slice().sort(function (a, b) { return b.car[k[0]] - a.car[k[0]]; }).indexOf(t) + 1;
     h += '<div class="skill"><div class="nm">' + k[1] + '</div>' + bar(t.car[k[0]]) + '<div class="mono">' + Math.round(t.car[k[0]]) + '</div><span class="dim mono">#' + rank + '</span></div>';
@@ -8814,7 +8814,7 @@ function hUtama() {
   var res = S.results.map(function (r) { return r.dnf ? 20 : r.pos; }), ds = driverStandings(S), pos = ds.indexOf(p) + 1, ts = teamStandings(S), tpos = ts.indexOf(t) + 1;
   h += '<div class="g-c card"><h3>Season standing</h3><div class="row sp" style="flex-wrap:nowrap"><div><div class="bignum">P' + pos + '</div><p class="dim">' + p.pts + ' pts' + (p.wins ? ' · ' + p.wins + ' wins' : '') + '</p></div>' + (res.length ? spark(res,120,56) : '<span class="home-tag">Season '+S.season+'</span>') + '</div><div class="home-season-progress"><span>'+S.round+' / '+seasonRounds(S)+' rounds complete</span><i><u style="width:'+clamp(S.round/seasonRounds(S)*100,0,100)+'%"></u></i></div></div>';
   var parts = [['aero', 'Aero'], ['engine', 'Engine'], ['chassis', 'Chassis'], ['rel', 'Reliability']];
-  h += '<div class="g-d card"><h3>' + (t.spec ? 'Spec car · '+leagueOf(S).toUpperCase() : 'Car · rank #'+teamRank(S,t.id)) + '</h3><div class="pbars">' + parts.map(function (k) { var v = Math.round(t.car[k[0]]); return '<div><span>' + k[1] + '</span><i><u style="width:' + clamp((v - 45) / 54 * 100, 4, 100) + '%"></u></i><b>' + v + '</b></div>'; }).join('') + '</div></div>';
+  h += '<div class="g-d card"><h3>' + (t.spec ? 'Spec car · '+leagueOf(S).toUpperCase() : 'Car · pace #'+teamPaceRank(S,t.id)) + '</h3><div class="pbars">' + parts.map(function (k) { var v = Math.round(t.car[k[0]]); return '<div><span>' + k[1] + '</span><i><u style="width:' + clamp((v - 45) / 54 * 100, 4, 100) + '%"></u></i><b>' + v + '</b></div>'; }).join('') + '</div></div>';
   h += '<div class="g-e card"><h3>Constructors</h3><div class="row sp" style="flex-wrap:nowrap"><div><div class="bignum">P' + tpos + '</div><p class="dim">' + t.pts + ' pts</p></div>' + carSVG(t, 110) + '</div><button class="btn sm" data-act="tab" data-v="kej">View standings →</button></div>';
   /* rival */
   if (S.rival && S.rival.season === S.season) {
@@ -9785,7 +9785,7 @@ function newsStory(n, game) {
         sub: L + ' laps around ' + c.loc + '. ' + (rain >= 40 ? 'A ' + rain + '% chance of rain could throw strategy into chaos.' : rain >= 20 ? 'Rain risk sits at ' + rain + '%, so keep an eye on the radar.' : 'Dry weather expected.') + ' Overtaking is ' + (c.ot < 0.5 ? 'easy here, so expect action.' : c.ot < 0.7 ? 'possible with a good run.' : 'hard, so qualifying is everything.') };
     }
     case 'season': {
-      var fav = game.teams.filter(function (x) { return teamRank(game, x.id) === 1; })[0] || game.teams[0], sec = game.teams.filter(function (x) { return teamRank(game, x.id) === 2; })[0], mt = game.teams[game.drivers[game.pi].team];
+      var fav = game.teams.filter(function (x) { return teamPaceRank(game, x.id) === 1; })[0] || game.teams[0], sec = game.teams.filter(function (x) { return teamPaceRank(game, x.id) === 2; })[0], mt = game.teams[game.drivers[game.pi].team];
       return { kick: 'SEASON PREVIEW', kc: 'k-int', col: fav.color, team: fav,
         head: nPick(n, [fav.name + ' start as title favourites', 'Season ' + n.s + ': can anyone stop ' + fav.name + '?']),
         sub: 'Pre-season data puts ' + fav.short + ' ahead' + (sec ? ' of ' + sec.short : '') + '. ' + (mt === fav ? 'No pressure, then.' : 'Your team, ' + mt.name + ', starts with the #' + teamRank(game, mt.id) + ' car.') };
@@ -11233,9 +11233,9 @@ function fnlAwards() {
   if (po) out.push(['Most poles', po.name + ' · ' + po.poles]);
   if (fl) out.push(['Most fastest laps', fl.name + ' · ' + fl.fl]);
   var ts = teamStandings(S), g = null, b = null;
-  ts.forEach(function (t, i) { var d = teamRank(S, t.id) - (i + 1); if (!g || d > g.d) g = { t: t, d: d }; if (!b || d < b.d) b = { t: t, d: d }; });
-  if (g && g.d >= 2) out.push(['Over-achievers', g.t.name + ' · P' + (ts.indexOf(g.t) + 1) + ' from car rank #' + teamRank(S, g.t.id)]);
-  if (b && b.d <= -2) out.push(['Under-achievers', b.t.name + ' · P' + (ts.indexOf(b.t) + 1) + ' from car rank #' + teamRank(S, b.t.id)]);
+  ts.forEach(function (t, i) { var d = teamPaceRank(S, t.id) - (i + 1); if (!g || d > g.d) g = { t: t, d: d }; if (!b || d < b.d) b = { t: t, d: d }; });
+  if (g && g.d >= 2) out.push(['Over-achievers', g.t.name + ' · P' + (ts.indexOf(g.t) + 1) + ' from car pace #' + teamPaceRank(S, g.t.id)]);
+  if (b && b.d <= -2) out.push(['Under-achievers', b.t.name + ' · P' + (ts.indexOf(b.t) + 1) + ' from car pace #' + teamPaceRank(S, b.t.id)]);
   return out;
 }
 function vReview() {
@@ -11363,7 +11363,8 @@ var APEX = { ver: '2.6.13', date: '25 Nov 2026', save: 2 };
 var CHANGELOG = [
   { v: '2.6.13', d: 'Team finances match the sponsors', date: '28 Nov 2026', l: [
     "The team finances and the Partners panel now agree from the very first season: when team sponsors start before the first race, the season budget is built from the sponsor contracts and driver backing (it used the old sponsor formula until the next winter).",
-    "The finances line also shows the podium and win bonuses earned so far, and the Partners panel calls its total Sponsor deals, so it is not confused with drivers' contracts."
+    "The finances line also shows the podium and win bonuses earned so far, and the Partners panel calls its total Sponsor deals, so it is not confused with drivers' contracts.",
+    "Fixed the car pace rank disagreeing between screens: the Team HQ header, the season card, the Home car card, the season review and the pre-season news used an older rank that counted reliability, so a car could be #9 at the top of the page and #10 in the blueprint and pace ladder. All of them now use the same car pace rank (aero, engine, chassis; reliability shown on its own)."
   ] },
   { v: '2.6.12', d: 'Racing families, more names, women in the paddock', date: '28 Nov 2026', l: [
     "Racing families, kept rare: about 1 in every 100 new drivers is the younger brother of a driver from the same country, 1 to 9 years younger, and never more than three families race at once. The driver's profile names the brother; the news reports it and the Story pack lists the family.",
@@ -11590,7 +11591,7 @@ function teamProfileHTML(id) {
   if (S.mode === 'pro' && S.teams[id] && S.teams[id].spec) return worldJuniorTeamHTML(S.teams[id]) + '<button class="btn wide" data-act="mclose">Close</button>';
   var t = S.teams[id]; if (!t) return '';
   if (typeof ensureDev === 'function') ensureDev(S);
-  var m = teamMeta(t) || {}, ts = teamStandings(S), pos = ts.indexOf(t) + 1, rk = teamRank(S, t.id), dv = t.dev || {};
+  var m = teamMeta(t) || {}, ts = teamStandings(S), pos = ts.indexOf(t) + 1, rk = teamPaceRank(S, t.id), dv = t.dev || {};
   var drivers = S.drivers.filter(function (d) { return d.team === t.id; }), res = (S.reserves || []).filter(function (d) { return d.team === -1 && d.exTeam === t.id; });
   var pods = 0; drivers.forEach(function (d) { pods += d.pods; });
   var titles = (m.titles || 0) + (t.sh || []).filter(function (r) { return r.pos === 1; }).length, wins = (m.wins0 || 0) + (t.sh || []).reduce(function (a, r) { return a + r.wins; }, 0) + t.wins;
@@ -13869,7 +13870,7 @@ function tgPart(t, k) {
 /* ---------- hero: the car in the garage ---------- */
 function tgHero(t, junior) {
   var m = teamHQMeta(t), league = (t.spec || leagueOf(S)).toUpperCase(), rank = teamStandings(S).indexOf(t) + 1;
-  var stats = [['Standing', 'P' + rank], ['Points', t.pts], ['Wins', t.wins || 0], junior ? ['Car', 'Spec'] : ['Car pace', '#' + teamRank(S, t.id)], ['Round', S.round + '/' + seasonRounds(S)]];
+  var stats = [['Standing', 'P' + rank], ['Points', t.pts], ['Wins', t.wins || 0], junior ? ['Car', 'Spec'] : ['Car pace', '#' + teamPaceRank(S, t.id)], ['Round', S.round + '/' + seasonRounds(S)]];
   return '<section class="tg-hero"><span class="tg-water" aria-hidden="true">' + esc(t.short) + '</span>' +
     '<div class="tg-hero-copy"><div class="tg-eyebrow"><i></i>' + league + ' · Team HQ</div><h1>' + esc(t.name) + '</h1>' +
     '<p class="tg-loc">' + flagE(m.nat) + ' ' + esc(m.base) + (m.founded ? ' · Est. ' + m.founded : '') + '</p><p class="tg-story">' + esc(m.blurb) + '</p>' +

@@ -26,7 +26,7 @@ function tgPart(t, k) {
 /* ---------- hero: the car in the garage ---------- */
 function tgHero(t, junior) {
   var m = teamHQMeta(t), league = (t.spec || leagueOf(S)).toUpperCase(), rank = teamStandings(S).indexOf(t) + 1;
-  var stats = [['Standing', 'P' + rank], ['Points', t.pts], ['Wins', t.wins || 0], junior ? ['Car', 'Spec'] : ['Car pace', '#' + teamRank(S, t.id)], ['Round', S.round + '/' + seasonRounds(S)]];
+  var stats = [['Standing', 'P' + rank], ['Points', t.pts], ['Wins', t.wins || 0], junior ? ['Car', 'Spec'] : ['Car pace', '#' + teamPaceRank(S, t.id)], ['Round', S.round + '/' + seasonRounds(S)]];
   return '<section class="tg-hero"><span class="tg-water" aria-hidden="true">' + esc(t.short) + '</span>' +
     '<div class="tg-hero-copy"><div class="tg-eyebrow"><i></i>' + league + ' · Team HQ</div><h1>' + esc(t.name) + '</h1>' +
     '<p class="tg-loc">' + flagE(m.nat) + ' ' + esc(m.base) + (m.founded ? ' · Est. ' + m.founded : '') + '</p><p class="tg-story">' + esc(m.blurb) + '</p>' +

@@ -5,6 +5,7 @@ Note: the training XP clarity build (Keep my XP setting) was tested on the dev b
 ## 2.6.13 — 28 November 2026 (finances match the sponsors)
 
 - `spxFinSync` (spx55.js): at round 0 with team sponsors on and nothing spent yet, `t.fin.spon` = contracts + backing, `rev` and the R&D `fund` (and cash) recomputed with `finEff`, the season's history row updated; runs after `spxMigrate`'s first winter and after every `finInit`. Before, a new career's first season (and an older save switched on at round 0) kept the `finSponBase` figure (e.g. BRE $140M in the finances against $141.8M in Partners) until `finSeason`. `finHTML` adds the race bonuses earned so far; the Partners total is labelled Sponsor deals. Test in `qa/spx.js`.
+- Car pace rank on screens: Team HQ header (team35), the old team page chip (ui1), the Home car card (ui6), team11, the season review over/under-achievers (fnl13) and the pre-season favourite news (news7) used `teamRank` (with reliability); now `teamPaceRank`, like the blueprint, the pace ladder and the Story pack (2.6.8). Game logic that uses `teamRank` (expectations, prize money order) is unchanged.
 
 ## 2.6.12 — 28 November 2026 (racing families, bigger name pools)
 

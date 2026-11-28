@@ -6,7 +6,7 @@ function teamProfileHTML(id) {
   if (S.mode === 'pro' && S.teams[id] && S.teams[id].spec) return worldJuniorTeamHTML(S.teams[id]) + '<button class="btn wide" data-act="mclose">Close</button>';
   var t = S.teams[id]; if (!t) return '';
   if (typeof ensureDev === 'function') ensureDev(S);
-  var m = teamMeta(t) || {}, ts = teamStandings(S), pos = ts.indexOf(t) + 1, rk = teamRank(S, t.id), dv = t.dev || {};
+  var m = teamMeta(t) || {}, ts = teamStandings(S), pos = ts.indexOf(t) + 1, rk = teamPaceRank(S, t.id), dv = t.dev || {};
   var drivers = S.drivers.filter(function (d) { return d.team === t.id; }), res = (S.reserves || []).filter(function (d) { return d.team === -1 && d.exTeam === t.id; });
   var pods = 0; drivers.forEach(function (d) { pods += d.pods; });
   var titles = (m.titles || 0) + (t.sh || []).filter(function (r) { return r.pos === 1; }).length, wins = (m.wins0 || 0) + (t.sh || []).reduce(function (a, r) { return a + r.wins; }, 0) + t.wins;

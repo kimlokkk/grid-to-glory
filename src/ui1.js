@@ -290,7 +290,7 @@ function tPemandu() {
 A['buy'] = function (d) { if (buySkill(S, d.k)) { save(); render(); } };
 
 function tKereta() {
-  var t = myTeam(), h = '<div class="cols two"><div class="card stack"><div class="row sp"><h2>' + t.name + '</h2>' + chip('Car performance', '#' + teamRank(S, t.id)) + '</div>';
+  var t = myTeam(), h = '<div class="cols two"><div class="card stack"><div class="row sp"><h2>' + t.name + '</h2>' + chip('Car pace', '#' + teamPaceRank(S, t.id)) + '</div>';
   [['aero', 'Aero'], ['engine', 'Engine'], ['chassis', 'Chassis'], ['rel', 'Reliability']].forEach(function (k) {
     var rank = S.teams.slice().sort(function (a, b) { return b.car[k[0]] - a.car[k[0]]; }).indexOf(t) + 1;
     h += '<div class="skill"><div class="nm">' + k[1] + '</div>' + bar(t.car[k[0]]) + '<div class="mono">' + Math.round(t.car[k[0]]) + '</div><span class="dim mono">#' + rank + '</span></div>';
