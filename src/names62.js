@@ -4,8 +4,9 @@
    nation no longer share four surnames. Real F1 drivers' surnames are left out. Existing drivers keep their names.
    New names come from a hash of the person counter, not from the race random numbers, so a name choice never shifts a race.
    A new driver avoids a surname already carried by an active driver of the same nation, unless the game makes him a brother on purpose:
-   about 3 in 100 new drivers are the younger brother of a driver of the same nation (1 to 9 years older). Older careers: drivers who already
-   share a surname and a nation, within 10 years of age, become brothers once (S.famV). Families are in the driver dossier, news and Story pack. */
+   about 1 in 100 new drivers is the younger brother of a driver of the same nation (1 to 9 years older), never more than 3 families racing
+   at once. Older careers: at most two same-surname, same-nation pairs 1-8 years apart become brothers once (S.famV), F1 team-mates first.
+   Families are shown in the driver dossier only, and reported in the news and Story pack. */
 var NAME_POOLS = {
   GB: [['Harry', 'Alfie', 'Archie', 'Jack', 'Oscar', 'George', 'Theo', 'Louis', 'Ethan', 'Max', 'Rory', 'Toby', 'Freddie', 'Henry', 'Callum', 'Jamie', 'Kieran', 'Ollie', 'Reece', 'Sam', 'Ben', 'Joe'],
        ['Turner', 'Hughes', 'Bennett', 'Fletcher', 'Marsden', 'Holloway', 'Pritchard', 'Ashworth', 'Whitlock', 'Calloway', 'Pemberton', 'Hartley', 'Barnes', 'Crossley', 'Dawson', 'Fenwick', 'Greaves', 'Hargreaves', 'Kendall', 'Lockwood', 'Mercer', 'Northcott', 'Rowley', 'Sutcliffe', 'Thornton', 'Wainwright']],
@@ -110,7 +111,7 @@ genName = function (S, nat, opt) {
 };
 
 /* ---------- families ---------- */
-var FAM = { chance: 0.03, gapMin: 1, gapMax: 9, max: 3, oldGap: 10 };
+var FAM = { chance: 0.01, gapMin: 1, gapMax: 9, max: 3, oldGap: 8, oldMax: 2, active: 3 };   /* rare on purpose: 1 in 100 new drivers, never more than 3 families racing at once */
 function famInit(S) { S.fam = S.fam || { n: 0, f: {} }; return S.fam; }
 function famOf(S, d) { return d && d.fam && S.fam && S.fam.f[d.fam] ? S.fam.f[d.fam] : null; }
 function famLink(S, a, b, why) {
@@ -127,7 +128,9 @@ function famRelatives(S, d) {
   return f.m.filter(function (x) { return x.u !== d.uid; }).map(function (x) { var p = by[x.u]; var age = p ? p.age : null; return { name: p ? p.name : x.n, p: p, older: age != null && d.age != null ? age > d.age : x.age0 > d.age }; });
 }
 function famText(S, d) { var r = famRelatives(S, d); if (!r.length) return ''; return r.map(function (x) { return (x.older ? 'younger brother of ' : 'older brother of ') + x.name; }).join(', '); }
-/* a new driver: about 3 in 100 are the younger brother of a driver of the same nation */
+/* families with at least two members still racing */
+function famActive(S) { if (!S.fam) return 0; var live = {}; nmActive(S).forEach(function (d) { if (d.fam) live[d.fam] = (live[d.fam] || 0) + 1; }); return Object.keys(live).filter(function (k) { return live[k] >= 2; }).length; }
+/* a new driver: about 1 in 100 is the younger brother of a driver of the same nation */
 (function () {
   if (typeof newJunior !== 'function') return;
   var nj0 = newJunior;
@@ -135,7 +138,7 @@ function famText(S, d) { var r = famRelatives(S, d); if (!r.length) return ''; r
     var j = nj0.apply(this, arguments);
     try {
       if (!S || S.mode !== 'pro' || !j || !j.uid) return j;
-      if (hashS('fam:' + j.uid + ':' + S.season) >= FAM.chance) return j;
+      if (hashS('fam:' + j.uid + ':' + S.season) >= FAM.chance || famActive(S) >= FAM.active) return j;
       var cand = nmActive(S).filter(function (d) { return d !== j && d.nat === j.nat && d.age - j.age >= FAM.gapMin && d.age - j.age <= FAM.gapMax && !/ \d+$/.test(d.name) && (!famOf(S, d) || famOf(S, d).m.length < FAM.max); });
       if (!cand.length) return j;
       var big = cand[Math.floor(hashS('famc:' + j.uid) * cand.length) % cand.length], sur = nmSplit(big.name).last;
@@ -147,25 +150,29 @@ function famText(S, d) { var r = famRelatives(S, d); if (!r.length) return ''; r
     return j;
   };
 })();
-/* older careers: drivers who already share a surname and a nation, within 10 years of age, become brothers once */
+/* older careers: at most two pairs who already share a surname and a nation (1 to 8 years apart) become brothers once, the most visible
+   first: team-mates in F1, then two F1 drivers, then one in F1, then the rest */
 function famMigrate(S) {
   if (!S || S.mode !== 'pro' || S.famV >= 1 || !S.drivers) return;
   S.famV = 1; famInit(S);
-  var g = {};
+  var g = {}, f1 = {}; (S.drivers || []).forEach(function (d) { f1[d.uid] = 1; });
   nmActive(S).forEach(function (d) { if (d.fam || /\d$/.test(d.name)) return; var s = nmSplit(d.name).last; if (!s) return; var k = d.nat + '|' + s; (g[k] = g[k] || []).push(d); });
-  var made = [];
+  var pairs = [];
   Object.keys(g).forEach(function (k) {
-    var L = g[k].slice().sort(function (a, b) { return b.age - a.age; }); if (L.length < 2) return;
-    for (var i = 0; i + 1 < L.length; i++) {
-      var a = L[i], b = L[i + 1]; if (a.age - b.age > FAM.oldGap) continue;
-      var f = famOf(S, a); if (f && f.m.length >= FAM.max) continue;
-      famLink(S, a, b, 'found'); made.push([a, b]);
+    var L = g[k]; if (L.length < 2) return;
+    for (var i = 0; i < L.length; i++) for (var j = i + 1; j < L.length; j++) {
+      var a = L[i].age >= L[j].age ? L[i] : L[j], b = a === L[i] ? L[j] : L[i], gap = a.age - b.age;
+      if (gap < 1 || gap > FAM.oldGap) continue;
+      var both = f1[a.uid] && f1[b.uid], rank = both && a.team === b.team ? 0 : both ? 1 : (f1[a.uid] || f1[b.uid]) ? 2 : 3;
+      pairs.push({ a: a, b: b, rank: rank, gap: gap });
     }
   });
-  made.slice(0, 3).forEach(function (x) { if (typeof pushNews === 'function') pushNews(S, { k: 'world', kick: 'FAMILY', s: S.season, r: S.round || 0, head: 'Brothers in racing: ' + x[0].name + ' and ' + x[1].name, sub: 'The ' + nmSplit(x[0].name).last + ' family has two drivers racing, ' + (x[0].age - x[1].age) + ' years apart.' }); });
+  pairs.sort(function (x, y) { return x.rank - y.rank || x.gap - y.gap; });
+  var made = [], used = {};
+  pairs.forEach(function (p) { if (made.length >= FAM.oldMax || used[p.a.uid] || used[p.b.uid]) return; used[p.a.uid] = used[p.b.uid] = 1; famLink(S, p.a, p.b, 'found'); made.push([p.a, p.b]); });
+  made.forEach(function (x) { if (typeof pushNews === 'function') pushNews(S, { k: 'world', kick: 'FAMILY', s: S.season, r: S.round || 0, head: 'Brothers in racing: ' + x[0].name + ' and ' + x[1].name, sub: 'The ' + nmSplit(x[0].name).last + ' family has two drivers racing, ' + (x[0].age - x[1].age) + ' years apart.' }); });
   return made.length;
 }
-
 function famShort(S, d) { var r = famRelatives(S, d); if (!r.length) return ''; return 'Brother: ' + r.map(function (x) { var p = nmSplit(x.name); return p.first.charAt(0) + '. ' + p.last; }).join(', '); }
 /* the dossier names the family under the driver's name */
 (function () {

@@ -1,5 +1,5 @@
-/* Names and racing families (2.6.12): bigger pools, no repeated surnames inside a nation unless brothers, about 3% of new drivers are
-   younger brothers, older careers' same-surname pairs become brothers once, families in the dossier, cards and Story pack. */
+/* Names and racing families (2.6.12): bigger pools, no repeated surnames inside a nation unless brothers, about 1% of new drivers are
+   younger brothers (at most 3 families racing), older careers get at most two brother pairs once (F1 team-mates first), shown in the dossier only. */
 const { chromium } = require('playwright');
 const { assert } = require('./flow');
 const { pathToFileURL } = require('node:url');
@@ -19,7 +19,7 @@ const path = require('node:path');
       /* many new drivers */
       const made = []; for (let i = 0; i < 600; i++) { const j = newJunior(S, 17); made.push(j); S.juniors.push(j); }
       const bros = made.filter(j => j.fam).length;
-      ck('about 3 in 100 new drivers are younger brothers (1.5-5%)', bros >= 9 && bros <= 30, bros);
+      ck('brothers are rare: some among 600 new drivers, never more than 3 families racing at once', bros >= 1 && bros <= 3 && famActive(S) <= 3, [bros, famActive(S)]);
       ck('no numbered names', !made.some(j => / \d+$/.test(j.name)), made.filter(j => / \d+$/.test(j.name)).map(j => j.name).slice(0, 5));
       const fam = made.find(j => j.fam), rel = fam ? famRelatives(S, fam) : [];
       ck('a brother shares the surname and nation, is 1-9 years younger, and the news says so', fam && rel.length && rel[0].older && rel[0].p.nat === fam.nat && nmSplit(rel[0].name).last === nmSplit(fam.name).last && (S.news || []).some(n => n.kick === 'FAMILY' && n.head.indexOf(fam.name) === 0), fam && [fam.name, rel[0] && rel[0].name]);
@@ -38,6 +38,12 @@ const path = require('node:path');
       if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal();
       pdOpen({ kind: 'driver', league: 'f1', index: S.drivers.indexOf(B2) });
       ck('the dossier names the brother', /Younger brother of Juan Rojas/.test((document.querySelector('#modal .pd-fam') || {}).textContent || ''));
+      closeModal(); UI.screen = 'hub'; UI.tab = 'musim'; render(); const w = [...document.querySelectorAll('[data-act]')].find(e => e.textContent.trim().toLowerCase() === 'world'); if (w) w.click();
+      ck('driver cards and standings carry no family label', !!document.querySelector('.pw-driver') && !/Brother/i.test(document.querySelector('#app').textContent));
+      seedRnd(8); const M = newProCareer('Many', 'pace', 7, 'f1'); delete M.famV; delete M.fam; const ps = M.drivers.filter(d => d !== M.drivers[M.pi]).slice(0, 8);
+      ps.forEach((d, i) => { d.nat = 'CO'; d.name = ['Juan', 'Andres', 'Mateo', 'Nicolas', 'Felipe', 'Camilo', 'Julian', 'Tomas'][i] + ' ' + (i < 4 ? 'Rojas' : 'Castro'); d.age = 20 + i; });
+      const mm = migrate(JSON.parse(JSON.stringify(M)));
+      ck('an older career gets at most two brother pairs', Object.keys(mm.fam.f).length <= 2, Object.keys(mm.fam.f).length);
       return rows;
     });
     for (const r of rows) console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d)));
