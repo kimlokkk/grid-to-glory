@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.10', date: '25 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.11', date: '25 Nov 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.11', d: 'Durrat Sands joins, Seri Mutiara retires', date: '28 Nov 2026', l: [
+    "New circuit: Durrat Sands, a floodlit desert track in Qatar modelled on Losail, takes Seri Mutiara's place in the calendar, with its own history, records and track mastery from zero.",
+    "Seri Mutiara retires with its own identity back: its original outline, the Indonesian flag and its tropical character (wet half the time, hard on tyres). Its history, lap records and your mastery there are kept, and it shows as retired in your circuit collection.",
+    "Existing careers: rounds of this season not yet raced at Seri Mutiara move to Durrat Sands; a round already raced, or a weekend in progress, stays at Seri Mutiara. Seri Mutiara lap records that 2.6.9 had converted go back to their real times.",
+    "Fixed the Qatar flag looking squeezed: flags with very long proportions (Qatar is 28 by 11) now keep their real shape."
+  ] },
   { v: '2.6.10', d: 'Faster saves and save files', date: '28 Nov 2026', l: [
     "Saving is much faster: your career is now kept in the browser's larger database (IndexedDB) instead of the small storage it used before, so the game no longer packs it at every save (in testing 53 ms down to 8 ms for a two-season career, more for longer ones). Your career moves across by itself the first time you open this version; nothing to do.",
     "Save as a file: Export now saves a small .gtg file (about 250 KB for a nine-season career) instead of a code of a quarter of a million characters. On a phone you can share it straight to Drive, WhatsApp or Files. Import reads the file back. The text code is still there if you want it.",

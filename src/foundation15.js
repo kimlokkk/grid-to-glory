@@ -20,7 +20,7 @@ var GTG_TRACKS = [
   [15,'duinveld','Duinveld',29,4.3,79,1.25,.88,.3,.35,14],
   [16,'velocera','Velocera',25,5.8,94,.8,.4,.85,.2,15],
   [17,'kaspira','Kaspira',23,6,103,.8,.4,.7,.05,16],
-  [8,'seri-mutiara','Seri Mutiara',25,5.4,94,1.25,.58,.45,.02,15],
+  [22,'durrat-sands','Durrat Sands',25,5.4,94,1.25,.58,.45,.02,15],
   [18,'senja-marina','Senja Marina',26,4.9,98,1,.88,.25,.4,16],
   [19,'redstone-hills','Redstone Hills',24,5.5,96,1.25,.4,.5,.2,15],
   [4,'sierra-alta','Sierra Alta',29,4.3,80,1,.58,.65,.1,13],
@@ -29,7 +29,15 @@ var GTG_TRACKS = [
   [21,'qamar-dunes','Qamar Dunes',25,5.4,94,1.25,.4,.5,.03,15],
   [9,'aurelia','Aurelia',26,5.3,94,.8,.58,.55,.2,14]
 ];
-GTG_TRACKS.forEach(function (x) {
+/* circuits no longer on the calendar: kept for their history, records and mastery (2.6.10: Seri Mutiara, replaced by Durrat Sands) */
+var GTG_RETIRED = [
+  [8,'seri-mutiara','Seri Mutiara',25,5.5,96,1.25,.40,.50,.50,15]
+];
+var GTG_TRACKS_ALL = GTG_TRACKS.concat(GTG_RETIRED);
+/* a retired circuit counts as its successor in a calendar, so a season that raced Seri Mutiara before the change is still valid */
+var GTG_SUCCESSOR = { 8: 22 };
+function calNorm(cal) { return (cal || []).map(function (c) { return GTG_SUCCESSOR[c] != null ? GTG_SUCCESSOR[c] : c; }); }
+GTG_TRACKS_ALL.forEach(function (x) {
   var profile = { name: 'GP ' + x[2], loc: x[2], raceLaps: x[3], km: x[4], base: x[5], wear: x[6], ot: x[7], pw: x[8], rain: x[9], pit: x[10] };
   if (!CIRCUITS[x[0]]) CIRCUITS[x[0]] = Object.assign({}, profile, { laps: x[3] });
   CIRCUITS[x[0]].key = x[1]; CIRCUITS[x[0]].pro = profile;
@@ -78,7 +86,7 @@ function foundationInit(game) {
   game.wallet = game.wallet || { balance: 0, ledger: [] };
   if (game.mode === 'pro' && !GTG_LEAGUES[leagueOf(game)]) throw new Error('Unsupported league');
   if (!game.cal) game.cal = seasonCalendar(game);
-  if (game.mode === 'pro' && JSON.stringify(game.cal) !== JSON.stringify(seasonCalendar(game))) throw new Error('Invalid Pro calendar');
+  if (game.mode === 'pro' && JSON.stringify(calNorm(game.cal)) !== JSON.stringify(seasonCalendar(game))) throw new Error('Invalid Pro calendar');
   var all = (game.drivers || []).concat(game.reserves || [], game.juniors || [], game.retired || [], game.bench ? [game.bench] : [], worldPeople(game));
   all.forEach(function (d) { var n = /^person-(\d+)$/.exec(d.uid || ''); if (n) game.meta.nextPersonId = Math.max(game.meta.nextPersonId || 1, +n[1] + 1); });
   syncPeople(game);

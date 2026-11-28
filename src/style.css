@@ -4029,3 +4029,4 @@ svg.lp-av { display: block; }
 .sf-backup small { display: block; font: 600 9px var(--mono); letter-spacing: 1.6px; text-transform: uppercase; color: var(--dim); } .sf-backup b { display: block; font: italic 800 17px/1.15 var(--disp); text-transform: uppercase; margin: 2px 0; } .sf-backup span { font-size: 12px; color: var(--dim); }
 .sf-backup.done { border-left-color: var(--good, #2fe0a3); }
 @media (max-width: 420px) { .sf-backup { grid-template-columns: 1fr; } }
+.dg-ret { font: 700 7px var(--mono); font-style: normal; letter-spacing: .8px; text-transform: uppercase; color: var(--dim); }
