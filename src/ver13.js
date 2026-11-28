@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.11', date: '25 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.12', date: '25 Nov 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.12', d: 'Racing families and many more names', date: '28 Nov 2026', l: [
+    "Racing families: about 3 in every 100 new drivers is the younger brother of a driver from the same country, 1 to 9 years younger. The news reports it, the driver card and dossier name the brother, and the Story pack lists the family.",
+    "Your career: drivers who already share a surname and a country, within 10 years of age, become brothers when you open this version (for example Juan and Andres Rojas). It happens once.",
+    "Many more names: about 20 first names and 20 surnames for the bigger countries and at least 12 of each for the rest (some countries had only 3 or 4), so drivers from one country no longer keep sharing the same few surnames. A new driver avoids a surname already used by a driver from his country, unless he is a brother. Drivers you already have keep their names."
+  ] },
   { v: '2.6.11', d: 'Durrat Sands joins, Seri Mutiara retires', date: '28 Nov 2026', l: [
     "New circuit: Durrat Sands, a floodlit desert track in Qatar modelled on Losail, takes Seri Mutiara's place in the calendar, with its own history, records and track mastery from zero.",
     "Seri Mutiara retires with its own identity back: its original outline, the Indonesian flag and its tropical character (wet half the time, hard on tyres). Its history, lap records and your mastery there are kept, and it shows as retired in your circuit collection.",

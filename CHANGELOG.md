@@ -2,6 +2,10 @@
 
 Note: the training XP clarity build (Keep my XP setting) was tested on the dev branch only and closed on 28 November 2026; it is not part of any release.
 
+## 2.6.12 — 28 November 2026 (racing families, bigger name pools)
+
+- `src/names62.js`: `NAME_POOLS` for all 38 nations (12-26 first names x 12-26 surnames, was 3-12; real F1 drivers' surnames left out) replace `NAMEGEN` / `WORLD_NAMES`. `genName` now draws from `hashS` of the person counter and a call counter (`S.meta.nmCall`), never from `rnd` (race random numbers are not touched by naming any more; the sequence shifts once with this change), avoids a surname carried by an active driver of the same nation, then any unused full name, then the old numbered fallback. Families (`S.fam`, `d.fam`): `newJunior` wrapper makes about 3% of new Pro drivers (hash) the younger brother (1-9 years) of an active driver of the same nation, at most 3 a family, with a news item; `famMigrate` (from `migrate`, once, `S.famV`) links existing same-surname, same-nation drivers within 10 years of age as brothers (news for up to 3 pairs). Shown on driver cards (`pw-fam`), the dossier (`pd-fam`) and the Story pack driver list. Measured (600 new drivers): 2-5% brothers, no numbered names. Test: `qa/names.js`.
+
 ## 2.6.11 — 28 November 2026 (Durrat Sands, Seri Mutiara retires)
 
 - `GTG_TRACKS`: slot 15 is now circuit 22 `durrat-sands` (Losail layout, QA flag, the desert numbers Seri Mutiara had in 2.6.9: 25 laps, 5.4 km, base 94, wear 1.25, passing .58, power .45, rain .02, pit 15); `GTG_RETIRED` keeps circuit 8 `seri-mutiara` with its numbers before 2.6.9 (25, 5.5, 96, 1.25, .40, .50, .50, 15), its hand-made outline (rounded), the ID flag and its guide text. `GTG_SUCCESSOR {8: 22}` and `calNorm` let `foundationInit` accept a season calendar that raced Seri Mutiara before the change (the calendar check is exact). Circuit collection and mastery tables list retired circuits you have raced, marked retired.
