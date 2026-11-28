@@ -129,8 +129,8 @@ var RG_BANDS = {
 /* One place for the expectation: the car re-roll pulls every part toward the league average by `mix`;
    the title leader is handicapped and the slowest team is helped. Only a rough band leaves this function. */
 function rgExposure(S, kind) {
-  var pro = S.mode === 'pro', mix = regMix(pro, kind), sc = (pro ? regAvgMix(S, kind) : mix) / 0.6, ts = S.teams, pows = ts.map(function (t) { return teamPower(t); }), pr = rgRanks(pows), prep = rgRanks(ts.map(function (t) { return regPrep(t); }));
-  var champ = rgChampId(S), low = pows.indexOf(Math.min.apply(null, pows)), mine = S.drivers[S.pi] ? S.drivers[S.pi].team : -1, n = ts.length;
+  var pro = S.mode === 'pro', mix = regMix(pro, kind), sc = (pro ? regAvgMix(S, kind) : mix) / 0.6, ts = S.teams, pows = ts.map(function (t) { return teamPower(t); }), paces = ts.map(function (t) { return teamPace(t); }), pr = rgRanks(paces), prep = rgRanks(ts.map(function (t) { return regPrep(t); }));
+  var champ = rgChampId(S), low = paces.indexOf(Math.min.apply(null, paces)),   /* 2.6.13: rank and the slowest car by car pace (aero, engine, chassis), like every other screen */ mine = S.drivers[S.pi] ? S.drivers[S.pi].team : -1, n = ts.length;
   var rows = ts.map(function (t, i) {
     var st = PARTS.reduce(function (a, k) { return a + (pro ? regPartMix(S, kind, k) : mix) * ((S.target && S.target[k] != null ? S.target[k] : pows[i]) - t.car[k]); }, 0) / 4;
     var mer = pro && typeof regMeritOn === 'function' && regMeritOn(S), eo = mer ? regConcept(S, t, false) : null;
