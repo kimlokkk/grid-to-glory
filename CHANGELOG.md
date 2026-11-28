@@ -2,6 +2,10 @@
 
 Note: the training XP clarity build (Keep my XP setting) was tested on the dev branch only and closed on 28 November 2026; it is not part of any release.
 
+## 2.6.13 — 28 November 2026 (finances match the sponsors)
+
+- `spxFinSync` (spx55.js): at round 0 with team sponsors on and nothing spent yet, `t.fin.spon` = contracts + backing, `rev` and the R&D `fund` (and cash) recomputed with `finEff`, the season's history row updated; runs after `spxMigrate`'s first winter and after every `finInit`. Before, a new career's first season (and an older save switched on at round 0) kept the `finSponBase` figure (e.g. BRE $140M in the finances against $141.8M in Partners) until `finSeason`. `finHTML` adds the race bonuses earned so far; the Partners total is labelled Sponsor deals. Test in `qa/spx.js`.
+
 ## 2.6.12 — 28 November 2026 (racing families, bigger name pools)
 
 - `src/names62.js`: `NAME_POOLS` for all 38 nations (12-26 first names x 12-26 surnames, was 3-12; real F1 drivers' surnames left out) replace `NAMEGEN` / `WORLD_NAMES`. `genName` now draws from `hashS` of the person counter and a call counter (`S.meta.nmCall`), never from `rnd` (race random numbers are not touched by naming any more; the sequence shifts once with this change), avoids a surname carried by an active driver of the same nation, then any unused full name, then the old numbered fallback. Families (`S.fam`, `d.fam`): `newJunior` wrapper makes about 1% of new Pro drivers (hash) the younger brother (1-9 years) of an active driver of the same nation, at most 3 a family and only while fewer than 3 families have two members racing (`famActive`), with a news item; `famMigrate` (from `migrate`, once, `S.famV`) links at most 2 existing same-surname, same-nation pairs 1-8 years apart, F1 team-mates first, then two F1 drivers, one in F1, the rest. Shown in the dossier only (`pd-fam`), plus news and the Story pack driver list. Measured: an 8-season career from 2.6.11 had 9 such pairs (now 2, both in F1); 600 new drivers give 1-3 brothers, no numbered names.

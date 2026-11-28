@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.12', date: '25 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.13', date: '25 Nov 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.13', d: 'Team finances match the sponsors', date: '28 Nov 2026', l: [
+    "The team finances and the Partners panel now agree from the very first season: when team sponsors start before the first race, the season budget is built from the sponsor contracts and driver backing (it used the old sponsor formula until the next winter).",
+    "The finances line also shows the podium and win bonuses earned so far, and the Partners panel calls its total Sponsor deals, so it is not confused with drivers' contracts."
+  ] },
   { v: '2.6.12', d: 'Racing families, more names, women in the paddock', date: '28 Nov 2026', l: [
     "Racing families, kept rare: about 1 in every 100 new drivers is the younger brother of a driver from the same country, 1 to 9 years younger, and never more than three families race at once. The driver's profile names the brother; the news reports it and the Story pack lists the family.",
     "Your career: when you open this version, at most two pairs of drivers who already share a surname and a country (1 to 8 years apart) become brothers, team-mates in F1 first (for example Juan and Andres Rojas). It happens once.",
