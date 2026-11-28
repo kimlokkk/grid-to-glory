@@ -57,11 +57,12 @@ function save() {
   try {
     if (S && S.drivers) { foundationInit(S); S.meta.rng = _s; }
     if (typeof APEX !== 'undefined' && S && S.drivers) { S.saveVer = APEX.save; S.appVer = APEX.ver; }
-    try { saveStore(JSON.stringify(S)); } catch (e1) { if (!S || !S.drivers) throw e1; saveSlim(); saveStore(JSON.stringify(S)); }
+    var put = typeof storeWrite === 'function' ? storeWrite : saveStore;   /* 2.6.10: IndexedDB first (store60.js), localStorage as before when it is missing */
+    try { put(JSON.stringify(S)); } catch (e1) { if (!S || !S.drivers) throw e1; saveSlim(); put(JSON.stringify(S)); }
     UI.saveWarn = 0; return true;
   } catch (e) { if (!UI.saveWarn) { UI.saveWarn = 1; try { toast('Could not save: browser storage is full or blocked. Progress may be lost if you close the page. Use Save data to export a backup, and avoid private browsing.'); } catch (e2) { } } return false; }
 }
-function loadSave() { try { var j = localStorage.getItem(KEY); if (!j) return null; return JSON.parse(j.indexOf(LZ.TAG) === 0 ? lzUnpack(j) : j); } catch (e) { return null; } }
+function loadSave() { try { if (typeof storeRead === 'function') { var t = storeRead(); return t ? JSON.parse(t) : null; } var j = localStorage.getItem(KEY); if (!j) return null; return JSON.parse(j.indexOf(LZ.TAG) === 0 ? lzUnpack(j) : j); } catch (e) { return null; } }
 function toast(m) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
 function migrate(o) { if (o.saveVer > APEX.save) throw new Error('This save requires a newer game build'); o.settings = o.settings || {}; if (o.settings.v !== 3) { o.settings.mini = true; o.settings.ask = true; o.settings.v = 3; }
   /* versi English: buang teks lama Bahasa Melayu yang tersimpan */
@@ -342,5 +343,5 @@ A['copy'] = function () {
   try { navigator.clipboard.writeText(ta.value).then(function () { toast('Copied.'); }, function () { toast('Code selected, press Copy on your keyboard.'); }); } catch (e) { toast('Code selected, copy it manually.'); }
 };
 A['wipe'] = function () { UI.wipe = true; render(); };
-A['wipe-go'] = function () { try { localStorage.removeItem(KEY); } catch (e) { } S = null; UI.wipe = false; UI.screen = 'menu'; render(); };
+A['wipe-go'] = function () { try { localStorage.removeItem(KEY); } catch (e) { } if (typeof storeWipe === 'function') storeWipe(); S = null; UI.wipe = false; UI.screen = 'menu'; render(); };
 A['retire'] = function () { if (S.mode === 'pro') { S.playerRetired = true; save(); } UI.screen = 'retire'; render(); };

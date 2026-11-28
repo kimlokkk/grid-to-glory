@@ -4022,3 +4022,10 @@ svg.lp-av { display: block; }
 @media (max-width: 400px) { .atr-big b { font-size: 32px; } .spx-sum b { font-size: 13px; } .f1g-h h3 { font-size: 17px; } }
 .pf-card.f1g { margin-bottom: 0; }
 .flag5.flag-real { object-fit: fill; border-radius: 2px; box-shadow: 0 0 0 1px #1b234026; flex: none; align-self: center; }
+/* save as a file (2.6.10) */
+.sf-code { margin: 4px 0; } .sf-code summary { cursor: pointer; font-size: 13px; color: var(--dim); padding: 6px 0; } .sf-code textarea { width: 100%; min-height: 90px; margin: 6px 0; font: 11px var(--mono); }
+.sf-pick { position: relative; display: flex; justify-content: center; align-items: center; margin: 10px 0 6px; cursor: pointer; }
+.sf-backup { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; margin-top: 12px; border-left: 4px solid var(--acc); }
+.sf-backup small { display: block; font: 600 9px var(--mono); letter-spacing: 1.6px; text-transform: uppercase; color: var(--dim); } .sf-backup b { display: block; font: italic 800 17px/1.15 var(--disp); text-transform: uppercase; margin: 2px 0; } .sf-backup span { font-size: 12px; color: var(--dim); }
+.sf-backup.done { border-left-color: var(--good, #2fe0a3); }
+@media (max-width: 420px) { .sf-backup { grid-template-columns: 1fr; } }
