@@ -6851,6 +6851,7 @@ function migrate(o) { if (o.saveVer > APEX.save) throw new Error('This save requ
   if (typeof atrMigrate === 'function') { try { atrMigrate(o); } catch (e) { } }
   if (typeof trkLapConv === 'function') { try { trkLapConv(o); } catch (e) { } }
   if (typeof famMigrate === 'function') { try { famMigrate(o); } catch (e) { } }
+  if (typeof staffGenderMigrate === 'function') { try { staffGenderMigrate(o); } catch (e) { } }
   return o; }
 function me() { return S.drivers[S.pi]; }
 function myTeam() { return S.teams[me().team]; }
@@ -7070,10 +7071,10 @@ function tKereta() {
   if (typeof ensureDev === 'function') ensureDev(S);
   if (t.dev && t.dev.tp) h += '<div class="skill"><div class="nm">Technical staff</div>' + bar((t.dev.staff - 0.8) / 0.4 * 100) + '<div class="mono">' + Math.round((t.dev.staff - 0.8) / 0.4 * 100) + '</div><span class="dim mono"></span></div>' +
     '<div class="skill"><div class="nm">Team principal</div>' + bar((t.dev.tp.skill - 0.75) / 0.5 * 100) + '<div class="mono">' + Math.round((t.dev.tp.skill - 0.75) / 0.5 * 100) + '</div><span class="dim" style="font-size:12.5px">' + esc(t.dev.tp.name) + '</span></div>' +
-    '<p class="dim" style="font-size:13px">Boss\'s target this season: P' + t.dev.target + ' in the constructors\' championship. ' + (t.dev.tp.amb >= 2 ? 'He\'s not shy about setting targets.' : t.dev.tp.amb <= 0 ? 'He\'s playing it safe.' : '') + '</p>';
+    '<p class="dim" style="font-size:13px">Boss\'s target this season: P' + t.dev.target + ' in the constructors\' championship. ' + (t.dev.tp.amb >= 2 ? (typeof staffHe === 'function' ? staffHe(t.dev.tp, true) : 'He') + '\'s not shy about setting targets.' : t.dev.tp.amb <= 0 ? (typeof staffHe === 'function' ? staffHe(t.dev.tp, true) : 'He') + '\'s playing it safe.' : '') + '</p>';
   if (t.fin && typeof finCardHTML === 'function') h += finCardHTML(t);
   if (t.fin && typeof facCardHTML === 'function') h += facCardHTML(t);
-  if (t.dev && typeof devStatus === 'function') { var ds5 = devStatus(t), pc5 = Math.min(100, Math.round(ds5.prog / ds5.th * 100)); h += '<div class="devnow"><div class="row sp"><h3>Next upgrade</h3><span class="mono">' + (ds5.banked ? 'shelved' : pc5 + '%') + '</span></div><p style="margin:4px 0 6px"><b>' + (ds5.banked ? 'Development switched to next year\'s car' : (RDNAME[ds5.k] || 'New') + ' package in development') + '</b></p>' + bar(ds5.banked ? 100 : pc5, pc5 >= 100 ? 'g' : '') + '<p class="dim" style="font-size:12.5px;margin-top:6px">' + (ds5.banked ? 'The boss has given up on this season. Everything goes into the winter package.' : t.dev.tp.name + ' decides when it goes on the car. ' + (t.dev.tp.amb >= 2 ? 'Expect it early.' : t.dev.tp.amb <= 0 ? 'He likes to wait for a big step.' : 'Usually when it\'s properly ready.')) + '</p></div>'; }
+  if (t.dev && typeof devStatus === 'function') { var ds5 = devStatus(t), pc5 = Math.min(100, Math.round(ds5.prog / ds5.th * 100)); h += '<div class="devnow"><div class="row sp"><h3>Next upgrade</h3><span class="mono">' + (ds5.banked ? 'shelved' : pc5 + '%') + '</span></div><p style="margin:4px 0 6px"><b>' + (ds5.banked ? 'Development switched to next year\'s car' : (RDNAME[ds5.k] || 'New') + ' package in development') + '</b></p>' + bar(ds5.banked ? 100 : pc5, pc5 >= 100 ? 'g' : '') + '<p class="dim" style="font-size:12.5px;margin-top:6px">' + (ds5.banked ? 'The boss has given up on this season. Everything goes into the winter package.' : t.dev.tp.name + ' decides when it goes on the car. ' + (t.dev.tp.amb >= 2 ? 'Expect it early.' : t.dev.tp.amb <= 0 ? (typeof staffHe === 'function' ? staffHe(t.dev.tp, true) : 'He') + ' likes to wait for a big step.' : 'Usually when it\'s properly ready.')) + '</p></div>'; }
   h += '<h3>R&amp;D focus</h3><div class="row">';
   [['aero', 'Aero'], ['engine', 'Engine'], ['chassis', 'Chassis'], ['rel', 'Reliability']].forEach(function (k) { h += '<button class="btn sm ' + (S.rd === k[0] ? 'on' : '') + '" data-act="rd" data-v="' + k[0] + '">' + k[1] + '</button>'; });
   h += '</div><p class="dim">No fixed upgrade calendar: each team principal decides when their package is ready. Patient bosses wait for a big, safer step; teams under pressure rush parts out, and rushed parts fail more often. Your team follows this R&amp;D focus, helped by your feedback skill. Every few seasons, new regulations can shake up the whole grid.</p>';
@@ -9761,7 +9762,7 @@ function newsStory(n, game) {
       sub: 'The ' + n.a + '-year-old drops to the reserve list. A comeback is possible, but the clock is ticking.' };
     case 'cstaff': return { kick: 'TRANSFER', kc: 'k-trf', col: t.color, team: t,
       head: n.n + ' joins ' + t.name + ' as ' + (n.z === 'td' ? 'technical director' : 'team principal'),
-      sub: (n.f >= 0 ? 'He leaves ' + T(n.f).name + '. ' : 'A new face in the paddock. ') + (n.z === 'td' ? 'The factory is already talking about fresh ideas.' : 'The garage is already talking about a new direction.') };
+      sub: (n.f >= 0 ? (typeof staffHe === 'function' && typeof staffByName === 'function' ? staffHe(staffByName(S, n.n), true) : 'He') + ' leaves ' + T(n.f).name + '. ' : 'A new face in the paddock. ') + (n.z === 'td' ? 'The factory is already talking about fresh ideas.' : 'The garage is already talking about a new direction.') };
     case 'eng': return { kick: 'TECHNICAL', kc: 'k-tech', col: t.color, team: t,
       head: t.name + ' switch to ' + n.to + ' power', sub: 'For Season ' + n.s + ', ' + n.to + ' replaces ' + n.f + '. ' + t.short + ' hope the new engine closes the gap.' };
     case 'fac': return { kick: 'TECHNICAL', kc: 'k-tech', col: t.color, team: t,
@@ -11360,10 +11361,12 @@ if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); 
 /* App version and release notes; save format version is independent. */
 var APEX = { ver: '2.6.12', date: '25 Nov 2026', save: 2 };
 var CHANGELOG = [
-  { v: '2.6.12', d: 'Racing families and many more names', date: '28 Nov 2026', l: [
+  { v: '2.6.12', d: 'Racing families, more names, women in the paddock', date: '28 Nov 2026', l: [
     "Racing families, kept rare: about 1 in every 100 new drivers is the younger brother of a driver from the same country, 1 to 9 years younger, and never more than three families race at once. The driver's profile names the brother; the news reports it and the Story pack lists the family.",
     "Your career: when you open this version, at most two pairs of drivers who already share a surname and a country (1 to 8 years apart) become brothers, team-mates in F1 first (for example Juan and Andres Rojas). It happens once.",
-    "Many more names: about 20 first names and 20 surnames for the bigger countries and at least 12 of each for the rest (some countries had only 3 or 4), so drivers from one country no longer keep sharing the same few surnames. A new driver avoids a surname already used by a driver from his country, unless he is a brother. Drivers you already have keep their names."
+    "Many more names: about 20 first names and 20 surnames for the bigger countries and at least 12 of each for the rest (some countries had only 3 or 4), so drivers from one country no longer keep sharing the same few surnames. A new driver avoids a surname already used by a driver from his country, unless he is a brother. Drivers you already have keep their names.",
+    "Women in the paddock: about 3 in 10 new team principals and technical directors are women, with names from their country. The team pages and news now say she or he correctly, also for the women already in your career (for example Elena Marchetti). Drivers are unchanged.",
+    "Principals and directors no longer share a surname with a driver from the same country, so nobody looks related who is not."
   ] },
   { v: '2.6.11', d: 'Durrat Sands joins, Seri Mutiara retires', date: '28 Nov 2026', l: [
     "New circuit: Durrat Sands, a floodlit desert track in Qatar modelled on Losail, takes Seri Mutiara's place in the calendar, with its own history, records and track mastery from zero.",
@@ -13922,7 +13925,7 @@ function tgWorkshop(t) {
   if (ds) {
     h += '<div class="tg-next">' + tgRing(ds.banked ? 1 : pc / 100, ds.banked ? '—' : pc + '%', '', pc >= 100 ? 'good' : '') +
       '<div><small>Next upgrade</small><b>' + (ds.banked ? 'Switched to next year\'s car' : (RDNAME[ds.k] || 'New') + ' package') + '</b><p>' +
-      (ds.banked ? 'The boss has given up on this season. Everything goes into the winter package.' : esc(tp.name) + ' decides when it goes on the car. ' + (tp.amb >= 2 ? 'Expect it early.' : tp.amb <= 0 ? 'He likes to wait for a big step.' : 'Usually when it\'s properly ready.')) + '</p></div></div>';
+      (ds.banked ? 'The boss has given up on this season. Everything goes into the winter package.' : esc(tp.name) + ' decides when it goes on the car. ' + (tp.amb >= 2 ? 'Expect it early.' : tp.amb <= 0 ? (typeof staffHe === 'function' ? staffHe(tp, true) : 'He') + ' likes to wait for a big step.' : 'Usually when it\'s properly ready.')) + '</p></div></div>';
   }
   h += tgHelp('How development works', '<p>No fixed upgrade calendar: each team principal decides when their package is ready. Patient bosses wait for a big, safer step; teams under pressure rush parts out, and rushed parts fail more often. Your team follows this R&amp;D focus, helped by your feedback skill. Every few seasons, new regulations can shake up the whole grid.</p>');
   if (S.rdLog && S.rdLog.length) h += '<div class="tg-log"><small>Development log</small>' + S.rdLog.slice(0, 5).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>';
@@ -17996,7 +17999,9 @@ genName = function (S, nat, opt) {
   var g = NAMEGEN[nat] || WORLD_NAMES[nat] || NAMEGEN.GB, u = allNames(S), act = {}, k, n;
   S.meta = S.meta || {}; S.meta.nmCall = (S.meta.nmCall || 0) + 1;   /* every call draws differently, also two calls for the same person */
   nmActive(S).forEach(function (d) { if (d.nat === nat) act[nmSplit(d.name).last] = 1; });
-  var fl = function (k) { return [g[0][Math.floor(nmHash(S, nat, 'f' + k) * g[0].length) % g[0].length], g[1][Math.floor(nmHash(S, nat, 'l' + k) * g[1].length) % g[1].length]]; };
+  if (typeof staffSurnames === 'function') Object.assign(act, staffSurnames(S, nat));   /* drivers and staff of one nation never look related */
+  var firsts = typeof NM_FEMALE !== 'undefined' && NM_FEMALE && typeof STAFF_F !== 'undefined' && STAFF_F[nat] ? STAFF_F[nat] : g[0];
+  var fl = function (k) { return [firsts[Math.floor(nmHash(S, nat, 'f' + k) * firsts.length) % firsts.length], g[1][Math.floor(nmHash(S, nat, 'l' + k) * g[1].length) % g[1].length]]; };
   if (opt && opt.last) { for (k = 0; k < 40; k++) { n = fl(k)[0] + ' ' + opt.last; if (!u[n] && nmSplit(n).first !== opt.not) return n; } }
   for (k = 0; k < 60; k++) { var x = fl(k); n = x[0] + ' ' + x[1]; if (!u[n] && !act[x[1]]) return n; }   /* a new surname for this nation */
   for (k = 60; k < 120; k++) { var y = fl(k); n = y[0] + ' ' + y[1]; if (!u[n]) return n; }               /* the pool is crowded: just a new name */
@@ -18081,4 +18086,91 @@ function famShort(S, d) { var r = famRelatives(S, d); if (!r.length) return ''; 
     } catch (e) { return h; }
   };
 })();
+
+/* ===== Women in the paddock: team principals and technical directors (2.6.12) =====
+   About 3 in 10 new principals and directors are women (drivers stay as they are). Their first names come from STAFF_F; the texts that
+   speak about a principal or director use she/her. Staff already in a career get their gender from the first name (Elena, Claire, Hana...). */
+var STAFF_F = {
+  GB: ['Charlotte', 'Emily', 'Sophie', 'Hannah', 'Lucy', 'Rebecca', 'Eleanor', 'Grace', 'Laura', 'Katie', 'Rachel', 'Amelia'],
+  FR: ['Camille', 'Claire', 'Isabelle', 'Léa', 'Chloé', 'Manon', 'Juliette', 'Margaux', 'Pauline', 'Élodie', 'Sophie', 'Inès'],
+  DE: ['Lena', 'Anna', 'Katharina', 'Julia', 'Laura', 'Sophie', 'Lea', 'Miriam', 'Franziska', 'Johanna', 'Carolin', 'Nina'],
+  IT: ['Elena', 'Giulia', 'Chiara', 'Francesca', 'Sara', 'Martina', 'Alessia', 'Valentina', 'Federica', 'Silvia', 'Paola', 'Beatrice'],
+  ES: ['Lucía', 'María', 'Paula', 'Carmen', 'Laura', 'Marta', 'Elena', 'Irene', 'Sara', 'Nuria', 'Alba', 'Cristina'],
+  NL: ['Sanne', 'Lotte', 'Anouk', 'Femke', 'Iris', 'Lisa', 'Eva', 'Marieke', 'Ingrid', 'Noor', 'Fleur', 'Tessa'],
+  BR: ['Ana', 'Beatriz', 'Camila', 'Fernanda', 'Juliana', 'Larissa', 'Mariana', 'Rosa', 'Patrícia', 'Gabriela', 'Letícia', 'Renata'],
+  AU: ['Chloe', 'Olivia', 'Mia', 'Isla', 'Zoe', 'Ruby', 'Georgia', 'Sarah', 'Jessica', 'Hayley', 'Tahlia', 'Ella'],
+  US: ['Ashley', 'Madison', 'Megan', 'Lauren', 'Rachel', 'Taylor', 'Morgan', 'Jessica', 'Kayla', 'Brooke', 'Natalie', 'Allison'],
+  JP: ['Hana', 'Yuki', 'Aiko', 'Sakura', 'Mei', 'Rina', 'Haruka', 'Misaki', 'Nanami', 'Ayumi', 'Emi', 'Kaori'],
+  MX: ['Valeria', 'Ximena', 'Daniela', 'Fernanda', 'Mariana', 'Regina', 'Andrea', 'Sofía', 'Paulina', 'Renata', 'Lucía', 'Gabriela'],
+  CO: ['Valentina', 'Sofía', 'Laura', 'Daniela', 'Catalina', 'Mariana', 'Juliana', 'Carolina', 'Natalia', 'Paula', 'Manuela', 'Isabella'],
+  AR: ['Florencia', 'Lucía', 'Agustina', 'Camila', 'Martina', 'Micaela', 'Julieta', 'Sofía', 'Rocío', 'Milagros'],
+  BE: ['Laura', 'Charlotte', 'Elise', 'Marie', 'Lotte', 'Julie', 'Fien', 'Amélie', 'Lien', 'Sarah'],
+  DK: ['Ida', 'Freja', 'Emma', 'Sofie', 'Mathilde', 'Cecilie', 'Signe', 'Karen', 'Line', 'Maja'],
+  FI: ['Aino', 'Emilia', 'Venla', 'Ella', 'Sanna', 'Laura', 'Henna', 'Johanna', 'Riikka', 'Kaisa'],
+  AT: ['Lena', 'Hannah', 'Katharina', 'Magdalena', 'Theresa', 'Johanna', 'Sophie', 'Verena', 'Elisabeth', 'Anna'],
+  CA: ['Émilie', 'Sarah', 'Olivia', 'Charlotte', 'Florence', 'Alice', 'Megan', 'Kayla', 'Gabrielle', 'Rosalie'],
+  CN: ['Mei Lin', 'Xinyi', 'Yutong', 'Jing', 'Lili', 'Xiaoyu', 'Ruoxi', 'Yan', 'Qing', 'Wen'],
+  NZ: ['Aroha', 'Ella', 'Charlotte', 'Isla', 'Maia', 'Ruby', 'Mereana', 'Sophie', 'Kate', 'Anahera'],
+  SE: ['Sofia', 'Ingrid', 'Elsa', 'Astrid', 'Maja', 'Linnea', 'Ebba', 'Klara', 'Saga', 'Frida'],
+  CH: ['Lea', 'Nina', 'Laura', 'Sarah', 'Anja', 'Chiara', 'Seraina', 'Lara', 'Céline', 'Mirjam'],
+  MY: ['Farah', 'Nurul', 'Aisyah', 'Siti', 'Nadia', 'Aina', 'Zarina', 'Hani', 'Syazwani', 'Liyana', 'Sofea', 'Amira'],
+  TH: ['Ploy', 'Nattaya', 'Pimchanok', 'Siriporn', 'Kanokwan', 'Waranya', 'Supaporn', 'Anchana', 'Busaba', 'Chompoo'],
+  IN: ['Priya', 'Ananya', 'Kavya', 'Meera', 'Ishita', 'Neha', 'Shreya', 'Divya', 'Riya', 'Aditi'],
+  NO: ['Ingrid', 'Nora', 'Emma', 'Sofie', 'Kari', 'Silje', 'Hedda', 'Maren', 'Tiril', 'Ida'],
+  IE: ['Aoife', 'Niamh', 'Siobhán', 'Ciara', 'Orla', 'Róisín', 'Sinéad', 'Clodagh', 'Aisling', 'Saoirse'],
+  PL: ['Zofia', 'Maja', 'Julia', 'Natalia', 'Agnieszka', 'Katarzyna', 'Magdalena', 'Aleksandra', 'Joanna', 'Weronika'],
+  BG: ['Elena', 'Maria', 'Ivana', 'Desislava', 'Gergana', 'Radostina', 'Viktoria', 'Teodora', 'Nikol', 'Kalina'],
+  MC: ['Charlotte', 'Camille', 'Pauline', 'Stéphanie', 'Caroline', 'Gabriella', 'Louise', 'Mélanie', 'Alessia', 'Inès'],
+  LK: ['Nethmi', 'Sanduni', 'Dilini', 'Kavindi', 'Tharushi', 'Ishara', 'Nadeesha', 'Hiruni', 'Shehani', 'Anjali'],
+  AE: ['Leila', 'Fatima', 'Mariam', 'Noura', 'Aisha', 'Hessa', 'Shamma', 'Latifa', 'Amna', 'Maitha'],
+  ZA: ['Naledi', 'Lerato', 'Anika', 'Zanele', 'Thandiwe', 'Michelle', 'Elize', 'Kea', 'Palesa', 'Bianca'],
+  ID: ['Putri', 'Ayu', 'Dewi', 'Sari', 'Rani', 'Intan', 'Wulan', 'Citra', 'Nadia', 'Fitri'],
+  SG: ['Rachel', 'Jia Hui', 'Sharon', 'Michelle', 'Hui Min', 'Natalie', 'Xin Yi', 'Valerie', 'Shi Ting', 'Clarissa'],
+  KR: ['Jiwoo', 'Seoyeon', 'Minji', 'Yuna', 'Haeun', 'Soyoung', 'Eunji', 'Jiyeon', 'Dahye', 'Yerin'],
+  PT: ['Inês', 'Beatriz', 'Mariana', 'Leonor', 'Matilde', 'Carolina', 'Joana', 'Sofia', 'Rita', 'Catarina'],
+  TR: ['Elif', 'Zeynep', 'Defne', 'Ecem', 'Selin', 'Merve', 'Esra', 'Ayşe', 'Derya', 'Ceren']
+};
+var STAFF_FSHARE = 0.3;
+var NM_FEMALE = false;
+var STAFF_F_ALL = (function () { var o = {}; Object.keys(STAFF_F).forEach(function (n) { STAFF_F[n].forEach(function (f) { o[f] = 1; }); }); ['Rosa', 'Leila', 'Farah', 'Ingrid', 'Sofia', 'Hana', 'Claire', 'Mei Lin', 'Isabelle', 'Elena', 'Camille'].forEach(function (f) { o[f] = 1; }); return o; })();
+/* a principal or director: is she a woman? the stored gender, else from the first name (staff from before this version) */
+var STAFF_F_OLD = { 'Elena Marchetti': 1, 'Camille Roussel': 1, 'Isabelle Fournier': 1, 'Mei Lin Teoh': 1, 'Claire Dubois': 1, 'Hana Kobayashi': 1, 'Sofia Lindqvist': 1, 'Farah Ismail': 1, 'Ingrid Vos': 1, 'Leila Haddad': 1, 'Rosa Câmara': 1 };
+function staffIsF(p) {
+  if (!p) return false; if (p.g) return p.g === 'f';
+  var n = String(p.name || ''); if (STAFF_F_OLD[n]) return true;
+  var first = n.split(' ')[0], two = n.split(' ').slice(0, 2).join(' ');
+  if (p.nat && STAFF_F[p.nat]) return STAFF_F[p.nat].indexOf(first) >= 0 || STAFF_F[p.nat].indexOf(two) >= 0;   /* by the person's own country: Andrea is a man in Italy */
+  return !!(STAFF_F_ALL[two] || STAFF_F_ALL[first]);
+}
+function staffHe(p, cap) { var f = staffIsF(p); return cap ? (f ? 'She' : 'He') : (f ? 'she' : 'he'); }
+function staffByName(S, name) {
+  var hit = null; (S.teams || []).forEach(function (t) { if (t.dev) { if (t.dev.tp && t.dev.tp.name === name) hit = t.dev.tp; if (t.dev.tdp && t.dev.tdp.name === name) hit = t.dev.tdp; } });
+  if (!hit && S.lead && S.lead.pool) ['tp', 'td', 'ret'].forEach(function (k) { (S.lead.pool[k] || []).forEach(function (p) { if (p && p.name === name) hit = p; }); });
+  return hit;
+}
+/* surnames of principals and directors, so drivers and staff of one nation do not look related */
+function staffSurnames(S, nat) {
+  var o = {}, add = function (p) { if (p && p.name && (!p.nat || p.nat === nat)) o[nmSplit(p.name).last] = 1; };
+  (S.teams || []).forEach(function (t) { if (t.dev) { add(t.dev.tp); add(t.dev.tdp); } });
+  if (S.lead && S.lead.pool) ['tp', 'td'].forEach(function (k) { (S.lead.pool[k] || []).forEach(add); });
+  return o;
+}
+(function () {
+  if (typeof leadNewPerson !== 'function') return;
+  var l0 = leadNewPerson;
+  leadNewPerson = function (S, kind, used, mixed) {
+    var fem = hashS('staffg:' + ((S.meta && S.meta.nextPersonId) || 0) + ':' + ((S.meta && S.meta.nmCall) || 0) + ':' + kind) < STAFF_FSHARE;
+    NM_FEMALE = fem; var p;
+    try { p = l0.apply(this, arguments); } finally { NM_FEMALE = false; }
+    if (p) p.g = fem && STAFF_F[p.nat] ? 'f' : 'm';
+    return p;
+  };
+})();
+/* staff already in a career: the gender from the first name, once */
+function staffGenderMigrate(S) {
+  if (!S || S.staffG >= 1) return; S.staffG = 1;
+  var set = function (p) { if (p && p.name && !p.g) p.g = staffIsF(p) ? 'f' : 'm'; };
+  (S.teams || []).forEach(function (t) { if (t.dev) { set(t.dev.tp); set(t.dev.tdp); } });
+  if (S.lead && S.lead.pool) ['tp', 'td', 'ret'].forEach(function (k) { (S.lead.pool[k] || []).forEach(set); });
+}
 </script>

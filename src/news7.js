@@ -138,7 +138,7 @@ function newsStory(n, game) {
       sub: 'The ' + n.a + '-year-old drops to the reserve list. A comeback is possible, but the clock is ticking.' };
     case 'cstaff': return { kick: 'TRANSFER', kc: 'k-trf', col: t.color, team: t,
       head: n.n + ' joins ' + t.name + ' as ' + (n.z === 'td' ? 'technical director' : 'team principal'),
-      sub: (n.f >= 0 ? 'He leaves ' + T(n.f).name + '. ' : 'A new face in the paddock. ') + (n.z === 'td' ? 'The factory is already talking about fresh ideas.' : 'The garage is already talking about a new direction.') };
+      sub: (n.f >= 0 ? (typeof staffHe === 'function' && typeof staffByName === 'function' ? staffHe(staffByName(S, n.n), true) : 'He') + ' leaves ' + T(n.f).name + '. ' : 'A new face in the paddock. ') + (n.z === 'td' ? 'The factory is already talking about fresh ideas.' : 'The garage is already talking about a new direction.') };
     case 'eng': return { kick: 'TECHNICAL', kc: 'k-tech', col: t.color, team: t,
       head: t.name + ' switch to ' + n.to + ' power', sub: 'For Season ' + n.s + ', ' + n.to + ' replaces ' + n.f + '. ' + t.short + ' hope the new engine closes the gap.' };
     case 'fac': return { kick: 'TECHNICAL', kc: 'k-tech', col: t.color, team: t,

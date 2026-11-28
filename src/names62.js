@@ -103,7 +103,9 @@ genName = function (S, nat, opt) {
   var g = NAMEGEN[nat] || WORLD_NAMES[nat] || NAMEGEN.GB, u = allNames(S), act = {}, k, n;
   S.meta = S.meta || {}; S.meta.nmCall = (S.meta.nmCall || 0) + 1;   /* every call draws differently, also two calls for the same person */
   nmActive(S).forEach(function (d) { if (d.nat === nat) act[nmSplit(d.name).last] = 1; });
-  var fl = function (k) { return [g[0][Math.floor(nmHash(S, nat, 'f' + k) * g[0].length) % g[0].length], g[1][Math.floor(nmHash(S, nat, 'l' + k) * g[1].length) % g[1].length]]; };
+  if (typeof staffSurnames === 'function') Object.assign(act, staffSurnames(S, nat));   /* drivers and staff of one nation never look related */
+  var firsts = typeof NM_FEMALE !== 'undefined' && NM_FEMALE && typeof STAFF_F !== 'undefined' && STAFF_F[nat] ? STAFF_F[nat] : g[0];
+  var fl = function (k) { return [firsts[Math.floor(nmHash(S, nat, 'f' + k) * firsts.length) % firsts.length], g[1][Math.floor(nmHash(S, nat, 'l' + k) * g[1].length) % g[1].length]]; };
   if (opt && opt.last) { for (k = 0; k < 40; k++) { n = fl(k)[0] + ' ' + opt.last; if (!u[n] && nmSplit(n).first !== opt.not) return n; } }
   for (k = 0; k < 60; k++) { var x = fl(k); n = x[0] + ' ' + x[1]; if (!u[n] && !act[x[1]]) return n; }   /* a new surname for this nation */
   for (k = 60; k < 120; k++) { var y = fl(k); n = y[0] + ' ' + y[1]; if (!u[n]) return n; }               /* the pool is crowded: just a new name */
@@ -188,3 +190,90 @@ function famShort(S, d) { var r = famRelatives(S, d); if (!r.length) return ''; 
     } catch (e) { return h; }
   };
 })();
+
+/* ===== Women in the paddock: team principals and technical directors (2.6.12) =====
+   About 3 in 10 new principals and directors are women (drivers stay as they are). Their first names come from STAFF_F; the texts that
+   speak about a principal or director use she/her. Staff already in a career get their gender from the first name (Elena, Claire, Hana...). */
+var STAFF_F = {
+  GB: ['Charlotte', 'Emily', 'Sophie', 'Hannah', 'Lucy', 'Rebecca', 'Eleanor', 'Grace', 'Laura', 'Katie', 'Rachel', 'Amelia'],
+  FR: ['Camille', 'Claire', 'Isabelle', 'Léa', 'Chloé', 'Manon', 'Juliette', 'Margaux', 'Pauline', 'Élodie', 'Sophie', 'Inès'],
+  DE: ['Lena', 'Anna', 'Katharina', 'Julia', 'Laura', 'Sophie', 'Lea', 'Miriam', 'Franziska', 'Johanna', 'Carolin', 'Nina'],
+  IT: ['Elena', 'Giulia', 'Chiara', 'Francesca', 'Sara', 'Martina', 'Alessia', 'Valentina', 'Federica', 'Silvia', 'Paola', 'Beatrice'],
+  ES: ['Lucía', 'María', 'Paula', 'Carmen', 'Laura', 'Marta', 'Elena', 'Irene', 'Sara', 'Nuria', 'Alba', 'Cristina'],
+  NL: ['Sanne', 'Lotte', 'Anouk', 'Femke', 'Iris', 'Lisa', 'Eva', 'Marieke', 'Ingrid', 'Noor', 'Fleur', 'Tessa'],
+  BR: ['Ana', 'Beatriz', 'Camila', 'Fernanda', 'Juliana', 'Larissa', 'Mariana', 'Rosa', 'Patrícia', 'Gabriela', 'Letícia', 'Renata'],
+  AU: ['Chloe', 'Olivia', 'Mia', 'Isla', 'Zoe', 'Ruby', 'Georgia', 'Sarah', 'Jessica', 'Hayley', 'Tahlia', 'Ella'],
+  US: ['Ashley', 'Madison', 'Megan', 'Lauren', 'Rachel', 'Taylor', 'Morgan', 'Jessica', 'Kayla', 'Brooke', 'Natalie', 'Allison'],
+  JP: ['Hana', 'Yuki', 'Aiko', 'Sakura', 'Mei', 'Rina', 'Haruka', 'Misaki', 'Nanami', 'Ayumi', 'Emi', 'Kaori'],
+  MX: ['Valeria', 'Ximena', 'Daniela', 'Fernanda', 'Mariana', 'Regina', 'Andrea', 'Sofía', 'Paulina', 'Renata', 'Lucía', 'Gabriela'],
+  CO: ['Valentina', 'Sofía', 'Laura', 'Daniela', 'Catalina', 'Mariana', 'Juliana', 'Carolina', 'Natalia', 'Paula', 'Manuela', 'Isabella'],
+  AR: ['Florencia', 'Lucía', 'Agustina', 'Camila', 'Martina', 'Micaela', 'Julieta', 'Sofía', 'Rocío', 'Milagros'],
+  BE: ['Laura', 'Charlotte', 'Elise', 'Marie', 'Lotte', 'Julie', 'Fien', 'Amélie', 'Lien', 'Sarah'],
+  DK: ['Ida', 'Freja', 'Emma', 'Sofie', 'Mathilde', 'Cecilie', 'Signe', 'Karen', 'Line', 'Maja'],
+  FI: ['Aino', 'Emilia', 'Venla', 'Ella', 'Sanna', 'Laura', 'Henna', 'Johanna', 'Riikka', 'Kaisa'],
+  AT: ['Lena', 'Hannah', 'Katharina', 'Magdalena', 'Theresa', 'Johanna', 'Sophie', 'Verena', 'Elisabeth', 'Anna'],
+  CA: ['Émilie', 'Sarah', 'Olivia', 'Charlotte', 'Florence', 'Alice', 'Megan', 'Kayla', 'Gabrielle', 'Rosalie'],
+  CN: ['Mei Lin', 'Xinyi', 'Yutong', 'Jing', 'Lili', 'Xiaoyu', 'Ruoxi', 'Yan', 'Qing', 'Wen'],
+  NZ: ['Aroha', 'Ella', 'Charlotte', 'Isla', 'Maia', 'Ruby', 'Mereana', 'Sophie', 'Kate', 'Anahera'],
+  SE: ['Sofia', 'Ingrid', 'Elsa', 'Astrid', 'Maja', 'Linnea', 'Ebba', 'Klara', 'Saga', 'Frida'],
+  CH: ['Lea', 'Nina', 'Laura', 'Sarah', 'Anja', 'Chiara', 'Seraina', 'Lara', 'Céline', 'Mirjam'],
+  MY: ['Farah', 'Nurul', 'Aisyah', 'Siti', 'Nadia', 'Aina', 'Zarina', 'Hani', 'Syazwani', 'Liyana', 'Sofea', 'Amira'],
+  TH: ['Ploy', 'Nattaya', 'Pimchanok', 'Siriporn', 'Kanokwan', 'Waranya', 'Supaporn', 'Anchana', 'Busaba', 'Chompoo'],
+  IN: ['Priya', 'Ananya', 'Kavya', 'Meera', 'Ishita', 'Neha', 'Shreya', 'Divya', 'Riya', 'Aditi'],
+  NO: ['Ingrid', 'Nora', 'Emma', 'Sofie', 'Kari', 'Silje', 'Hedda', 'Maren', 'Tiril', 'Ida'],
+  IE: ['Aoife', 'Niamh', 'Siobhán', 'Ciara', 'Orla', 'Róisín', 'Sinéad', 'Clodagh', 'Aisling', 'Saoirse'],
+  PL: ['Zofia', 'Maja', 'Julia', 'Natalia', 'Agnieszka', 'Katarzyna', 'Magdalena', 'Aleksandra', 'Joanna', 'Weronika'],
+  BG: ['Elena', 'Maria', 'Ivana', 'Desislava', 'Gergana', 'Radostina', 'Viktoria', 'Teodora', 'Nikol', 'Kalina'],
+  MC: ['Charlotte', 'Camille', 'Pauline', 'Stéphanie', 'Caroline', 'Gabriella', 'Louise', 'Mélanie', 'Alessia', 'Inès'],
+  LK: ['Nethmi', 'Sanduni', 'Dilini', 'Kavindi', 'Tharushi', 'Ishara', 'Nadeesha', 'Hiruni', 'Shehani', 'Anjali'],
+  AE: ['Leila', 'Fatima', 'Mariam', 'Noura', 'Aisha', 'Hessa', 'Shamma', 'Latifa', 'Amna', 'Maitha'],
+  ZA: ['Naledi', 'Lerato', 'Anika', 'Zanele', 'Thandiwe', 'Michelle', 'Elize', 'Kea', 'Palesa', 'Bianca'],
+  ID: ['Putri', 'Ayu', 'Dewi', 'Sari', 'Rani', 'Intan', 'Wulan', 'Citra', 'Nadia', 'Fitri'],
+  SG: ['Rachel', 'Jia Hui', 'Sharon', 'Michelle', 'Hui Min', 'Natalie', 'Xin Yi', 'Valerie', 'Shi Ting', 'Clarissa'],
+  KR: ['Jiwoo', 'Seoyeon', 'Minji', 'Yuna', 'Haeun', 'Soyoung', 'Eunji', 'Jiyeon', 'Dahye', 'Yerin'],
+  PT: ['Inês', 'Beatriz', 'Mariana', 'Leonor', 'Matilde', 'Carolina', 'Joana', 'Sofia', 'Rita', 'Catarina'],
+  TR: ['Elif', 'Zeynep', 'Defne', 'Ecem', 'Selin', 'Merve', 'Esra', 'Ayşe', 'Derya', 'Ceren']
+};
+var STAFF_FSHARE = 0.3;
+var NM_FEMALE = false;
+var STAFF_F_ALL = (function () { var o = {}; Object.keys(STAFF_F).forEach(function (n) { STAFF_F[n].forEach(function (f) { o[f] = 1; }); }); ['Rosa', 'Leila', 'Farah', 'Ingrid', 'Sofia', 'Hana', 'Claire', 'Mei Lin', 'Isabelle', 'Elena', 'Camille'].forEach(function (f) { o[f] = 1; }); return o; })();
+/* a principal or director: is she a woman? the stored gender, else from the first name (staff from before this version) */
+var STAFF_F_OLD = { 'Elena Marchetti': 1, 'Camille Roussel': 1, 'Isabelle Fournier': 1, 'Mei Lin Teoh': 1, 'Claire Dubois': 1, 'Hana Kobayashi': 1, 'Sofia Lindqvist': 1, 'Farah Ismail': 1, 'Ingrid Vos': 1, 'Leila Haddad': 1, 'Rosa Câmara': 1 };
+function staffIsF(p) {
+  if (!p) return false; if (p.g) return p.g === 'f';
+  var n = String(p.name || ''); if (STAFF_F_OLD[n]) return true;
+  var first = n.split(' ')[0], two = n.split(' ').slice(0, 2).join(' ');
+  if (p.nat && STAFF_F[p.nat]) return STAFF_F[p.nat].indexOf(first) >= 0 || STAFF_F[p.nat].indexOf(two) >= 0;   /* by the person's own country: Andrea is a man in Italy */
+  return !!(STAFF_F_ALL[two] || STAFF_F_ALL[first]);
+}
+function staffHe(p, cap) { var f = staffIsF(p); return cap ? (f ? 'She' : 'He') : (f ? 'she' : 'he'); }
+function staffByName(S, name) {
+  var hit = null; (S.teams || []).forEach(function (t) { if (t.dev) { if (t.dev.tp && t.dev.tp.name === name) hit = t.dev.tp; if (t.dev.tdp && t.dev.tdp.name === name) hit = t.dev.tdp; } });
+  if (!hit && S.lead && S.lead.pool) ['tp', 'td', 'ret'].forEach(function (k) { (S.lead.pool[k] || []).forEach(function (p) { if (p && p.name === name) hit = p; }); });
+  return hit;
+}
+/* surnames of principals and directors, so drivers and staff of one nation do not look related */
+function staffSurnames(S, nat) {
+  var o = {}, add = function (p) { if (p && p.name && (!p.nat || p.nat === nat)) o[nmSplit(p.name).last] = 1; };
+  (S.teams || []).forEach(function (t) { if (t.dev) { add(t.dev.tp); add(t.dev.tdp); } });
+  if (S.lead && S.lead.pool) ['tp', 'td'].forEach(function (k) { (S.lead.pool[k] || []).forEach(add); });
+  return o;
+}
+(function () {
+  if (typeof leadNewPerson !== 'function') return;
+  var l0 = leadNewPerson;
+  leadNewPerson = function (S, kind, used, mixed) {
+    var fem = hashS('staffg:' + ((S.meta && S.meta.nextPersonId) || 0) + ':' + ((S.meta && S.meta.nmCall) || 0) + ':' + kind) < STAFF_FSHARE;
+    NM_FEMALE = fem; var p;
+    try { p = l0.apply(this, arguments); } finally { NM_FEMALE = false; }
+    if (p) p.g = fem && STAFF_F[p.nat] ? 'f' : 'm';
+    return p;
+  };
+})();
+/* staff already in a career: the gender from the first name, once */
+function staffGenderMigrate(S) {
+  if (!S || S.staffG >= 1) return; S.staffG = 1;
+  var set = function (p) { if (p && p.name && !p.g) p.g = staffIsF(p) ? 'f' : 'm'; };
+  (S.teams || []).forEach(function (t) { if (t.dev) { set(t.dev.tp); set(t.dev.tdp); } });
+  if (S.lead && S.lead.pool) ['tp', 'td', 'ret'].forEach(function (k) { (S.lead.pool[k] || []).forEach(set); });
+}
