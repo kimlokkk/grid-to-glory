@@ -135,6 +135,7 @@ function spDrivers(S) {
   driverStandings(S).forEach(function (d) {
     var con = typeof conOf === 'function' ? conOf(S, d) : null, cs = d.cs || {}, ab = d.abilities && d.abilities.owned ? ' · abilities: ' + d.abilities.owned.map(function (k) { return ABILITIES[k] ? ABILITIES[k].n : k; }).join(', ') : '';
     L.push(d.code + ' ' + d.name + ' #' + d.num + ' · ' + (d.nat || '') + ' · age ' + d.age + ' · ' + spTeamLine(S, d.team) + ' · OVR ' + ovr(d) + ' (pace ' + d.pace + ', cons ' + d.cons + ', race ' + d.race + ', wet ' + d.wet + ', tyre ' + d.tyre + ', fb ' + d.fb + ')' + (typeof DTYPES !== 'undefined' && typeof typeOf === 'function' ? ' · ' + DTYPES[typeOf(d)].n : '') + ab);
+    if (typeof famText === 'function' && famText(S, d)) L.push('   Family: ' + famText(S, d));
     L.push('   Career by league: ' + careerLeagueText(d) + ' · this season ' + d.pts + ' pts, ' + d.wins + ' wins' + (con ? ' · contract to ' + con.end + ' ($' + spN(con.pay, 1) + 'M)' : ''));
   });
   return L.join('\n');

@@ -86,7 +86,7 @@ function tgWorkshop(t) {
   if (ds) {
     h += '<div class="tg-next">' + tgRing(ds.banked ? 1 : pc / 100, ds.banked ? '—' : pc + '%', '', pc >= 100 ? 'good' : '') +
       '<div><small>Next upgrade</small><b>' + (ds.banked ? 'Switched to next year\'s car' : (RDNAME[ds.k] || 'New') + ' package') + '</b><p>' +
-      (ds.banked ? 'The boss has given up on this season. Everything goes into the winter package.' : esc(tp.name) + ' decides when it goes on the car. ' + (tp.amb >= 2 ? 'Expect it early.' : tp.amb <= 0 ? 'He likes to wait for a big step.' : 'Usually when it\'s properly ready.')) + '</p></div></div>';
+      (ds.banked ? 'The boss has given up on this season. Everything goes into the winter package.' : esc(tp.name) + ' decides when it goes on the car. ' + (tp.amb >= 2 ? 'Expect it early.' : tp.amb <= 0 ? (typeof staffHe === 'function' ? staffHe(tp, true) : 'He') + ' likes to wait for a big step.' : 'Usually when it\'s properly ready.')) + '</p></div></div>';
   }
   h += tgHelp('How development works', '<p>No fixed upgrade calendar: each team principal decides when their package is ready. Patient bosses wait for a big, safer step; teams under pressure rush parts out, and rushed parts fail more often. Your team follows this R&amp;D focus, helped by your feedback skill. Every few seasons, new regulations can shake up the whole grid.</p>');
   if (S.rdLog && S.rdLog.length) h += '<div class="tg-log"><small>Development log</small>' + S.rdLog.slice(0, 5).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>';

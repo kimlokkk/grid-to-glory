@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.11', date: '25 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.12', date: '25 Nov 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.12', d: 'Racing families, more names, women in the paddock', date: '28 Nov 2026', l: [
+    "Racing families, kept rare: about 1 in every 100 new drivers is the younger brother of a driver from the same country, 1 to 9 years younger, and never more than three families race at once. The driver's profile names the brother; the news reports it and the Story pack lists the family.",
+    "Your career: when you open this version, at most two pairs of drivers who already share a surname and a country (1 to 8 years apart) become brothers, team-mates in F1 first (for example Juan and Andres Rojas). It happens once.",
+    "Many more names: about 20 first names and 20 surnames for the bigger countries and at least 12 of each for the rest (some countries had only 3 or 4), so drivers from one country no longer keep sharing the same few surnames. A new driver avoids a surname already used by a driver from his country, unless he is a brother. Drivers you already have keep their names.",
+    "Women in the paddock: about 3 in 10 new team principals and technical directors are women, with names from their country. The team pages and news now say she or he correctly, also for the women already in your career (for example Elena Marchetti). Drivers are unchanged.",
+    "Principals and directors no longer share a surname with a driver from the same country, so nobody looks related who is not."
+  ] },
   { v: '2.6.11', d: 'Durrat Sands joins, Seri Mutiara retires', date: '28 Nov 2026', l: [
     "New circuit: Durrat Sands, a floodlit desert track in Qatar modelled on Losail, takes Seri Mutiara's place in the calendar, with its own history, records and track mastery from zero.",
     "Seri Mutiara retires with its own identity back: its original outline, the Indonesian flag and its tropical character (wet half the time, hard on tyres). Its history, lap records and your mastery there are kept, and it shows as retired in your circuit collection.",
