@@ -6,7 +6,8 @@ var CHANGELOG = [
     "The season history fits a phone screen: the Spent column is no longer cut off.",
     "Inside the factory is redrawn the same way: facility level, the R&D effect, the wind tunnel share with what it does to upgrades, and the engine deal.",
     "The wind tunnel panel in the R&D workshop explains in plain words how the allowance works: it changes how much every upgrade gives, it is applied by itself so no team can go over it, and money decides how many upgrades a team brings.",
-    "The Story pack money line for every team adds what it has spent on the car, what it earned during the season and its wind tunnel share."
+    "The Story pack money line for every team adds what it has spent on the car, what it earned during the season and its wind tunnel share.",
+    "Fix: in an older save where team sponsors start this season after the winter car was already paid, the finances kept the old sponsor money while the Partners panel showed the new contracts (for one team $140M against $183M). The budget now follows the contracts at once: the fund moves by the difference through the cost cap, money already spent stays spent."
   ] },
   { v: '2.6.14', d: 'Car pace rank: the last screens', date: '29 Nov 2026', l: [
     "The last places that still ranked cars with reliability now use car pace too: the contract offer cards (Car rank and the Car dial), the older offer list, the pre-season news (your team starts with the #N car) and the wind tunnel order in a career's first season, before any standings exist. Every screen and the Story pack now name the same car rank."

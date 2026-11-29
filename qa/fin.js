@@ -16,6 +16,9 @@ const path = require('node:path');
       const sum = h => { const d = document.createElement('div'); d.innerHTML = h; let s = 0; d.querySelectorAll('.fb-ln:not(.tot)').forEach(e => { const v = +e.querySelector('b').textContent.replace(/[^0-9.]/g, ''); s += e.classList.contains('neg') ? -v : v; }); return { s, tot: +d.querySelector('.fb-ln.tot b').textContent.replace(/[^0-9.]/g, ''), other: /Other/.test(d.querySelector('.fb-sec').textContent) }; };
       seedRnd(11); S = newProCareer('Fin', 'pace', 7, 'f1');
       ck('season 1: the lines add up to the fund (within rounding)', S.teams.every(t => { const x = sum(finHTML(t)); return Math.abs(x.s - x.tot) <= 4 && Math.abs(x.tot - t.fin.fund) < 0.6; }), S.teams.map(t => [sum(finHTML(t)), t.fin.fund]));
+      { const t = S.teams[2], f = t.fin, deals = Math.round((spxSum(S, t) + spxBackSum(S, t)) * 10) / 10; f.spent = 20; f.cash -= 20; f.spon -= 30; f.rev -= 30; f.fund -= 12; f.cash -= 12;
+        spxFinSync(S); ck('an older save at round 0 with the winter car paid: finances follow the sponsor deals, spent money stays spent', Math.abs(f.spon - deals) < 0.06 && Math.abs(f.cash - (f.fund - 20)) < 0.01 && f.spent === 20, [f.spon, deals, f.fund, f.cash]);
+        const j = JSON.stringify(f); spxFinSync(S); ck('syncing twice changes nothing', JSON.stringify(f) === j); }
       for (let s = 0; s < 2; s++) { for (let i = 0; i < seasonRounds(S); i++) race(); endSeason(S); startNewSeason(S, S.drivers[S.pi].team, 2); }
       ck('the winter keeps the breakdown of the new fund', S.teams.every(t => t.fin.bd && t.fin.bd.s === S.season && Math.abs(t.fin.bd.fund - t.fin.fund) < 0.01));
       ck('season 3: the lines add up to the fund, no "Other" line', S.teams.every(t => { const x = sum(finHTML(t)); return Math.abs(x.s - x.tot) <= 5 && !x.other; }), S.teams.map(t => [sum(finHTML(t)), t.fin.bd]));
