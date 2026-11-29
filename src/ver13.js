@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.15', date: '29 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.16', date: '29 Nov 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.16', d: 'Prestige on show', date: '29 Nov 2026', l: [
+    "Prestige now has its own panel, in the team dossier (Overview) for every F1 team and in Team HQ for your team: the value out of 10, its place on the grid, what changed last winter and where it is heading next winter if the season ends like this.",
+    "The panel shows what prestige does with the game's own numbers against a prestige 5 team: the sponsor deals it can attract, the budget of every upgrade, the technical staff it draws and the pit crew's time per stop, plus whether a sponsor can buy the team's name.",
+    "How is prestige set? explains it in plain words: each winter it moves a quarter of the way to a target from the last three constructors' places (50%, 30%, 20%), P1 aiming at 10 and last at 1, with 0.5 more for each title.",
+    "Older saves (begun before 2.6.9) carried prestige from the old random drift, so a champion could sit at 3.6. When such a save is loaded, every team's prestige moves half way to the target of its last three seasons, once; after that the winter rule carries on as usual. New careers are not touched."
+  ] },
   { v: '2.6.15', d: 'The balance sheet and the factory, broadcast style', date: '29 Nov 2026', l: [
     "The Team economy panel in the team dossier is redrawn in the broadcast style. It shows where the R&D fund comes from line by line (prize money, sponsors, payroll, fixed costs, money carried over, the cost cap) and where it goes this season: the fund, what the team earned race by race, what it spent on the car and what is left, with the packages it bought.",
     "The season history fits a phone screen: the Spent column is no longer cut off.",
