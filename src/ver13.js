@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.17', date: '29 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.18', date: '29 Nov 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.18', d: 'Saves written back after an update', date: '29 Nov 2026', l: [
+    "When a career is continued, the updates the new version makes to it (sponsor money, prestige from results and so on) are saved straight away. Before, they were only saved after the next action, so a save file made from the menu still showed the old numbers.",
+    "Save as a file from the menu now applies the same updates, so the file matches what you see in the game."
+  ] },
   { v: '2.6.17', d: 'Every mini game on the keyboard', date: '29 Nov 2026', l: [
     "Every mini game can now be played to the end on a computer without touching the mouse. Most already took Space and the arrow keys; the result screens (Continue, Leave the pit) now also go on with Space or Enter, after a short moment so a key still pressed for the game does not skip the result.",
     "The pit stop wheels have keys: Space starts, then Q W / A S hit the wheel in that corner of the screen. On a computer each wheel shows its letter."

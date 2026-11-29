@@ -5,7 +5,7 @@
    The text code stays available for older habits. A backup button sits on the season review. */
 function sfSlug(s) { return String(s || 'career').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'career'; }
 function sfName(sv) { var p = sv && sv.drivers && sv.drivers[sv.pi]; return 'grid-to-glory-' + sfSlug(p && p.name) + '-S' + (sv.season || 1) + 'R' + (sv.round || 0) + '.gtg'; }
-function sfCareer() { return UI.screen === 'menu' ? loadSave() : S; }
+function sfCareer() { if (UI.screen !== 'menu') return S; var sv = loadSave(); if (!sv || !sv.drivers) return sv; try { return migrate(sv); } catch (e) { return sv; } }   /* 2.6.18: a file saved from the menu carries the same updates as a loaded career */
 function sfCanShare(f) { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { return false; } }
 function sfFile(sv) { return expZip(JSON.stringify(sv)).then(function (code) { var f = null; try { f = new File([code], sfName(sv), { type: 'application/octet-stream' }); } catch (e) { } return { code: code, file: f, blob: new Blob([code], { type: 'application/octet-stream' }) }; }); }
 function sfDownload(blob, name) {

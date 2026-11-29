@@ -168,7 +168,7 @@ function vMenu() {
   h += '<div class="row"><button class="btn ' + (sv ? '' : 'pri') + '" data-act="new">New career</button><button class="btn" data-act="import">Import save</button></div></div>';
   return h;
 }
-A['continue'] = function () { var sv = loadSave(); if (!sv) return; S = migrate(sv); UI.screen = 'hub'; UI.tab = 'utama'; UI.wk = null; if (typeof liveSettle === 'function') liveSettle(); render(); };
+A['continue'] = function () { var sv = loadSave(); if (!sv) return; S = migrate(sv); try { save(); } catch (e) { } UI.screen = 'hub'; UI.tab = 'utama'; UI.wk = null; if (typeof liveSettle === 'function') liveSettle(); render(); };
 A['new'] = function () { UI.screen = 'new'; render(); };
 A['menu'] = function () { stopRun(); UI.screen = 'menu'; UI.wk = null; render(); };
 A['import'] = function () {
