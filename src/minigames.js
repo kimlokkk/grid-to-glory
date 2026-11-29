@@ -188,7 +188,7 @@ function mgIntro(key, go, sub) {
   var inf = MGINFO[key]; if (!inf) { go(); return; }
   var done = false;
   showModal('<div class="row sp"><span class="badge sc">' + inf[1] + '</span><span class="dim" style="font-size:12px">' + (sub ? esc(sub) : 'Mini game') + '</span></div><h2>' + inf[0] + '</h2><ol style="margin:0;padding-left:20px;line-height:1.6">' + inf[2].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
-    '<p class="dim" style="font-size:12.5px">Keyboard: Space to tap/hold, arrow keys for left/right.</p><button class="btn pri hit" data-act="mg-go" style="min-height:64px">Ready!</button>' +
+    '<p class="dim" style="font-size:12.5px">Keyboard: Space to tap/hold, arrow keys for left/right, Q W / A S for the pit wheels, Space or Enter to continue.</p><button class="btn pri hit" data-act="mg-go" style="min-height:64px">Ready!</button>' +
     '<button class="btn sm" data-act="mg-cal">' + (S.settings.lat == null ? 'Taps feel off? Calibrate touch' : 'Touch calibration (' + S.settings.lat + ' ms)') + '</button>');
   A['mg-cal'] = function () { if (done) return; calibGame(function () { mgIntro(key, go, sub); }); };
   function start() {

@@ -4074,3 +4074,11 @@ svg.lp-av { display: block; }
 .cp-d { text-align: right; font-size: 10px; color: #8a93ab; } .cp-row em { font-style: normal; text-align: right; font-size: 10px; } .cp-up { color: #2fe0a3; } .cp-dn { color: #ff6b61; } .cp-eq { color: #6f7892; }
 .cp-row.on { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 55%, transparent), color-mix(in srgb, var(--tc) 14%, transparent)); color: #fff; } .cp-row.on .cp-pos { color: #ffd24a; } .cp-row.on .cp-d { color: #182032; background: #ffd24a; border-radius: 4px; text-align: center; padding: 2px 0; } .cp-row.on .cp-bar i { opacity: 1; box-shadow: 0 0 8px var(--c); }
 .cp-card .driver-help, .cp-card .dg-help { color: #c9d0e0; } .cp-card .driver-help summary { color: #fff; }
+/* keyboard (2.6.17) */
+@media (pointer: fine) {
+  #modal .pq[data-key]::after { content: attr(data-key); position: absolute; top: 6px; left: 6px; min-width: 20px; padding: 2px 5px; border-radius: 5px; font: 800 12px var(--mono); color: #182032; background: #ffd24a; box-shadow: 0 2px 6px #0006; text-align: center; }
+  #modal .pq[data-key="W"]::after, #modal .pq[data-key="S"]::after { left: auto; right: 6px; }
+  #modal .pq[data-key="A"]::after, #modal .pq[data-key="S"]::after { top: auto; bottom: 6px; }
+  #modal [data-act="mg-ok"]::after { content: '  · Space'; font: 600 10px var(--mono); letter-spacing: .5px; opacity: .7; }
+}
+.kb-hint { margin: 4px 0 0; font-size: 11.5px; text-align: center; }
