@@ -114,7 +114,7 @@ function stewCommit(S, R0) {
   S.stew.n++;
   var nx = stewNext(S), byDi = {}; (R.cars || []).forEach(function (f) { byDi[f.di] = f; });
   R.stew.forEach(function (e) {
-    var d = S.drivers[e.b]; if (!d || e.k === 'noaction' || e.k === 'added') { if (e.k !== 'noaction') stewLog(S, { s: S.season, r: S.round, k: e.k, n: d ? d.name : '?', txt: e.txt }); return; }
+    var d = S.drivers[e.b]; if (!d || e.k === 'noaction' || e.k === 'added' || e.k === 'jump') { if (e.k !== 'noaction') stewLog(S, { s: S.season, r: S.round, k: e.k, n: d ? d.name : '?', txt: e.txt }); return; }
     stewLog(S, { s: S.season, r: S.round, k: e.k, n: d.name, txt: e.txt });
     stewPoint(S, d, e.sec >= 10 ? STW.pts10 : STW.pts5, 'Causing a collision');
     if (e.k === 'grid') S.stew.grid.push({ k: stewKey(d), n: d.name, s: nx.s, r: nx.r, places: e.places, why: 'caused a collision and retired' });

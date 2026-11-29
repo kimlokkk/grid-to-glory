@@ -153,7 +153,12 @@ A['s-go'] = function () {
 function applyStart(react, jump, q) {
   var wk = UI.wk, R = wk.R, p = R.p, gain = jump ? 0 : clamp((0.26 - react) * 2.2, -0.35, 0.22);
   p.s += gain / R.c.base; p.l1b = jump ? 0 : (q - 0.5) * 1.2; wk.mg.s = q == null ? 0.5 : q;
-  if (jump) { p.pen = 5; radio(R, 'Jump start! 5-second penalty. No worries, we\'ll claw it back.', 'x', 1); }
+  if (jump && R.stewOn) {   /* 2.6.19: with the stewards a jump start is a time penalty like any other: served at the next stop, added at the flag if there is none */
+    p.penQ = (p.penQ || 0) + 5; p.penTot = (p.penTot || 0) + 5;
+    var jt = p.d.name + ' jumped the start: 5-second time penalty'; R.stew.push({ lap: 0, k: 'jump', sec: 5, b: p.di, txt: jt });
+    R.log.push({ t: R.t || 0, lap: 0, k: 'jump', b: p.di, sec: 5, txt: jt, tags: ['stewards'] });
+    radio(R, 'Jump start! 5-second penalty. We serve it at the pit stop; if we don\'t stop, it goes on our race time.', 'x', 1);
+  } else if (jump) { p.pen = 5; radio(R, 'Jump start! 5-second penalty. No worries, we\'ll claw it back.', 'x', 1); }
   else radio(R, 'Reaction ' + Math.round(react * 1000) + ' ms. ' + (react < 0.21 ? 'Rocket!' : react < 0.27 ? 'Good start.' : 'Bit slow, no worries.'), react < 0.27 ? 'me' : 'e', 1);
 }
 
@@ -471,7 +476,7 @@ function posHTML(R) {
     (bh ? '▼ ' + esc(lastName(bh.d)) + ' <b>' + (p.fin && bh.fin ? gapTxt(R, bh, p) : Math.max(0, (p.s - bh.s) * p.pA).toFixed(1)) + 's</b>' + (bh.di === rv ? ' · <span class="warn">rival</span>' : '') : '<span class="dim">Last place</span>') + '</div></div>';
 }
 function stripHTML(R) {
-  return '<div class="lapno">LAP ' + Math.max(1, Math.min(R.lap, R.L)) + '<span class="dim" style="font-size:15px;font-style:normal"> / ' + R.L + '</span></div><div class="row" style="gap:6px">' + (R.sc ? '<span class="badge sc">' + (R.sc === 'SC' ? 'Safety car' : 'VSC') + '</span>' : '') + '<span class="badge ' + (R.wet > 0.12 ? 'wet' : '') + '">' + wetLabel(R.wet) + '</span>' + (R.p.pen ? '<span class="badge sc">+' + R.p.pen + 's</span>' : '') + '</div>';
+  return '<div class="lapno">LAP ' + Math.max(1, Math.min(R.lap, R.L)) + '<span class="dim" style="font-size:15px;font-style:normal"> / ' + R.L + '</span></div><div class="row" style="gap:6px">' + (R.sc ? '<span class="badge sc">' + (R.sc === 'SC' ? 'Safety car' : 'VSC') + '</span>' : '') + '<span class="badge ' + (R.wet > 0.12 ? 'wet' : '') + '">' + wetLabel(R.wet) + '</span>' + (R.p.penQ > 0 && !R.p.dnf ? '<span class="badge sc" title="Penalty to serve at the next stop">+' + R.p.penQ + 's to serve</span>' : '') + (R.p.pen ? '<span class="badge sc">+' + R.p.pen + 's</span>' : '') + '</div>';
 }
 function radioHTML(R) {
   var l = (R.radio || []).slice(-30).reverse();
