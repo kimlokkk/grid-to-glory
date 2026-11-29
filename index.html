@@ -4034,6 +4034,16 @@ svg.lp-av { display: block; }
 @media (max-width: 400px) { .atr-big b { font-size: 32px; } .spx-sum b { font-size: 13px; } .f1g-h h3 { font-size: 17px; } }
 .pf-card.f1g { margin-bottom: 0; }
 .pd-f1g > .f1g { margin-bottom: 0; }
+/* prestige (2.6.15) */
+.pr-main { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 10px; padding: 10px 12px; border-radius: 12px; background: #ffffff0b; border: 1px solid #ffffff14; }
+.pr-big b { display: block; font: italic 800 40px/1 var(--disp); color: #ffd24a; } .pr-big b i { font-size: 16px; color: #9aa3ba; font-style: italic; margin-left: 2px; }
+.pr-pips { display: flex; gap: 2px; margin-top: 6px; } .pr-pips i { width: 9px; height: 5px; background: #ffffff1a; transform: skew(-20deg); } .pr-pips i.on { background: #ffd24a; box-shadow: 0 0 5px #ffd24a88; }
+.pr-moves { display: grid; gap: 6px; min-width: 0; } .pr-moves small { display: block; font: 600 8px var(--mono); letter-spacing: 1.3px; text-transform: uppercase; color: #9aa3ba; } .pr-moves span { font: 700 12px var(--mono); color: #e9edf6; }
+.pr-moves em { font-style: normal; font-weight: 700; margin-left: 4px; } .pr-up { color: #2fe0a3; } .pr-dn { color: #ff8a80; } .pr-eq { color: #8a93ab; }
+.pr-sec > small { display: block; margin-bottom: 5px; font: 600 8.5px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: #9aa3ba; }
+.pr-fx { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 5px; font-size: 12.5px; color: #e9edf6; } .pr-fx:nth-child(even) { background: #ffffff06; }
+.pr-fx span small { display: block; font-size: 10px; color: #8a93ab; } .pr-fx b { font: 700 12.5px var(--mono); white-space: nowrap; } .pr-fx b.up { color: #2fe0a3; } .pr-fx b.dn { color: #ff8a80; }
+.pr-note { margin: 8px 0 0; font-size: 11px; line-height: 1.45; color: #aab3c8; }
 /* balance sheet and factory (2.6.15) */
 .fb-st { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; margin-bottom: 10px; border-radius: 10px; background: #ffffff0b; border-left: 3px solid #8a93ab; }
 .fb-st b { font: italic 800 15px var(--disp); text-transform: uppercase; white-space: nowrap; } .fb-st span { font: 700 11px var(--mono); color: #c9d0e0; text-align: right; }
@@ -11400,8 +11410,13 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.15', date: '29 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.16', date: '29 Nov 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.16', d: 'Prestige on show', date: '29 Nov 2026', l: [
+    "Prestige now has its own panel, in the team dossier (Overview) for every F1 team and in Team HQ for your team: the value out of 10, its place on the grid, what changed last winter and where it is heading next winter if the season ends like this.",
+    "The panel shows what prestige does with the game's own numbers against a prestige 5 team: the sponsor deals it can attract, the budget of every upgrade, the technical staff it draws and the pit crew's time per stop, plus whether a sponsor can buy the team's name.",
+    "How is prestige set? explains it in plain words: each winter it moves a quarter of the way to a target from the last three constructors' places (50%, 30%, 20%), P1 aiming at 10 and last at 1, with 0.5 more for each title."
+  ] },
   { v: '2.6.15', d: 'The balance sheet and the factory, broadcast style', date: '29 Nov 2026', l: [
     "The Team economy panel in the team dossier is redrawn in the broadcast style. It shows where the R&D fund comes from line by line (prize money, sponsors, payroll, fixed costs, money carried over, the cost cap) and where it goes this season: the fund, what the team earned race by race, what it spent on the car and what is left, with the packages it bought.",
     "The season history fits a phone screen: the Spent column is no longer cut off.",
@@ -15355,6 +15370,7 @@ function pdTeamHTML(r) {
   var hero='<section class="pd-team-hero"><div class="pd-identity"><small class="pd-eyebrow">'+r.league.toUpperCase()+' / TEAM DOSSIER</small><h2>'+esc(!t.spec&&typeof spxDisp==='function'?spxDisp(t):t.name)+'</h2><p>'+esc(m.base||t.short)+(m.founded?' · Est. '+m.founded:'')+'</p><span class="pd-badge">'+(t.spec?'Shared '+r.league.toUpperCase()+' specification':esc(engLabel(pdGame(r.league),t))+' power')+'</span></div>'+pdCar(t)+'</section>';
   var overview=pdPanel('Season '+S.season,'In the championship',pdStats([['Constructors','P'+pos],['Points',t.pts||0],['Wins',t.wins||0],['Podiums',ds.reduce(function(a,d){return a+(d.pods||0);},0)]]));
   overview+=pdPanel('Team DNA',esc(t.short)+' / Identity','<p>'+esc(m.blurb||'A racing team competing in the '+r.league.toUpperCase()+' championship.')+'</p>'+(t.spec?'<p class="pd-note">Equal car specification. Setup, crew and coaching make the team’s difference.</p>':'<div class="pd-tags"><span>'+esc(teamPolicy(t))+'</span>'+(t.plan&&PLAN[t.plan]?'<span>'+esc(PLAN[t.plan].n)+'</span>':'')+'</div>'));
+  if(!t.spec&&typeof presHTML==='function'&&t.prestige!=null)overview+='<div class="pd-span pd-f1g">'+presHTML(t,v.teams)+'</div>';
   overview+=pdPanel('Race drivers','The starting line-up',pdLineup(v,t,r.league),'pd-span');
   var parts=t.spec?[['setup','Setup'],['crew','Pit crew'],['coaching','Coaching']]:[['aero','Aero'],['engine','Engine'],['chassis','Chassis'],['rel','Reliability']];
   var performance=pdPanel(t.spec?'Team support':'Car development',t.spec?'The people behind the pace':'The package on track','<div class="pd-bars">'+parts.map(function(p){var value=Math.round(t.spec?(t.ops||{})[p[0]]*100:t.car[p[0]]),rank=v.teams.filter(function(x){return t.spec?((x.ops||{})[p[0]]||0)>((t.ops||{})[p[0]]||0):x.car[p[0]]>t.car[p[0]];}).length+1;return '<div><span>'+p[1]+'<b>'+value+' <small>/100</small></b></span>'+driverMeter(value,100,p[1])+'<small>#'+rank+' in '+r.league.toUpperCase()+'</small></div>';}).join('')+'</div><p class="pd-note">'+(t.spec?'The engine, aero and chassis are shared across this championship. Support ratings describe this team’s operation.':'Component ranks compare the current '+r.league.toUpperCase()+' grid.')+'</p>','pd-span');
@@ -18389,4 +18405,50 @@ function facPanelHTML(t, league) {
   return '<section class="f1g fc-card" style="--tc:' + t.color + '"><header class="f1g-h"><span class="f1g-chip">FACTORY</span><div><small>Infrastructure</small><h3>Inside the factory</h3></div><span class="f1g-per"><b>' + lv + '/5</b><small>LEVEL</small></span></header><div class="fc-grid">' + tiles + '</div>' +
     '<p class="f1g-foot">Facilities follow the team\'s income, slowly' + (atr ? ' · wind tunnel time follows the constructors\' order' : '') + '</p></section>';
 }
+'use strict';
+/* ===== Prestige on show (2.6.15): the team dossier and Team HQ. What it is now, where it is heading next winter (the target is set by
+   the constructors' places of the last three seasons, see prestigeTarget) and what it does for the team, with the real numbers. ===== */
+function presTier(p) { return p >= 8 ? 'Heritage team' : p >= 6 ? 'Established' : p >= 4 ? 'Midfield' : p >= 2.5 ? 'Small team' : 'Minnow'; }
+(function () {   /* keep last winter's value, for the change shown on the panel */
+  if (typeof devWinter !== 'function') return; var w0 = devWinter;
+  devWinter = function (S) { try { if (S && S.mode === 'pro' && S.teams) S.teams.forEach(function (t) { if (t.prestige != null) t.presPrev = { s: S.season + 1, v: +t.prestige.toFixed(2) }; }); } catch (e) { } return w0.apply(this, arguments); };
+})();
+function presHTML(t, teams) {
+  if (!t || t.spec || t.prestige == null) return '';
+  teams = teams || S.teams;
+  var p = t.prestige, rk = 1 + teams.filter(function (x) { return (x.prestige || 0) > p; }).length, live = S.teams && S.teams[t.id] === t;
+  /* next winter the season being played becomes the newest of the three: project it from the current constructors' place */
+  var tg = null, played = (S.round || 0) > 0;
+  if (live && typeof prestigeTarget === 'function' && S.mode === 'pro' && S.world) {
+    if (played) { var pos = teamStandings(S).indexOf(t) + 1, sh0 = t.sh; t.sh = (sh0 || []).concat([{ s: S.season, pos: pos }]); try { tg = prestigeTarget(S, t); } finally { t.sh = sh0; } }
+    else tg = prestigeTarget(S, t);
+  }
+  var nx = tg != null ? p + (tg - p) * PRES.step : null;
+  var prev = t.presPrev && t.presPrev.s === S.season ? t.presPrev.v : null, ch = prev != null ? p - prev : null;
+  var pips = ''; for (var i = 1; i <= 10; i++) pips += '<i class="' + (i <= Math.round(p) ? 'on' : '') + '"></i>';
+  var arrow = function (d) { return Math.abs(d) < 0.05 ? '<em class="pr-eq">–</em>' : d > 0 ? '<em class="pr-up">▲' + d.toFixed(1) + '</em>' : '<em class="pr-dn">▼' + (-d).toFixed(1) + '</em>'; };
+  var spon = typeof spxOn === 'function' && spxOn(S) ? spxTotal(t) : finSponBase(t), spon5 = typeof spxOn === 'function' && spxOn(S) ? SPX.base + SPX.perPres * 5 : FIN.sp0 + FIN.sp1 * 5;
+  var bud = (DEV.budA + DEV.budB * p) / (DEV.budA + DEV.budB * 5) - 1, staff = 0.028 * (p - 5), pit = 0.025 * (p - 5);
+  var pc = function (v) { return (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 100)) + '%'; };
+  var fx = [
+    ['Sponsor pull', 'deals it can attract, ~$' + Math.round(spon) + 'M a year', (spon >= spon5 ? '+' : '−') + '$' + Math.abs(Math.round(spon - spon5)) + 'M', spon >= spon5],
+    ['Upgrade budget', 'every package', pc(bud), bud >= 0],
+    ['Staff it attracts', 'technical staff level', pc(staff), staff >= 0],
+    ['Pit crew', 'time per stop', (pit >= 0 ? '−' : '+') + Math.abs(pit).toFixed(2) + 's', pit >= 0]
+  ];
+  var rows = fx.map(function (x) { return '<div class="pr-fx"><span>' + x[0] + '<small>' + x[1] + '</small></span><b class="' + (x[3] ? 'up' : 'dn') + '">' + x[2] + '</b></div>'; }).join('');
+  var h = '<section class="f1g pr-card" style="--tc:' + t.color + '"><header class="f1g-h"><span class="f1g-chip">PRESTIGE</span><div><small>Standing in the paddock</small><h3>' + presTier(p) + '</h3></div><span class="f1g-per"><b>#' + rk + '</b><small>OF ' + teams.length + '</small></span></header>';
+  h += '<div class="pr-main"><div class="pr-big"><b>' + p.toFixed(1) + '<i>/10</i></b><span class="pr-pips">' + pips + '</span></div><div class="pr-moves">' +
+    (ch != null ? '<div><small>Last winter</small><span>' + prev.toFixed(1) + ' → ' + p.toFixed(1) + ' ' + arrow(ch) + '</span></div>' : '') +
+    (nx != null ? '<div><small>' + (played ? 'Next winter, if the season ends like this' : 'Next winter, from the last three seasons') + '</small><span>heading to ~' + nx.toFixed(1) + ' ' + arrow(nx - p) + '</span></div>' : '') + '</div></div>';
+  h += '<div class="pr-sec"><small>What it brings · against a prestige 5 team</small>' + rows + '</div>';
+  if (typeof SPX !== 'undefined' && typeof spxOn === 'function' && spxOn(S)) h += '<p class="pr-note">' + (p >= SPX.heritage ? 'Heritage name: at ' + SPX.heritage + '+ the team keeps its own name, no sponsor can buy it.' : 'Below ' + SPX.heritage + ' a title sponsor may buy naming rights, paying ' + Math.round(SPX.naming * 100) + '% more.') + '</p>';
+  return h + '<p class="f1g-foot">Each winter prestige moves a quarter of the way to where the last three seasons put it · P1 aims at 10, last at 1</p>' +
+    (typeof tgHelp === 'function' ? tgHelp('How is prestige set?', '<p>Each winter the game looks at the constructors\' places of the last three seasons (the latest counts most: 50%, 30%, 20%) and turns them into a target: P1 every year is 10, last every year is 1, and each title adds 0.5. Prestige moves a quarter of the way to that target, with a little luck, so one good season lifts it slowly and one bad season does not ruin it.</p><p>A high prestige brings more sponsor money, a bigger budget for each upgrade, better technical staff and a quicker pit crew, and top drivers and directors are keener to join.</p>') : '') + '</section>';
+}
+/* Team HQ: the panel goes in the right-hand column, after the championship battle */
+(function () {
+  if (typeof tgBattle !== 'function') return; var b0 = tgBattle;
+  tgBattle = function (t) { var h = b0.apply(this, arguments); try { if (t && !t.spec && S.mode === 'pro') h += presHTML(t); } catch (e) { } return h; };
+})();
 </script>

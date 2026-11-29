@@ -4022,6 +4022,16 @@ svg.lp-av { display: block; }
 @media (max-width: 400px) { .atr-big b { font-size: 32px; } .spx-sum b { font-size: 13px; } .f1g-h h3 { font-size: 17px; } }
 .pf-card.f1g { margin-bottom: 0; }
 .pd-f1g > .f1g { margin-bottom: 0; }
+/* prestige (2.6.15) */
+.pr-main { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 10px; padding: 10px 12px; border-radius: 12px; background: #ffffff0b; border: 1px solid #ffffff14; }
+.pr-big b { display: block; font: italic 800 40px/1 var(--disp); color: #ffd24a; } .pr-big b i { font-size: 16px; color: #9aa3ba; font-style: italic; margin-left: 2px; }
+.pr-pips { display: flex; gap: 2px; margin-top: 6px; } .pr-pips i { width: 9px; height: 5px; background: #ffffff1a; transform: skew(-20deg); } .pr-pips i.on { background: #ffd24a; box-shadow: 0 0 5px #ffd24a88; }
+.pr-moves { display: grid; gap: 6px; min-width: 0; } .pr-moves small { display: block; font: 600 8px var(--mono); letter-spacing: 1.3px; text-transform: uppercase; color: #9aa3ba; } .pr-moves span { font: 700 12px var(--mono); color: #e9edf6; }
+.pr-moves em { font-style: normal; font-weight: 700; margin-left: 4px; } .pr-up { color: #2fe0a3; } .pr-dn { color: #ff8a80; } .pr-eq { color: #8a93ab; }
+.pr-sec > small { display: block; margin-bottom: 5px; font: 600 8.5px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: #9aa3ba; }
+.pr-fx { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 5px; font-size: 12.5px; color: #e9edf6; } .pr-fx:nth-child(even) { background: #ffffff06; }
+.pr-fx span small { display: block; font-size: 10px; color: #8a93ab; } .pr-fx b { font: 700 12.5px var(--mono); white-space: nowrap; } .pr-fx b.up { color: #2fe0a3; } .pr-fx b.dn { color: #ff8a80; }
+.pr-note { margin: 8px 0 0; font-size: 11px; line-height: 1.45; color: #aab3c8; }
 /* balance sheet and factory (2.6.15) */
 .fb-st { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; margin-bottom: 10px; border-radius: 10px; background: #ffffff0b; border-left: 3px solid #8a93ab; }
 .fb-st b { font: italic 800 15px var(--disp); text-transform: uppercase; white-space: nowrap; } .fb-st span { font: 700 11px var(--mono); color: #c9d0e0; text-align: right; }
