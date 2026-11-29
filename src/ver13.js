@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.13', date: '25 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.14', date: '25 Nov 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.14', d: 'Car pace rank: the last screens', date: '29 Nov 2026', l: [
+    "The last places that still ranked cars with reliability now use car pace too: the contract offer cards (Car rank and the Car dial), the older offer list, the pre-season news (your team starts with the #N car) and the wind tunnel order in a career's first season, before any standings exist. Every screen and the Story pack now name the same car rank."
+  ] },
   { v: '2.6.13', d: 'Car pace everywhere the same, finances match the sponsors', date: '28 Nov 2026', l: [
     "The team finances and the Partners panel now agree from the very first season: when team sponsors start before the first race, the season budget is built from the sponsor contracts and driver backing (it used the old sponsor formula until the next winter).",
     "The finances line also shows the podium and win bonuses earned so far, and the Partners panel calls its total Sponsor deals, so it is not confused with drivers' contracts.",

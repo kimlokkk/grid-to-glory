@@ -7,10 +7,10 @@ function offerAttrs(o) {
 function offerKind(o) { return o.f1 ? 'Formula 1 promotion' : o.stay ? 'Stay in the Junior Series' : o.sit ? 'Reserve year' : o.renew ? 'Contract extension' : o.last ? 'Final offer' : 'Contract offer'; }
 /* pasukan F1 sebenar (data asas) untuk tawaran naik taraf dari Junior Series */
 function f1Team(id) { var t = TEAMS[id]; return { id: t.id, name: t.name, short: t.short, color: t.color, car: t.car, prestige: t.prestige }; }
-function f1Rank(id) { var l = TEAMS.slice().sort(function (a, b) { return (b.car.aero + b.car.engine + b.car.chassis + b.car.rel) - (a.car.aero + a.car.engine + a.car.chassis + a.car.rel); }); for (var i = 0; i < l.length; i++) if (l[i].id === id) return i + 1; return 10; }
+function f1Rank(id) { var l = TEAMS.slice().sort(function (a, b) { return (b.car.aero + b.car.engine + b.car.chassis) - (a.car.aero + a.car.engine + a.car.chassis); }); for (var i = 0; i < l.length; i++) if (l[i].id === id) return i + 1; return 10; }
 function offTeam(o) { return o.f1 ? f1Team(o.team) : S.teams[o.team]; }
 function offerCardHTML(o) {
-  var t = offTeam(o), rk = o.f1 ? f1Rank(o.team) : teamRank(S, o.team), tg = !o.f1 && t.dev && t.dev.target;
+  var t = offTeam(o), rk = o.f1 ? f1Rank(o.team) : teamPaceRank(S, o.team), tg = !o.f1 && t.dev && t.dev.target;
   return '<div class="offer" style="--tc:' + t.color + '"><div class="of-h"><div class="of-id"><span class="of-k">' + offerKind(o) + '</span><b>' + esc(t.name) + '</b><small>Car rank #' + rk + (tg ? ' · board target P' + tg : '') + '</small></div><div class="of-car">' + carSVG(t, 120) + '</div></div>' +
     '<div class="of-g"><div><small>Term</small><b>' + o.years + (o.years === 1 ? ' season' : ' seasons') + '</b></div><div><small>Salary</small><b>' + payTxt(o.pay) + '</b><em>per season</em></div>' +
     '<div><small>Win bonus</small><b>' + (o.wb ? payTxt(o.wb) : '–') + '</b>' + (o.wb ? '<em>per win</em>' : '') + '</div><div><small>Team option</small><b>' + (o.opt ? '+1 season' : 'None') + '</b></div></div>' +

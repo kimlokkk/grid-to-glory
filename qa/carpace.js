@@ -26,6 +26,10 @@ const path = require('node:path');
       ck('the Story pack has your car, its trend and its upgrades in MY DRIVER', /Your car: .* car pace [\d.]+ \(#\d+ of 10\)/.test(sp) && /Car pace trend: [\d.]+ \(#\d+\) at round 1/.test(sp));
       ck('the Story pack lists each team\'s upgrades this season', (sp.match(/Upgrades in S1 \(\d+ packages/g) || []).length >= 5);
       ck('the help text no longer counts reliability in car pace', /Reliability is shown on its own/.test(document.querySelector('.cp-card').innerHTML) && !/Chassis and Reliability/.test(document.querySelector('.cp-card').innerHTML));
+      /* a contract offer from every F1 team names that team's car pace rank */
+      const bad = S.teams.filter(t => { const o = { league: 'f1', team: t.id, pay: 5, years: 2, reason: 'test', package: { academy: 0, grant: 0, own: 0, cost: 0 } }; const h = marketOfferHTML(o), m = h.match(/Car pace<\/small><b>#(\d+)/) || h.match(/>Car<\/[^>]*>\s*<[^>]*>#(\d+)/); return !m || +m[1] !== teamPaceRank(S, t.id); });
+      ck('a contract offer from every F1 team shows its car pace rank', bad.length === 0, bad.map(t => t.short));
+      ck('the offer card (older layout) and the pre-season news use the car pace rank too', typeof f1Rank !== 'function' || TEAMS.every((t, i) => f1Rank(t.id) === TEAMS.slice().sort((a, b) => (b.car.aero + b.car.engine + b.car.chassis) - (a.car.aero + a.car.engine + a.car.chassis)).indexOf(t) + 1));
       return rows;
     });
     for (const r of rows) console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d)));

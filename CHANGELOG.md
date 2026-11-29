@@ -2,6 +2,10 @@
 
 Note: the training XP clarity build (Keep my XP setting) was tested on the dev branch only and closed on 28 November 2026; it is not part of any release.
 
+## 2.6.14 — 29 November 2026 (car pace rank on the last screens)
+
+- Display ranks still on `teamPower` / `teamRank` (with reliability) moved to car pace: `marketOfferHTML` Car dial (market22, now `cvCarRank`), `offerCardHTML` Car rank (con14: `teamPaceRank`, and `f1Rank` without reliability), the fallback offer list (ui3), the pre-season news #N car (news7), the ATR order before any standings (atr56). Swept every `teamPower` / `teamRank` / `powerRank` use: the rest are game logic (expectations, objectives, prize order, AI market and staff choices, board targets, winter normalisation, rival choice) and stay. The new-career team picker's fixed #8-#10 matches car pace. Test: `qa/carpace.js` (an offer from every F1 team).
+
 ## 2.6.13 — 28 November 2026 (finances match the sponsors)
 
 - `spxFinSync` (spx55.js): at round 0 with team sponsors on and nothing spent yet, `t.fin.spon` = contracts + backing, `rev` and the R&D `fund` (and cash) recomputed with `finEff`, the season's history row updated; runs after `spxMigrate`'s first winter and after every `finInit`. Before, a new career's first season (and an older save switched on at round 0) kept the `finSponBase` figure (e.g. BRE $140M in the finances against $141.8M in Partners) until `finSeason`. `finHTML` adds the race bonuses earned so far; the Partners total is labelled Sponsor deals. Test in `qa/spx.js`.
