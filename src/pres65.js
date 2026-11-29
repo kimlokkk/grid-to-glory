@@ -32,6 +32,7 @@ function presHTML(t, teams) {
   var rows = fx.map(function (x) { return '<div class="pr-fx"><span>' + x[0] + '<small>' + x[1] + '</small></span><b class="' + (x[3] ? 'up' : 'dn') + '">' + x[2] + '</b></div>'; }).join('');
   var h = '<section class="f1g pr-card" style="--tc:' + t.color + '"><header class="f1g-h"><span class="f1g-chip">PRESTIGE</span><div><small>Standing in the paddock</small><h3>' + presTier(p) + '</h3></div><span class="f1g-per"><b>#' + rk + '</b><small>OF ' + teams.length + '</small></span></header>';
   h += '<div class="pr-main"><div class="pr-big"><b>' + p.toFixed(1) + '<i>/10</i></b><span class="pr-pips">' + pips + '</span></div><div class="pr-moves">' +
+    (t.presFixed && t.presFixed.s === S.season && ch == null ? '<div><small>Set from results (older save)</small><span>' + t.presFixed.from.toFixed(1) + ' → ' + p.toFixed(1) + ' ' + arrow(p - t.presFixed.from) + '</span></div>' : '') +
     (ch != null ? '<div><small>Last winter</small><span>' + prev.toFixed(1) + ' → ' + p.toFixed(1) + ' ' + arrow(ch) + '</span></div>' : '') +
     (nx != null ? '<div><small>' + (played ? 'Next winter, if the season ends like this' : 'Next winter, from the last three seasons') + '</small><span>heading to ~' + nx.toFixed(1) + ' ' + arrow(nx - p) + '</span></div>' : '') + '</div></div>';
   h += '<div class="pr-sec"><small>What it brings · against a prestige 5 team</small>' + rows + '</div>';
@@ -44,3 +45,15 @@ function presHTML(t, teams) {
   if (typeof tgBattle !== 'function') return; var b0 = tgBattle;
   tgBattle = function (t) { var h = b0.apply(this, arguments); try { if (t && !t.spec && S.mode === 'pro') h += presHTML(t); } catch (e) { } return h; };
 })();
+/* One-off for saves older than 2.6.9 (2.6.16): their prestige came from the old random drift, not from results (a champion could sit on 3.6).
+   On load each team's prestige moves half way to the target of its last three seasons, once; then the normal winter rule carries on.
+   An older save is told by the wind tunnel rules starting after its first recorded season. New careers and saves begun on 2.6.9 or later are left alone. */
+var PRESFIX = { k: 0.5 };
+function presFixOnce(S) {
+  if (!S || S.presFix || S.mode !== 'pro' || !S.world || !S.teams || !S.teams[0] || S.teams[0].spec || !S.atr || typeof prestigeTarget !== 'function') return;
+  var first = Infinity; S.teams.forEach(function (t) { (t.sh || []).forEach(function (r) { if (r.s < first) first = r.s; }); });
+  S.presFix = 1;
+  if (!(first < S.atr.from)) return;
+  S.teams.forEach(function (t) { if (t.prestige == null || !t.sh || !t.sh.length) return; var p = t.prestige; t.prestige = +clamp(p + (prestigeTarget(S, t) - p) * PRESFIX.k, PRES.lo, PRES.hi).toFixed(2); t.presFixed = { from: +p.toFixed(2), s: S.season }; });
+}
+(function () { if (typeof migrate !== 'function') return; var m0 = migrate; migrate = function () { var r = m0.apply(this, arguments); try { presFixOnce(r); } catch (e) { } return r; }; })();

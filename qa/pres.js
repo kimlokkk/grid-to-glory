@@ -28,6 +28,11 @@ const path = require('node:path');
       }
       ck('prestige moved at all', err.length && S.teams.some(t => Math.abs(t.prestige - t.presPrev.v) > 0.05));
       ck('the projection matches the winter within its noise (max error under 0.6, mean under 0.2)', Math.max(...err) < 0.6 && err.reduce((a, x) => a + x, 0) / err.length < 0.2, [Math.max(...err), err.reduce((a, x) => a + x, 0) / err.length]);
+      { const same = migrate(JSON.parse(JSON.stringify(S))); ck('a career begun on this version keeps its prestige on load', same.teams.every((t, i) => t.prestige === S.teams[i].prestige));
+        const old = JSON.parse(JSON.stringify(S)); delete old.presFix; old.atr.from = old.season; old.teams[2].prestige = 2; const tg = (() => { const k = S.teams[2], p0 = k.prestige; k.prestige = 2; const v = prestigeTarget(S, k); k.prestige = p0; return v; })();
+        const M = migrate(old); ck('an older save moves half way to its results target, once', Math.abs(M.teams[2].prestige - (2 + (tg - 2) * 0.5)) < 0.01 && M.teams[2].presFixed.from === 2, [M.teams[2].prestige, tg]);
+        const M2 = migrate(JSON.parse(JSON.stringify(M))); ck('loading it again changes nothing', M2.teams.every((t, i) => t.prestige === M.teams[i].prestige));
+        const k = M.teams[2], keep = S; S = M; delete k.presPrev; ck('the panel says it was set from results', presHTML(k).indexOf('Set from results') >= 0); S = keep; }
       if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal(); UI.screen = 'hub'; UI.tab = 'team'; render();
       ck('Team HQ shows the panel for your team', document.querySelectorAll('.pr-card').length === 1 && document.documentElement.scrollWidth <= 391);
       const t = S.teams[4]; pdOpen({ kind: 'team', league: 'f1', index: t.id });
