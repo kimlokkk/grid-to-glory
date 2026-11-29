@@ -4033,3 +4033,14 @@ svg.lp-av { display: block; }
 
 /* racing families (2.6.12) */
 .pd-fam { margin: 4px 0 2px; font-size: 12.5px; } .pd-fam b { font: 700 8.5px var(--mono); letter-spacing: 1.2px; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: #ffd24a; color: #182032; margin-right: 6px; }
+
+/* car pace ladder, broadcast style (2.6.13) */
+.cp-rows { display: grid; gap: 3px; }
+.cp-row { display: grid; grid-template-columns: 24px 44px minmax(0, 1fr) 40px 44px; gap: 6px; align-items: center; height: 24px; padding: 0 6px 0 4px; border-radius: 4px; background: #ffffff06; font: 700 11px var(--mono); color: #c9d0e0; }
+.cp-rows.cp-trend .cp-row { grid-template-columns: 24px 44px minmax(0, 1fr) 38px 42px 26px; }
+.cp-pos { font: italic 800 12px var(--disp); font-style: italic; color: #8a93ab; } .cp-row b { text-align: right; color: #fff; }
+.cp-tm { display: flex; align-items: center; gap: 5px; letter-spacing: .6px; color: #e9edf6; } .cp-tm:before { content: ''; width: 3px; height: 13px; border-radius: 1px; background: var(--c); }
+.cp-bar { height: 7px; border-radius: 3px; background: #ffffff10; overflow: hidden; } .cp-bar i { display: block; height: 100%; border-radius: 3px; background: var(--c); opacity: .85; }
+.cp-d { text-align: right; font-size: 10px; color: #8a93ab; } .cp-row em { font-style: normal; text-align: right; font-size: 10px; } .cp-up { color: #2fe0a3; } .cp-dn { color: #ff6b61; } .cp-eq { color: #6f7892; }
+.cp-row.on { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 55%, transparent), color-mix(in srgb, var(--tc) 14%, transparent)); color: #fff; } .cp-row.on .cp-pos { color: #ffd24a; } .cp-row.on .cp-d { color: #182032; background: #ffd24a; border-radius: 4px; text-align: center; padding: 2px 0; } .cp-row.on .cp-bar i { opacity: 1; box-shadow: 0 0 8px var(--c); }
+.cp-card .driver-help, .cp-card .dg-help { color: #c9d0e0; } .cp-card .driver-help summary { color: #fff; }

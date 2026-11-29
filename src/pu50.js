@@ -54,7 +54,9 @@ function puBefore(S, ci, gridIds, o) {
   /* each penalised car drops its places; the others keep their order */
   var slot = gridIds.map(function (di, i) { return { di: di, v: i + (drops[di] || 0) + (drops[di] ? 0.5 : 0) }; });
   slot.sort(function (a, b) { return a.v - b.v; });
-  return slot.map(function (x) { return x.di; });
+  var res = slot.map(function (x) { return x.di; });
+  run.pens.forEach(function (p) { if (run.cars[p.di]) run.cars[p.di].drop = res.indexOf(p.di) - gridIds.indexOf(p.di); });   /* places really lost on the grid (STS uses it) */
+  return res;
 }
 /* attach the unit to each car so the engine can read its wear */
 function puAttach(S, R) {

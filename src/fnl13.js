@@ -57,9 +57,9 @@ function fnlAwards() {
   if (po) out.push(['Most poles', po.name + ' · ' + po.poles]);
   if (fl) out.push(['Most fastest laps', fl.name + ' · ' + fl.fl]);
   var ts = teamStandings(S), g = null, b = null;
-  ts.forEach(function (t, i) { var d = teamRank(S, t.id) - (i + 1); if (!g || d > g.d) g = { t: t, d: d }; if (!b || d < b.d) b = { t: t, d: d }; });
-  if (g && g.d >= 2) out.push(['Over-achievers', g.t.name + ' · P' + (ts.indexOf(g.t) + 1) + ' from car rank #' + teamRank(S, g.t.id)]);
-  if (b && b.d <= -2) out.push(['Under-achievers', b.t.name + ' · P' + (ts.indexOf(b.t) + 1) + ' from car rank #' + teamRank(S, b.t.id)]);
+  ts.forEach(function (t, i) { var d = teamPaceRank(S, t.id) - (i + 1); if (!g || d > g.d) g = { t: t, d: d }; if (!b || d < b.d) b = { t: t, d: d }; });
+  if (g && g.d >= 2) out.push(['Over-achievers', g.t.name + ' · P' + (ts.indexOf(g.t) + 1) + ' from car pace #' + teamPaceRank(S, g.t.id)]);
+  if (b && b.d <= -2) out.push(['Under-achievers', b.t.name + ' · P' + (ts.indexOf(b.t) + 1) + ' from car pace #' + teamPaceRank(S, b.t.id)]);
   return out;
 }
 function vReview() {

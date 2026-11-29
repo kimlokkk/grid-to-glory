@@ -16,6 +16,7 @@ const path = require('node:path');
       const all = []; S.teams.forEach(t => { if (t.spxP.title) all.push(t.spxP.title.n); t.spxP.partners.forEach(x => all.push(x.n)); });
       ck('every team has a title sponsor and 3 partners, no brand on two cars', S.teams.every(t => t.spxP.title && t.spxP.partners.length === 3) && new Set(all).size === all.length, all.length);
       const tot = S.teams.map(t => spxSum(S, t)), hi = Math.max(...tot), lo = Math.min(...tot);
+      ck('from the first season the finance panel uses the sponsor contracts (budget included)', S.teams.every(t => Math.abs(t.fin.spon - spxSum(S, t) - spxBackSum(S, t)) < 0.06 && Math.abs(t.fin.rev - t.fin.pz - t.fin.spon) < 0.06), S.teams.map(t => [t.short, t.fin.spon, +(spxSum(S, t) + spxBackSum(S, t)).toFixed(1)]));
       ck('the richest team gets about 2x the poorest', hi / lo > 1.6 && hi / lo < 2.6, [hi, lo]);
       ck('heritage teams keep their own name', S.teams.filter(t => t.prestige >= SPX.heritage).every(t => !t.spxP.title.naming && spxName(t) === t.name));
       const nm = S.teams.find(t => t.spxP.title.naming);

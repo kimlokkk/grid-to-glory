@@ -188,7 +188,7 @@ function devWinter(S, log) {
   if (reg) {
     var rgParts = kind === 'minor' && regAOn(S) ? regMinorParts(S).slice() : null;
     var mix = regMix(!!pro, kind), before = powerRank(S), champId = S.teams.slice().sort(function (a, b) { return b.pts - a.pts; })[0].id;
-    var lastId = S.teams.slice().sort(function (a, b) { return teamPower(a) - teamPower(b); })[0].id;
+    var lastId = S.teams.slice().sort(function (a, b) { return teamPace(a) - teamPace(b); })[0].id;   /* 2.6.13: the slowest car by car pace, as the outlook shows it */
     if (typeof rgBegin === 'function') rgCtx = rgBegin(S, kind, mix, champId, lastId);
     var merit = pro && regMeritOn(S), offs = {}; if (merit) S.teams.forEach(function (t) { offs[t.id] = regConcept(S, t, true); });
     S.teams.forEach(function (t) {

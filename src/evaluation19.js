@@ -2,7 +2,8 @@
 var EVALUATION = {
   tiers: ['Prospect', 'Star', 'Superstar', 'Legend'], slots: [1, 2, 3, 4],
   thresholds: [0, 58, 66, 72], protection: 2, margin: 5, minCoverage: 0.5,
-  weights: { performance: 0.4, h2h: 0.25, consistency: 0.15, achievement: 0.2 }
+  weights: { performance: 0.4, h2h: 0.25, consistency: 0.15, achievement: 0.2 },
+  puK: 0.25   /* expectation moved back per grid place lost to a power-unit penalty (measured 0.24 on average, 85 paired races) */
 };
 function mechanicalDNF(x) { return !!x.dnf && /mechanical/i.test(String(x.car ? x.car.dnf || '' : x.dnf)); }
 function evaluationInit(game) {
@@ -39,13 +40,20 @@ function evaluationRace(game, R) {
   var p = progressionPlayer(game), e = p.evaluation, key = trainingKey(game);
   if (e.races.some(function (r) { return r.key === key; })) return;
   var x = R.cls.filter(function (r) { return r.car.isP; })[0], snap = e.capture;
-  var excluded = mechanicalDNF(x) ? 'Mechanical DNF: excluded from performance and H2H.' : !snap || snap.key !== key ? 'No pre-race expectation: ungraded.' : null;
+  /* 2.6.13: a crash the stewards called a racing incident (nobody to blame) is excluded like a mechanical failure */
+  var sw = typeof STW_LAST !== 'undefined' && STW_LAST && STW_LAST.s === game.season && STW_LAST.r === game.round && STW_LAST.R ? STW_LAST.R.stew || [] : [], mine = sw.filter(function (z) { return z.b === x.car.di && (z.k === 'noaction' || z.k === 'grid' || z.k === 'time'); }), lastRule = mine[mine.length - 1];
+  var incident = !!x.dnf && !mechanicalDNF(x) && lastRule && lastRule.k === 'noaction';
+  var excluded = mechanicalDNF(x) ? 'Mechanical DNF: excluded from performance and H2H.' : incident ? 'Racing incident (stewards: no one to blame): excluded from performance and H2H.' : !snap || snap.key !== key ? 'No pre-race expectation: ungraded.' : null;
   var row = { key: key, season: game.season, league: leagueOf(game), round: game.round, excluded: excluded, pos: x.pos, dnf: !!x.dnf };
   if (!excluded) {
     var mate = R.cls.filter(function (r) { return r.car.di === snap.mateId; })[0];
     var credit = clamp(x.car.evalOrderCredit || 0, -1, 1), pos = clamp(x.pos - credit, 1, game.drivers.length);
     row.snapshot = JSON.parse(JSON.stringify(snap)); row.order = !!x.car.evalOrder;
-    row.performance = x.dnf ? 0 : clamp(50 + (snap.expected - pos) * 6, 0, 100);
+    /* 2.6.13: a power-unit grid penalty is not the driver's doing: the expectation moves back by EVALUATION.puK (0.25) of the grid places really lost
+       (measured in the engine: a car dropped down the grid finishes about 0.24-0.38 places worse for each place) */
+    var pr = typeof S !== 'undefined' && game.puRun && game.puRun.s === game.season && game.puRun.r === game.round ? game.puRun.cars[x.car.di] : null, puDrop = pr && pr.pen && pr.drop > 0 ? pr.drop : 0;
+    var expAdj = clamp(snap.expected + puDrop * EVALUATION.puK, 1, game.drivers.length); if (puDrop) { row.puDrop = puDrop; row.expAdj = +expAdj.toFixed(2); }
+    row.performance = x.dnf ? 0 : clamp(50 + (expAdj - pos) * 6, 0, 100);
     row.h2h = !mate || mechanicalDNF(mate) || row.order || mate.car.evalOrder || x.dnf && mate.dnf ? null : clamp(50 + ((mate.dnf || !x.dnf && x.pos < mate.pos ? 1 : 0) - snap.h2hExpected) * 100, 0, 100);
     row.h2hWin = row.h2h == null ? null : !x.dnf && (mate.dnf || x.pos < mate.pos);
     row.consistency = x.dnf ? 0 : Math.max(0, 100 - ((x.car.evalSpins || 0) + (x.car.pen > 0 ? 1 : 0)) * 25);
@@ -105,7 +113,7 @@ function evaluationCardHTML(review) {
   var e = progressionPlayer(S).evaluation, s = review && e.review ? e.review.summary : evaluationSummary(S), r = e.latest;
   return '<div class="card stack" id="performance-review"><h3>Performance &amp; tier</h3><div class="chips">' + chip('Tier', EVALUATION.tiers[e.tier]) + chip('Ability slots', EVALUATION.slots[e.tier]) + chip('Season STS', s.sts == null ? 'Unrated' : s.sts.toFixed(1) + '/100') + chip('H2H', s.h2hWins + '/' + s.h2hRaces) + '</div><p class="dim">' + s.n + ' assessed races · ' + s.excluded + ' excluded. STS uses car-relative results, teammate strength, clean driving and achievements. Mechanical DNF is excluded, not scored as zero. Team-order comparisons are excluded from H2H.</p>' +
     (review && e.review ? '<p>' + e.review.reason + ' Two-season STS: ' + (e.review.average == null ? 'Unrated' : e.review.average.toFixed(1)) + '. Slots: ' + e.review.slotsBefore + ' → ' + e.review.slotsAfter + '.</p>' : '') +
-    (r ? '<p class="dim">Latest race: ' + (r.excluded || 'Expected P' + r.snapshot.expected.toFixed(1) + ' before racing; finished P' + r.pos + '. STS ' + r.sts.toFixed(1) + '. Pre-race teammate win expectation: ' + Math.round(r.snapshot.h2hExpected * 100) + '%' + (r.order ? '. Team order: one-place credit applied; H2H excluded.' : '.')) + '</p>' : '') +
+    (r ? '<p class="dim">Latest race: ' + (r.excluded || 'Expected P' + (r.expAdj || r.snapshot.expected).toFixed(1) + ' before racing' + (r.puDrop ? ' (moved back for a ' + r.puDrop + '-place engine penalty)' : '') + '; finished P' + r.pos + '. STS ' + r.sts.toFixed(1) + '. Pre-race teammate win expectation: ' + Math.round(r.snapshot.h2hExpected * 100) + '%' + (r.order ? '. Team order: one-place credit applied; H2H excluded.' : '.')) + '</p>' : '') +
     '<p class="dim">Rookie reviews use available history only. A first weak season gives a warning; recovery can clear it. Legend needs three F1 titles and current performance. Tier never discounts XP or reduces wear.' + (e.everLegend ? ' Career record: previously Legend.' : '') + '</p></div>';
 }
 

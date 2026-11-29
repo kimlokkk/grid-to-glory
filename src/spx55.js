@@ -12,7 +12,7 @@ var SPX_BRANDS = [
   ['Saffron Foods', 'food', 3], ['Ridge Outdoor', 'fashion', 3], ['Echo Audio', 'tech', 3], ['Pinnacle Realty', 'finance', 3], ['Drift Energy Gum', 'food', 3], ['Lantern Media', 'media', 3], ['Kite Travel', 'travel', 3], ['Ironleaf Tea', 'drinks', 3], ['Sprocket Cycles', 'auto', 3], ['Marlin Boats', 'luxury', 3], ['Quill Stationery', 'industry', 3]
 ];
 function spxOn(S) { return !!(S && S.mode === 'pro' && S.spx && S.spx.v >= 1 && S.season >= S.spx.from && S.teams && S.teams[0] && !S.teams[0].spec && (typeof leagueOf !== 'function' || leagueOf(S) === 'f1')); }
-function spxMigrate(S) { if (!S || S.mode !== 'pro' || S.spx || !S.teams) return; S.spx = { v: SPX.v, from: (S.round || 0) === 0 ? S.season : S.season + 1 }; if ((S.round || 0) === 0) { spxBackInit(S); spxWinter(S, true); } }
+function spxMigrate(S) { if (!S || S.mode !== 'pro' || S.spx || !S.teams) return; S.spx = { v: SPX.v, from: (S.round || 0) === 0 ? S.season : S.season + 1 }; if ((S.round || 0) === 0) { spxBackInit(S); spxWinter(S, true); spxFinSync(S); } }
 function spxTotal(t) { return SPX.base + SPX.perPres * (t.prestige || 5); }
 function spxTP(t) { return t.dev && t.dev.tp && typeof leadTPRating === 'function' ? SPX.tpPay[0] + (SPX.tpPay[1] - SPX.tpPay[0]) * leadTPRating(t) / 100 : 1; }
 function spxFame(S, t) { var me = S.drivers[S.pi]; if (!me || me.team !== t.id || typeof fameOf !== 'function') return 1; var f = fameOf(S); return 1 + SPX.fame * clamp(f, 0, 100) / 100; }
@@ -103,7 +103,7 @@ function spxTeamHTML(t) {
   var ds = S.drivers.filter(function (d) { return d.team === t.id; }), brow = ds.map(function (d) { var v = spxBack(S, d), me = d === S.drivers[S.pi]; return '<div class="spx-bk ' + (v > 0 ? 'on' : '') + '"><b>' + esc(d.name) + (me ? ' <i>YOU</i>' : '') + '</b><em>' + (v > 0 ? '+' + m(v) : me ? (S.spons && S.spons.length ? 'Your sponsors back you' : 'Sign personal sponsors to bring backing') : 'No backing') + '</em></div>'; }).join('');
   return '<section class="f1g spx-card" style="--tc:' + t.color + '"><header class="f1g-h"><span class="f1g-chip">PARTNERS</span><div><small>Commercial · season ' + S.season + '</small><h3>Sponsor portfolio</h3></div><span class="f1g-per"><b>' + m(tot + back) + '</b><small>A YEAR</small></span></header>' + hero + title +
     '<div class="spx-pts">' + parts + '</div>' +
-    '<div class="spx-sum"><span><small>Contracts</small><b>' + m(tot) + '</b></span><span><small>Driver backing</small><b>' + m(back) + '</b></span><span><small>Race bonuses</small><b>' + m(bon) + '</b></span></div>' +
+    '<div class="spx-sum"><span><small>Sponsor deals</small><b>' + m(tot) + '</b></span><span><small>Driver backing</small><b>' + m(back) + '</b></span><span><small>Race bonuses</small><b>' + m(bon) + '</b></span></div>' +
     '<div class="spx-back"><small>Driver backing</small>' + brow + '</div>' +
     '<p class="f1g-foot">Podium ' + (SPX.pod * 100).toFixed(1) + '% · win ' + (SPX.win * 100).toFixed(1) + '% of the deals, paid race by race · targets met keep sponsors</p></section>';
 }
@@ -118,3 +118,19 @@ function spxPackLine(S, t) {
   var bk = S.drivers.filter(function (x) { return x.team === t.id && spxBack(S, x) > 0; }).map(function (x) { return x.name + ' ' + m(spxBack(S, x)); });
   return 'Sponsors ' + m(spxSum(S, t) + spxBackSum(S, t)) + '/yr: title ' + (p.title ? d(p.title) + (p.title.naming ? ' with naming rights' : '') : 'none') + '; partners ' + (p.partners || []).map(d).join(', ') + (bk.length ? '; driver backing ' + bk.join(', ') : '') + (t.fin && t.fin.spxBonus ? '; podium/win bonuses this season ' + m(t.fin.spxBonus) : '');
 }
+
+/* 2.6.12: the season budget is made once (finInit) from the old sponsor formula; when team sponsors start before a race of the season
+   (a new career, or an older save at round 0) the budget follows the contracts at once, so the finance panel and the Partners panel agree */
+function spxFinSync(S) {
+  if (!spxOn(S) || (S.round || 0) !== 0 || typeof finEff !== 'function') return;
+  S.teams.forEach(function (t) {
+    var f = t.fin; if (!f || !t.spxP || f.spent > 0) return;
+    var sp = Math.round((spxSum(S, t) + spxBackSum(S, t)) * 10) / 10; if (Math.abs(sp - f.spon) < 0.05) return;
+    var d = sp - f.spon; f.spon = sp; f.rev += d;
+    var fund = finEff(f.pz + sp - FIN.ops - f.pay - (typeof finAcad === 'function' ? finAcad(S, t) : 0)); f.cash += fund - f.fund; f.fund = fund;
+    var h = f.hist && f.hist[f.hist.length - 1]; if (h && h.s === S.season) { h.rev = f.rev; h.fund = fund; }
+  });
+}
+(function () {
+  if (typeof finInit === 'function') { var fi0 = finInit; finInit = function (S) { var r = fi0.apply(this, arguments); try { spxFinSync(S); } catch (e) { } return r; }; }
+})();
