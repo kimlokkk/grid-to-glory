@@ -6998,7 +6998,7 @@ function vMenu() {
   h += '<div class="row"><button class="btn ' + (sv ? '' : 'pri') + '" data-act="new">New career</button><button class="btn" data-act="import">Import save</button></div></div>';
   return h;
 }
-A['continue'] = function () { var sv = loadSave(); if (!sv) return; S = migrate(sv); UI.screen = 'hub'; UI.tab = 'utama'; UI.wk = null; if (typeof liveSettle === 'function') liveSettle(); render(); };
+A['continue'] = function () { var sv = loadSave(); if (!sv) return; S = migrate(sv); try { save(); } catch (e) { } UI.screen = 'hub'; UI.tab = 'utama'; UI.wk = null; if (typeof liveSettle === 'function') liveSettle(); render(); };
 A['new'] = function () { UI.screen = 'new'; render(); };
 A['menu'] = function () { stopRun(); UI.screen = 'menu'; UI.wk = null; render(); };
 A['import'] = function () {
@@ -11418,8 +11418,12 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.17', date: '29 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.18', date: '29 Nov 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.18', d: 'Saves written back after an update', date: '29 Nov 2026', l: [
+    "When a career is continued, the updates the new version makes to it (sponsor money, prestige from results and so on) are saved straight away. Before, they were only saved after the next action, so a save file made from the menu still showed the old numbers.",
+    "Save as a file from the menu now applies the same updates, so the file matches what you see in the game."
+  ] },
   { v: '2.6.17', d: 'Every mini game on the keyboard', date: '29 Nov 2026', l: [
     "Every mini game can now be played to the end on a computer without touching the mouse. Most already took Space and the arrow keys; the result screens (Continue, Leave the pit) now also go on with Space or Enter, after a short moment so a key still pressed for the game does not skip the result.",
     "The pit stop wheels have keys: Space starts, then Q W / A S hit the wheel in that corner of the screen. On a computer each wheel shows its letter."
@@ -17943,7 +17947,7 @@ function trkSeri(S, was) {
    The text code stays available for older habits. A backup button sits on the season review. */
 function sfSlug(s) { return String(s || 'career').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'career'; }
 function sfName(sv) { var p = sv && sv.drivers && sv.drivers[sv.pi]; return 'grid-to-glory-' + sfSlug(p && p.name) + '-S' + (sv.season || 1) + 'R' + (sv.round || 0) + '.gtg'; }
-function sfCareer() { return UI.screen === 'menu' ? loadSave() : S; }
+function sfCareer() { if (UI.screen !== 'menu') return S; var sv = loadSave(); if (!sv || !sv.drivers) return sv; try { return migrate(sv); } catch (e) { return sv; } }   /* 2.6.18: a file saved from the menu carries the same updates as a loaded career */
 function sfCanShare(f) { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { return false; } }
 function sfFile(sv) { return expZip(JSON.stringify(sv)).then(function (code) { var f = null; try { f = new File([code], sfName(sv), { type: 'application/octet-stream' }); } catch (e) { } return { code: code, file: f, blob: new Blob([code], { type: 'application/octet-stream' }) }; }); }
 function sfDownload(blob, name) {

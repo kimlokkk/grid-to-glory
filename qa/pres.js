@@ -33,6 +33,10 @@ const path = require('node:path');
         const M = migrate(old); ck('an older save moves half way to its results target, once', Math.abs(M.teams[2].prestige - (2 + (tg - 2) * 0.5)) < 0.01 && M.teams[2].presFixed.from === 2, [M.teams[2].prestige, tg]);
         const M2 = migrate(JSON.parse(JSON.stringify(M))); ck('loading it again changes nothing', M2.teams.every((t, i) => t.prestige === M.teams[i].prestige));
         const k = M.teams[2], keep = S; S = M; delete k.presPrev; ck('the panel says it was set from results', presHTML(k).indexOf('Set from results') >= 0); S = keep; }
+      { const keep = S, old = JSON.parse(JSON.stringify(S)); delete old.presFix; old.atr.from = old.season; old.teams.forEach(t => { delete t.presPrev; t.prestige = 2; });
+        S = old; save(); UI.screen = 'menu'; const f = sfCareer(); ck('a file saved from the menu carries the updates of the new version', f.presFix === 1 && f.teams.some(t => t.prestige !== 2), f.presFix);
+        A['continue'](); const st = loadSave(); ck('continuing writes the updated career back at once', st && st.presFix === 1 && st.teams.some(t => t.prestige !== 2), st && st.presFix);
+        S = keep; save(); }
       if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal(); UI.screen = 'hub'; UI.tab = 'team'; render();
       ck('Team HQ shows the panel for your team', document.querySelectorAll('.pr-card').length === 1 && document.documentElement.scrollWidth <= 391);
       const t = S.teams[4]; pdOpen({ kind: 'team', league: 'f1', index: t.id });
