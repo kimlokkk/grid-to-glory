@@ -46,7 +46,7 @@ function hpLicence() {
   return '<article class="hp-lic" style="--tc:' + t.color + '"><span class="hp-lic-num" aria-hidden="true">' + p.num + '</span>' +
     '<header><span>Driver licence</span><span>' + (typeof leagueOf === 'function' ? leagueOf(S).toUpperCase() : 'F1') + ' · S' + S.season + '</span></header>' +
     '<button class="hp-lic-id" data-act="prof" data-v="d:' + p.id + '" aria-label="Open driver profile">' + helmetSVG(p, 104, false) +
-    '<span class="hp-lic-name"><b>' + esc(p.name) + '</b><span>' + (typeof flagE === 'function' ? flagE(p.nat) + ' ' + natName(p.nat) : p.nat) + ' · age ' + p.age + '</span><span class="hp-lic-team"><i></i>' + esc(t.name) + '</span></span></button>' +
+    '<span class="hp-lic-name"><b>' + esc(p.name) + '</b><span>' + (typeof flagE === 'function' ? flagE(p.nat) + ' ' + natName(p.nat) : p.nat) + ' · age ' + p.age + '</span><span class="hp-lic-team"><i></i>' + esc(spxDisp(t)) + '</span></span></button>' +
     '<div class="hp-lic-ovr"><small>OVR</small><b>' + ovr(p) + '</b>' + (dl ? '<em class="' + (dl > 0 ? 'up' : 'dn') + '">' + (dl > 0 ? '▲ +' : '▼ ') + dl + '</em>' : '<em>rating</em>') + '</div>' +
     '<div class="hp-lic-stats"><button class="hp-stat' + (canTrain ? ' pulse' : '') + '" data-act="tab" data-v="aku"><small>XP</small><b>' + S.xp + '</b><span>' + (canTrain ? 'Ready to train →' : 'Earn more on track') + '</span></button>' +
     '<div class="hp-stat"><small>Morale</small><b>' + mood[0] + '</b><span class="hp-mood m' + mood[1] + '">' + segs + '</span></div>' +

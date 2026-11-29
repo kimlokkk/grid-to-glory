@@ -29,6 +29,12 @@ const path = require('node:path');
       const x0 = sum(finHTML(t0)); ck('an older save without the breakdown still adds up, with one Other line', Math.abs(x0.s - x0.tot) <= 4 && (x0.other || Math.abs(x0.s - x0.tot) < 1), x0); t0.fin.bd = keep;
       ck('the factory shows the wind tunnel share of the workshop', S.teams.every(t => facPanelHTML(t, 'f1').indexOf('<b>' + atrTxt(S, t) + '</b>') >= 0));
       ck('the wind tunnel help explains it is applied to every upgrade and money decides how many', /applied by itself to every upgrade/.test(atrStripHTML(S, S.teams[0])) && /money does/.test(atrStripHTML(S, S.teams[0])));
+      { const me0 = S.teams[S.drivers[S.pi].team], tl = me0.spxP.title, keep = [tl.n, tl.naming]; tl.n = 'Interstellar Telecom'; tl.naming = true; const nm = spxName(me0);
+        ck('a title sponsor with naming rights names the team in the constructors standings', seasonStandingsCard(true).indexOf(nm) >= 0, nm);
+        if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal(); UI.screen = 'hub'; UI.tab = 'team'; render(); const h1 = document.querySelector('.tg-hero-copy h1');
+        ck('and in the Team HQ header, without widening the page', h1 && h1.textContent === nm && document.documentElement.scrollWidth <= 391, h1 && h1.textContent);
+        UI.tab = 'utama'; render(); const hl = document.querySelector('.hp-lic-team'); ck('and on the home card', !hl || hl.textContent.indexOf(nm) >= 0, hl && hl.textContent);
+        tl.n = keep[0]; tl.naming = keep[1]; }
       render(); const t = S.teams[0]; pdOpen({ kind: 'team', league: 'f1', index: t.id }); PD42.tab = 'operations'; pdPaint();
       const cards = [...document.querySelectorAll('#modal .fb-card, #modal .fc-card')];
       ck('both panels are in the dossier, broadcast style', cards.length === 2 && cards.every(c => c.classList.contains('f1g')));

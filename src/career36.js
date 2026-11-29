@@ -27,7 +27,7 @@ function cvHero() {
   }
   return '<section class="career-hero cv-hero" id="career-contract" style="--tc:' + t.color + '"><span class="cv-water" aria-hidden="true">' + (p.num || '') + '</span>' +
     '<div class="cv-hero-main"><div class="cv-eyebrow"><i></i>' + (live ? 'Signed driver' : 'Between contracts') + ' · ' + l.toUpperCase() + '</div>' +
-    '<div class="cv-id">' + helmetSVG(p, 110, false) + '<div><h1>' + esc(p.name) + '</h1><p><span class="cv-team">' + esc(t.short) + '</span> ' + esc(t.name) + ' · age ' + p.age + '</p></div></div>' +
+    '<div class="cv-id">' + helmetSVG(p, 110, false) + '<div><h1>' + esc(p.name) + '</h1><p><span class="cv-team">' + esc(t.short) + '</span> ' + esc(spxDisp(t)) + ' · age ' + p.age + '</p></div></div>' +
     '<div class="cv-deal"><div><small>' + (live ? 'Salary / season' : 'Race salary') + '</small><b>' + (live ? marketCash(c.pay) : '—') + '</b></div><div><small>' + (live ? 'Contract ends' : 'Last contract') + '</small><b>Season ' + c.end + '</b></div><div class="' + (last ? 'hot' : '') + '"><small>' + (live ? 'Time left' : 'Status') + '</small><b>' + (!live ? 'No seat' : last ? left + (left === 1 ? ' race' : ' races') : S.contract + ' seasons') + '</b></div></div>' +
     (last ? '<div class="cv-alert"><b>⏱ Final contract year.</b> Your seat runs out after ' + (left ? 'the next ' + left + (left === 1 ? ' race' : ' races') : 'this season') + '. Results now decide your next deal.</div>' : '') +
     '<div class="cv-chips">' + (c.wb ? '<span>Win bonus ' + marketCash(c.wb) + '</span>' : '') + (c.opt ? '<span>' + (c.opt.used ? 'Option settled' : c.opt.by === 'driver' ? 'You hold a +1 option' : 'Team holds a +1 option') + '</span>' : '') + '</div>' +
