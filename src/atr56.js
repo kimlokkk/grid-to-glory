@@ -45,7 +45,8 @@ function atrStripHTML(S, t) {
     '<div class="atr-main"><div class="atr-big"><small>Your share · P' + p + '</small><b>' + Math.round(atrPct(S, t) * 100) + '<i>%</i></b></div><div class="atr-fx ' + (mul >= 1 ? 'up' : 'down') + '"><small>Upgrade gain</small><b>' + (mul >= 1 ? '+' : '−') + Math.abs(Math.round((mul - 1) * 100)) + '%</b><span>against the average</span></div></div>' +
     '<div class="atr-bars">' + rows + '</div>' +
     '<div class="atr-period"><span>' + segs + '</span><small>' + (o.per === 1 ? 'Set by last season\'s final order · resets after round ' + half : 'Set by the order at mid-season · the winter car uses the final order') + '</small></div>' +
-    '<p class="f1g-foot">The leaders get the least wind tunnel time, the last team the most</p></section>';
+    '<p class="f1g-foot">The leaders get the least wind tunnel time, the last team the most</p>' +
+    (typeof tgHelp === 'function' ? tgHelp('How does the allowance work?', '<p>Your share changes how much every upgrade gives. At ' + atrTxt(S, t) + ' each upgrade gives ' + (mul >= 1 ? Math.round((mul - 1) * 100) + '% more' : Math.round((1 - mul) * 100) + '% less') + ' than it would for an average team. It is applied by itself to every upgrade, so no team can use more than its share.</p><p>It does not decide how many upgrades a team brings: money does. Every upgrade is paid from the R&amp;D fund (about ' + (typeof finM === 'function' ? finM(finPkgCost()) : '$17M') + ' for a standard one, even when it fails), and a team short of money waits or brings a smaller one. The Team economy panel in the team dossier shows what was spent.</p>') : '') + '</section>';
 }
 (function () {
   if (typeof tgWorkshop === 'function') { var w0 = tgWorkshop; tgWorkshop = function (t) { var h = w0.apply(this, arguments), box = atrStripHTML(S, t); if (!box) return h; var k = h.indexOf('<div class="tg-rd">'); return k >= 0 ? h.slice(0, k) + box + h.slice(k) : h; }; }

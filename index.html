@@ -4033,6 +4033,26 @@ svg.lp-av { display: block; }
 .pf-card .driver-help, .pf-card .dg-help { color: #c9d0e0; } .pf-card .driver-help summary { color: #fff; }
 @media (max-width: 400px) { .atr-big b { font-size: 32px; } .spx-sum b { font-size: 13px; } .f1g-h h3 { font-size: 17px; } }
 .pf-card.f1g { margin-bottom: 0; }
+.pd-f1g > .f1g { margin-bottom: 0; }
+/* balance sheet and factory (2.6.15) */
+.fb-st { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; margin-bottom: 10px; border-radius: 10px; background: #ffffff0b; border-left: 3px solid #8a93ab; }
+.fb-st b { font: italic 800 15px var(--disp); text-transform: uppercase; white-space: nowrap; } .fb-st span { font: 700 11px var(--mono); color: #c9d0e0; text-align: right; }
+.fb-st.fb-good { border-left-color: #2fe0a3; } .fb-st.fb-good b { color: #2fe0a3; } .fb-st.fb-bad { border-left-color: var(--f1r); } .fb-st.fb-bad b { color: #ff6b61; } .fb-st.fb-cap { border-left-color: #ffd24a; } .fb-st.fb-cap b { color: #ffd24a; }
+.fb-sec { margin-top: 10px; } .fb-sec > small { display: block; margin-bottom: 5px; font: 600 8.5px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: #9aa3ba; }
+.fb-ln { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 8px; border-radius: 5px; font-size: 12.5px; color: #e9edf6; } .fb-ln:nth-child(odd) { background: #ffffff06; }
+.fb-ln span small { display: block; font-size: 10px; color: #8a93ab; } .fb-ln b { font: 700 12.5px var(--mono); white-space: nowrap; }
+.fb-ln.pos b { color: #2fe0a3; } .fb-ln.neg b { color: #ff8a80; }
+.fb-ln.tot { margin-top: 4px; padding: 8px; background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 45%, transparent), #ffffff08); border-radius: 6px; } .fb-ln.tot span { font: italic 800 13px var(--disp); text-transform: uppercase; } .fb-ln.tot b { font-size: 15px; color: #fff; }
+.fb-bar { height: 8px; border-radius: 4px; background: #2fe0a333; overflow: hidden; } .fb-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--f1r), #ff8a80); }
+.fb-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 6px; } .fb-flow span { padding: 6px 7px; border-radius: 7px; background: #ffffff08; min-width: 0; }
+.fb-flow small { display: block; font: 600 8px var(--mono); letter-spacing: 1px; text-transform: uppercase; color: #9aa3ba; } .fb-flow b { display: block; font: italic 800 14px var(--disp); white-space: nowrap; } .fb-flow b.neg { color: #ff8a80; } .fb-flow b.ok { color: #2fe0a3; }
+.fb-note { margin: 7px 0 0; font-size: 11px; line-height: 1.45; color: #aab3c8; }
+.fb-hist { display: grid; grid-template-columns: minmax(0, .9fr) repeat(4, minmax(0, 1fr)); gap: 2px 4px; font: 600 11px var(--mono); color: #e9edf6; } .fb-hist span { padding: 5px 2px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid #ffffff0d; }
+.fb-hist .hd { font: 600 7.5px var(--mono); letter-spacing: .8px; text-transform: uppercase; color: #9aa3ba; border-bottom-color: #ffffff22; } .fb-hist .hd:first-child, .fb-hist .s { text-align: left; } .fb-hist .s { font: italic 800 12px var(--disp); } .fb-hist .s em { margin-left: 4px; font: 600 9px var(--mono); font-style: normal; color: #9aa3ba; }
+.fc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .fc-t { padding: 9px 10px; border-radius: 9px; background: #ffffff0b; border: 1px solid #ffffff12; min-width: 0; }
+.fc-t small { display: block; font: 600 8.5px var(--mono); letter-spacing: 1.3px; text-transform: uppercase; color: #9aa3ba; } .fc-t b { display: block; margin-top: 3px; font: italic 800 19px/1.1 var(--disp); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fc-t b.up { color: #2fe0a3; } .fc-t b.dn { color: #ff8a80; } .fc-t span { display: block; margin-top: 2px; font-size: 10.5px; color: #aab3c8; }
+.fc-pips { display: flex !important; gap: 2px; margin-top: 5px !important; } .fc-pips i { flex: 1; max-width: 18px; height: 5px; background: #ffffff1a; transform: skew(-20deg); } .fc-pips i.on { background: var(--tc); box-shadow: 0 0 6px color-mix(in srgb, var(--tc) 70%, transparent); }
+@media (max-width: 400px) { .fb-flow b { font-size: 12.5px; } .fb-flow span { padding: 5px; } .fc-t b { font-size: 16px; } }
 .flag5.flag-real { object-fit: fill; border-radius: 2px; box-shadow: 0 0 0 1px #1b234026; flex: none; align-self: center; }
 /* save as a file (2.6.10) */
 .sf-code { margin: 4px 0; } .sf-code summary { cursor: pointer; font-size: 13px; color: var(--dim); padding: 6px 0; } .sf-code textarea { width: 100%; min-height: 90px; margin: 6px 0; font: 11px var(--mono); }
@@ -10537,6 +10557,7 @@ function finInit(S) {
     var rk = teamRank(S, t.id), pz = FIN.prize[rk - 1], sp = finSponBase(t), pay = finPayroll(S, t);
     var fund = finEff(pz + sp - FIN.ops - pay - finAcad(S, t));
     t.fin = { spon: sp, pz: pz, rev: pz + sp, pay: pay, fund: fund, cash: fund, spent: 0, debt: 0, hist: [{ s: S.season, rev: pz + sp, pay: pay, fund: fund }] };
+    t.fin.bd = { s: S.season, pz: pz, spon: sp, pay: pay, ops: FIN.ops, acad: finAcad(S, t), raw: pz + sp - FIN.ops - pay - finAcad(S, t), fund: fund };   /* where the fund came from, for the balance sheet (2.6.15) */
   });
   if (typeof mktPlans === 'function') mktPlans(S);
 }
@@ -10560,8 +10581,9 @@ function finSeason(S) {
     var carry = clamp(f.cash, 0, 0.25 * FIN.cap) * 0.7, debt = Math.max(0, -f.cash) * 1.25 + (f.debt || 0);
     if (typeof facLoan === 'function') debt = facLoan(S, t, f, debt);
     var payFund = f.pay; if (typeof leadOn === 'function' && leadOn(S, S.season + 1) && typeof leadDriverRef === 'function') payFund = teamPayroll(S, t).st + leadDriverRef(S);   /* Leadership: drivers are paid from their own budget, so the R&D fund only carries staff and a league-average reference for the drivers */
+    f.bd = { s: S.season + 1, pz: f.pz, spon: f.spon, inc: f.rev - f.pz - f.spon, pay: payFund, ops: FIN.ops, acad: finAcad(S, t), carry: carry, debt: debt, bonus: f.bonus || 0, early: f.paidPz || 0, raw: 0 };   /* the breakdown, kept before the fields are reset (2.6.15) */
     var raw = f.rev - FIN.ops - payFund - finAcad(S, t) + carry - debt - (f.bonus || 0) - (f.paidPz || 0); f.bonus = 0; f.paidPz = 0; f.paidSp = 0;   /* prize money already paid during the season (Leadership economy) is not paid twice */
-    f.fund = finEff(Math.max(8, raw)); f.cash = f.fund; f.spent = 0; f.debt = 0; f.brk = false;
+    f.fund = finEff(Math.max(8, raw)); f.bd.raw = raw; f.bd.fund = f.fund; f.cash = f.fund; f.spent = 0; f.debt = 0; f.brk = false;
     f.hist.push({ s: S.season + 1, rev: +f.rev.toFixed(1), pay: +f.pay.toFixed(1), fund: +f.fund.toFixed(1) });
     if (f.hist.length > 8) f.hist.shift();
   });
@@ -11263,19 +11285,19 @@ function vReview() {
   var gain = res.reduce(function (b, r) { return !r.dnf && (!b || r.grid - r.pos > b.grid - b.pos) ? r : b; }, null);
   var h = '<div class="top"><div class="brand">Grid to <b>Glory</b></div><div class="meta"><span>Season ' + S.season + ' review</span></div></div><div class="stack">';
   h += '<div class="card stack"><h3>Season ' + S.season + ' review</h3><div class="row sp"><div class="lapno" style="font-size:64px">P' + c.dp + '</div><div class="mono dim" style="text-align:right">' + p.pts + ' pts<br>' + p.wins + ' wins · ' + p.pods + ' podiums</div></div>' +
-    '<p style="margin:0">' + (c.dp === 1 ? '<b class="pur">World Champion.</b> ' : '') + 'Champion: <b>' + esc(c.lead.name) + '</b> (' + esc(S.teams[c.lead.team].name) + '). Constructors: <b>' + esc(c.ts[0].name) + '</b>.</p></div>';
+    '<p style="margin:0">' + (c.dp === 1 ? '<b class="pur">World Champion.</b> ' : '') + 'Champion: <b>' + esc(c.lead.name) + '</b> (' + esc(spxDisp(S.teams[c.lead.team])) + '). Constructors: <b>' + esc(c.ts[0].name) + '</b>.</p></div>';
   h += '<div class="card stack"><h3>Race by race</h3><div class="row" style="flex-wrap:wrap;gap:6px">' + res.map(function (r, i) {
     var cls = r.dnf ? 'bad' : r.pos === 1 ? 'pur' : r.pos <= 3 ? 'good' : r.pos <= 10 ? '' : 'dim';
     return '<span class="mono ' + cls + '" style="min-width:52px;text-align:center;padding:6px 4px;border-radius:8px;background:var(--panel2,#f1ede5)" title="' + esc(CIRCUITS[r.ci].name) + '"><small style="display:block;opacity:.6">R' + (i + 1) + '</small><b>' + (r.dnf ? 'DNF' : 'P' + r.pos) + '</b></span>';
   }).join('') + '</div>' + pfTiles([['Avg finish', avg ? avg.toFixed(1) : '–'], ['Best', bestR ? 'P' + bestR.pos : '–'], ['Poles', p.poles || 0], ['DNFs', p.dnf || 0]]) +
     (gain && gain.grid - gain.pos >= 3 ? '<p class="dim" style="margin:0;font-size:13px">Best recovery: P' + gain.grid + ' to P' + gain.pos + ' at ' + esc(CIRCUITS[gain.ci].name) + '.</p>' : '') + '</div>';
-  h += '<div class="card stack"><h3>Your team</h3><p style="margin:0"><b>' + esc(t.name) + '</b> finish P' + c.tp + ' in the constructors with ' + t.pts + ' points' + (c.tgt ? '; the board wanted P' + c.tgt + (c.tp <= c.tgt ? ', target met.' : ', target missed.') : '.') + '</p>' +
+  h += '<div class="card stack"><h3>Your team</h3><p style="margin:0"><b>' + esc(spxDisp(t)) + '</b> finish P' + c.tp + ' in the constructors with ' + t.pts + ' points' + (c.tgt ? '; the board wanted P' + c.tgt + (c.tp <= c.tgt ? ', target met.' : ', target missed.') : '.') + '</p>' +
     (mate ? '<p class="dim" style="margin:0;font-size:13px">Teammate ' + esc(mate.name) + ': ' + mate.pts + ' points. ' + (p.pts > mate.pts ? 'You beat him by ' + (p.pts - mate.pts) + '.' : p.pts < mate.pts ? 'He beat you by ' + (mate.pts - p.pts) + '.' : 'Dead level.') + '</p>' : '') +
     (c.obj && c.obj.txt ? '<p class="dim" style="margin:0;font-size:13px">Your objective: ' + esc(c.obj.txt) + (fnlMet(c) != null ? ' · ' + (fnlMet(c) ? 'met' : 'missed') : '') + '.</p>' : '') + '</div>';
   var aw = fnlAwards();
   if (aw.length) h += '<div class="card stack"><h3>Season awards</h3>' + aw.map(function (a) { return '<div class="row sp" style="flex-wrap:nowrap"><span class="dim">' + a[0] + '</span><b style="text-align:right">' + esc(a[1]) + '</b></div>'; }).join('') + '</div>';
   h += '<div class="card"><h3 style="margin-bottom:8px">Drivers · top 10</h3><table class="t"><tbody>' + c.ds.slice(0, 10).map(function (d, i) { return '<tr class="' + (d === p ? 'me' : '') + '"><td class="mono dim" style="width:28px">' + (i + 1) + '</td><td>' + tagD(d) + ' ' + esc(d.name) + '</td><td class="r mono">' + d.pts + '</td></tr>'; }).join('') + '</tbody></table></div>';
-  h += '<div class="card"><h3 style="margin-bottom:8px">Constructors</h3><table class="t"><tbody>' + c.ts.map(function (x, i) { return '<tr class="' + (x === t ? 'me' : '') + '"><td class="mono dim" style="width:28px">' + (i + 1) + '</td><td>' + tagT(x) + ' ' + esc(x.name) + '</td><td class="r mono">' + x.pts + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  h += '<div class="card"><h3 style="margin-bottom:8px">Constructors</h3><table class="t"><tbody>' + c.ts.map(function (x, i) { return '<tr class="' + (x === t ? 'me' : '') + '"><td class="mono dim" style="width:28px">' + (i + 1) + '</td><td>' + tagT(x) + ' ' + esc(spxDisp(x)) + '</td><td class="r mono">' + x.pts + '</td></tr>'; }).join('') + '</tbody></table></div>';
   return h + '<button class="btn pri wide" data-act="rev-done">Contract and what is next</button></div>';
 }
 if (typeof A !== 'undefined') {
@@ -11378,8 +11400,17 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.14', date: '25 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.15', date: '29 Nov 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.15', d: 'The balance sheet and the factory, broadcast style', date: '29 Nov 2026', l: [
+    "The Team economy panel in the team dossier is redrawn in the broadcast style. It shows where the R&D fund comes from line by line (prize money, sponsors, payroll, fixed costs, money carried over, the cost cap) and where it goes this season: the fund, what the team earned race by race, what it spent on the car and what is left, with the packages it bought.",
+    "The season history fits a phone screen: the Spent column is no longer cut off.",
+    "Inside the factory is redrawn the same way: facility level, the R&D effect, the wind tunnel share with what it does to upgrades, and the engine deal.",
+    "The wind tunnel panel in the R&D workshop explains in plain words how the allowance works: it changes how much every upgrade gives, it is applied by itself so no team can go over it, and money decides how many upgrades a team brings.",
+    "The Story pack money line for every team adds what it has spent on the car, what it earned during the season and its wind tunnel share.",
+    "Fix: in an older save where team sponsors start this season after the winter car was already paid, the finances kept the old sponsor money while the Partners panel showed the new contracts (for one team $140M against $183M). The budget now follows the contracts at once: the fund moves by the difference through the cost cap, money already spent stays spent.",
+    "A team whose title sponsor has naming rights now races under that name everywhere the full team name is shown: the Team HQ header, the constructors standings, the home card, the driver and team dossiers, the race result and the season review. Timing tower, ladders and small tables keep the short code."
+  ] },
   { v: '2.6.14', d: 'Car pace rank: the last screens', date: '29 Nov 2026', l: [
     "The last places that still ranked cars with reliability now use car pace too: the contract offer cards (Car rank and the Car dial), the older offer list, the pre-season news (your team starts with the #N car) and the wind tunnel order in a career's first season, before any standings exist. Every screen and the Story pack now name the same car rank."
   ] },
@@ -12047,7 +12078,7 @@ function hProf() {
     var T = S.teams.slice().sort(function (a, b) { return teamPace(b) - teamPace(a); }), ts = teamStandings(S);
     h += '<div class="pfgrid">' + T.map(function (t, i) {
       var mates = S.drivers.filter(function (d) { return d.team === t.id; });
-      return '<button class="pfc ' + (t.id === S.drivers[S.pi].team ? 'me' : '') + '" data-act="tprof" data-v="' + t.id + '"><span class="pfh pfcar">' + carSVG(t, 70) + '</span><span class="pfn"><b>' + esc(t.name) + '</b><small>' + mates.map(function (d) { return esc(d.name.split(' ').slice(-1)[0]); }).join(' · ') + ' · P' + (ts.indexOf(t) + 1) + '</small></span><span class="pfo"><b>#' + (i + 1) + '</b><small>CAR</small></span></button>';
+      return '<button class="pfc ' + (t.id === S.drivers[S.pi].team ? 'me' : '') + '" data-act="tprof" data-v="' + t.id + '"><span class="pfh pfcar">' + carSVG(t, 70) + '</span><span class="pfn"><b>' + esc(spxDisp(t)) + '</b><small>' + mates.map(function (d) { return esc(d.name.split(' ').slice(-1)[0]); }).join(' · ') + ' · P' + (ts.indexOf(t) + 1) + '</small></span><span class="pfo"><b>#' + (i + 1) + '</b><small>CAR</small></span></button>';
     }).join('') + '</div>';
   }
   return h;
@@ -13161,7 +13192,7 @@ A['season-league']=function(d){if(['f1','f2','f3'].indexOf(d.v)<0)return;UI.seas
 document.addEventListener('change',function(e){if(e.target.matches('[data-season-year]')){UI.seasonYear=+e.target.value;render();}});
 function seasonStandingsRows(){var l=seasonBrowseLeague(),year=seasonBrowseYear(),v=worldView(S,l);if(year===S.season)return driverStandings(v).map(function(d,i){return {d:d,team:v.teams[d.team],pos:i+1,pts:d.pts,wins:d.wins};});return seasonPeople().map(function(d){var r=(d.worldHistory||[]).find(function(r){return r.season===year&&r.league===l;});return r&&r.pos?{d:d,team:v.teams.find(function(t){return t.key===r.teamKey;}),pos:r.pos,pts:r.points,wins:r.wins||0}:null;}).filter(Boolean).sort(function(a,b){return a.pos-b.pos;});}
 function seasonStandingsCard(teams){var rows=seasonStandingsRows(),list=rows;if(teams){var by={};rows.forEach(function(r){if(!r.team)return;var t=by[r.team.key]=by[r.team.key]||{team:r.team,pts:0,wins:0};t.pts+=r.pts||0;t.wins+=r.wins||0;});list=seasonBrowseYear()===S.season?teamStandings(worldView(S,seasonBrowseLeague())).map(function(t){return {team:t,pts:t.pts,wins:t.wins};}):Object.keys(by).map(function(k){return by[k];}).sort(function(a,b){return b.pts-a.pts||b.wins-a.wins||a.team.id-b.team.id;});}
- return '<section class="card season-table-card"><h3>'+seasonBrowseLeague().toUpperCase()+' · '+(teams?'Teams':'Drivers')+'</h3>'+(!list.length?'<p class="season-empty">No standings were recorded for this season.</p>':'<div class="scroll"><table class="t season-table '+(teams?'teams-table':'')+'"><thead><tr><th>#</th><th>'+(teams?'Team':'Driver')+'</th>'+(!teams?'<th class="r">OVR</th>':'')+'<th class="r">Wins</th><th class="r">Pts</th></tr></thead><tbody>'+list.map(function(r,i){var mine=!teams&&r.d.uid===S.playerUid;return '<tr'+(mine?' class="me"':'')+'><td class="mono dim">'+(teams?i+1:r.pos)+'</td><td>'+(teams?'<button class="season-team-name" data-act="season-team" data-v="'+r.team.id+'">'+carSVG(r.team,50)+'<span>'+esc(r.team.name)+'</span></button>':'<button class="season-driver" data-act="world-driver" data-v="'+r.d.uid+'">'+avatarSVG(r.d,28)+'<span>'+esc(r.d.name)+'</span></button>')+'</td>'+(!teams?'<td class="r mono">'+ovr(r.d)+'</td>':'')+'<td class="r mono">'+r.wins+'</td><td class="r mono"><b>'+r.pts+'</b></td></tr>';}).join('')+'</tbody></table></div>')+'</section>';}
+ return '<section class="card season-table-card"><h3>'+seasonBrowseLeague().toUpperCase()+' · '+(teams?'Teams':'Drivers')+'</h3>'+(!list.length?'<p class="season-empty">No standings were recorded for this season.</p>':'<div class="scroll"><table class="t season-table '+(teams?'teams-table':'')+'"><thead><tr><th>#</th><th>'+(teams?'Team':'Driver')+'</th>'+(!teams?'<th class="r">OVR</th>':'')+'<th class="r">Wins</th><th class="r">Pts</th></tr></thead><tbody>'+list.map(function(r,i){var mine=!teams&&r.d.uid===S.playerUid;return '<tr'+(mine?' class="me"':'')+'><td class="mono dim">'+(teams?i+1:r.pos)+'</td><td>'+(teams?'<button class="season-team-name" data-act="season-team" data-v="'+r.team.id+'">'+carSVG(r.team,50)+'<span>'+esc(spxDisp(r.team))+'</span></button>':'<button class="season-driver" data-act="world-driver" data-v="'+r.d.uid+'">'+avatarSVG(r.d,28)+'<span>'+esc(r.d.name)+'</span></button>')+'</td>'+(!teams?'<td class="r mono">'+ovr(r.d)+'</td>':'')+'<td class="r mono">'+r.wins+'</td><td class="r mono"><b>'+r.pts+'</b></td></tr>';}).join('')+'</tbody></table></div>')+'</section>';}
 hKed=function(){if(S.mode!=='pro')return hKed1();var wide=WIDE.matches,m=UI.kedMode||'p';if(m==='j')m='p';if(wide&&m==='t')m='p';var tabs=wide?[['p','Standings'],['pf','Profiles']]:[['p','Drivers'],['t','Teams'],['pf','Profiles']];var nav='<div class="season-tabs" role="group" aria-label="Standings views">'+tabs.map(function(x){return '<button class="btn sm '+(x[0]===m?'on':'')+'" data-act="ked-m" data-v="'+x[0]+'" aria-pressed="'+(x[0]===m)+'">'+x[1]+'</button>';}).join('')+'</div>';return nav+(m==='pf'?'<p class="season-note">Current roster. Open a driver to review attributes, contracts and career history.</p>':seasonBrowseNote())+(m==='pf'?seasonRosterHTML():wide?'<div class="season-standings-grid">'+seasonStandingsCard(false)+seasonStandingsCard(true)+'</div>':seasonStandingsCard(m==='t'));};
 function seasonRosterHTML(){var l=seasonBrowseLeague(),v=worldView(S,l);return '<section class="card season-table-card"><div class="row sp"><h3>'+l.toUpperCase()+' · '+v.drivers.length+' drivers</h3><span class="dim">Current roster</span></div><div class="scroll"><table class="t season-table world-roster"><thead><tr><th>Driver</th><th class="world-team-col">Team</th><th class="r">Age</th><th class="r">OVR</th></tr></thead><tbody>'+v.drivers.map(function(d){return '<tr><td><button class="season-driver" data-act="world-driver" data-v="'+d.uid+'">'+avatarSVG(d,28)+'<span><b>'+esc(d.name)+'</b><small class="world-team-mobile">'+esc(v.teams[d.team].name)+'</small></span></button></td><td class="world-team-col">'+esc(v.teams[d.team].name)+'</td><td class="r mono">'+d.age+'</td><td class="r mono">'+ovr(d)+'</td></tr>';}).join('')+'</tbody></table></div></section>';}
 hWorld=function(){return '<div class="season-world">'+seasonRosterHTML()+'<section class="card"><details><summary>Retired &amp; departed drivers</summary><div class="season-retired">'+(S.retired||[]).map(function(d){return '<button class="btn sm" data-act="world-driver" data-v="'+d.uid+'">'+esc(d.name)+'</button>';}).join('')+(!(S.retired||[]).length?'<p class="dim">No departed drivers recorded yet.</p>':'')+'</div></details></section></div>';};
@@ -13605,7 +13636,7 @@ function hpLicence() {
   return '<article class="hp-lic" style="--tc:' + t.color + '"><span class="hp-lic-num" aria-hidden="true">' + p.num + '</span>' +
     '<header><span>Driver licence</span><span>' + (typeof leagueOf === 'function' ? leagueOf(S).toUpperCase() : 'F1') + ' · S' + S.season + '</span></header>' +
     '<button class="hp-lic-id" data-act="prof" data-v="d:' + p.id + '" aria-label="Open driver profile">' + helmetSVG(p, 104, false) +
-    '<span class="hp-lic-name"><b>' + esc(p.name) + '</b><span>' + (typeof flagE === 'function' ? flagE(p.nat) + ' ' + natName(p.nat) : p.nat) + ' · age ' + p.age + '</span><span class="hp-lic-team"><i></i>' + esc(t.name) + '</span></span></button>' +
+    '<span class="hp-lic-name"><b>' + esc(p.name) + '</b><span>' + (typeof flagE === 'function' ? flagE(p.nat) + ' ' + natName(p.nat) : p.nat) + ' · age ' + p.age + '</span><span class="hp-lic-team"><i></i>' + esc(spxDisp(t)) + '</span></span></button>' +
     '<div class="hp-lic-ovr"><small>OVR</small><b>' + ovr(p) + '</b>' + (dl ? '<em class="' + (dl > 0 ? 'up' : 'dn') + '">' + (dl > 0 ? '▲ +' : '▼ ') + dl + '</em>' : '<em>rating</em>') + '</div>' +
     '<div class="hp-lic-stats"><button class="hp-stat' + (canTrain ? ' pulse' : '') + '" data-act="tab" data-v="aku"><small>XP</small><b>' + S.xp + '</b><span>' + (canTrain ? 'Ready to train →' : 'Earn more on track') + '</span></button>' +
     '<div class="hp-stat"><small>Morale</small><b>' + mood[0] + '</b><span class="hp-mood m' + mood[1] + '">' + segs + '</span></div>' +
@@ -13723,7 +13754,7 @@ seasonStandingsCard = function (teams) {
   var top = list.length ? Math.max(1, list[0].pts) : 1, myTeamKey = myTeam().key;
   return '<section class="card season-table-card sp-card"><h3>' + seasonBrowseLeague().toUpperCase() + ' · ' + (teams ? 'Teams' : 'Drivers') + '</h3>' + (!list.length ? '<p class="season-empty">No standings were recorded for this season.</p>' : (teams ? '' : ssPodium(rows)) + '<div class="scroll"><table class="t season-table sp-table ' + (teams ? 'teams-table' : '') + '"><thead><tr><th>#</th><th>' + (teams ? 'Team' : 'Driver') + '</th>' + (!teams ? '<th class="r">OVR</th>' : '') + '<th class="r">Wins</th><th class="r">Gap</th><th class="r">Pts</th></tr></thead><tbody>' + list.map(function (r, i) {
     var mine = teams ? seasonBrowseLeague() === leagueOf(S) && r.team.key === myTeamKey : r.d.uid === S.playerUid, pos = teams ? i + 1 : r.pos, col = r.team ? r.team.color : '#888', gap = list[0].pts - r.pts;
-    return '<tr' + (mine ? ' class="me"' : '') + ' style="--tc:' + col + ';--w:' + Math.round((r.pts || 0) / top * 100) + '%"><td class="mono sp-pos"><span class="' + (pos <= 3 ? 'm' + pos : '') + '">' + pos + '</span></td><td class="sp-n">' + (teams ? '<button class="season-team-name" data-act="season-team" data-v="' + r.team.id + '">' + carSVG(r.team, 50) + '<span>' + esc(r.team.name) + '</span></button>' : '<button class="season-driver" data-act="world-driver" data-v="' + r.d.uid + '">' + avatarSVG(r.d, 28) + '<span>' + esc(r.d.name) + (mine ? ' <em class="sp-you">YOU</em>' : '') + '</span></button>') + '<i class="sp-bar"><u></u></i></td>' + (!teams ? '<td class="r mono">' + ovr(r.d) + '</td>' : '') + '<td class="r mono">' + r.wins + '</td><td class="r mono dim">' + (gap ? '-' + gap : i ? '=' : 'Leader') + '</td><td class="r mono"><b>' + r.pts + '</b></td></tr>';
+    return '<tr' + (mine ? ' class="me"' : '') + ' style="--tc:' + col + ';--w:' + Math.round((r.pts || 0) / top * 100) + '%"><td class="mono sp-pos"><span class="' + (pos <= 3 ? 'm' + pos : '') + '">' + pos + '</span></td><td class="sp-n">' + (teams ? '<button class="season-team-name" data-act="season-team" data-v="' + r.team.id + '">' + carSVG(r.team, 50) + '<span>' + esc(spxDisp(r.team)) + '</span></button>' : '<button class="season-driver" data-act="world-driver" data-v="' + r.d.uid + '">' + avatarSVG(r.d, 28) + '<span>' + esc(r.d.name) + (mine ? ' <em class="sp-you">YOU</em>' : '') + '</span></button>') + '<i class="sp-bar"><u></u></i></td>' + (!teams ? '<td class="r mono">' + ovr(r.d) + '</td>' : '') + '<td class="r mono">' + r.wins + '</td><td class="r mono dim">' + (gap ? '-' + gap : i ? '=' : 'Leader') + '</td><td class="r mono"><b>' + r.pts + '</b></td></tr>';
   }).join('') + '</tbody></table></div>') + '</section>';
 };
 
@@ -13783,7 +13814,7 @@ function dgToNext(p) { var c = Object.assign({}, p), base = ovr(p), k = 0; while
 function dgHero() {
   var p = me(), t = myTeam(), b = progressionPlayer(S).body, k = dgToNext(p), ds = driverStandings(S), pos = ds.indexOf(p) + 1, m = S.morale == null ? 50 : S.morale;
   return '<section class="dg-hero" style="--tc:' + t.color + '"><span class="dg-num" aria-hidden="true">' + p.num + '</span>' +
-    '<div class="dg-id"><button class="dg-helm" data-act="prof" data-v="d:' + p.id + '" aria-label="Open driver profile">' + helmetSVG(p, 132, false) + '</button><div class="dg-name"><span class="dg-eyebrow">' + leagueOf(S).toUpperCase() + ' driver · #' + p.num + '</span><h1>' + esc(p.name) + '</h1><p>' + (typeof flagE === 'function' ? flagE(p.nat) + ' ' + natName(p.nat) : p.nat) + ' · age ' + p.age + ' · <b>' + esc(t.name) + '</b></p>' +
+    '<div class="dg-id"><button class="dg-helm" data-act="prof" data-v="d:' + p.id + '" aria-label="Open driver profile">' + helmetSVG(p, 132, false) + '</button><div class="dg-name"><span class="dg-eyebrow">' + leagueOf(S).toUpperCase() + ' driver · #' + p.num + '</span><h1>' + esc(p.name) + '</h1><p>' + (typeof flagE === 'function' ? flagE(p.nat) + ' ' + natName(p.nat) : p.nat) + ' · age ' + p.age + ' · <b>' + esc(spxDisp(t)) + '</b></p>' +
     '<div class="dg-ovr"><div><small>Overall</small><b>' + ovr(p) + '</b></div><div class="dg-ovr-next"><span>' + k + ' skill ' + (k === 1 ? 'point' : 'points') + ' to OVR ' + (ovr(p) + 1) + '</span><i><u style="width:' + clamp((6 - k) / 6 * 100, 6, 100) + '%"></u></i></div></div></div></div>' +
     '<div class="dg-radar-wrap">' + dgRadar(p) + '<small>Solid: your skills · dashed: growth cap</small></div>' +
     '<div class="dg-vitals" id="fitness-care"><div class="dg-vital"><span><small>Fitness</small><b>' + b.fitness.toFixed(0) + '<em>/100</em></b></span><i class="hp"><u style="width:' + clamp(b.fitness, 0, 100) + '%"></u></i></div><div class="dg-vital"><span><small>Career wear</small><b>' + b.wear.toFixed(1) + '</b></span><i class="dmg"><u style="width:' + clamp(b.wear, 0, 100) + '%"></u></i></div>' +
@@ -13897,7 +13928,7 @@ function tgHero(t, junior) {
   var m = teamHQMeta(t), league = (t.spec || leagueOf(S)).toUpperCase(), rank = teamStandings(S).indexOf(t) + 1;
   var stats = [['Standing', 'P' + rank], ['Points', t.pts], ['Wins', t.wins || 0], junior ? ['Car', 'Spec'] : ['Car pace', '#' + teamPaceRank(S, t.id)], ['Round', S.round + '/' + seasonRounds(S)]];
   return '<section class="tg-hero"><span class="tg-water" aria-hidden="true">' + esc(t.short) + '</span>' +
-    '<div class="tg-hero-copy"><div class="tg-eyebrow"><i></i>' + league + ' · Team HQ</div><h1>' + esc(t.name) + '</h1>' +
+    '<div class="tg-hero-copy"><div class="tg-eyebrow"><i></i>' + league + ' · Team HQ</div><h1>' + esc(spxDisp(t)) + '</h1>' +
     '<p class="tg-loc">' + flagE(m.nat) + ' ' + esc(m.base) + (m.founded ? ' · Est. ' + m.founded : '') + '</p><p class="tg-story">' + esc(m.blurb) + '</p>' +
     '<div class="team-hero-actions"><button class="btn" data-act="team-season">Standings →</button></div></div>' +
     '<div class="tg-bay"><div class="tg-bay-top"><span>Garage ' + esc(t.short) + '</span><span>' + (junior ? 'Shared ' + league + ' specification' : 'Season ' + S.season + ' challenger') + '</span></div>' +
@@ -14118,7 +14149,7 @@ function cvHero() {
   }
   return '<section class="career-hero cv-hero" id="career-contract" style="--tc:' + t.color + '"><span class="cv-water" aria-hidden="true">' + (p.num || '') + '</span>' +
     '<div class="cv-hero-main"><div class="cv-eyebrow"><i></i>' + (live ? 'Signed driver' : 'Between contracts') + ' · ' + l.toUpperCase() + '</div>' +
-    '<div class="cv-id">' + helmetSVG(p, 110, false) + '<div><h1>' + esc(p.name) + '</h1><p><span class="cv-team">' + esc(t.short) + '</span> ' + esc(t.name) + ' · age ' + p.age + '</p></div></div>' +
+    '<div class="cv-id">' + helmetSVG(p, 110, false) + '<div><h1>' + esc(p.name) + '</h1><p><span class="cv-team">' + esc(t.short) + '</span> ' + esc(spxDisp(t)) + ' · age ' + p.age + '</p></div></div>' +
     '<div class="cv-deal"><div><small>' + (live ? 'Salary / season' : 'Race salary') + '</small><b>' + (live ? marketCash(c.pay) : '—') + '</b></div><div><small>' + (live ? 'Contract ends' : 'Last contract') + '</small><b>Season ' + c.end + '</b></div><div class="' + (last ? 'hot' : '') + '"><small>' + (live ? 'Time left' : 'Status') + '</small><b>' + (!live ? 'No seat' : last ? left + (left === 1 ? ' race' : ' races') : S.contract + ' seasons') + '</b></div></div>' +
     (last ? '<div class="cv-alert"><b>⏱ Final contract year.</b> Your seat runs out after ' + (left ? 'the next ' + left + (left === 1 ? ' race' : ' races') : 'this season') + '. Results now decide your next deal.</div>' : '') +
     '<div class="cv-chips">' + (c.wb ? '<span>Win bonus ' + marketCash(c.wb) + '</span>' : '') + (c.opt ? '<span>' + (c.opt.used ? 'Option settled' : c.opt.by === 'driver' ? 'You hold a +1 option' : 'Team holds a +1 option') + '</span>' : '') + '</div>' +
@@ -14864,7 +14895,7 @@ function rvHero(wk, P, outcome, fresh) {
   return '<section class="rv-hero ' + outcome.cls + (P.pos === 3 && !P.dnf ? ' bronze' : '') + (fresh ? ' arrive' : '') + '" style="--tc:' + team.color + '"><div class="rv-hero-grid" aria-hidden="true"></div><div class="rv-confetti" aria-hidden="true">' + confetti + '</div>' +
     '<div class="rv-session"><span><i></i>' + outcome.label + '</span><span>' + esc(leagueOf(S).toUpperCase()) + ' / ROUND ' + S.round + '</span></div>' +
     '<div class="rv-hero-main"><div class="rv-verdict"><span class="rv-position">' + (P.dnf ? 'DNF' : 'P' + P.pos) + '</span><h1>' + outcome.title + '</h1><p>' + esc(P.dnf ? String(P.car.dnf) : outcome.line) + '</p></div><div class="rv-driver-mark">' + helmetSVG(d, 82, false) + '<span>#' + esc(String(d.num == null ? '—' : d.num)) + '</span></div></div>' +
-    '<div class="rv-driver-name"><span>' + esc(d.name) + '</span><small>' + esc(team.name) + '</small></div><div class="rv-car" aria-hidden="true">' + carSVG(team, 480) + '</div>' +
+    '<div class="rv-driver-name"><span>' + esc(d.name) + '</span><small>' + esc(spxDisp(team)) + '</small></div><div class="rv-car" aria-hidden="true">' + carSVG(team, 480) + '</div>' +
     '<div class="rv-grid-change"><span>GRID <b>P' + P.car.grid + '</b></span><i aria-hidden="true">››</i><span>FINISH <b>' + (P.dnf ? 'DNF' : 'P' + P.pos) + '</b></span><em class="' + (!P.dnf && gain > 0 ? 'good' : '') + '">' + change + '</em></div>' +
     rvPodium(wk.old, P) + '<div class="rv-radio"><span>TEAM RADIO</span><p>“' + esc(radioLine) + '”</p></div></section>';
 }
@@ -15297,7 +15328,7 @@ function pdDriverHTML(r) {
   var skills=PROGRESSION.stats.slice().sort(function(a,b){return d[b]-d[a];}),best=skills.slice(0,2),weak=skills[skills.length-1];
   var status=r.inactive?((S.retired||[]).some(function(x){return x===d;})?'Retired / departed':'Reserve driver'):r.junior?JR_NAME:r.league.toUpperCase()+' race driver';
   var bio=(c.titles?c.titles+'-time champion. ':d.age<21?'A young driver building a racing career. ':d.age>=35?'An experienced veteran. ':'An established racing driver. ')+best.map(function(k,i){return i?ATTRN[k].toLowerCase():ATTRN[k];}).join(' and ')+' are the strongest parts of '+d.name.split(' ')[0]+'’s current skill set.';
-  var hero='<section class="pd-driver-hero"><div class="pd-helmet">'+pdHelmet(d,138,r.league)+'</div><div class="pd-identity"><small class="pd-eyebrow">'+esc(status)+(pdMine(d)?' · YOU':'')+'</small><h2>'+esc(d.name)+'</h2><p>'+flagE(d.nat)+' '+esc(natName(d.nat))+' <span>· Age '+d.age+(d.num?' · #'+d.num:'')+'</span></p>'+(t?'<button class="pd-team-link" '+pdTeamLink(t,r.league)+'>'+esc(t.name)+' ↗</button>':'')+'</div><div class="pd-rating"><b>'+ovr(d)+'</b><small>OVERALL</small></div></section>';
+  var hero='<section class="pd-driver-hero"><div class="pd-helmet">'+pdHelmet(d,138,r.league)+'</div><div class="pd-identity"><small class="pd-eyebrow">'+esc(status)+(pdMine(d)?' · YOU':'')+'</small><h2>'+esc(d.name)+'</h2><p>'+flagE(d.nat)+' '+esc(natName(d.nat))+' <span>· Age '+d.age+(d.num?' · #'+d.num:'')+'</span></p>'+(t?'<button class="pd-team-link" '+pdTeamLink(t,r.league)+'>'+esc(spxDisp(t))+' ↗</button>':'')+'</div><div class="pd-rating"><b>'+ovr(d)+'</b><small>OVERALL</small></div></section>';
   var overview=pdPanel('Driver identity',c.titles?'A champion’s pedigree':'Meet the driver','<p>'+esc(bio)+'</p><div class="pd-tags"><span>'+esc(DTYPES[typeOf(d)].n)+'</span>'+(pdMine(d)?'<span>XP-driven growth</span>':d.age<(d.pk||28)?'<span>Scout estimate '+potStars(scoutPot(d))+' / 5 ★</span>':'<span>'+(d.age>(d.pk||28)+2?'Veteran':'At peak age')+'</span>')+'</div>'+pdCareerTiles(d,r));
   overview+=pdPanel('Season '+S.season,r.inactive?'Off the current grid':r.junior?'Junior record':r.league.toUpperCase()+' campaign',r.inactive?pdEmpty('No active race seat. Previous seasons remain in the career archive.'):r.junior?pdStats([['Seasons',d.jr.seasons],['Titles',d.jr.titles],['Wins',d.jr.wins]]):pdStats([['Standing','P'+rank],['Points',d.pts||0],['Wins',d.wins||0],['Podiums',d.pods||0]])+(r.league===leagueOf(S)?pfRaces(d):''));
   overview+=pdPanel('Driving style','The racing fingerprint','<div class="pd-strengths">'+best.map(function(k){return '<div><span>'+ATTRN[k]+'</span><b>'+d[k]+'</b><small>Strength</small></div>';}).join('')+'<div class="pd-develop"><span>'+ATTRN[weak]+'</span><b>'+d[weak]+'</b><small>Lowest attribute</small></div></div>'+(d.lastPerf&&d.lastPerf.n?'<p class="pd-note">Last season: '+(d.lastPerf.avg>.25?'beat expectations':d.lastPerf.avg<-.25?'below expectations':'as expected')+'.</p>':''));
@@ -15329,8 +15360,8 @@ function pdTeamHTML(r) {
   var performance=pdPanel(t.spec?'Team support':'Car development',t.spec?'The people behind the pace':'The package on track','<div class="pd-bars">'+parts.map(function(p){var value=Math.round(t.spec?(t.ops||{})[p[0]]*100:t.car[p[0]]),rank=v.teams.filter(function(x){return t.spec?((x.ops||{})[p[0]]||0)>((t.ops||{})[p[0]]||0):x.car[p[0]]>t.car[p[0]];}).length+1;return '<div><span>'+p[1]+'<b>'+value+' <small>/100</small></b></span>'+driverMeter(value,100,p[1])+'<small>#'+rank+' in '+r.league.toUpperCase()+'</small></div>';}).join('')+'</div><p class="pd-note">'+(t.spec?'The engine, aero and chassis are shared across this championship. Support ratings describe this team’s operation.':'Component ranks compare the current '+r.league.toUpperCase()+' grid.')+'</p>','pd-span');
   if(dv.tp)performance+=pdPanel('Leadership','On the pit wall','<div class="pd-people"><div><small>Team principal</small><b>'+(typeof leadOn==='function'&&leadOn(S)&&!t.spec&&r.league===leagueOf(S)?'<button class="lp-link" data-act="pd-staff" data-v="tp:t:'+t.id+'">'+esc(dv.tp.name)+' ↗</button>':esc(dv.tp.name))+'</b><span>'+tpStyle(dv.tp.amb)+' · Rating '+pct100(dv.tp.skill,.75,1.25)+'</span></div>'+(dv.tdp?'<div><small>Technical director</small><b>'+(typeof leadOn==='function'&&leadOn(S)&&!t.spec&&r.league===leagueOf(S)?'<button class="lp-link" data-act="pd-staff" data-v="td:t:'+t.id+'">'+esc(dv.tdp.name)+' ↗</button>':esc(dv.tdp.name))+'</b><span>Rating '+pct100(dv.td,.8,1.2)+'</span></div>':'')+'<div><small>Technical staff</small><b>'+pct100(dv.staff,.8,1.2)+' /100</b></div><div><small>Board target</small><b>'+(dv.target?'P'+dv.target:'Not recorded')+'</b></div>'+(typeof leadOn==='function'&&leadOn(S)&&!t.spec&&dv.tdp?'<div><small>Right calls</small><b>'+Math.round(leadOdds(S,t).right*100)+'%</b><span>Feedback '+Math.round(leadFeedback(S,t))+'</span></div>':'')+'</div>','pd-span');
   var operations='';if(!t.spec){var payroll={dr:0,st:0,exp:0,n:0};ds.forEach(function(d){var c=d.con?Object.assign({},d.con):null;if(pdMine(d)){c=c||{pay:payFor(ovr(d))};c.end=S.season+S.contract-1;}if(c){payroll.dr+=c.pay;payroll.n++;if(c.end<=S.season)payroll.exp++;}});[dv.tp,dv.tdp].forEach(function(p){if(p&&p.con){payroll.st+=p.con.pay;payroll.n++;if(p.con.end<=S.season)payroll.exp++;}});operations+=pdPanel('Contracts','The team commitments',pfTiles([['Driver pay',payTxt(payroll.dr)],['Staff pay',payTxt(payroll.st)],['Expiring',payroll.exp+' of '+payroll.n]]),'pd-span');}
-  if(t.fin)operations+=pdPanel('Team economy','The balance sheet',finHTML(t),'pd-span');
-  if(t.fac)operations+=pdPanel('Infrastructure','Inside the factory',pfTiles([['Facilities',facName(t)],['R&D effect',(facMul(t)>=1?'+':'')+Math.round((facMul(t)-1)*100)+'%']].concat(typeof atrOn==='function'&&atrOn(S)&&r.league===leagueOf(S)?[['Wind tunnel',atrTxt(S,t)]]:[]).concat([['Engine',esc(t.eng?t.eng.sup:'—')],['Deal',t.eng&&t.eng.works?'Works':'Customer']]))+(t.fin&&t.fin.loan?'<p class="pd-note">Outstanding loan: '+payTxt(t.fin.loan)+'.</p>':''),'pd-span');
+  if(t.fin)operations+='<div class="pd-span pd-f1g">'+finHTML(t)+'</div>';
+  if(t.fac)operations+=typeof facPanelHTML==='function'?'<div class="pd-span pd-f1g">'+facPanelHTML(t,r.league)+'</div>':pdPanel('Infrastructure','Inside the factory',pfTiles([['Facilities',facName(t)],['R&D effect',(facMul(t)>=1?'+':'')+Math.round((facMul(t)-1)*100)+'%']]),'pd-span');
   if(t.spec)operations+=pdPanel('Junior pathway','The route forward',pfTiles([['Base seat cost',payTxt(t.seasonCost||0)],['Specification',r.league.toUpperCase()]])+'<p class="pd-note">Season cost before personal funding and academy support.</p><div class="pd-tags">'+(t.academyLinks||[]).map(function(i){var a=pdView('f1').teams[i];return a?'<button '+pdTeamLink(a,'f1')+'>'+esc(a.name)+' ↗</button>':'';}).join('')+'</div>','pd-span');
   var reserves=(v.reserves||[]).filter(function(d){return d.exTeam===t.id;});if(reserves.length)operations+=pdPanel('Support line-up','Reserve drivers','<div class="pd-tags">'+reserves.map(function(d){return '<button data-act="world-driver" data-v="'+d.uid+'">'+esc(d.name)+' ↗</button>';}).join('')+'</div>','pd-span');
   var academy=(S.juniors||[]).map(function(d,i){return {d:d,i:i};}).filter(function(x){return r.league==='f1'&&x.d.acad===t.id;});if(academy.length)operations+=pdPanel('Driver programme','Academy roster','<div class="pd-tags">'+academy.map(function(x){return '<button data-act="prof" data-v="j:'+x.i+'">'+esc(x.d.name)+' ↗</button>';}).join('')+'</div>','pd-span');
@@ -15362,7 +15393,7 @@ function pwCards() {
   var o=pwOptions(),v=pdView(o.league),teams=o.kind==='teams',q=o.query.trim().toLowerCase(),ds=driverStandings(v),ts=teamStandings(v);
   var list=(teams?v.teams:v.drivers).filter(function(x){var t=teams?x:v.teams[x.team];return [x.name,t.name,x.nat&&natName(x.nat),t.short].join(' ').toLowerCase().indexOf(q)>=0;});
   list.sort(function(a,b){if(o.sort==='name')return a.name.localeCompare(b.name);if(o.sort==='age'&&!teams)return a.age-b.age||ovr(b)-ovr(a);if(o.sort==='rating')return teams?pwTeamScore(b)-pwTeamScore(a):ovr(b)-ovr(a);return teams?ts.indexOf(a)-ts.indexOf(b):ds.indexOf(a)-ds.indexOf(b);});
-  return '<p class="pw-count" role="status">'+list.length+' '+(teams?(list.length===1?'team':'teams'):(list.length===1?'driver':'drivers'))+(q?' matching “'+esc(o.query)+'”':' on the '+o.league.toUpperCase()+' grid')+'</p><div class="pw-grid '+(teams?'pw-team-grid':'')+'">'+(list.length?list.map(function(x){var t=teams?x:v.teams[x.team];if(teams)return '<button class="pw-team" '+pdTeamLink(t,o.league)+' style="--tc:'+t.color+'"><span class="pw-card-top"><span>'+esc(t.short)+'</span><b>P'+(ts.indexOf(t)+1)+'</b></span>'+pdCar(t)+'<span class="pw-name">'+esc(t.name)+'</span><span class="pw-sub">'+esc(t.spec?'Shared '+o.league.toUpperCase()+' car':(teamMeta(t)||{}).base||'Constructor')+'</span><span class="pw-card-stats"><span><b>'+t.pts+'</b> PTS</span><span><b>'+t.wins+'</b> WINS</span><span>TEAM DOSSIER ↗</span></span></button>';
+  return '<p class="pw-count" role="status">'+list.length+' '+(teams?(list.length===1?'team':'teams'):(list.length===1?'driver':'drivers'))+(q?' matching “'+esc(o.query)+'”':' on the '+o.league.toUpperCase()+' grid')+'</p><div class="pw-grid '+(teams?'pw-team-grid':'')+'">'+(list.length?list.map(function(x){var t=teams?x:v.teams[x.team];if(teams)return '<button class="pw-team" '+pdTeamLink(t,o.league)+' style="--tc:'+t.color+'"><span class="pw-card-top"><span>'+esc(t.short)+'</span><b>P'+(ts.indexOf(t)+1)+'</b></span>'+pdCar(t)+'<span class="pw-name">'+esc(spxDisp(t))+'</span><span class="pw-sub">'+esc(t.spec?'Shared '+o.league.toUpperCase()+' car':(teamMeta(t)||{}).base||'Constructor')+'</span><span class="pw-card-stats"><span><b>'+t.pts+'</b> PTS</span><span><b>'+t.wins+'</b> WINS</span><span>TEAM DOSSIER ↗</span></span></button>';
     return '<button class="pw-driver '+(pdMine(x)?'is-player':'')+'" '+pdDriverLink(x,o.league,v.drivers.indexOf(x))+' style="--tc:'+t.color+'"><span class="pw-card-top"><span>'+esc(t.short)+' / #'+(x.num||'—')+'</span><b>'+(pdMine(x)?'YOU':o.league===leagueOf(S)&&S.rival&&x.id===S.rival.di?'RIVAL':'P'+(ds.indexOf(x)+1))+'</b></span><span class="pw-driver-art"><span class="pw-race-number" aria-hidden="true">'+(x.num||'')+'</span>'+pdHelmet(x,108,o.league)+'<span class="pw-ovr"><b>'+ovr(x)+'</b><small>OVR</small></span></span><span class="pw-name">'+esc(x.name)+'</span><span class="pw-sub">'+flagE(x.nat)+' '+esc(natName(x.nat))+' · Age '+x.age+'</span>'+'<span class="pw-card-stats"><span><b>'+x.pts+'</b> PTS</span><span><b>'+x.wins+'</b> WINS</span><span>PROFILE ↗</span></span></button>';
   }).join(''):pdEmpty('No matches. Try another name, nationality or team.'))+'</div>';
 }
@@ -15599,7 +15630,7 @@ function spTeams(S) {
     if (typeof upgText === 'function' && upgText(S, t, S.season)) L.push('  ' + upgText(S, t, S.season));
     if (typeof spxOn === 'function' && spxOn(S) && t.spxP) L.push('  ' + spxPackLine(S, t));
     if (typeof atrOn === 'function' && atrOn(S)) L.push('  ' + atrPackLine(S, t));
-    if (f) L.push('  Money: revenue ' + spM(f.rev) + ', payroll ' + spM(f.pay) + ', R&D fund ' + spM(f.fund) + ', cash ' + spM(f.cash) + (f.loan > 0.5 ? ', loan ' + spM(f.loan) : '') + ' · ' + finStatus(t).txt);
+    if (f) L.push('  Money: revenue ' + spM(f.rev) + ', payroll ' + spM(f.pay) + ', R&D fund ' + spM(f.fund) + ', spent on the car ' + spM(f.spent || 0) + ((f.paidPz || 0) + (f.paidSp || 0) > 0.5 ? ', earned in season ' + spM((f.paidPz || 0) + (f.paidSp || 0)) : '') + (typeof atrOn === 'function' && atrOn(S) ? ', wind tunnel ' + atrTxt(S, t) : '') + ', cash ' + spM(f.cash) + (f.loan > 0.5 ? ', loan ' + spM(f.loan) : '') + ' · ' + finStatus(t).txt);
     var LP = typeof leadOn === 'function' && leadOn(S) && typeof leadPerson === 'function' && !t.spec;
     if (tp && LP) L.push('  Team principal: ' + spPerson(S, leadPerson(S, tp, 'tp', t), 'tp', t));
     else if (tp) L.push('  Team principal: ' + tp.name + (tp.age ? ' (' + tp.age + ')' : '') + ' · ' + (tp.amb >= 2 ? 'Aggressive' : tp.amb <= 0 ? 'Cautious' : 'Balanced') + ' · rating ' + spPct(tp.skill, 0.75, 1.25));
@@ -17547,14 +17578,18 @@ function spxPackLine(S, t) {
 
 /* 2.6.12: the season budget is made once (finInit) from the old sponsor formula; when team sponsors start before a race of the season
    (a new career, or an older save at round 0) the budget follows the contracts at once, so the finance panel and the Partners panel agree */
+function finEffInv(f) { return f <= FIN.cap ? f : FIN.cap + (f - FIN.cap) / 0.2; }   /* the money before the cost cap that gives this fund */
 function spxFinSync(S) {
   if (!spxOn(S) || (S.round || 0) !== 0 || typeof finEff !== 'function') return;
   S.teams.forEach(function (t) {
-    var f = t.fin; if (!f || !t.spxP || f.spent > 0) return;
+    var f = t.fin; if (!f || !t.spxP) return;
     var sp = Math.round((spxSum(S, t) + spxBackSum(S, t)) * 10) / 10; if (Math.abs(sp - f.spon) < 0.05) return;
-    var d = sp - f.spon; f.spon = sp; f.rev += d;
-    var fund = finEff(f.pz + sp - FIN.ops - f.pay - (typeof finAcad === 'function' ? finAcad(S, t) : 0)); f.cash += fund - f.fund; f.fund = fund;
-    var h = f.hist && f.hist[f.hist.length - 1]; if (h && h.s === S.season) { h.rev = f.rev; h.fund = fund; }
+    /* 2.6.15: also when the winter car is already paid (an older save whose sponsors start this season): the fund moves by the sponsor
+       difference through the cost cap, the money already spent stays spent, carry-over and debts are kept */
+    var d = sp - f.spon, fund = Math.max(8, finEff(finEffInv(f.fund) + d)); f.spon = sp; f.rev += d;
+    f.cash += fund - f.fund; f.fund = fund;
+    if (f.bd && f.bd.s === S.season) { f.bd.spon = sp; f.bd.raw += d; f.bd.fund = fund; }
+    var h = f.hist && f.hist[f.hist.length - 1]; if (h && h.s === S.season) { h.rev = +f.rev.toFixed(1); h.fund = +fund.toFixed(1); }
   });
 }
 (function () {
@@ -17607,7 +17642,8 @@ function atrStripHTML(S, t) {
     '<div class="atr-main"><div class="atr-big"><small>Your share · P' + p + '</small><b>' + Math.round(atrPct(S, t) * 100) + '<i>%</i></b></div><div class="atr-fx ' + (mul >= 1 ? 'up' : 'down') + '"><small>Upgrade gain</small><b>' + (mul >= 1 ? '+' : '−') + Math.abs(Math.round((mul - 1) * 100)) + '%</b><span>against the average</span></div></div>' +
     '<div class="atr-bars">' + rows + '</div>' +
     '<div class="atr-period"><span>' + segs + '</span><small>' + (o.per === 1 ? 'Set by last season\'s final order · resets after round ' + half : 'Set by the order at mid-season · the winter car uses the final order') + '</small></div>' +
-    '<p class="f1g-foot">The leaders get the least wind tunnel time, the last team the most</p></section>';
+    '<p class="f1g-foot">The leaders get the least wind tunnel time, the last team the most</p>' +
+    (typeof tgHelp === 'function' ? tgHelp('How does the allowance work?', '<p>Your share changes how much every upgrade gives. At ' + atrTxt(S, t) + ' each upgrade gives ' + (mul >= 1 ? Math.round((mul - 1) * 100) + '% more' : Math.round((1 - mul) * 100) + '% less') + ' than it would for an average team. It is applied by itself to every upgrade, so no team can use more than its share.</p><p>It does not decide how many upgrades a team brings: money does. Every upgrade is paid from the R&amp;D fund (about ' + (typeof finM === 'function' ? finM(finPkgCost()) : '$17M') + ' for a standard one, even when it fails), and a team short of money waits or brings a smaller one. The Team economy panel in the team dossier shows what was spent.</p>') : '') + '</section>';
 }
 (function () {
   if (typeof tgWorkshop === 'function') { var w0 = tgWorkshop; tgWorkshop = function (t) { var h = w0.apply(this, arguments), box = atrStripHTML(S, t); if (!box) return h; var k = h.indexOf('<div class="tg-rd">'); return k >= 0 ? h.slice(0, k) + box + h.slice(k) : h; }; }
@@ -18287,5 +18323,70 @@ function myCarText(S) {
   if (typeof atrOn === 'function' && atrOn(S)) L.push('  ' + atrPackLine(S, t));
   var u = upgText(S, t, S.season); if (u) L.push('  ' + u);
   return L.join('\n');
+}
+'use strict';
+/* ===== The balance sheet and the factory in the broadcast style (2.6.15) =====
+   Money in, money out and what is left for the car, line by line: the fund is built from the breakdown finSeason keeps in f.bd
+   (older saves without it show one "Other" line). The R&D part shows the fund, what the team earned during the season, what the car cost
+   and the packages it bought. The season history is a grid that fits a phone. */
+function finM(v) { return (v < 0 ? '−' : '') + '$' + Math.round(Math.abs(v)) + 'M'; }
+function finPkgCost() { return finCostOf(DEV.pkg, false, false) * (typeof leadOn === 'function' && typeof S !== 'undefined' && leadOn(S) ? LEAD.costMul : 1); }
+function finLine(k, lab, v, note) { return '<div class="fb-ln ' + k + '"><span>' + lab + (note ? '<small>' + note + '</small>' : '') + '</span><b>' + (k === 'neg' ? '−' : k === 'pos' ? '+' : '') + finM(Math.abs(v)).replace('−', '') + '</b></div>'; }
+/* where this season's R&D fund came from */
+function finFundLines(t) {
+  var f = t.fin, b = f.bd, L = '', lead = typeof leadOn === 'function' && typeof S !== 'undefined' && leadOn(S);
+  var pos = typeof S !== 'undefined' && S.teams && S.teams[t.id] === t && t.sh && t.sh.length ? t.sh[t.sh.length - 1].pos : null;
+  if (b && b.s === S.season) {
+    L += finLine('pos', 'Prize money', b.pz, pos ? 'P' + pos + ' last season' : '') + finLine('pos', 'Sponsors', b.spon + (b.inc || 0));
+    L += finLine('neg', 'Payroll', b.pay, lead ? 'staff and the driver budget' : 'drivers and staff') + finLine('neg', 'Fixed costs', b.ops, 'factory and travel');
+    if (b.acad > 0.05) L += finLine('neg', 'Academy', b.acad);
+    if (b.carry > 0.5) L += finLine('pos', 'Carried over', b.carry, 'saved from last season');
+    if (b.debt > 0.5) L += finLine('neg', 'Debt and loan', b.debt);
+    if (b.bonus > 0.5) L += finLine('neg', 'Win bonuses', b.bonus, 'paid to the drivers');
+    if (b.early > 0.5) L += finLine('neg', 'Prize paid early', b.early, 'received race by race last season');
+    var cut = b.raw - f.fund; if (cut > 0.5) L += finLine('neg', 'Cost cap', cut, 'only 20% above $' + FIN.cap + 'M counts'); else if (cut < -0.5) L += finLine('pos', 'Minimum budget', -cut);
+  } else {
+    var acad = typeof finAcad === 'function' && typeof S !== 'undefined' && S.teams && S.teams[t.id] === t ? finAcad(S, t) : 0, base = f.pz + f.spon - FIN.ops - f.pay - acad;
+    L += finLine('pos', 'Prize money', f.pz) + finLine('pos', 'Sponsors', f.spon) + finLine('neg', 'Payroll', f.pay) + finLine('neg', 'Fixed costs', FIN.ops);
+    if (acad > 0.05) L += finLine('neg', 'Academy', acad);
+    var o = f.fund - base; if (Math.abs(o) > 0.5) L += finLine(o >= 0 ? 'pos' : 'neg', 'Other', Math.abs(o), 'carry-over, bonuses, cost cap');
+  }
+  return L + '<div class="fb-ln tot"><span>R&amp;D fund</span><b>' + finM(f.fund) + '</b></div>';
+}
+/* the packages this team brought this season (S.upg, Pro careers) */
+function finPkgs(t) {
+  if (typeof upgList !== 'function' || typeof S === 'undefined' || !S.teams || S.teams[t.id] !== t) return null;
+  var L = upgList(S, S.season).filter(function (x) { return x[1] === t.id; }); if (!L.length && !S.upg) return null;
+  var w = L.filter(function (x) { return !x[0]; }).length, inS = L.filter(function (x) { return x[0]; });
+  return { winter: w, n: inS.length, fail: inS.filter(function (x) { return x[3] < 0; }).length };
+}
+finHTML = function (t) {
+  var f = t.fin; if (!f) return '';
+  var st = finStatus(t), earned = (f.paidPz || 0) + (f.paidSp || 0), pot = f.fund + earned, other = f.cash - (pot - f.spent), pk = finPkgs(t);
+  var h = '<section class="f1g fb-card" style="--tc:' + t.color + '"><header class="f1g-h"><span class="f1g-chip">FINANCE</span><div><small>Team economy · S' + S.season + '</small><h3>The balance sheet</h3></div><span class="f1g-per"><b>' + finM(f.rev) + '</b><small>REVENUE</small></span></header>';
+  h += '<div class="fb-st fb-' + st.k + '"><b>' + st.txt + '</b><span>' + finM(f.cash) + ' left for the car</span></div>';
+  h += '<div class="fb-sec"><small>Where the R&amp;D fund comes from</small>' + finFundLines(t) + '</div>';
+  var sp = pot > 0 ? clamp(f.spent / pot * 100, 0, 100) : 0;
+  h += '<div class="fb-sec"><small>Where it goes · this season</small><div class="fb-bar" role="img" aria-label="Spent ' + Math.round(sp) + '% of the R&amp;D money"><i style="width:' + sp + '%"></i></div>' +
+    '<div class="fb-flow"><span><small>Fund</small><b>' + finM(f.fund) + '</b></span><span><small>Earned</small><b>+' + finM(earned) + '</b></span><span><small>Spent</small><b class="neg">−' + finM(f.spent) + '</b></span><span><small>Left</small><b class="' + (f.cash < 0 ? 'neg' : 'ok') + '">' + finM(f.cash) + '</b></span></div>' +
+    '<p class="fb-note">' + (earned > 0.5 ? 'Earned: prize money and sponsor bonuses paid race by race. ' : '') + (Math.abs(other) >= 1 ? 'Other ' + (other > 0 ? '+' : '−') + finM(Math.abs(other)) + ' (staff fees and transfers). ' : '') +
+    (pk ? 'Bought: ' + (pk.winter ? 'this year\'s car' : 'no winter car') + ' + ' + pk.n + ' upgrade' + (pk.n === 1 ? '' : 's') + (pk.fail ? ' (' + pk.fail + ' failed, the money is still spent)' : '') + '. ' : '') + 'One standard upgrade costs about ' + finM(finPkgCost()) + '; a team short of money waits or brings a smaller one.</p></div>';
+  var H = f.hist.slice(0, -1).slice(-4).reverse();
+  if (H.length) h += '<div class="fb-sec"><small>Past seasons</small><div class="fb-hist"><span class="hd">Season</span><span class="hd">Revenue</span><span class="hd">Payroll</span><span class="hd">R&amp;D fund</span><span class="hd">Spent</span>' + H.map(function (r) { return '<span class="s">S' + r.s + (r.pos ? '<em>P' + r.pos + '</em>' : '') + '</span><span>' + finM(r.rev) + '</span><span>' + finM(r.pay) + '</span><span>' + finM(r.fund) + '</span><span>' + (r.spent != null ? finM(r.spent) : '–') + '</span>'; }).join('') + '</div></div>';
+  return h + '<p class="f1g-foot">Revenue pays the staff and the factory first · what is left builds the car</p></section>';
+};
+
+/* the factory panel of the team dossier */
+function facPanelHTML(t, league) {
+  if (!t.fac) return '';
+  var lv = clamp(Math.round(t.fac.lvl), 1, 5), mul = facMul(t), atr = typeof atrOn === 'function' && atrOn(S) && league === leagueOf(S) && S.teams[t.id] === t;
+  var pips = ''; for (var i = 1; i <= 5; i++) pips += '<i class="' + (i <= lv ? 'on' : '') + '"></i>';
+  var tiles = '<div class="fc-t"><small>Facilities</small><b>' + facName(t) + '</b><span class="fc-pips">' + pips + '</span></div>' +
+    '<div class="fc-t"><small>R&amp;D effect</small><b class="' + (mul >= 1 ? 'up' : 'dn') + '">' + (mul >= 1 ? '+' : '−') + Math.abs(Math.round((mul - 1) * 100)) + '%</b><span>on every upgrade</span></div>';
+  if (atr) { var am = atrMul(S, t); tiles += '<div class="fc-t"><small>Wind tunnel</small><b>' + atrTxt(S, t) + '</b><span>P' + atrPos(S, t) + ' · upgrades ' + (am >= 1 ? '+' : '−') + Math.abs(Math.round((am - 1) * 100)) + '%</span></div>'; }
+  tiles += '<div class="fc-t"><small>Engine</small><b>' + esc(t.eng ? t.eng.sup : '—') + '</b><span>' + (t.eng && t.eng.works ? 'Works team' : 'Customer') + '</span></div>';
+  if (t.fin && t.fin.loan) tiles += '<div class="fc-t"><small>Loan</small><b class="dn">' + payTxt(t.fin.loan) + '</b><span>repaid from the fund</span></div>';
+  return '<section class="f1g fc-card" style="--tc:' + t.color + '"><header class="f1g-h"><span class="f1g-chip">FACTORY</span><div><small>Infrastructure</small><h3>Inside the factory</h3></div><span class="f1g-per"><b>' + lv + '/5</b><small>LEVEL</small></span></header><div class="fc-grid">' + tiles + '</div>' +
+    '<p class="f1g-foot">Facilities follow the team\'s income, slowly' + (atr ? ' · wind tunnel time follows the constructors\' order' : '') + '</p></section>';
 }
 </script>

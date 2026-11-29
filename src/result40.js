@@ -64,7 +64,7 @@ function rvHero(wk, P, outcome, fresh) {
   return '<section class="rv-hero ' + outcome.cls + (P.pos === 3 && !P.dnf ? ' bronze' : '') + (fresh ? ' arrive' : '') + '" style="--tc:' + team.color + '"><div class="rv-hero-grid" aria-hidden="true"></div><div class="rv-confetti" aria-hidden="true">' + confetti + '</div>' +
     '<div class="rv-session"><span><i></i>' + outcome.label + '</span><span>' + esc(leagueOf(S).toUpperCase()) + ' / ROUND ' + S.round + '</span></div>' +
     '<div class="rv-hero-main"><div class="rv-verdict"><span class="rv-position">' + (P.dnf ? 'DNF' : 'P' + P.pos) + '</span><h1>' + outcome.title + '</h1><p>' + esc(P.dnf ? String(P.car.dnf) : outcome.line) + '</p></div><div class="rv-driver-mark">' + helmetSVG(d, 82, false) + '<span>#' + esc(String(d.num == null ? '—' : d.num)) + '</span></div></div>' +
-    '<div class="rv-driver-name"><span>' + esc(d.name) + '</span><small>' + esc(team.name) + '</small></div><div class="rv-car" aria-hidden="true">' + carSVG(team, 480) + '</div>' +
+    '<div class="rv-driver-name"><span>' + esc(d.name) + '</span><small>' + esc(spxDisp(team)) + '</small></div><div class="rv-car" aria-hidden="true">' + carSVG(team, 480) + '</div>' +
     '<div class="rv-grid-change"><span>GRID <b>P' + P.car.grid + '</b></span><i aria-hidden="true">››</i><span>FINISH <b>' + (P.dnf ? 'DNF' : 'P' + P.pos) + '</b></span><em class="' + (!P.dnf && gain > 0 ? 'good' : '') + '">' + change + '</em></div>' +
     rvPodium(wk.old, P) + '<div class="rv-radio"><span>TEAM RADIO</span><p>“' + esc(radioLine) + '”</p></div></section>';
 }

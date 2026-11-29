@@ -45,6 +45,7 @@ run "Save storage (IndexedDB, move from localStorage, fallback)" store 200 'ERRS
 run "Save as a file, import a file, season backup" savefile 200 'ERRS \[\]'
 run "Names and racing families" names 240 'ERRS \[\]'
 run "Car pace: one rank everywhere, ladder trend, upgrades in the Story pack" carpace 200 'ERRS \[\]'
+run "Balance sheet and factory: lines add up, fits a phone" fin 200 'ERRS \[\]'
 run "Season score: engine penalties and racing incidents" sts 200 'ERRS \[\]'
 run "Leadership (ratings, market, decisions)" leadership 170 'ERRS \[\]'
 run "Career HQ + money/academy actions" career_ui 150 'ERRS \[\]'
