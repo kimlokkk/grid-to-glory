@@ -4033,6 +4033,26 @@ svg.lp-av { display: block; }
 .pf-card .driver-help, .pf-card .dg-help { color: #c9d0e0; } .pf-card .driver-help summary { color: #fff; }
 @media (max-width: 400px) { .atr-big b { font-size: 32px; } .spx-sum b { font-size: 13px; } .f1g-h h3 { font-size: 17px; } }
 .pf-card.f1g { margin-bottom: 0; }
+.pd-f1g > .f1g { margin-bottom: 0; }
+/* balance sheet and factory (2.6.15) */
+.fb-st { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; margin-bottom: 10px; border-radius: 10px; background: #ffffff0b; border-left: 3px solid #8a93ab; }
+.fb-st b { font: italic 800 15px var(--disp); text-transform: uppercase; white-space: nowrap; } .fb-st span { font: 700 11px var(--mono); color: #c9d0e0; text-align: right; }
+.fb-st.fb-good { border-left-color: #2fe0a3; } .fb-st.fb-good b { color: #2fe0a3; } .fb-st.fb-bad { border-left-color: var(--f1r); } .fb-st.fb-bad b { color: #ff6b61; } .fb-st.fb-cap { border-left-color: #ffd24a; } .fb-st.fb-cap b { color: #ffd24a; }
+.fb-sec { margin-top: 10px; } .fb-sec > small { display: block; margin-bottom: 5px; font: 600 8.5px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: #9aa3ba; }
+.fb-ln { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 8px; border-radius: 5px; font-size: 12.5px; color: #e9edf6; } .fb-ln:nth-child(odd) { background: #ffffff06; }
+.fb-ln span small { display: block; font-size: 10px; color: #8a93ab; } .fb-ln b { font: 700 12.5px var(--mono); white-space: nowrap; }
+.fb-ln.pos b { color: #2fe0a3; } .fb-ln.neg b { color: #ff8a80; }
+.fb-ln.tot { margin-top: 4px; padding: 8px; background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 45%, transparent), #ffffff08); border-radius: 6px; } .fb-ln.tot span { font: italic 800 13px var(--disp); text-transform: uppercase; } .fb-ln.tot b { font-size: 15px; color: #fff; }
+.fb-bar { height: 8px; border-radius: 4px; background: #2fe0a333; overflow: hidden; } .fb-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--f1r), #ff8a80); }
+.fb-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 6px; } .fb-flow span { padding: 6px 7px; border-radius: 7px; background: #ffffff08; min-width: 0; }
+.fb-flow small { display: block; font: 600 8px var(--mono); letter-spacing: 1px; text-transform: uppercase; color: #9aa3ba; } .fb-flow b { display: block; font: italic 800 14px var(--disp); white-space: nowrap; } .fb-flow b.neg { color: #ff8a80; } .fb-flow b.ok { color: #2fe0a3; }
+.fb-note { margin: 7px 0 0; font-size: 11px; line-height: 1.45; color: #aab3c8; }
+.fb-hist { display: grid; grid-template-columns: minmax(0, .9fr) repeat(4, minmax(0, 1fr)); gap: 2px 4px; font: 600 11px var(--mono); color: #e9edf6; } .fb-hist span { padding: 5px 2px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid #ffffff0d; }
+.fb-hist .hd { font: 600 7.5px var(--mono); letter-spacing: .8px; text-transform: uppercase; color: #9aa3ba; border-bottom-color: #ffffff22; } .fb-hist .hd:first-child, .fb-hist .s { text-align: left; } .fb-hist .s { font: italic 800 12px var(--disp); } .fb-hist .s em { margin-left: 4px; font: 600 9px var(--mono); font-style: normal; color: #9aa3ba; }
+.fc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .fc-t { padding: 9px 10px; border-radius: 9px; background: #ffffff0b; border: 1px solid #ffffff12; min-width: 0; }
+.fc-t small { display: block; font: 600 8.5px var(--mono); letter-spacing: 1.3px; text-transform: uppercase; color: #9aa3ba; } .fc-t b { display: block; margin-top: 3px; font: italic 800 19px/1.1 var(--disp); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fc-t b.up { color: #2fe0a3; } .fc-t b.dn { color: #ff8a80; } .fc-t span { display: block; margin-top: 2px; font-size: 10.5px; color: #aab3c8; }
+.fc-pips { display: flex !important; gap: 2px; margin-top: 5px !important; } .fc-pips i { flex: 1; max-width: 18px; height: 5px; background: #ffffff1a; transform: skew(-20deg); } .fc-pips i.on { background: var(--tc); box-shadow: 0 0 6px color-mix(in srgb, var(--tc) 70%, transparent); }
+@media (max-width: 400px) { .fb-flow b { font-size: 12.5px; } .fb-flow span { padding: 5px; } .fc-t b { font-size: 16px; } }
 .flag5.flag-real { object-fit: fill; border-radius: 2px; box-shadow: 0 0 0 1px #1b234026; flex: none; align-self: center; }
 /* save as a file (2.6.10) */
 .sf-code { margin: 4px 0; } .sf-code summary { cursor: pointer; font-size: 13px; color: var(--dim); padding: 6px 0; } .sf-code textarea { width: 100%; min-height: 90px; margin: 6px 0; font: 11px var(--mono); }
@@ -10537,6 +10557,7 @@ function finInit(S) {
     var rk = teamRank(S, t.id), pz = FIN.prize[rk - 1], sp = finSponBase(t), pay = finPayroll(S, t);
     var fund = finEff(pz + sp - FIN.ops - pay - finAcad(S, t));
     t.fin = { spon: sp, pz: pz, rev: pz + sp, pay: pay, fund: fund, cash: fund, spent: 0, debt: 0, hist: [{ s: S.season, rev: pz + sp, pay: pay, fund: fund }] };
+    t.fin.bd = { s: S.season, pz: pz, spon: sp, pay: pay, ops: FIN.ops, acad: finAcad(S, t), raw: pz + sp - FIN.ops - pay - finAcad(S, t), fund: fund };   /* where the fund came from, for the balance sheet (2.6.15) */
   });
   if (typeof mktPlans === 'function') mktPlans(S);
 }
@@ -10560,8 +10581,9 @@ function finSeason(S) {
     var carry = clamp(f.cash, 0, 0.25 * FIN.cap) * 0.7, debt = Math.max(0, -f.cash) * 1.25 + (f.debt || 0);
     if (typeof facLoan === 'function') debt = facLoan(S, t, f, debt);
     var payFund = f.pay; if (typeof leadOn === 'function' && leadOn(S, S.season + 1) && typeof leadDriverRef === 'function') payFund = teamPayroll(S, t).st + leadDriverRef(S);   /* Leadership: drivers are paid from their own budget, so the R&D fund only carries staff and a league-average reference for the drivers */
+    f.bd = { s: S.season + 1, pz: f.pz, spon: f.spon, inc: f.rev - f.pz - f.spon, pay: payFund, ops: FIN.ops, acad: finAcad(S, t), carry: carry, debt: debt, bonus: f.bonus || 0, early: f.paidPz || 0, raw: 0 };   /* the breakdown, kept before the fields are reset (2.6.15) */
     var raw = f.rev - FIN.ops - payFund - finAcad(S, t) + carry - debt - (f.bonus || 0) - (f.paidPz || 0); f.bonus = 0; f.paidPz = 0; f.paidSp = 0;   /* prize money already paid during the season (Leadership economy) is not paid twice */
-    f.fund = finEff(Math.max(8, raw)); f.cash = f.fund; f.spent = 0; f.debt = 0; f.brk = false;
+    f.fund = finEff(Math.max(8, raw)); f.bd.raw = raw; f.bd.fund = f.fund; f.cash = f.fund; f.spent = 0; f.debt = 0; f.brk = false;
     f.hist.push({ s: S.season + 1, rev: +f.rev.toFixed(1), pay: +f.pay.toFixed(1), fund: +f.fund.toFixed(1) });
     if (f.hist.length > 8) f.hist.shift();
   });
@@ -11378,8 +11400,14 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.14', date: '25 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.15', date: '29 Nov 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.15', d: 'The balance sheet and the factory, broadcast style', date: '29 Nov 2026', l: [
+    "The Team economy panel in the team dossier is redrawn in the broadcast style. It shows where the R&D fund comes from line by line (prize money, sponsors, payroll, fixed costs, money carried over, the cost cap) and where it goes this season: the fund, what the team earned race by race, what it spent on the car and what is left, with the packages it bought.",
+    "The season history fits a phone screen: the Spent column is no longer cut off.",
+    "Inside the factory is redrawn the same way: facility level, the R&D effect, the wind tunnel share with what it does to upgrades, and the engine deal.",
+    "The wind tunnel panel in the R&D workshop explains in plain words how the allowance works: it changes how much every upgrade gives, it is applied by itself so no team can go over it, and money decides how many upgrades a team brings."
+  ] },
   { v: '2.6.14', d: 'Car pace rank: the last screens', date: '29 Nov 2026', l: [
     "The last places that still ranked cars with reliability now use car pace too: the contract offer cards (Car rank and the Car dial), the older offer list, the pre-season news (your team starts with the #N car) and the wind tunnel order in a career's first season, before any standings exist. Every screen and the Story pack now name the same car rank."
   ] },
@@ -15329,8 +15357,8 @@ function pdTeamHTML(r) {
   var performance=pdPanel(t.spec?'Team support':'Car development',t.spec?'The people behind the pace':'The package on track','<div class="pd-bars">'+parts.map(function(p){var value=Math.round(t.spec?(t.ops||{})[p[0]]*100:t.car[p[0]]),rank=v.teams.filter(function(x){return t.spec?((x.ops||{})[p[0]]||0)>((t.ops||{})[p[0]]||0):x.car[p[0]]>t.car[p[0]];}).length+1;return '<div><span>'+p[1]+'<b>'+value+' <small>/100</small></b></span>'+driverMeter(value,100,p[1])+'<small>#'+rank+' in '+r.league.toUpperCase()+'</small></div>';}).join('')+'</div><p class="pd-note">'+(t.spec?'The engine, aero and chassis are shared across this championship. Support ratings describe this team’s operation.':'Component ranks compare the current '+r.league.toUpperCase()+' grid.')+'</p>','pd-span');
   if(dv.tp)performance+=pdPanel('Leadership','On the pit wall','<div class="pd-people"><div><small>Team principal</small><b>'+(typeof leadOn==='function'&&leadOn(S)&&!t.spec&&r.league===leagueOf(S)?'<button class="lp-link" data-act="pd-staff" data-v="tp:t:'+t.id+'">'+esc(dv.tp.name)+' ↗</button>':esc(dv.tp.name))+'</b><span>'+tpStyle(dv.tp.amb)+' · Rating '+pct100(dv.tp.skill,.75,1.25)+'</span></div>'+(dv.tdp?'<div><small>Technical director</small><b>'+(typeof leadOn==='function'&&leadOn(S)&&!t.spec&&r.league===leagueOf(S)?'<button class="lp-link" data-act="pd-staff" data-v="td:t:'+t.id+'">'+esc(dv.tdp.name)+' ↗</button>':esc(dv.tdp.name))+'</b><span>Rating '+pct100(dv.td,.8,1.2)+'</span></div>':'')+'<div><small>Technical staff</small><b>'+pct100(dv.staff,.8,1.2)+' /100</b></div><div><small>Board target</small><b>'+(dv.target?'P'+dv.target:'Not recorded')+'</b></div>'+(typeof leadOn==='function'&&leadOn(S)&&!t.spec&&dv.tdp?'<div><small>Right calls</small><b>'+Math.round(leadOdds(S,t).right*100)+'%</b><span>Feedback '+Math.round(leadFeedback(S,t))+'</span></div>':'')+'</div>','pd-span');
   var operations='';if(!t.spec){var payroll={dr:0,st:0,exp:0,n:0};ds.forEach(function(d){var c=d.con?Object.assign({},d.con):null;if(pdMine(d)){c=c||{pay:payFor(ovr(d))};c.end=S.season+S.contract-1;}if(c){payroll.dr+=c.pay;payroll.n++;if(c.end<=S.season)payroll.exp++;}});[dv.tp,dv.tdp].forEach(function(p){if(p&&p.con){payroll.st+=p.con.pay;payroll.n++;if(p.con.end<=S.season)payroll.exp++;}});operations+=pdPanel('Contracts','The team commitments',pfTiles([['Driver pay',payTxt(payroll.dr)],['Staff pay',payTxt(payroll.st)],['Expiring',payroll.exp+' of '+payroll.n]]),'pd-span');}
-  if(t.fin)operations+=pdPanel('Team economy','The balance sheet',finHTML(t),'pd-span');
-  if(t.fac)operations+=pdPanel('Infrastructure','Inside the factory',pfTiles([['Facilities',facName(t)],['R&D effect',(facMul(t)>=1?'+':'')+Math.round((facMul(t)-1)*100)+'%']].concat(typeof atrOn==='function'&&atrOn(S)&&r.league===leagueOf(S)?[['Wind tunnel',atrTxt(S,t)]]:[]).concat([['Engine',esc(t.eng?t.eng.sup:'—')],['Deal',t.eng&&t.eng.works?'Works':'Customer']]))+(t.fin&&t.fin.loan?'<p class="pd-note">Outstanding loan: '+payTxt(t.fin.loan)+'.</p>':''),'pd-span');
+  if(t.fin)operations+='<div class="pd-span pd-f1g">'+finHTML(t)+'</div>';
+  if(t.fac)operations+=typeof facPanelHTML==='function'?'<div class="pd-span pd-f1g">'+facPanelHTML(t,r.league)+'</div>':pdPanel('Infrastructure','Inside the factory',pfTiles([['Facilities',facName(t)],['R&D effect',(facMul(t)>=1?'+':'')+Math.round((facMul(t)-1)*100)+'%']]),'pd-span');
   if(t.spec)operations+=pdPanel('Junior pathway','The route forward',pfTiles([['Base seat cost',payTxt(t.seasonCost||0)],['Specification',r.league.toUpperCase()]])+'<p class="pd-note">Season cost before personal funding and academy support.</p><div class="pd-tags">'+(t.academyLinks||[]).map(function(i){var a=pdView('f1').teams[i];return a?'<button '+pdTeamLink(a,'f1')+'>'+esc(a.name)+' ↗</button>':'';}).join('')+'</div>','pd-span');
   var reserves=(v.reserves||[]).filter(function(d){return d.exTeam===t.id;});if(reserves.length)operations+=pdPanel('Support line-up','Reserve drivers','<div class="pd-tags">'+reserves.map(function(d){return '<button data-act="world-driver" data-v="'+d.uid+'">'+esc(d.name)+' ↗</button>';}).join('')+'</div>','pd-span');
   var academy=(S.juniors||[]).map(function(d,i){return {d:d,i:i};}).filter(function(x){return r.league==='f1'&&x.d.acad===t.id;});if(academy.length)operations+=pdPanel('Driver programme','Academy roster','<div class="pd-tags">'+academy.map(function(x){return '<button data-act="prof" data-v="j:'+x.i+'">'+esc(x.d.name)+' ↗</button>';}).join('')+'</div>','pd-span');
@@ -17553,7 +17581,7 @@ function spxFinSync(S) {
     var f = t.fin; if (!f || !t.spxP || f.spent > 0) return;
     var sp = Math.round((spxSum(S, t) + spxBackSum(S, t)) * 10) / 10; if (Math.abs(sp - f.spon) < 0.05) return;
     var d = sp - f.spon; f.spon = sp; f.rev += d;
-    var fund = finEff(f.pz + sp - FIN.ops - f.pay - (typeof finAcad === 'function' ? finAcad(S, t) : 0)); f.cash += fund - f.fund; f.fund = fund;
+    var fund = finEff(f.pz + sp - FIN.ops - f.pay - (typeof finAcad === 'function' ? finAcad(S, t) : 0)); f.cash += fund - f.fund; f.fund = fund; if (f.bd && f.bd.s === S.season) { f.bd.spon = sp; f.bd.raw = f.pz + sp - FIN.ops - f.pay - (typeof finAcad === 'function' ? finAcad(S, t) : 0); f.bd.fund = fund; }
     var h = f.hist && f.hist[f.hist.length - 1]; if (h && h.s === S.season) { h.rev = f.rev; h.fund = fund; }
   });
 }
@@ -17607,7 +17635,8 @@ function atrStripHTML(S, t) {
     '<div class="atr-main"><div class="atr-big"><small>Your share · P' + p + '</small><b>' + Math.round(atrPct(S, t) * 100) + '<i>%</i></b></div><div class="atr-fx ' + (mul >= 1 ? 'up' : 'down') + '"><small>Upgrade gain</small><b>' + (mul >= 1 ? '+' : '−') + Math.abs(Math.round((mul - 1) * 100)) + '%</b><span>against the average</span></div></div>' +
     '<div class="atr-bars">' + rows + '</div>' +
     '<div class="atr-period"><span>' + segs + '</span><small>' + (o.per === 1 ? 'Set by last season\'s final order · resets after round ' + half : 'Set by the order at mid-season · the winter car uses the final order') + '</small></div>' +
-    '<p class="f1g-foot">The leaders get the least wind tunnel time, the last team the most</p></section>';
+    '<p class="f1g-foot">The leaders get the least wind tunnel time, the last team the most</p>' +
+    (typeof tgHelp === 'function' ? tgHelp('How does the allowance work?', '<p>Your share changes how much every upgrade gives. At ' + atrTxt(S, t) + ' each upgrade gives ' + (mul >= 1 ? Math.round((mul - 1) * 100) + '% more' : Math.round((1 - mul) * 100) + '% less') + ' than it would for an average team. It is applied by itself to every upgrade, so no team can use more than its share.</p><p>It does not decide how many upgrades a team brings: money does. Every upgrade is paid from the R&amp;D fund (about ' + (typeof finM === 'function' ? finM(finPkgCost()) : '$17M') + ' for a standard one, even when it fails), and a team short of money waits or brings a smaller one. The Team economy panel in the team dossier shows what was spent.</p>') : '') + '</section>';
 }
 (function () {
   if (typeof tgWorkshop === 'function') { var w0 = tgWorkshop; tgWorkshop = function (t) { var h = w0.apply(this, arguments), box = atrStripHTML(S, t); if (!box) return h; var k = h.indexOf('<div class="tg-rd">'); return k >= 0 ? h.slice(0, k) + box + h.slice(k) : h; }; }
@@ -18287,5 +18316,70 @@ function myCarText(S) {
   if (typeof atrOn === 'function' && atrOn(S)) L.push('  ' + atrPackLine(S, t));
   var u = upgText(S, t, S.season); if (u) L.push('  ' + u);
   return L.join('\n');
+}
+'use strict';
+/* ===== The balance sheet and the factory in the broadcast style (2.6.15) =====
+   Money in, money out and what is left for the car, line by line: the fund is built from the breakdown finSeason keeps in f.bd
+   (older saves without it show one "Other" line). The R&D part shows the fund, what the team earned during the season, what the car cost
+   and the packages it bought. The season history is a grid that fits a phone. */
+function finM(v) { return (v < 0 ? '−' : '') + '$' + Math.round(Math.abs(v)) + 'M'; }
+function finPkgCost() { return finCostOf(DEV.pkg, false, false) * (typeof leadOn === 'function' && typeof S !== 'undefined' && leadOn(S) ? LEAD.costMul : 1); }
+function finLine(k, lab, v, note) { return '<div class="fb-ln ' + k + '"><span>' + lab + (note ? '<small>' + note + '</small>' : '') + '</span><b>' + (k === 'neg' ? '−' : k === 'pos' ? '+' : '') + finM(Math.abs(v)).replace('−', '') + '</b></div>'; }
+/* where this season's R&D fund came from */
+function finFundLines(t) {
+  var f = t.fin, b = f.bd, L = '', lead = typeof leadOn === 'function' && typeof S !== 'undefined' && leadOn(S);
+  var pos = typeof S !== 'undefined' && S.teams && S.teams[t.id] === t && t.sh && t.sh.length ? t.sh[t.sh.length - 1].pos : null;
+  if (b && b.s === S.season) {
+    L += finLine('pos', 'Prize money', b.pz, pos ? 'P' + pos + ' last season' : '') + finLine('pos', 'Sponsors', b.spon + (b.inc || 0));
+    L += finLine('neg', 'Payroll', b.pay, lead ? 'staff and the driver budget' : 'drivers and staff') + finLine('neg', 'Fixed costs', b.ops, 'factory and travel');
+    if (b.acad > 0.05) L += finLine('neg', 'Academy', b.acad);
+    if (b.carry > 0.5) L += finLine('pos', 'Carried over', b.carry, 'saved from last season');
+    if (b.debt > 0.5) L += finLine('neg', 'Debt and loan', b.debt);
+    if (b.bonus > 0.5) L += finLine('neg', 'Win bonuses', b.bonus, 'paid to the drivers');
+    if (b.early > 0.5) L += finLine('neg', 'Prize paid early', b.early, 'received race by race last season');
+    var cut = b.raw - f.fund; if (cut > 0.5) L += finLine('neg', 'Cost cap', cut, 'only 20% above $' + FIN.cap + 'M counts'); else if (cut < -0.5) L += finLine('pos', 'Minimum budget', -cut);
+  } else {
+    var acad = typeof finAcad === 'function' && typeof S !== 'undefined' && S.teams && S.teams[t.id] === t ? finAcad(S, t) : 0, base = f.pz + f.spon - FIN.ops - f.pay - acad;
+    L += finLine('pos', 'Prize money', f.pz) + finLine('pos', 'Sponsors', f.spon) + finLine('neg', 'Payroll', f.pay) + finLine('neg', 'Fixed costs', FIN.ops);
+    if (acad > 0.05) L += finLine('neg', 'Academy', acad);
+    var o = f.fund - base; if (Math.abs(o) > 0.5) L += finLine(o >= 0 ? 'pos' : 'neg', 'Other', Math.abs(o), 'carry-over, bonuses, cost cap');
+  }
+  return L + '<div class="fb-ln tot"><span>R&amp;D fund</span><b>' + finM(f.fund) + '</b></div>';
+}
+/* the packages this team brought this season (S.upg, Pro careers) */
+function finPkgs(t) {
+  if (typeof upgList !== 'function' || typeof S === 'undefined' || !S.teams || S.teams[t.id] !== t) return null;
+  var L = upgList(S, S.season).filter(function (x) { return x[1] === t.id; }); if (!L.length && !S.upg) return null;
+  var w = L.filter(function (x) { return !x[0]; }).length, inS = L.filter(function (x) { return x[0]; });
+  return { winter: w, n: inS.length, fail: inS.filter(function (x) { return x[3] < 0; }).length };
+}
+finHTML = function (t) {
+  var f = t.fin; if (!f) return '';
+  var st = finStatus(t), earned = (f.paidPz || 0) + (f.paidSp || 0), pot = f.fund + earned, other = f.cash - (pot - f.spent), pk = finPkgs(t);
+  var h = '<section class="f1g fb-card" style="--tc:' + t.color + '"><header class="f1g-h"><span class="f1g-chip">FINANCE</span><div><small>Team economy · S' + S.season + '</small><h3>The balance sheet</h3></div><span class="f1g-per"><b>' + finM(f.rev) + '</b><small>REVENUE</small></span></header>';
+  h += '<div class="fb-st fb-' + st.k + '"><b>' + st.txt + '</b><span>' + finM(f.cash) + ' left for the car</span></div>';
+  h += '<div class="fb-sec"><small>Where the R&amp;D fund comes from</small>' + finFundLines(t) + '</div>';
+  var sp = pot > 0 ? clamp(f.spent / pot * 100, 0, 100) : 0;
+  h += '<div class="fb-sec"><small>Where it goes · this season</small><div class="fb-bar" role="img" aria-label="Spent ' + Math.round(sp) + '% of the R&amp;D money"><i style="width:' + sp + '%"></i></div>' +
+    '<div class="fb-flow"><span><small>Fund</small><b>' + finM(f.fund) + '</b></span><span><small>Earned</small><b>+' + finM(earned) + '</b></span><span><small>Spent</small><b class="neg">−' + finM(f.spent) + '</b></span><span><small>Left</small><b class="' + (f.cash < 0 ? 'neg' : 'ok') + '">' + finM(f.cash) + '</b></span></div>' +
+    '<p class="fb-note">' + (earned > 0.5 ? 'Earned: prize money and sponsor bonuses paid race by race. ' : '') + (Math.abs(other) >= 1 ? 'Other ' + (other > 0 ? '+' : '−') + finM(Math.abs(other)) + ' (staff fees and transfers). ' : '') +
+    (pk ? 'Bought: ' + (pk.winter ? 'this year\'s car' : 'no winter car') + ' + ' + pk.n + ' upgrade' + (pk.n === 1 ? '' : 's') + (pk.fail ? ' (' + pk.fail + ' failed, the money is still spent)' : '') + '. ' : '') + 'One standard upgrade costs about ' + finM(finPkgCost()) + '; a team short of money waits or brings a smaller one.</p></div>';
+  var H = f.hist.slice(0, -1).slice(-4).reverse();
+  if (H.length) h += '<div class="fb-sec"><small>Past seasons</small><div class="fb-hist"><span class="hd">Season</span><span class="hd">Revenue</span><span class="hd">Payroll</span><span class="hd">R&amp;D fund</span><span class="hd">Spent</span>' + H.map(function (r) { return '<span class="s">S' + r.s + (r.pos ? '<em>P' + r.pos + '</em>' : '') + '</span><span>' + finM(r.rev) + '</span><span>' + finM(r.pay) + '</span><span>' + finM(r.fund) + '</span><span>' + (r.spent != null ? finM(r.spent) : '–') + '</span>'; }).join('') + '</div></div>';
+  return h + '<p class="f1g-foot">Revenue pays the staff and the factory first · what is left builds the car</p></section>';
+};
+
+/* the factory panel of the team dossier */
+function facPanelHTML(t, league) {
+  if (!t.fac) return '';
+  var lv = clamp(Math.round(t.fac.lvl), 1, 5), mul = facMul(t), atr = typeof atrOn === 'function' && atrOn(S) && league === leagueOf(S) && S.teams[t.id] === t;
+  var pips = ''; for (var i = 1; i <= 5; i++) pips += '<i class="' + (i <= lv ? 'on' : '') + '"></i>';
+  var tiles = '<div class="fc-t"><small>Facilities</small><b>' + facName(t) + '</b><span class="fc-pips">' + pips + '</span></div>' +
+    '<div class="fc-t"><small>R&amp;D effect</small><b class="' + (mul >= 1 ? 'up' : 'dn') + '">' + (mul >= 1 ? '+' : '−') + Math.abs(Math.round((mul - 1) * 100)) + '%</b><span>on every upgrade</span></div>';
+  if (atr) { var am = atrMul(S, t); tiles += '<div class="fc-t"><small>Wind tunnel</small><b>' + atrTxt(S, t) + '</b><span>P' + atrPos(S, t) + ' · upgrades ' + (am >= 1 ? '+' : '−') + Math.abs(Math.round((am - 1) * 100)) + '%</span></div>'; }
+  tiles += '<div class="fc-t"><small>Engine</small><b>' + esc(t.eng ? t.eng.sup : '—') + '</b><span>' + (t.eng && t.eng.works ? 'Works team' : 'Customer') + '</span></div>';
+  if (t.fin && t.fin.loan) tiles += '<div class="fc-t"><small>Loan</small><b class="dn">' + payTxt(t.fin.loan) + '</b><span>repaid from the fund</span></div>';
+  return '<section class="f1g fc-card" style="--tc:' + t.color + '"><header class="f1g-h"><span class="f1g-chip">FACTORY</span><div><small>Infrastructure</small><h3>Inside the factory</h3></div><span class="f1g-per"><b>' + lv + '/5</b><small>LEVEL</small></span></header><div class="fc-grid">' + tiles + '</div>' +
+    '<p class="f1g-foot">Facilities follow the team\'s income, slowly' + (atr ? ' · wind tunnel time follows the constructors\' order' : '') + '</p></section>';
 }
 </script>

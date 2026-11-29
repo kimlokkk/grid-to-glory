@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.14', date: '25 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.15', date: '29 Nov 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.15', d: 'The balance sheet and the factory, broadcast style', date: '29 Nov 2026', l: [
+    "The Team economy panel in the team dossier is redrawn in the broadcast style. It shows where the R&D fund comes from line by line (prize money, sponsors, payroll, fixed costs, money carried over, the cost cap) and where it goes this season: the fund, what the team earned race by race, what it spent on the car and what is left, with the packages it bought.",
+    "The season history fits a phone screen: the Spent column is no longer cut off.",
+    "Inside the factory is redrawn the same way: facility level, the R&D effect, the wind tunnel share with what it does to upgrades, and the engine deal.",
+    "The wind tunnel panel in the R&D workshop explains in plain words how the allowance works: it changes how much every upgrade gives, it is applied by itself so no team can go over it, and money decides how many upgrades a team brings."
+  ] },
   { v: '2.6.14', d: 'Car pace rank: the last screens', date: '29 Nov 2026', l: [
     "The last places that still ranked cars with reliability now use car pace too: the contract offer cards (Car rank and the Car dial), the older offer list, the pre-season news (your team starts with the #N car) and the wind tunnel order in a career's first season, before any standings exist. Every screen and the Story pack now name the same car rank."
   ] },

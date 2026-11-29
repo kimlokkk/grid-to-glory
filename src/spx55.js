@@ -127,7 +127,7 @@ function spxFinSync(S) {
     var f = t.fin; if (!f || !t.spxP || f.spent > 0) return;
     var sp = Math.round((spxSum(S, t) + spxBackSum(S, t)) * 10) / 10; if (Math.abs(sp - f.spon) < 0.05) return;
     var d = sp - f.spon; f.spon = sp; f.rev += d;
-    var fund = finEff(f.pz + sp - FIN.ops - f.pay - (typeof finAcad === 'function' ? finAcad(S, t) : 0)); f.cash += fund - f.fund; f.fund = fund;
+    var fund = finEff(f.pz + sp - FIN.ops - f.pay - (typeof finAcad === 'function' ? finAcad(S, t) : 0)); f.cash += fund - f.fund; f.fund = fund; if (f.bd && f.bd.s === S.season) { f.bd.spon = sp; f.bd.raw = f.pz + sp - FIN.ops - f.pay - (typeof finAcad === 'function' ? finAcad(S, t) : 0); f.bd.fund = fund; }
     var h = f.hist && f.hist[f.hist.length - 1]; if (h && h.s === S.season) { h.rev = f.rev; h.fund = fund; }
   });
 }
