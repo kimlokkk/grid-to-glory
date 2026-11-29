@@ -8138,7 +8138,12 @@ A['s-go'] = function () {
 function applyStart(react, jump, q) {
   var wk = UI.wk, R = wk.R, p = R.p, gain = jump ? 0 : clamp((0.26 - react) * 2.2, -0.35, 0.22);
   p.s += gain / R.c.base; p.l1b = jump ? 0 : (q - 0.5) * 1.2; wk.mg.s = q == null ? 0.5 : q;
-  if (jump) { p.pen = 5; radio(R, 'Jump start! 5-second penalty. No worries, we\'ll claw it back.', 'x', 1); }
+  if (jump && R.stewOn) {   /* 2.6.19: with the stewards a jump start is a time penalty like any other: served at the next stop, added at the flag if there is none */
+    p.penQ = (p.penQ || 0) + 5; p.penTot = (p.penTot || 0) + 5;
+    var jt = p.d.name + ' jumped the start: 5-second time penalty'; R.stew.push({ lap: 0, k: 'jump', sec: 5, b: p.di, txt: jt });
+    R.log.push({ t: R.t || 0, lap: 0, k: 'jump', b: p.di, sec: 5, txt: jt, tags: ['stewards'] });
+    radio(R, 'Jump start! 5-second penalty. We serve it at the pit stop; if we don\'t stop, it goes on our race time.', 'x', 1);
+  } else if (jump) { p.pen = 5; radio(R, 'Jump start! 5-second penalty. No worries, we\'ll claw it back.', 'x', 1); }
   else radio(R, 'Reaction ' + Math.round(react * 1000) + ' ms. ' + (react < 0.21 ? 'Rocket!' : react < 0.27 ? 'Good start.' : 'Bit slow, no worries.'), react < 0.27 ? 'me' : 'e', 1);
 }
 
@@ -8456,7 +8461,7 @@ function posHTML(R) {
     (bh ? '▼ ' + esc(lastName(bh.d)) + ' <b>' + (p.fin && bh.fin ? gapTxt(R, bh, p) : Math.max(0, (p.s - bh.s) * p.pA).toFixed(1)) + 's</b>' + (bh.di === rv ? ' · <span class="warn">rival</span>' : '') : '<span class="dim">Last place</span>') + '</div></div>';
 }
 function stripHTML(R) {
-  return '<div class="lapno">LAP ' + Math.max(1, Math.min(R.lap, R.L)) + '<span class="dim" style="font-size:15px;font-style:normal"> / ' + R.L + '</span></div><div class="row" style="gap:6px">' + (R.sc ? '<span class="badge sc">' + (R.sc === 'SC' ? 'Safety car' : 'VSC') + '</span>' : '') + '<span class="badge ' + (R.wet > 0.12 ? 'wet' : '') + '">' + wetLabel(R.wet) + '</span>' + (R.p.pen ? '<span class="badge sc">+' + R.p.pen + 's</span>' : '') + '</div>';
+  return '<div class="lapno">LAP ' + Math.max(1, Math.min(R.lap, R.L)) + '<span class="dim" style="font-size:15px;font-style:normal"> / ' + R.L + '</span></div><div class="row" style="gap:6px">' + (R.sc ? '<span class="badge sc">' + (R.sc === 'SC' ? 'Safety car' : 'VSC') + '</span>' : '') + '<span class="badge ' + (R.wet > 0.12 ? 'wet' : '') + '">' + wetLabel(R.wet) + '</span>' + (R.p.penQ > 0 && !R.p.dnf ? '<span class="badge sc" title="Penalty to serve at the next stop">+' + R.p.penQ + 's to serve</span>' : '') + (R.p.pen ? '<span class="badge sc">+' + R.p.pen + 's</span>' : '') + '</div>';
 }
 function radioHTML(R) {
   var l = (R.radio || []).slice(-30).reverse();
@@ -11418,8 +11423,12 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.18', date: '29 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.19', date: '29 Nov 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.19', d: 'Jump start penalty served in the pit stop', date: '29 Nov 2026', l: [
+    "Fix: a jump start gave a 5-second penalty that was always added to the race time, even after a pit stop. With the stewards it is now a time penalty like any other: the car is held 5 seconds at the next stop, and only if it never stops again is the time added at the flag. No penalty points for a jump start.",
+    "The lap header shows a penalty still to serve as \"+5s to serve\"; the timing tower shows \"+5s ✓\" once it is served. The Story pack race log lists the jump start."
+  ] },
   { v: '2.6.18', d: 'Saves written back after an update', date: '29 Nov 2026', l: [
     "When a career is continued, the updates the new version makes to it (sponsor money, prestige from results and so on) are saved straight away. Before, they were only saved after the next action, so a save file made from the menu still showed the old numbers.",
     "Save as a file from the menu now applies the same updates, so the file matches what you see in the game."
@@ -15605,9 +15614,9 @@ function storyRecord(S, wk) {
   if (wk.qr && wk.qr.length) rec.qs = wk.qr.map(function (rows) { return rows.map(function (r) { return [code(r[0]), +r[1].toFixed(3)]; }); });
   rec.q = (wk.q || []).map(function (r) { return [code(r.di), S.drivers[r.di] ? S.drivers[r.di].team : -1, +(r.lap || 0).toFixed(3), r.sess]; });
   rec.m = { w: R.w ? R.w.type : '', sc: R.nSC || 0, vsc: R.nVSC || 0, ot: R.nClean || 0, flt: R.fl && R.fl.t ? +R.fl.t.toFixed(3) : 0, L: R.L };
-  var keep = { pass: 1, contact: 1, spin: 1, dnf: 1, pit: 1, sc: 1, vsc: 1, restart: 1, wx: 1, pen: 1, penserve: 1 };
+  var keep = { pass: 1, contact: 1, spin: 1, dnf: 1, pit: 1, sc: 1, vsc: 1, restart: 1, wx: 1, pen: 1, penserve: 1, jump: 1 };
   rec.lg = (R.log || []).filter(function (e) { return keep[e.k]; }).map(function (e) {
-    var info = e.k === 'pen' ? (e.out ? e.places + '-place grid drop next race' : e.sec + ' s time penalty') + ' for the contact' : e.k === 'penserve' ? e.sec + ' s held in the stop' : e.k === 'pit' ? 'for ' + (COMP[e.comp] ? COMP[e.comp].n : (e.comp || '?')) + ' tyres' + (e.loss != null ? ', ' + e.loss.toFixed(1) + 's lost' : '') + (e.tags && e.tags[1] ? ' (' + e.tags[1] + ')' : '') : e.k === 'pass' ? [e.zone].concat((e.tags || []).filter(function (t) { return t !== 'peluang'; })).join(', ') : (e.tags || []).join(', ');
+    var info = e.k === 'jump' ? e.sec + ' s time penalty for a jump start' : e.k === 'pen' ? (e.out ? e.places + '-place grid drop next race' : e.sec + ' s time penalty') + ' for the contact' : e.k === 'penserve' ? e.sec + ' s held in the stop' : e.k === 'pit' ? 'for ' + (COMP[e.comp] ? COMP[e.comp].n : (e.comp || '?')) + ' tyres' + (e.loss != null ? ', ' + e.loss.toFixed(1) + 's lost' : '') + (e.tags && e.tags[1] ? ' (' + e.tags[1] + ')' : '') : e.k === 'pass' ? [e.zone].concat((e.tags || []).filter(function (t) { return t !== 'peluang'; })).join(', ') : (e.tags || []).join(', ');
     var pos = e.k === 'pass' || e.k === 'contact' ? [e.pb, e.pa] : e.k === 'spin' || e.k === 'pit' ? [e.p0, e.p1] : e.k === 'dnf' ? [e.p0] : null;
     return [e.lap || 0, e.k, e.b != null ? code(e.b) : '', e.a != null ? code(e.a) : '', info, pos && pos[0] != null ? pos : 0];
   });
@@ -15780,6 +15789,7 @@ function spRaces(S, scope) {
         var ps = e[5] || null, pp = function (n) { return n ? 'P' + n : '?'; };
         var k = e[1], t = k === 'pass' ? e[2] + ' passes ' + e[3] + (ps ? ' for ' + pp(ps[1]) + ' (from ' + pp(ps[0]) + ')' : '') + (e[4] ? ' (' + e[4] + ')' : '')
           : k === 'pen' ? 'stewards: ' + e[2] + ' penalised' + (e[4] ? ' (' + e[4] + ')' : '')
+          : k === 'jump' ? 'stewards: ' + e[2] + ' jumped the start (' + e[4] + ')'
           : k === 'penserve' ? 'penalty served in the pit stop: ' + e[2] + (e[4] ? ' (' + e[4] + ')' : '')
           : k === 'contact' ? 'contact: ' + e[2] + ' (attacking' + (ps ? ', ' + pp(ps[0]) : '') + ') and ' + e[3] + (ps ? ' (' + pp(ps[1]) + ')' : '')
           : k === 'spin' ? e[2] + ' spins' + (ps ? ' from ' + pp(ps[0]) + (ps[1] ? ', rejoins ' + pp(ps[1]) + (ps[1] > ps[0] ? ' (lost ' + (ps[1] - ps[0]) + ')' : ' (no places lost)') : '') : '')
@@ -17247,7 +17257,7 @@ function stewCommit(S, R0) {
   S.stew.n++;
   var nx = stewNext(S), byDi = {}; (R.cars || []).forEach(function (f) { byDi[f.di] = f; });
   R.stew.forEach(function (e) {
-    var d = S.drivers[e.b]; if (!d || e.k === 'noaction' || e.k === 'added') { if (e.k !== 'noaction') stewLog(S, { s: S.season, r: S.round, k: e.k, n: d ? d.name : '?', txt: e.txt }); return; }
+    var d = S.drivers[e.b]; if (!d || e.k === 'noaction' || e.k === 'added' || e.k === 'jump') { if (e.k !== 'noaction') stewLog(S, { s: S.season, r: S.round, k: e.k, n: d ? d.name : '?', txt: e.txt }); return; }
     stewLog(S, { s: S.season, r: S.round, k: e.k, n: d.name, txt: e.txt });
     stewPoint(S, d, e.sec >= 10 ? STW.pts10 : STW.pts5, 'Causing a collision');
     if (e.k === 'grid') S.stew.grid.push({ k: stewKey(d), n: d.name, s: nx.s, r: nx.r, places: e.places, why: 'caused a collision and retired' });

@@ -48,6 +48,7 @@ run "Car pace: one rank everywhere, ladder trend, upgrades in the Story pack" ca
 run "Balance sheet and factory: lines add up, fits a phone" fin 200 'ERRS \[\]'
 run "Prestige panel: dossier and Team HQ, projection matches the winter" pres 300 'ERRS \[\]'
 run "Keyboard: every mini game to the end without the mouse" keys 300 'ERRS \[\]'
+run "Jump start: served at the pit stop, added only without a stop" jump 200 'ERRS \[\]'
 run "Season score: engine penalties and racing incidents" sts 200 'ERRS \[\]'
 run "Leadership (ratings, market, decisions)" leadership 170 'ERRS \[\]'
 run "Career HQ + money/academy actions" career_ui 150 'ERRS \[\]'
