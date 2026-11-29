@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.16', date: '29 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.17', date: '29 Nov 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.17', d: 'Every mini game on the keyboard', date: '29 Nov 2026', l: [
+    "Every mini game can now be played to the end on a computer without touching the mouse. Most already took Space and the arrow keys; the result screens (Continue, Leave the pit) now also go on with Space or Enter, after a short moment so a key still pressed for the game does not skip the result.",
+    "The pit stop wheels have keys: Space starts, then Q W / A S hit the wheel in that corner of the screen. On a computer each wheel shows its letter."
+  ] },
   { v: '2.6.16', d: 'Prestige on show', date: '29 Nov 2026', l: [
     "Prestige now has its own panel, in the team dossier (Overview) for every F1 team and in Team HQ for your team: the value out of 10, its place on the grid, what changed last winter and where it is heading next winter if the season ends like this.",
     "The panel shows what prestige does with the game's own numbers against a prestige 5 team: the sponsor deals it can attract, the budget of every upgrade, the technical staff it draws and the pit crew's time per stop, plus whether a sponsor can buy the team's name.",

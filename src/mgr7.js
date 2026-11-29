@@ -36,7 +36,7 @@ function mgIntro(key, go, sub) {
   UI.mgStrip = null;
   showModal(radioCard({ t: '“' + esc(call.t) + '”', live: true, big: true, col: sp.col, who: call.s === 'rc' ? 'RACE CONTROL' : '', lbl: sp.lbl }) + mgStripH(ctx) +
     '<div class="mgi"><div class="mgi-h"><span class="badge sc">' + inf[1] + '</span><b>' + inf[0] + '</b></div><ol>' + inf[2].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
-    '<p class="dim mgi-k">Keyboard: Space to tap/hold, arrow keys for left/right.</p></div>' +
+    '<p class="dim mgi-k">Keyboard: Space to tap/hold, arrow keys for left/right, Q W / A S for the pit wheels, Space or Enter to continue.</p></div>' +
     '<button class="btn pri hit mgi-go" data-act="mg-go">“' + call.rep + '”</button>' +
     '<button class="btn sm" data-act="mg-cal">' + (S.settings.lat == null ? 'Taps feel off? Calibrate touch' : 'Touch calibration (' + S.settings.lat + ' ms)') + '</button>');
   A['mg-cal'] = function () { if (done) return; UI.mgCtx = ctx; calibGame(function () { mgIntro(key, go, sub); }); };
