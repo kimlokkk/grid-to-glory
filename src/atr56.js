@@ -17,7 +17,7 @@ function atrOrder(S) {
   else {
     var have = S.teams.every(function (t) { return t.sh && t.sh.length; });
     if (have) S.teams.forEach(function (t) { pos[t.id] = t.sh[t.sh.length - 1].pos; });
-    else S.teams.slice().sort(function (a, b) { return teamPower(b) - teamPower(a); }).forEach(function (t, i) { pos[t.id] = i + 1; });
+    else S.teams.slice().sort(function (a, b) { return teamPace(b) - teamPace(a); }).forEach(function (t, i) { pos[t.id] = i + 1; });   /* no standings yet: car pace order */
   }
   S.atrP = { k: key, per: per, pos: pos }; return S.atrP;
 }

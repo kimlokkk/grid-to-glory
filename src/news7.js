@@ -164,7 +164,7 @@ function newsStory(n, game) {
       var fav = game.teams.filter(function (x) { return teamPaceRank(game, x.id) === 1; })[0] || game.teams[0], sec = game.teams.filter(function (x) { return teamPaceRank(game, x.id) === 2; })[0], mt = game.teams[game.drivers[game.pi].team];
       return { kick: 'SEASON PREVIEW', kc: 'k-int', col: fav.color, team: fav,
         head: nPick(n, [fav.name + ' start as title favourites', 'Season ' + n.s + ': can anyone stop ' + fav.name + '?']),
-        sub: 'Pre-season data puts ' + fav.short + ' ahead' + (sec ? ' of ' + sec.short : '') + '. ' + (mt === fav ? 'No pressure, then.' : 'Your team, ' + mt.name + ', starts with the #' + teamRank(game, mt.id) + ' car.') };
+        sub: 'Pre-season data puts ' + fav.short + ' ahead' + (sec ? ' of ' + sec.short : '') + '. ' + (mt === fav ? 'No pressure, then.' : 'Your team, ' + mt.name + ', starts with the #' + teamPaceRank(game, mt.id) + ' car.') };
     }
     case 'standings': {
       var ds = driverStandings(game), a = ds[0], b = ds[1], p = game.drivers[game.pi], pos = ds.indexOf(p) + 1, at = game.teams[a.team];

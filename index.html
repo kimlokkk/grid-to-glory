@@ -9027,7 +9027,7 @@ function vSeason() {
     h += '<div class="card stack"><h3>' + (S.fired ? 'Looking for a seat' : 'Contract offers') + '</h3><p class="dim">' + (S.fired ? 'Time to find a new team. Stronger teams only make an offer if your results and skills are good enough.' : 'Your contract is up. Pick a team for next season. Stronger teams only make an offer if your results and skills are good enough.') + '</p><div class="pick">';
     S.offers.forEach(function (o) {
       var t = S.teams[o.team];
-      h += typeof offerCardHTML === 'function' ? offerCardHTML(o) : '<button class="opt" data-act="sign" data-t="' + o.team + '" data-y="' + o.years + '" data-p="' + o.pay + '" data-w="' + (o.wb || 0) + '" data-o="' + (o.opt ? 1 : 0) + '" data-b="' + (o.buy ? o.buy.id : -1) + '" data-sit="' + (o.sit ? 1 : 0) + '"><div class="t"><span class="tag" style="--tc:' + t.color + '">' + t.short + '</span>' + t.name + '</div><div class="s">' + (o.sit ? 'Take a year out' : o.renew ? 'Contract extension' : o.last ? 'Last chance' : 'New offer') + ' · ' + o.years + (o.years === 1 ? ' season' : ' seasons') + ' · ' + payTxt(o.pay) + '/season' + (o.wb ? ' · ' + payTxt(o.wb) + ' per win' : '') + (o.opt ? ' · +1 team option' : '') + ' · car rank #' + teamRank(S, o.team) + (o.sit ? '<br><em class="buy" style="color:inherit;opacity:.8">Test and reserve driver. A stand-in races your seat. You train, your name recovers, and new offers come next winter.</em>' : '') + (o.buy ? '<br><em class="buy">No free seat: they would buy out ' + esc(o.buy.n) + ' (' + o.buy.o + ' OVR) for ' + payTxt(o.buy.cost) + '.</em>' : '') + '</div></button>';
+      h += typeof offerCardHTML === 'function' ? offerCardHTML(o) : '<button class="opt" data-act="sign" data-t="' + o.team + '" data-y="' + o.years + '" data-p="' + o.pay + '" data-w="' + (o.wb || 0) + '" data-o="' + (o.opt ? 1 : 0) + '" data-b="' + (o.buy ? o.buy.id : -1) + '" data-sit="' + (o.sit ? 1 : 0) + '"><div class="t"><span class="tag" style="--tc:' + t.color + '">' + t.short + '</span>' + t.name + '</div><div class="s">' + (o.sit ? 'Take a year out' : o.renew ? 'Contract extension' : o.last ? 'Last chance' : 'New offer') + ' · ' + o.years + (o.years === 1 ? ' season' : ' seasons') + ' · ' + payTxt(o.pay) + '/season' + (o.wb ? ' · ' + payTxt(o.wb) + ' per win' : '') + (o.opt ? ' · +1 team option' : '') + ' · car pace #' + teamPaceRank(S, o.team) + (o.sit ? '<br><em class="buy" style="color:inherit;opacity:.8">Test and reserve driver. A stand-in races your seat. You train, your name recovers, and new offers come next winter.</em>' : '') + (o.buy ? '<br><em class="buy">No free seat: they would buy out ' + esc(o.buy.n) + ' (' + o.buy.o + ' OVR) for ' + payTxt(o.buy.cost) + '.</em>' : '') + '</div></button>';
     });
     h += '</div></div>';
   } else h += '<button class="btn pri wide" data-act="next-season">Start season ' + (S.season + 1) + '</button>';
@@ -9807,7 +9807,7 @@ function newsStory(n, game) {
       var fav = game.teams.filter(function (x) { return teamPaceRank(game, x.id) === 1; })[0] || game.teams[0], sec = game.teams.filter(function (x) { return teamPaceRank(game, x.id) === 2; })[0], mt = game.teams[game.drivers[game.pi].team];
       return { kick: 'SEASON PREVIEW', kc: 'k-int', col: fav.color, team: fav,
         head: nPick(n, [fav.name + ' start as title favourites', 'Season ' + n.s + ': can anyone stop ' + fav.name + '?']),
-        sub: 'Pre-season data puts ' + fav.short + ' ahead' + (sec ? ' of ' + sec.short : '') + '. ' + (mt === fav ? 'No pressure, then.' : 'Your team, ' + mt.name + ', starts with the #' + teamRank(game, mt.id) + ' car.') };
+        sub: 'Pre-season data puts ' + fav.short + ' ahead' + (sec ? ' of ' + sec.short : '') + '. ' + (mt === fav ? 'No pressure, then.' : 'Your team, ' + mt.name + ', starts with the #' + teamPaceRank(game, mt.id) + ' car.') };
     }
     case 'standings': {
       var ds = driverStandings(game), a = ds[0], b = ds[1], p = game.drivers[game.pi], pos = ds.indexOf(p) + 1, at = game.teams[a.team];
@@ -11378,8 +11378,11 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.13', date: '25 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.14', date: '25 Nov 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.14', d: 'Car pace rank: the last screens', date: '29 Nov 2026', l: [
+    "The last places that still ranked cars with reliability now use car pace too: the contract offer cards (Car rank and the Car dial), the older offer list, the pre-season news (your team starts with the #N car) and the wind tunnel order in a career's first season, before any standings exist. Every screen and the Story pack now name the same car rank."
+  ] },
   { v: '2.6.13', d: 'Car pace everywhere the same, finances match the sponsors', date: '28 Nov 2026', l: [
     "The team finances and the Partners panel now agree from the very first season: when team sponsors start before the first race, the season budget is built from the sponsor contracts and driver backing (it used the old sponsor formula until the next winter).",
     "The finances line also shows the podium and win bonuses earned so far, and the Partners panel calls its total Sponsor deals, so it is not confused with drivers' contracts.",
@@ -12295,10 +12298,10 @@ function offerAttrs(o) {
 function offerKind(o) { return o.f1 ? 'Formula 1 promotion' : o.stay ? 'Stay in the Junior Series' : o.sit ? 'Reserve year' : o.renew ? 'Contract extension' : o.last ? 'Final offer' : 'Contract offer'; }
 /* pasukan F1 sebenar (data asas) untuk tawaran naik taraf dari Junior Series */
 function f1Team(id) { var t = TEAMS[id]; return { id: t.id, name: t.name, short: t.short, color: t.color, car: t.car, prestige: t.prestige }; }
-function f1Rank(id) { var l = TEAMS.slice().sort(function (a, b) { return (b.car.aero + b.car.engine + b.car.chassis + b.car.rel) - (a.car.aero + a.car.engine + a.car.chassis + a.car.rel); }); for (var i = 0; i < l.length; i++) if (l[i].id === id) return i + 1; return 10; }
+function f1Rank(id) { var l = TEAMS.slice().sort(function (a, b) { return (b.car.aero + b.car.engine + b.car.chassis) - (a.car.aero + a.car.engine + a.car.chassis); }); for (var i = 0; i < l.length; i++) if (l[i].id === id) return i + 1; return 10; }
 function offTeam(o) { return o.f1 ? f1Team(o.team) : S.teams[o.team]; }
 function offerCardHTML(o) {
-  var t = offTeam(o), rk = o.f1 ? f1Rank(o.team) : teamRank(S, o.team), tg = !o.f1 && t.dev && t.dev.target;
+  var t = offTeam(o), rk = o.f1 ? f1Rank(o.team) : teamPaceRank(S, o.team), tg = !o.f1 && t.dev && t.dev.target;
   return '<div class="offer" style="--tc:' + t.color + '"><div class="of-h"><div class="of-id"><span class="of-k">' + offerKind(o) + '</span><b>' + esc(t.name) + '</b><small>Car rank #' + rk + (tg ? ' · board target P' + tg : '') + '</small></div><div class="of-car">' + carSVG(t, 120) + '</div></div>' +
     '<div class="of-g"><div><small>Term</small><b>' + o.years + (o.years === 1 ? ' season' : ' seasons') + '</b></div><div><small>Salary</small><b>' + payTxt(o.pay) + '</b><em>per season</em></div>' +
     '<div><small>Win bonus</small><b>' + (o.wb ? payTxt(o.wb) : '–') + '</b>' + (o.wb ? '<em>per win</em>' : '') + '</div><div><small>Team option</small><b>' + (o.opt ? '+1 season' : 'None') + '</b></div></div>' +
@@ -12742,7 +12745,7 @@ function marketAccept(g,id){
  }catch(e){seedRnd(prior);throw e;}
 }
 function marketAgent(g){if(g.market8.agent===g.season||g.wallet.balance<MARKET8.agentFee)return false;walletPost(g,'agent:'+g.season,-MARKET8.agentFee,'Agent season fee');g.market8.agent=g.season;return true;}
-function marketOfferHTML(o){var t=worldView(S,o.league).teams[o.team],p=o.package,rank=worldView(S,o.league).teams.slice().sort(function(a,b){return teamPower(b)-teamPower(a);}).indexOf(t)+1;
+function marketOfferHTML(o){var t=worldView(S,o.league).teams[o.team],p=o.package,rank=(typeof cvCarRank==='function'?cvCarRank(o.league,t):worldView(S,o.league).teams.slice().sort(function(a,b){return teamPace(b)-teamPace(a);}).indexOf(t)+1);
  var dials=[['Car','#'+rank],['Status',o.program?'Rookie':o.renew?'Continuity':'Race driver'],['Pressure',rank<=3?'High':'Develop / score'],['Money',marketCash(o.pay)+'/season'],['Freedom',o.years+' season'+(o.years>1?'s':'')],['Development',t.spec?'Shared spec / coaching':'Team R&D'],['Future',o.loan?'Academy loan':'Results decide renewal']];
  return '<div class="card stack career-offer"><h3>'+esc(t.name)+' · '+o.league.toUpperCase()+'</h3><p>'+esc(o.reason)+'</p><div class="chips">'+dials.map(function(x){return chip(x[0],x[1]);}).join('')+'</div><p>You receive: '+marketCash(o.pay)+' salary; '+marketCash(p.academy)+' academy funding; '+marketCash(p.grant)+' programme support.'+(p.promotion?' Conditional promotion award '+marketCash(p.promotion)+' is paid directly to this seat on signing.':'')+'</p><p>You pay: '+marketCash(p.own)+' from your wallet. Season seat cost '+marketCash(p.cost)+'.'+(o.buy?' The team pays the '+marketCash(o.buy.cost)+' buyout.':'')+'</p><p class="dim">'+(o.protected?'This final funded pathway stays available until you decide.':'Valid through market round '+o.expires+'.')+' '+(o.loan?'Academy membership continues; this is a supported loan.':'Future competitiveness is uncertain.')+'</p><button class="btn pri" data-act="market-review" data-v="'+o.id+'">Review contract</button>'+(!o.protected?'<button class="btn sm" data-act="market-reject" data-v="'+o.id+'">Decline</button>':'')+'</div>';
 }
@@ -17576,7 +17579,7 @@ function atrOrder(S) {
   else {
     var have = S.teams.every(function (t) { return t.sh && t.sh.length; });
     if (have) S.teams.forEach(function (t) { pos[t.id] = t.sh[t.sh.length - 1].pos; });
-    else S.teams.slice().sort(function (a, b) { return teamPower(b) - teamPower(a); }).forEach(function (t, i) { pos[t.id] = i + 1; });
+    else S.teams.slice().sort(function (a, b) { return teamPace(b) - teamPace(a); }).forEach(function (t, i) { pos[t.id] = i + 1; });   /* no standings yet: car pace order */
   }
   S.atrP = { k: key, per: per, pos: pos }; return S.atrP;
 }
