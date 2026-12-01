@@ -1,6 +1,6 @@
 'use strict';
 /* ===== Track profile on the strategy page (2.6.9): the circuit guide and the four race factors where the race is planned ===== */
-function trackLevel(n) { return '<i class="tp-pips" data-n="' + n + '"><u></u><u></u><u></u></i>'; }
+function trackLevel(n, k) { return '<i class="tp-pips" data-n="' + n + '"' + (k ? ' data-k="' + k + '"' : '') + '><u></u><u></u><u></u></i>'; }
 function trackProfileHTML(ci) {
   var c = circuitFor(S, ci); if (!c) return '';
   var g = c.guide || (CIRCUITS[ci] && CIRCUITS[ci].guide) || null, rain = Math.round(c.rain * 100);
@@ -12,7 +12,7 @@ function trackProfileHTML(ci) {
   var hist = st && st.a.length ? '<div class="tp-hist"><span><small>Last winner</small><b>' + esc(last.w ? last.w.n : '—') + '</b></span><span><small>Your best here</small><b>' + (st.best ? 'P' + st.best : '—') + '</b></span>' + (st.lap ? '<span><small>Lap record</small><b>' + fmtT(st.lap.t) + '</b></span>' : '') + '</div>' : '';
   return '<section class="tp-card"><header><div><small>Track profile</small><h3>' + esc(g && g.type ? g.type : c.name) + '</h3></div>' + (typeof circuitSVG === 'function' ? '<span class="tp-map">' + circuitSVG(ci, 92, '#ffd24a') + '</span>' : '') + '</header>' +
     (g && g.character ? '<p class="tp-char">' + esc(g.character) + '</p>' : '') +
-    '<div class="tp-fcs">' + f.map(function (x) { return '<div class="tp-fc"><small>' + x[0] + '</small><b>' + x[1] + '</b>' + trackLevel(x[2]) + '</div>'; }).join('') + '</div>' +
+    '<div class="tp-fcs">' + f.map(function (x) { return '<div class="tp-fc"><small>' + x[0] + '</small><b>' + x[1] + '</b>' + trackLevel(x[2], ['wear', 'ot', 'eng', 'rain'][f.indexOf(x)]) + '</div>'; }).join('') + '</div>' +
     '<p class="tp-tip"><b>PLAN</b>' + esc(g && g.strategy ? g.strategy : tip) + (g && g.strategy ? ' ' + esc(tip) : '') + '</p>' + hist + '</section>';
 }
 (function () {
