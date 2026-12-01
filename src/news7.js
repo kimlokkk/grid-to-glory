@@ -91,6 +91,9 @@ function newsStory(n, game) {
       head: n.n + ' crowned ' + JR_NAME + ' champion',
       sub: (typeof flagE === 'function' ? flagE(n.nat) + ' ' : '') + n.w + ' wins this season. Team bosses are already circling.' };
     /* ---- kontrak, transfer, musim silly ---- */
+    case 'capped': return { kick: 'COST CAP', kc: 'k-ana', col: t.color, team: t,
+      head: nPick(n, [t.name + ' hit the cost cap', t.name + ' reach the spending limit: ' + part + ' upgrade waits for next year', 'Cost cap stops ' + t.name + '’s development']),
+      sub: nPick(n, ['The money is there, but the season’s spending limit is reached. What is left carries into next year.', 'No more parts this season: the rules cap what a team may spend on its car.', 'The factory has spent its allowance for the year. The ideas go into the next car.']) };
     case 'broke': return { kick: 'ANALYSIS', kc: 'k-ana', col: t.color, team: t,
       head: nPick(n, [t.name + ' push back upgrade as budget runs dry', t.name + ' cash-strapped: new ' + part + ' parts delayed', 'Finance office says wait at ' + t.name]),
       sub: nPick(n, ['The parts are nearly ready, but the money is not. Expect a smaller package, later.', 'Spending on drivers and the factory has left little for development. Questions are being asked.', 'A lesson in budgeting: you can’t buy a quick car and a big payroll at the same time.']) };

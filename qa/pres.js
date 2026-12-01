@@ -18,7 +18,7 @@ const path = require('node:path');
       ck('every F1 team has a panel with its prestige', S.teams.every(t => presHTML(t).indexOf(t.prestige.toFixed(1) + '<i>/10') >= 0));
       const t0 = S.teams[0], d = document.createElement('div'); d.innerHTML = presHTML(t0);
       ck('sponsor pull uses the sponsor formula', d.textContent.indexOf('~$' + Math.round(spxTotal(t0)) + 'M') >= 0);
-      ck('upgrade budget uses the R&D budget formula', d.textContent.indexOf(Math.round(((DEV.budA + DEV.budB * t0.prestige) / (DEV.budA + DEV.budB * 5) - 1) * 100) + '%') >= 0);
+      ck('with the new money rules prestige no longer shows an upgrade budget row (it no longer scales upgrades)', rd2On(S) && d.textContent.indexOf('Upgrade budget') < 0);
       let err = [];
       for (let s = 0; s < 3; s++) {
         for (let i = 0; i < seasonRounds(S); i++) race();

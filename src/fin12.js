@@ -10,6 +10,7 @@ var FIN = {
   payFrac: 0.30,          /* gaji (pemandu + staf) tak sepatutnya melebihi 30% pendapatan */
   acad: 1.5               /* kos setiap junior akademi */
 };
+function finFloor(S, yr) { return typeof rd2On === 'function' && rd2On(S, yr) ? RD2.floor : 8; }   /* the smallest R&D fund a team can have */
 function finSponBase(t) { return FIN.sp0 + FIN.sp1 * t.prestige; }
 function finEff(f) { return f <= FIN.cap ? f : FIN.cap + 0.2 * (f - FIN.cap); }
 function finAcad(S, t) { var n = 0; (S.juniors || []).forEach(function (j) { if (j.acad === t.id) n++; }); return n * FIN.acad; }
@@ -47,7 +48,7 @@ function finSeason(S) {
     var payFund = f.pay; if (typeof leadOn === 'function' && leadOn(S, S.season + 1) && typeof leadDriverRef === 'function') payFund = teamPayroll(S, t).st + leadDriverRef(S);   /* Leadership: drivers are paid from their own budget, so the R&D fund only carries staff and a league-average reference for the drivers */
     f.bd = { s: S.season + 1, pz: f.pz, spon: f.spon, inc: f.rev - f.pz - f.spon, pay: payFund, ops: FIN.ops, acad: finAcad(S, t), carry: carry, debt: debt, bonus: f.bonus || 0, early: f.paidPz || 0, raw: 0 };   /* the breakdown, kept before the fields are reset (2.6.15) */
     var raw = f.rev - FIN.ops - payFund - finAcad(S, t) + carry - debt - (f.bonus || 0) - (f.paidPz || 0); f.bonus = 0; f.paidPz = 0; f.paidSp = 0;   /* prize money already paid during the season (Leadership economy) is not paid twice */
-    f.fund = finEff(Math.max(8, raw)); f.bd.raw = raw; f.bd.fund = f.fund; f.cash = f.fund; f.spent = 0; f.debt = 0; f.brk = false;
+    f.fund = finEff(Math.max(finFloor(S, S.season + 1), raw)); f.bd.raw = raw; f.bd.fund = f.fund; f.cash = f.fund; f.spent = 0; f.debt = 0; f.brk = false;
     f.hist.push({ s: S.season + 1, rev: +f.rev.toFixed(1), pay: +f.pay.toFixed(1), fund: +f.fund.toFixed(1) });
     if (f.hist.length > 8) f.hist.shift();
   });

@@ -46,7 +46,7 @@ function devRound(S) {
   S.news = S.news || [];
   log.forEach(function (e) {
     if (e.rumour) { if (e.t !== mine && (e.big ? rnd() < 0.6 : rnd() < 0.15)) pushNews(S, { k: 'rumour', t: e.t, p: e.k, big: e.big }); return; }
-    if (e.broke) { pushNews(S, { k: 'broke', t: e.t, p: e.k }); return; }
+    if (e.broke) { pushNews(S, { k: e.cap ? 'capped' : 'broke', t: e.t, p: e.k }); return; }
     if (e.reg || e.g == null) { if (e.bank) pushNews(S, { k: 'bank', t: e.t }); return; }
     var t = S.teams[e.t], txt = e.g >= 0 ? '+' + e.g.toFixed(1) + ' ' + RDNAME[e.k] + (e.big ? ' (major package)' : e.rush ? ' (rushed)' : '') : 'The ' + (e.rush ? 'rushed ' : '') + PNAME[e.k] + ' package failed (' + e.g.toFixed(1) + ')';
     if (e.t === mine) out.push(txt);

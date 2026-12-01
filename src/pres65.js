@@ -25,10 +25,10 @@ function presHTML(t, teams) {
   var pc = function (v) { return (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 100)) + '%'; };
   var fx = [
     ['Sponsor pull', 'deals it can attract, ~$' + Math.round(spon) + 'M a year', (spon >= spon5 ? '+' : '−') + '$' + Math.abs(Math.round(spon - spon5)) + 'M', spon >= spon5],
-    ['Upgrade budget', 'every package', pc(bud), bud >= 0],
     ['Staff it attracts', 'technical staff level', pc(staff), staff >= 0],
     ['Pit crew', 'time per stop', (pit >= 0 ? '−' : '+') + Math.abs(pit).toFixed(2) + 's', pit >= 0]
   ];
+  if (!(typeof rd2On === 'function' && rd2On(S))) fx.splice(1, 0, ['Upgrade budget', 'every package', pc(bud), bud >= 0]);   /* 2.6.20: with the new money rules prestige no longer scales each upgrade */
   var rows = fx.map(function (x) { return '<div class="pr-fx"><span>' + x[0] + '<small>' + x[1] + '</small></span><b class="' + (x[3] ? 'up' : 'dn') + '">' + x[2] + '</b></div>'; }).join('');
   var h = '<section class="f1g pr-card" style="--tc:' + t.color + '"><header class="f1g-h"><span class="f1g-chip">PRESTIGE</span><div><small>Standing in the paddock</small><h3>' + presTier(p) + '</h3></div><span class="f1g-per"><b>#' + rk + '</b><small>OF ' + teams.length + '</small></span></header>';
   h += '<div class="pr-main"><div class="pr-big"><b>' + p.toFixed(1) + '<i>/10</i></b><span class="pr-pips">' + pips + '</span></div><div class="pr-moves">' +
@@ -38,7 +38,7 @@ function presHTML(t, teams) {
   h += '<div class="pr-sec"><small>What it brings · against a prestige 5 team</small>' + rows + '</div>';
   if (typeof SPX !== 'undefined' && typeof spxOn === 'function' && spxOn(S)) h += '<p class="pr-note">' + (p >= SPX.heritage ? 'Heritage name: at ' + SPX.heritage + '+ the team keeps its own name, no sponsor can buy it.' : 'Below ' + SPX.heritage + ' a title sponsor may buy naming rights, paying ' + Math.round(SPX.naming * 100) + '% more.') + '</p>';
   return h + '<p class="f1g-foot">Each winter prestige moves a quarter of the way to where the last three seasons put it · P1 aims at 10, last at 1</p>' +
-    (typeof tgHelp === 'function' ? tgHelp('How is prestige set?', '<p>Each winter the game looks at the constructors\' places of the last three seasons (the latest counts most: 50%, 30%, 20%) and turns them into a target: P1 every year is 10, last every year is 1, and each title adds 0.5. Prestige moves a quarter of the way to that target, with a little luck, so one good season lifts it slowly and one bad season does not ruin it.</p><p>A high prestige brings more sponsor money, a bigger budget for each upgrade, better technical staff and a quicker pit crew, and top drivers and directors are keener to join.</p>') : '') + '</section>';
+    (typeof tgHelp === 'function' ? tgHelp('How is prestige set?', '<p>Each winter the game looks at the constructors\' places of the last three seasons (the latest counts most: 50%, 30%, 20%) and turns them into a target: P1 every year is 10, last every year is 1, and each title adds 0.5. Prestige moves a quarter of the way to that target, with a little luck, so one good season lifts it slowly and one bad season does not ruin it.</p><p>A high prestige brings more sponsor money' + (typeof rd2On === 'function' && rd2On(S) ? '' : ', a bigger budget for each upgrade') + ', better technical staff and a quicker pit crew, and top drivers and directors are keener to join.</p>') : '') + '</section>';
 }
 /* Team HQ: the panel goes in the right-hand column, after the championship battle */
 (function () {
