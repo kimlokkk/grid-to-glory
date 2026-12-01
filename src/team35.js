@@ -122,7 +122,7 @@ function tgBoss(t) {
   return '<section class="card team-panel tg-boss">' + tgHead('Pit wall', 'Who runs the team', style[0]) +
     '<div class="tg-boss-id"><span class="tg-avatar" aria-hidden="true">' + esc(ini) + '</span><div><small>Team principal</small><b>' + esc(tp.name) + '</b><p>' + (tp.age ? 'Age ' + tp.age + ' · ' : '') + style[1] + '</p></div></div>' +
     '<div class="tg-bars"><div><span><small>Principal rating</small><b>' + clamp(skill, 0, 100) + '</b></span>' + driverMeter(skill, 100, 'Team principal rating') + '</div><div><span><small>Technical staff</small><b>' + clamp(staff, 0, 100) + '</b></span>' + driverMeter(staff, 100, 'Technical staff rating') + '</div></div>' +
-    (d.tdp ? '<p class="tg-note">Technical director: <b>' + esc(d.tdp.name) + '</b>.</p>' : '') + '</section>';
+    (d.tdp ? (function () { var tr = typeof leadOn === 'function' && leadOn(S) && typeof leadRating === 'function' ? leadRating('td', d.td) : Math.round(clamp((d.td - 0.8) / 0.4 * 100, 0, 100)); return '<div class="tg-bars"><div><span><small>Technical director · ' + esc(d.tdp.name) + '</small><b>' + tr + '</b></span>' + driverMeter(tr, 100, 'Technical director rating') + '</div></div><p class="tg-note">The director shapes how good each upgrade and the next car\'s concept are; the principal decides when parts go on the car.</p>'; })() : '') + '</section>';
 }
 
 /* ---------- grid power ladder ---------- */
