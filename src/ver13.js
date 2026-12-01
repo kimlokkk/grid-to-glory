@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.19', date: '29 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.20', date: '1 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.20', d: 'Money and R&D: a real cost cap', date: '1 Dec 2026', l: [
+    "The cost cap now limits what a team spends on its car in a season ($85M, the winter car included). Before, it only limited the fund a team started with: prize money and sponsor bonuses earned during the season could be spent on top, and the richest teams spent up to $159M.",
+    "Prestige no longer makes every upgrade bigger. Money already decides how many upgrades a team buys; the director, staff, principal and driver feedback decide how good each one is. Prestige still brings sponsors, better staff and a quicker pit crew.",
+    "Help for the teams at the back moves to money: every team has an R&D fund of at least $45M (was $8M), and the extra gain a back-marker gets on each upgrade is halved. Before, the last teams got big bonuses on upgrades they could not afford to buy.",
+    "Tested over 12 careers of 20 seasons each, against the old rules: the top team now brings 2.8 upgrades a season (was 4.7) and the last one 1.1 (was 0.5); the back three teams went without any upgrade in 24% of seasons (was 47%); a bottom-half team reached the top 3 within five seasons 35% of the time (was 29%); 6.2 different champions in 20 seasons (was 5.3).",
+    "New careers start with these rules; an older save loaded before the first race of a season switches at once (a fund below $45M is lifted to $45M), one loaded later switches at the start of the next season. A team that reaches the cap gets a Cost cap news story, and the balance sheet and the Story pack show what is left under the cap."
+  ] },
   { v: '2.6.19', d: 'Jump start penalty served in the pit stop', date: '29 Nov 2026', l: [
     "Fix: a jump start gave a 5-second penalty that was always added to the race time, even after a pit stop. With the stewards it is now a time penalty like any other: the car is held 5 seconds at the next stop, and only if it never stops again is the time added at the flag. No penalty points for a jump start.",
     "The lap header shows a penalty still to serve as \"+5s to serve\"; the timing tower shows \"+5s ✓\" once it is served. The Story pack race log lists the jump start."

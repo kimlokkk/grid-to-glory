@@ -129,7 +129,7 @@ function spxFinSync(S) {
     var sp = Math.round((spxSum(S, t) + spxBackSum(S, t)) * 10) / 10; if (Math.abs(sp - f.spon) < 0.05) return;
     /* 2.6.15: also when the winter car is already paid (an older save whose sponsors start this season): the fund moves by the sponsor
        difference through the cost cap, the money already spent stays spent, carry-over and debts are kept */
-    var d = sp - f.spon, fund = Math.max(8, finEff(finEffInv(f.fund) + d)); f.spon = sp; f.rev += d;
+    var d = sp - f.spon, fund = Math.max(typeof finFloor === 'function' ? finFloor(S) : 8, finEff(finEffInv(f.fund) + d)); f.spon = sp; f.rev += d;
     f.cash += fund - f.fund; f.fund = fund;
     if (f.bd && f.bd.s === S.season) { f.bd.spon = sp; f.bd.raw += d; f.bd.fund = fund; }
     var h = f.hist && f.hist[f.hist.length - 1]; if (h && h.s === S.season) { h.rev = +f.rev.toFixed(1); h.fund = +fund.toFixed(1); }

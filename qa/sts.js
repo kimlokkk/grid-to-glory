@@ -28,7 +28,7 @@ const path = require('node:path');
       row = fin(R, o => { const x = o.cls.find(c => c.car.isP); x.dnf = true; x.car.dnf = 'Crash'; STW_LAST.R.stew = (STW_LAST.R.stew || []).concat([{ lap: 3, k: 'grid', b: x.car.di, a: 0, sec: 10, places: 5, txt: 'test' }]); });
       ck('a crash the stewards penalised still counts (performance 0)', !row.excluded && row.performance === 0, [row.excluded, row.performance]);
       ci = S.cal[S.round]; R = runRace2(S, ci, qualiGrid2(S, ci), {});
-      row = fin(R, o => { const x = o.cls.find(c => c.car.isP); x.dnf = true; x.car.dnf = 'Crash'; });
+      row = fin(R, o => { const x = o.cls.find(c => c.car.isP); x.dnf = true; x.car.dnf = 'Crash'; STW_LAST.R.stew = (STW_LAST.R.stew || []).filter(e => e.b !== x.car.di && e.a !== x.car.di); });   /* no ruling of its own: clear any natural incident of this race */
       ck('a crash on his own (no stewards ruling) still counts', !row.excluded && row.performance === 0, row.excluded);
       return rows;
     });

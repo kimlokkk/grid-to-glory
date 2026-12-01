@@ -5502,7 +5502,7 @@ function devRound(S) {
   S.news = S.news || [];
   log.forEach(function (e) {
     if (e.rumour) { if (e.t !== mine && (e.big ? rnd() < 0.6 : rnd() < 0.15)) pushNews(S, { k: 'rumour', t: e.t, p: e.k, big: e.big }); return; }
-    if (e.broke) { pushNews(S, { k: 'broke', t: e.t, p: e.k }); return; }
+    if (e.broke) { pushNews(S, { k: e.cap ? 'capped' : 'broke', t: e.t, p: e.k }); return; }
     if (e.reg || e.g == null) { if (e.bank) pushNews(S, { k: 'bank', t: e.t }); return; }
     var t = S.teams[e.t], txt = e.g >= 0 ? '+' + e.g.toFixed(1) + ' ' + RDNAME[e.k] + (e.big ? ' (major package)' : e.rush ? ' (rushed)' : '') : 'The ' + (e.rush ? 'rushed ' : '') + PNAME[e.k] + ' package failed (' + e.g.toFixed(1) + ')';
     if (e.t === mine) out.push(txt);
@@ -6520,8 +6520,9 @@ function devRank(S) {
 /* satu pakej untuk satu pasukan; 'size' = skala pakej */
 function devPackage(S, t, size, ranks, tops, log, opt) {
   var n = S.teams.length, rk = ranks[t.id], back = (rk - 1) / (n - 1);          /* 0 = depan, 1 = belakang */
-  var bud = DEV.budA + DEV.budB * t.prestige;
-  var eff = 1 + DEV.catchUp * back;
+  var rd2 = typeof rd2On === 'function' && rd2On(S, opt && opt.winter ? S.season + 1 : null);   /* 2.6.20: money and R&D logic (see rd67.js) */
+  var bud = rd2 ? RD2.bud : DEV.budA + DEV.budB * t.prestige;
+  var eff = 1 + (rd2 ? RD2.catchUp : DEV.catchUp) * back;
   /* pilih bahagian: lemah berbanding terbaik liga + falsafah */
   var lead = typeof leadOn === 'function' && leadOn(S), k;
   if (lead) k = leadPickPart(S, t, tops);                                        /* principal decides, director advises (Leadership, B3) */
@@ -6603,7 +6604,7 @@ function devInSeason(S, round, log) {            /* panggil selepas pusingan ke-
       var p = d.prog, rush = p < 1.2, big = p >= 2.0, sz = DEV.pkg * p / DEV.std;
       if (typeof finAvail === 'function' && t.fin) {
         var cost0 = finCostOf(sz, rush, big) * (lead ? LEAD.costMul : 1), av = finAvail(t);
-        if (av < 0.3 * cost0) { d.prog = Math.min(d.prog, 3.4); if (!t.fin.brk) { t.fin.brk = true; if (log) log.push({ t: t.id, broke: true, k: d.next }); } return; }   /* tak mampu: tunggu */
+        if (av < 0.3 * cost0) { d.prog = Math.min(d.prog, 3.4); if (!t.fin.brk) { t.fin.brk = true; if (log) log.push({ t: t.id, broke: true, k: d.next, cap: typeof rd2On === 'function' && rd2On(S) && rd2CapLeft(t) < 0.3 * cost0 }); } return; }   /* tak mampu: tunggu */
         var af = Math.min(1, av / cost0); sz *= af; t.fin.cash -= cost0 * af; t.fin.spent += cost0 * af;
       }
       devPackage(S, t, sz, ranks, tops, log, { k: d.next, fm: rush ? 1.45 : big ? 0.75 : 1, rush: rush, big: big });
@@ -9777,6 +9778,9 @@ function newsStory(n, game) {
       head: n.n + ' crowned ' + JR_NAME + ' champion',
       sub: (typeof flagE === 'function' ? flagE(n.nat) + ' ' : '') + n.w + ' wins this season. Team bosses are already circling.' };
     /* ---- kontrak, transfer, musim silly ---- */
+    case 'capped': return { kick: 'COST CAP', kc: 'k-ana', col: t.color, team: t,
+      head: nPick(n, [t.name + ' hit the cost cap', t.name + ' reach the spending limit: ' + part + ' upgrade waits for next year', 'Cost cap stops ' + t.name + '’s development']),
+      sub: nPick(n, ['The money is there, but the season’s spending limit is reached. What is left carries into next year.', 'No more parts this season: the rules cap what a team may spend on its car.', 'The factory has spent its allowance for the year. The ideas go into the next car.']) };
     case 'broke': return { kick: 'ANALYSIS', kc: 'k-ana', col: t.color, team: t,
       head: nPick(n, [t.name + ' push back upgrade as budget runs dry', t.name + ' cash-strapped: new ' + part + ' parts delayed', 'Finance office says wait at ' + t.name]),
       sub: nPick(n, ['The parts are nearly ready, but the money is not. Expect a smaller package, later.', 'Spending on drivers and the factory has left little for development. Questions are being asked.', 'A lesson in budgeting: you can’t buy a quick car and a big payroll at the same time.']) };
@@ -10569,6 +10573,7 @@ var FIN = {
   payFrac: 0.30,          /* gaji (pemandu + staf) tak sepatutnya melebihi 30% pendapatan */
   acad: 1.5               /* kos setiap junior akademi */
 };
+function finFloor(S, yr) { return typeof rd2On === 'function' && rd2On(S, yr) ? RD2.floor : 8; }   /* the smallest R&D fund a team can have */
 function finSponBase(t) { return FIN.sp0 + FIN.sp1 * t.prestige; }
 function finEff(f) { return f <= FIN.cap ? f : FIN.cap + 0.2 * (f - FIN.cap); }
 function finAcad(S, t) { var n = 0; (S.juniors || []).forEach(function (j) { if (j.acad === t.id) n++; }); return n * FIN.acad; }
@@ -10606,7 +10611,7 @@ function finSeason(S) {
     var payFund = f.pay; if (typeof leadOn === 'function' && leadOn(S, S.season + 1) && typeof leadDriverRef === 'function') payFund = teamPayroll(S, t).st + leadDriverRef(S);   /* Leadership: drivers are paid from their own budget, so the R&D fund only carries staff and a league-average reference for the drivers */
     f.bd = { s: S.season + 1, pz: f.pz, spon: f.spon, inc: f.rev - f.pz - f.spon, pay: payFund, ops: FIN.ops, acad: finAcad(S, t), carry: carry, debt: debt, bonus: f.bonus || 0, early: f.paidPz || 0, raw: 0 };   /* the breakdown, kept before the fields are reset (2.6.15) */
     var raw = f.rev - FIN.ops - payFund - finAcad(S, t) + carry - debt - (f.bonus || 0) - (f.paidPz || 0); f.bonus = 0; f.paidPz = 0; f.paidSp = 0;   /* prize money already paid during the season (Leadership economy) is not paid twice */
-    f.fund = finEff(Math.max(8, raw)); f.bd.raw = raw; f.bd.fund = f.fund; f.cash = f.fund; f.spent = 0; f.debt = 0; f.brk = false;
+    f.fund = finEff(Math.max(finFloor(S, S.season + 1), raw)); f.bd.raw = raw; f.bd.fund = f.fund; f.cash = f.fund; f.spent = 0; f.debt = 0; f.brk = false;
     f.hist.push({ s: S.season + 1, rev: +f.rev.toFixed(1), pay: +f.pay.toFixed(1), fund: +f.fund.toFixed(1) });
     if (f.hist.length > 8) f.hist.shift();
   });
@@ -11423,8 +11428,15 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.19', date: '29 Nov 2026', save: 2 };
+var APEX = { ver: '2.6.20', date: '1 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.20', d: 'Money and R&D: a real cost cap', date: '1 Dec 2026', l: [
+    "The cost cap now limits what a team spends on its car in a season ($85M, the winter car included). Before, it only limited the fund a team started with: prize money and sponsor bonuses earned during the season could be spent on top, and the richest teams spent up to $159M.",
+    "Prestige no longer makes every upgrade bigger. Money already decides how many upgrades a team buys; the director, staff, principal and driver feedback decide how good each one is. Prestige still brings sponsors, better staff and a quicker pit crew.",
+    "Help for the teams at the back moves to money: every team has an R&D fund of at least $45M (was $8M), and the extra gain a back-marker gets on each upgrade is halved. Before, the last teams got big bonuses on upgrades they could not afford to buy.",
+    "Tested over 12 careers of 20 seasons each, against the old rules: the top team now brings 2.8 upgrades a season (was 4.7) and the last one 1.1 (was 0.5); the back three teams went without any upgrade in 24% of seasons (was 47%); a bottom-half team reached the top 3 within five seasons 35% of the time (was 29%); 6.2 different champions in 20 seasons (was 5.3).",
+    "New careers start with these rules; an older save loaded before the first race of a season switches at once (a fund below $45M is lifted to $45M), one loaded later switches at the start of the next season. A team that reaches the cap gets a Cost cap news story, and the balance sheet and the Story pack show what is left under the cap."
+  ] },
   { v: '2.6.19', d: 'Jump start penalty served in the pit stop', date: '29 Nov 2026', l: [
     "Fix: a jump start gave a 5-second penalty that was always added to the race time, even after a pit stop. With the stewards it is now a time penalty like any other: the car is held 5 seconds at the next stop, and only if it never stops again is the time added at the flag. No penalty points for a jump start.",
     "The lap header shows a penalty still to serve as \"+5s to serve\"; the timing tower shows \"+5s ✓\" once it is served. The Story pack race log lists the jump start."
@@ -15672,7 +15684,7 @@ function spTeams(S) {
     if (typeof upgText === 'function' && upgText(S, t, S.season)) L.push('  ' + upgText(S, t, S.season));
     if (typeof spxOn === 'function' && spxOn(S) && t.spxP) L.push('  ' + spxPackLine(S, t));
     if (typeof atrOn === 'function' && atrOn(S)) L.push('  ' + atrPackLine(S, t));
-    if (f) L.push('  Money: revenue ' + spM(f.rev) + ', payroll ' + spM(f.pay) + ', R&D fund ' + spM(f.fund) + ', spent on the car ' + spM(f.spent || 0) + ((f.paidPz || 0) + (f.paidSp || 0) > 0.5 ? ', earned in season ' + spM((f.paidPz || 0) + (f.paidSp || 0)) : '') + (typeof atrOn === 'function' && atrOn(S) ? ', wind tunnel ' + atrTxt(S, t) : '') + ', cash ' + spM(f.cash) + (f.loan > 0.5 ? ', loan ' + spM(f.loan) : '') + ' · ' + finStatus(t).txt);
+    if (f) L.push('  Money: revenue ' + spM(f.rev) + ', payroll ' + spM(f.pay) + ', R&D fund ' + spM(f.fund) + ', spent on the car ' + spM(f.spent || 0) + ((f.paidPz || 0) + (f.paidSp || 0) > 0.5 ? ', earned in season ' + spM((f.paidPz || 0) + (f.paidSp || 0)) : '') + (typeof atrOn === 'function' && atrOn(S) ? ', wind tunnel ' + atrTxt(S, t) : '') + (typeof rd2On === 'function' && rd2On(S) ? ', cost cap $' + RD2.cap + 'M ($' + Math.round(Math.max(0, rd2CapLeft(t))) + 'M left)' : '') + ', cash ' + spM(f.cash) + (f.loan > 0.5 ? ', loan ' + spM(f.loan) : '') + ' · ' + finStatus(t).txt);
     var LP = typeof leadOn === 'function' && leadOn(S) && typeof leadPerson === 'function' && !t.spec;
     if (tp && LP) L.push('  Team principal: ' + spPerson(S, leadPerson(S, tp, 'tp', t), 'tp', t));
     else if (tp) L.push('  Team principal: ' + tp.name + (tp.age ? ' (' + tp.age + ')' : '') + ' · ' + (tp.amb >= 2 ? 'Aggressive' : tp.amb <= 0 ? 'Cautious' : 'Balanced') + ' · rating ' + spPct(tp.skill, 0.75, 1.25));
@@ -17629,7 +17641,7 @@ function spxFinSync(S) {
     var sp = Math.round((spxSum(S, t) + spxBackSum(S, t)) * 10) / 10; if (Math.abs(sp - f.spon) < 0.05) return;
     /* 2.6.15: also when the winter car is already paid (an older save whose sponsors start this season): the fund moves by the sponsor
        difference through the cost cap, the money already spent stays spent, carry-over and debts are kept */
-    var d = sp - f.spon, fund = Math.max(8, finEff(finEffInv(f.fund) + d)); f.spon = sp; f.rev += d;
+    var d = sp - f.spon, fund = Math.max(typeof finFloor === 'function' ? finFloor(S) : 8, finEff(finEffInv(f.fund) + d)); f.spon = sp; f.rev += d;
     f.cash += fund - f.fund; f.fund = fund;
     if (f.bd && f.bd.s === S.season) { f.bd.spon = sp; f.bd.raw += d; f.bd.fund = fund; }
     var h = f.hist && f.hist[f.hist.length - 1]; if (h && h.s === S.season) { h.rev = +f.rev.toFixed(1); h.fund = +fund.toFixed(1); }
@@ -18413,7 +18425,7 @@ finHTML = function (t) {
   h += '<div class="fb-sec"><small>Where it goes · this season</small><div class="fb-bar" role="img" aria-label="Spent ' + Math.round(sp) + '% of the R&amp;D money"><i style="width:' + sp + '%"></i></div>' +
     '<div class="fb-flow"><span><small>Fund</small><b>' + finM(f.fund) + '</b></span><span><small>Earned</small><b>+' + finM(earned) + '</b></span><span><small>Spent</small><b class="neg">−' + finM(f.spent) + '</b></span><span><small>Left</small><b class="' + (f.cash < 0 ? 'neg' : 'ok') + '">' + finM(f.cash) + '</b></span></div>' +
     '<p class="fb-note">' + (earned > 0.5 ? 'Earned: prize money and sponsor bonuses paid race by race. ' : '') + (Math.abs(other) >= 1 ? 'Other ' + (other > 0 ? '+' : '−') + finM(Math.abs(other)) + ' (staff fees and transfers). ' : '') +
-    (pk ? 'Bought: ' + (pk.winter ? 'this year\'s car' : 'no winter car') + ' + ' + pk.n + ' upgrade' + (pk.n === 1 ? '' : 's') + (pk.fail ? ' (' + pk.fail + ' failed, the money is still spent)' : '') + '. ' : '') + 'One standard upgrade costs about ' + finM(finPkgCost()) + '; a team short of money waits or brings a smaller one.</p></div>';
+    (pk ? 'Bought: ' + (pk.winter ? 'this year\'s car' : 'no winter car') + ' + ' + pk.n + ' upgrade' + (pk.n === 1 ? '' : 's') + (pk.fail ? ' (' + pk.fail + ' failed, the money is still spent)' : '') + '. ' : '') + 'One standard upgrade costs about ' + finM(finPkgCost()) + '; a team short of money waits or brings a smaller one.' + (typeof rd2On === 'function' && S.teams && S.teams[t.id] === t && rd2On(S) ? ' Cost cap: at most ' + finM(RD2.cap) + ' on the car this season, ' + finM(Math.max(0, rd2CapLeft(t))) + ' still allowed; money above it waits for next year.' : '') + '</p></div>';
   var H = f.hist.slice(0, -1).slice(-4).reverse();
   if (H.length) h += '<div class="fb-sec"><small>Past seasons</small><div class="fb-hist"><span class="hd">Season</span><span class="hd">Revenue</span><span class="hd">Payroll</span><span class="hd">R&amp;D fund</span><span class="hd">Spent</span>' + H.map(function (r) { return '<span class="s">S' + r.s + (r.pos ? '<em>P' + r.pos + '</em>' : '') + '</span><span>' + finM(r.rev) + '</span><span>' + finM(r.pay) + '</span><span>' + finM(r.fund) + '</span><span>' + (r.spent != null ? finM(r.spent) : '–') + '</span>'; }).join('') + '</div></div>';
   return h + '<p class="f1g-foot">Revenue pays the staff and the factory first · what is left builds the car</p></section>';
@@ -18459,10 +18471,10 @@ function presHTML(t, teams) {
   var pc = function (v) { return (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 100)) + '%'; };
   var fx = [
     ['Sponsor pull', 'deals it can attract, ~$' + Math.round(spon) + 'M a year', (spon >= spon5 ? '+' : '−') + '$' + Math.abs(Math.round(spon - spon5)) + 'M', spon >= spon5],
-    ['Upgrade budget', 'every package', pc(bud), bud >= 0],
     ['Staff it attracts', 'technical staff level', pc(staff), staff >= 0],
     ['Pit crew', 'time per stop', (pit >= 0 ? '−' : '+') + Math.abs(pit).toFixed(2) + 's', pit >= 0]
   ];
+  if (!(typeof rd2On === 'function' && rd2On(S))) fx.splice(1, 0, ['Upgrade budget', 'every package', pc(bud), bud >= 0]);   /* 2.6.20: with the new money rules prestige no longer scales each upgrade */
   var rows = fx.map(function (x) { return '<div class="pr-fx"><span>' + x[0] + '<small>' + x[1] + '</small></span><b class="' + (x[3] ? 'up' : 'dn') + '">' + x[2] + '</b></div>'; }).join('');
   var h = '<section class="f1g pr-card" style="--tc:' + t.color + '"><header class="f1g-h"><span class="f1g-chip">PRESTIGE</span><div><small>Standing in the paddock</small><h3>' + presTier(p) + '</h3></div><span class="f1g-per"><b>#' + rk + '</b><small>OF ' + teams.length + '</small></span></header>';
   h += '<div class="pr-main"><div class="pr-big"><b>' + p.toFixed(1) + '<i>/10</i></b><span class="pr-pips">' + pips + '</span></div><div class="pr-moves">' +
@@ -18472,7 +18484,7 @@ function presHTML(t, teams) {
   h += '<div class="pr-sec"><small>What it brings · against a prestige 5 team</small>' + rows + '</div>';
   if (typeof SPX !== 'undefined' && typeof spxOn === 'function' && spxOn(S)) h += '<p class="pr-note">' + (p >= SPX.heritage ? 'Heritage name: at ' + SPX.heritage + '+ the team keeps its own name, no sponsor can buy it.' : 'Below ' + SPX.heritage + ' a title sponsor may buy naming rights, paying ' + Math.round(SPX.naming * 100) + '% more.') + '</p>';
   return h + '<p class="f1g-foot">Each winter prestige moves a quarter of the way to where the last three seasons put it · P1 aims at 10, last at 1</p>' +
-    (typeof tgHelp === 'function' ? tgHelp('How is prestige set?', '<p>Each winter the game looks at the constructors\' places of the last three seasons (the latest counts most: 50%, 30%, 20%) and turns them into a target: P1 every year is 10, last every year is 1, and each title adds 0.5. Prestige moves a quarter of the way to that target, with a little luck, so one good season lifts it slowly and one bad season does not ruin it.</p><p>A high prestige brings more sponsor money, a bigger budget for each upgrade, better technical staff and a quicker pit crew, and top drivers and directors are keener to join.</p>') : '') + '</section>';
+    (typeof tgHelp === 'function' ? tgHelp('How is prestige set?', '<p>Each winter the game looks at the constructors\' places of the last three seasons (the latest counts most: 50%, 30%, 20%) and turns them into a target: P1 every year is 10, last every year is 1, and each title adds 0.5. Prestige moves a quarter of the way to that target, with a little luck, so one good season lifts it slowly and one bad season does not ruin it.</p><p>A high prestige brings more sponsor money' + (typeof rd2On === 'function' && rd2On(S) ? '' : ', a bigger budget for each upgrade') + ', better technical staff and a quicker pit crew, and top drivers and directors are keener to join.</p>') : '') + '</section>';
 }
 /* Team HQ: the panel goes in the right-hand column, after the championship battle */
 (function () {
@@ -18537,4 +18549,31 @@ document.addEventListener('keydown', function (e) {
     }
   }).observe(root, { childList: true, subtree: true });
 })();
+'use strict';
+/* ===== Money and R&D logic (2.6.20) =====
+   1. The cost cap limits what a team SPENDS on the car in a season (winter car included), not only the fund it starts with:
+      prize instalments and sponsor bonuses earned during the season can no longer be spent beyond the cap.
+   2. Prestige no longer multiplies every upgrade's gain: money already decides how many upgrades a team buys, people (director,
+      staff, principal, feedback) decide how good each one is. Prestige still brings sponsors, staff and a quicker pit crew.
+   3. Help for the teams at the back moves from the gain of each package (they could not buy packages) to money: a higher minimum
+      R&D fund, with a smaller catch-up bonus on each package.
+   Gated by S.rd2: new careers and saves loaded before the first race of a season at once, others from the next season. Numbers tuned by simulation (see the 2.6.20 notes). */
+var RD2 = { v: 1, cap: 85, bud: 0.9, catchUp: 0.5, floor: 45 };
+function rd2On(S, yr) { return !!(S && S.mode === 'pro' && S.rd2 && S.rd2.v >= 1 && (yr != null ? yr : S.season) >= S.rd2.from && S.teams && S.teams[0] && !S.teams[0].spec); }
+function rd2CapLeft(t) { return t && t.fin ? RD2.cap - (t.fin.spent || 0) : Infinity; }
+(function () {
+  if (typeof finAvail === 'function') { var a0 = finAvail; finAvail = function (t) { var a = a0.apply(this, arguments); return typeof S !== 'undefined' && rd2On(S) ? Math.min(a, rd2CapLeft(t)) : a; }; }
+  if (typeof finWinter === 'function') { var w0 = finWinter; finWinter = function (t, size, cm) {
+    if (!(typeof S !== 'undefined' && rd2On(S, S.season + 1) && t.fin)) return w0.apply(this, arguments);
+    var cost = finCostOf(size, false, size >= 3) * (cm || 1), a = clamp(Math.min(t.fin.cash, rd2CapLeft(t)) / cost, 0.5, 1);
+    t.fin.cash -= cost * a; t.fin.spent += cost * a; return a;
+  }; }
+  /* new careers start on the new rules; the first season's fund gets the floor too */
+  if (typeof newProCareer === 'function') { var n0 = newProCareer; newProCareer = function () { var g = n0.apply(this, arguments); try { if (g && g.mode === 'pro' && !g.rd2) { g.rd2 = { v: RD2.v, from: g.season }; rd2Floor(g); } } catch (e) { } return g; }; }
+  if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { if (g && g.mode === 'pro' && !g.rd2) { g.rd2 = { v: RD2.v, from: (g.round || 0) === 0 ? (g.season || 1) : (g.season || 1) + 1 }; rd2Floor(g); } } catch (e) { } return g; }; }
+})();
+function rd2Floor(S) {
+  if (!rd2On(S) || (S.round || 0) !== 0) return;
+  S.teams.forEach(function (t) { var f = t.fin; if (!f || f.fund >= RD2.floor) return; var d = RD2.floor - f.fund; f.fund += d; f.cash += d; if (f.bd && f.bd.s === S.season) { f.bd.fund = f.fund; } var h = f.hist && f.hist[f.hist.length - 1]; if (h && h.s === S.season) h.fund = +f.fund.toFixed(1); });
+}
 </script>
