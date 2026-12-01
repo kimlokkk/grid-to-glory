@@ -4,7 +4,7 @@
 function presTier(p) { return p >= 8 ? 'Heritage team' : p >= 6 ? 'Established' : p >= 4 ? 'Midfield' : p >= 2.5 ? 'Small team' : 'Minnow'; }
 (function () {   /* keep last winter's value, for the change shown on the panel */
   if (typeof devWinter !== 'function') return; var w0 = devWinter;
-  devWinter = function (S) { try { if (S && S.mode === 'pro' && S.teams) S.teams.forEach(function (t) { if (t.prestige != null) t.presPrev = { s: S.season + 1, v: +t.prestige.toFixed(2) }; }); } catch (e) { } return w0.apply(this, arguments); };
+  devWinter = function (S) { try { if (S && S.mode === 'pro' && S.teams) S.teams.forEach(function (t) { if (t.prestige != null && !(t.presPrev && t.presPrev.s === S.season + 1)) t.presPrev = { s: S.season + 1, v: +t.prestige.toFixed(2) }; });   /* kept if an award already recorded it */ } catch (e) { } return w0.apply(this, arguments); };
 })();
 function presHTML(t, teams) {
   if (!t || t.spec || t.prestige == null) return '';

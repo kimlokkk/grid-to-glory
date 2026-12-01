@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.20', date: '1 Dec 2026', save: 2 };
+var APEX = { ver: '2.6.21', date: '1 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.21', d: 'Annual awards', date: '1 Dec 2026', l: [
+    "The season review now ends with an awards gala: World Drivers' Champion, Constructors' Champions, the Pole Position Trophy, the Fastest Lap Award, Charger of the Year (places gained from the grid), the Consistency Award (points finishes), Rookie of the Year, Giant Killer, the Development Award (car pace gained against the field) and the Under-achievers.",
+    "Prizes: your awards bring fame (personal sponsors) and morale; the Giant Killer gains 0.15 prestige and the Development Award 0.1. They are given once, when the season closes, and listed in the Story pack.",
+    "Fix: Most poles and Most fastest laps counted the whole career (62 poles in a 22-race season); they now count this season only. The review's Poles and DNFs tiles too.",
+    "Fix: Over- and Under-achievers compared the final place with the car pace at the end of the season, so a team that climbed the pace ladder during the year looked like an under-achiever. They now use the average car pace rank over the season, recorded before every race."
+  ] },
   { v: '2.6.20', d: 'Money and R&D: a real cost cap', date: '1 Dec 2026', l: [
     "The cost cap now limits what a team spends on its car in a season ($85M, the winter car included). Before, it only limited the fund a team started with: prize money and sponsor bonuses earned during the season could be spent on top, and the richest teams spent up to $159M.",
     "Prestige no longer makes every upgrade bigger. Money already decides how many upgrades a team buys; the director, staff, principal and driver feedback decide how good each one is. Prestige still brings sponsors, better staff and a quicker pit crew.",
