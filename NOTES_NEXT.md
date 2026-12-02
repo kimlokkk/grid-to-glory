@@ -21,3 +21,7 @@ Agreed with the player; not built yet. Build it when the player says the season 
   4. Rising expectations: a driver on a winning run is expected to keep winning ("hunted"), so a normal win adds little; beating the expectation (from far back, in the rain) still lifts.
   - Baseline and swing size per driver: high consistency = steadier, smaller swings.
   - Example to check in the simulation: five wins in a row 60 -> 75 -> 85 -> 91 -> 94, levelling off; one DNF then about 82, back up after two or three good races.
+- Added 2 Dec 2026 (player: Focus matters, but must not drown the attributes): Focus is form, not skill. Attributes and the car stay the main factors.
+  - Today 1 driver stat point is about 0.018 s/lap and 1 car pace point about 0.045 s/lap; the current Focus formula over 0-100 would be +/-0.25 s/lap (about 14 OVR points): too much.
+  - Cap: Focus 100 = about -0.12 s/lap, Focus 0 = about +0.12 s/lap (about 6-7 OVR points, 2.5 car pace points). Normal range 40-70 = about +/-0.05 s/lap (2-3 OVR points), enough to settle close fights, not to overturn a big skill gap.
+  - Check in the simulation: OVR 92 vs OVR 86 in the same car, the 86 on Focus 90 and the 92 on Focus 40, the 92 should still be slightly quicker; with equal Focus the 92 clearly ahead. Mistake risk scaled the same way (no more than today's range).
