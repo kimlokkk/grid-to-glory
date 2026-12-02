@@ -14,3 +14,10 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - No player-only cap: a rival can reach the same Focus as the player.
 - Before release: balance simulation (12 careers x 20 seasons, before/after: champions, player wins in a #4 car) and the head-to-head test against Castellani from the S10R0 save (same car / #2 vs #4 car), shown to the player first.
 - Measured today (S10R0 save, 66 races): with AI focus fixed at 50 the player in the #4 car beats Castellani (OVR 92, #2 car) 47% of the time; with Castellani at focus 80, 26%. Abilities and circuit mastery are also player-only (about 0.18 s/lap); not part of this change unless asked.
+- Added 2 Dec 2026 (player's request: anyone can be on top, but the game keeps it fair both ways):
+  1. Pull back: each race Focus moves about 10% of the way back to the driver's own baseline, so staying on top needs results every race.
+  2. Harder to climb high: a gain is scaled down as Focus rises (near 90 about half of the gain at 60); 100 is possible but rare and short.
+  3. Fall cushion: one bad race (DNF, poor result) takes at most about 12 points; a deep fall needs a bad run.
+  4. Rising expectations: a driver on a winning run is expected to keep winning ("hunted"), so a normal win adds little; beating the expectation (from far back, in the rain) still lifts.
+  - Baseline and swing size per driver: high consistency = steadier, smaller swings.
+  - Example to check in the simulation: five wins in a row 60 -> 75 -> 85 -> 91 -> 94, levelling off; one DNF then about 82, back up after two or three good races.
