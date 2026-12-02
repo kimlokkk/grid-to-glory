@@ -40,3 +40,8 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - Rating: starts as a rising talent, 35-65 from feedback, consistency and experience (a champion is not automatically a good principal). Style from the driver archetype: Racer / Raw speed bold, Calculated / Tyre whisperer cautious, All-rounder balanced. His old teams lean towards hiring him.
 - Story: news when hired ("former world champion X named team principal of Y"); the principal's dossier shows the driving record (titles, wins); Story pack line.
 - Open questions for the player: the player becoming a principal after retiring is a new game mode, suggested for later; former drivers as technical directors, suggested no (principals only).
+
+## Future major: 3.0.0 Manager Career (player's idea, 2 Dec 2026; the player will build it with Claude later, not part of the Focus update)
+- When the player's driver retires, the career can go on as a team principal: run a team instead of driving it (hire and fire drivers and the technical director, the R&D programme and its timing, the budget and the cost cap, sponsors, the board's targets).
+- Builds on what exists: Leadership (principal and director as people, decisions on parts and timing), team finances and sponsors, the driver market, the staff market, prestige, regulations.
+- To design when it starts: what the player decides each race weekend and each winter, how the season is shown without driving (race view as the pit wall), how a manager is judged (board, budget, results), and whether it can also start fresh as a manager.
