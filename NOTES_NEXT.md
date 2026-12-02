@@ -5,3 +5,12 @@
 - Ageing: retirement 42 (prompt 36), steeper wear bands. F1 costs: tax/agent 45% of salary + living cost.
 - Dynamic ceiling: stat caps move +/-1 per season from car-relative STS (max +/-3), +1 once for academy membership.
 - QA: legacy scripts start Classic via `career-mode`; scripts needing `../outputs/...` fixtures are reported as SKIP.
+
+## Pending (requested 2 Dec 2026, start after the player's current season): Focus for every driver
+Agreed with the player; not built yet. Build it when the player says the season is done; it starts from the NEXT season for existing saves (new careers at once).
+- Every driver has Focus 0-100, the player included (the old 15-85 clamp goes). 50 is neutral. Same effect for all: pace and mistake risk (`focusPace`, `focusRisk` in src/training18.js; today AI focus is always 50 in `driverFocus`).
+- Focus rises and falls with performance against what the car should give: expectation from car pace rank (and driver skill), as `evaluationExpected` does for the player. Beat the car: confidence and momentum up; below it or a self-inflicted DNF: down; mechanical DNF neutral. Momentum fades each race as today (x0.65).
+- AI drivers: confidence, momentum and title pressure only (no training, preparation or fatigue). The player keeps training, preparation, fatigue and pressure on top.
+- No player-only cap: a rival can reach the same Focus as the player.
+- Before release: balance simulation (12 careers x 20 seasons, before/after: champions, player wins in a #4 car) and the head-to-head test against Castellani from the S10R0 save (same car / #2 vs #4 car), shown to the player first.
+- Measured today (S10R0 save, 66 races): with AI focus fixed at 50 the player in the #4 car beats Castellani (OVR 92, #2 car) 47% of the time; with Castellani at focus 80, 26%. Abilities and circuit mastery are also player-only (about 0.18 s/lap); not part of this change unless asked.
