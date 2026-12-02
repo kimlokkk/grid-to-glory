@@ -29,3 +29,7 @@ Agreed with the player; not built yet. Build it when the player says the season 
   - Non-linear curve: small in the normal range, steep at the extremes. Attributes and the car decide most races; confidence decides the rare streaks and slumps.
   - Effects: race pace +/-0.04 s/lap at 40-70, up to +/-0.20 at 0/100; qualifying +/-0.05 s, up to +/-0.25; mistake risk +/-10%, up to +/-40%; overtaking and defending chance +/-5%, up to +/-25%.
   - Extremes stay rare and short through the fairness rules (pull back, harder to climb high, fall cushion, rising expectations). Check in the simulation how often and how long any driver sits above 90 or below 20.
+- Added 2 Dec 2026 (player: the season's wins, awards, STS score and ranking against the expected ranking carry some confidence into the next season):
+  - At the season's close every driver gets a carry-over, the starting point of next season's Focus: final place against expected (expected - actual) x 1.5; STS (score - 50) x 0.15 (player only, AI use final place against average car pace rank); +0.5 per win, at most +5; +2 per annual award, at most +6.
+  - Total capped at +/-15, so a season starts between Focus 35 and 65; the per-race pull back to the baseline fades it over the first 5-8 races.
+  - The 2.6.22 award momentum (+3 per award, player only) is folded into this when Focus for every driver ships, so awards are not counted twice.
