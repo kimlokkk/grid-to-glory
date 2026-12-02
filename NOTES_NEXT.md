@@ -33,3 +33,10 @@ Agreed with the player; not built yet. Build it when the player says the season 
   - At the season's close every driver gets a carry-over, the starting point of next season's Focus: final place against expected (expected - actual) x 1.5; STS (score - 50) x 0.15 (player only, AI use final place against average car pace rank); +0.5 per win, at most +5; +2 per annual award, at most +6.
   - Total capped at +/-15, so a season starts between Focus 35 and 65; the per-race pull back to the baseline fades it over the first 5-8 races.
   - The 2.6.22 award momentum (+3 per award, player only) is folded into this when Focus for every driver ships, so awards are not counted twice.
+
+## Pending, same update (requested 2 Dec 2026): retired drivers can become team principals
+- The principal pool already exists (src/lead48.js: `leadPool`, `leadNewPerson`, pool ageing and retirement). Add a way in from retired AI F1 drivers.
+- Who: an AI driver who retired (about 36-42) may enter the principal pool after 1-2 winters out (ambassador or junior team boss), aged about 38-45. More likely with a long F1 career (6+ seasons), high feedback and consistency, titles or many wins. At most 1-2 former drivers enter the pool a season.
+- Rating: starts as a rising talent, 35-65 from feedback, consistency and experience (a champion is not automatically a good principal). Style from the driver archetype: Racer / Raw speed bold, Calculated / Tyre whisperer cautious, All-rounder balanced. His old teams lean towards hiring him.
+- Story: news when hired ("former world champion X named team principal of Y"); the principal's dossier shows the driving record (titles, wins); Story pack line.
+- Open questions for the player: the player becoming a principal after retiring is a new game mode, suggested for later; former drivers as technical directors, suggested no (principals only).
