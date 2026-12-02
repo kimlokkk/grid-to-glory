@@ -23,6 +23,11 @@ function hpOvrDelta(p) {
 /* ---------- hero: next race, broadcast style ---------- */
 function hpHero() {
   var t = myTeam(), n = seasonRounds(S);
+  if (S.round >= n && !S.sit && S.mode === 'pro' && S.revSeen === S.season && !S.lastSummary) {   /* 2.6.23: season reviewed, winter not started yet */
+    return '<section class="hp-hero done hp-newseason" style="--tc:' + t.color + '"><div class="hp-hero-main"><span class="hp-eyebrow"><i class="hp-chq"></i>Season ' + S.season + ' · complete</span><h1>Season ' + (S.season + 1) + '</h1><p class="hp-loc">Look around first: standings, awards, dossiers. Offers, contracts and the winter build-up start when you are ready.</p>' +
+      '<button class="hp-rev-link" data-act="rev-open">Season ' + S.season + ' review ↗</button></div>' +
+      '<button class="hp-go" data-act="season-start"><span class="hp-go-t">Start season ' + (S.season + 1) + '<small>Offers, contracts and the winter</small></span><span class="hp-go-arrow">→</span></button></section>';
+  }
   if (S.round >= n) {
     return '<section class="hp-hero done" style="--tc:' + t.color + '"><div class="hp-hero-main"><span class="hp-eyebrow"><i class="hp-chq"></i>Season ' + S.season + ' · chequered flag</span><h1>Season over</h1><p class="hp-loc">All ' + n + ' rounds complete. Time to see where you finished.</p></div>' +
       '<button class="hp-go plain" data-act="season-end"><span class="hp-go-t">Season results<small>Standings, awards and offers</small></span><span class="hp-go-arrow">→</span></button></section>';

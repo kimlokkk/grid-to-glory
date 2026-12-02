@@ -5,3 +5,57 @@
 - Ageing: retirement 42 (prompt 36), steeper wear bands. F1 costs: tax/agent 45% of salary + living cost.
 - Dynamic ceiling: stat caps move +/-1 per season from car-relative STS (max +/-3), +1 once for academy membership.
 - QA: legacy scripts start Classic via `career-mode`; scripts needing `../outputs/...` fixtures are reported as SKIP.
+
+## Pending (requested 2 Dec 2026, start after the player's current season): Focus for every driver
+Agreed with the player; not built yet. Build it when the player says the season is done; it starts from the NEXT season for existing saves (new careers at once).
+- Every driver has Focus 0-100, the player included (the old 15-85 clamp goes). 50 is neutral. Same effect for all: pace and mistake risk (`focusPace`, `focusRisk` in src/training18.js; today AI focus is always 50 in `driverFocus`).
+- Focus rises and falls with performance against what the car should give: expectation from car pace rank (and driver skill), as `evaluationExpected` does for the player. Beat the car: confidence and momentum up; below it or a self-inflicted DNF: down; mechanical DNF neutral. Momentum fades each race as today (x0.65).
+- AI drivers: confidence, momentum and title pressure only (no training, preparation or fatigue). The player keeps training, preparation, fatigue and pressure on top.
+- No player-only cap: a rival can reach the same Focus as the player.
+- Before release: balance simulation (12 careers x 20 seasons, before/after: champions, player wins in a #4 car) and the head-to-head test against Castellani from the S10R0 save (same car / #2 vs #4 car), shown to the player first.
+- Measured today (S10R0 save, 66 races): with AI focus fixed at 50 the player in the #4 car beats Castellani (OVR 92, #2 car) 47% of the time; with Castellani at focus 80, 26%. Abilities and circuit mastery are also player-only (about 0.18 s/lap); not part of this change unless asked.
+- Added 2 Dec 2026 (player's request: anyone can be on top, but the game keeps it fair both ways):
+  1. Pull back: each race Focus moves about 10% of the way back to the driver's own baseline, so staying on top needs results every race.
+  2. Harder to climb high: a gain is scaled down as Focus rises (near 90 about half of the gain at 60); 100 is possible but rare and short.
+  3. Fall cushion: one bad race (DNF, poor result) takes at most about 12 points; a deep fall needs a bad run.
+  4. Rising expectations: a driver on a winning run is expected to keep winning ("hunted"), so a normal win adds little; beating the expectation (from far back, in the rain) still lifts.
+  - Baseline and swing size per driver: high consistency = steadier, smaller swings.
+  - Example to check in the simulation: five wins in a row 60 -> 75 -> 85 -> 91 -> 94, levelling off; one DNF then about 82, back up after two or three good races.
+- Added 2 Dec 2026 (player: Focus matters, but must not drown the attributes): Focus is form, not skill. Attributes and the car stay the main factors.
+  - Today 1 driver stat point is about 0.018 s/lap and 1 car pace point about 0.045 s/lap; the current Focus formula over 0-100 would be +/-0.25 s/lap (about 14 OVR points): too much.
+  - Cap: Focus 100 = about -0.12 s/lap, Focus 0 = about +0.12 s/lap (about 6-7 OVR points, 2.5 car pace points). Normal range 40-70 = about +/-0.05 s/lap (2-3 OVR points), enough to settle close fights, not to overturn a big skill gap.
+  - Check in the simulation: OVR 92 vs OVR 86 in the same car, the 86 on Focus 90 and the 92 on Focus 40, the 92 should still be slightly quicker; with equal Focus the 92 clearly ahead. Mistake risk scaled the same way (no more than today's range).
+- Revised 2 Dec 2026 (player: "F1 is all about confidence and focus"; real cases such as Gasly 2019 and Ricciardo at McLaren lost 0.3-0.5 s/lap to a team-mate in the same car). Replaces the flat +/-0.12 cap above:
+  - Non-linear curve: small in the normal range, steep at the extremes. Attributes and the car decide most races; confidence decides the rare streaks and slumps.
+  - Effects: race pace +/-0.04 s/lap at 40-70, up to +/-0.20 at 0/100; qualifying +/-0.05 s, up to +/-0.25; mistake risk +/-10%, up to +/-40%; overtaking and defending chance +/-5%, up to +/-25%.
+  - Extremes stay rare and short through the fairness rules (pull back, harder to climb high, fall cushion, rising expectations). Check in the simulation how often and how long any driver sits above 90 or below 20.
+- Added 2 Dec 2026 (player: the season's wins, awards, STS score and ranking against the expected ranking carry some confidence into the next season):
+  - At the season's close every driver gets a carry-over, the starting point of next season's Focus: final place against expected (expected - actual) x 1.5; STS (score - 50) x 0.15 (player only, AI use final place against average car pace rank); +0.5 per win, at most +5; +2 per annual award, at most +6.
+  - Total capped at +/-15, so a season starts between Focus 35 and 65; the per-race pull back to the baseline fades it over the first 5-8 races.
+  - The 2.6.22 award momentum (+3 per award, player only) is folded into this when Focus for every driver ships, so awards are not counted twice.
+
+## Pending, same update (requested 2 Dec 2026): retired drivers can become team principals
+- The principal pool already exists (src/lead48.js: `leadPool`, `leadNewPerson`, pool ageing and retirement). Add a way in from retired AI F1 drivers.
+- Who: an AI driver who retired (about 36-42) may enter the principal pool after 1-2 winters out (ambassador or junior team boss), aged about 38-45. More likely with a long F1 career (6+ seasons), high feedback and consistency, titles or many wins. At most 1-2 former drivers enter the pool a season.
+- Rating: starts as a rising talent, 35-65 from feedback, consistency and experience (a champion is not automatically a good principal). Style from the driver archetype: Racer / Raw speed bold, Calculated / Tyre whisperer cautious, All-rounder balanced. His old teams lean towards hiring him.
+- Story: news when hired ("former world champion X named team principal of Y"); the principal's dossier shows the driving record (titles, wins); Story pack line.
+- Open questions for the player: the player becoming a principal after retiring is a new game mode, suggested for later; former drivers as technical directors, suggested no (principals only).
+
+## Future major: 3.0.0 Manager Career (player's idea, 2 Dec 2026; the player will build it with Claude later, not part of the Focus update)
+- When the player's driver retires, the career can go on as a team principal: run a team instead of driving it (hire and fire drivers and the technical director, the R&D programme and its timing, the budget and the cost cap, sponsors, the board's targets).
+- Builds on what exists: Leadership (principal and director as people, decisions on parts and timing), team finances and sponsors, the driver market, the staff market, prestige, regulations.
+- To design when it starts: what the player decides each race weekend and each winter, how the season is shown without driving (race view as the pit wall), how a manager is judged (board, budget, results), and whether it can also start fresh as a manager.
+
+## Pending, same update (2 Dec 2026): a stronger principal and director pool
+- Problem: new generations have potential mean 50, sd 15, clamp 6-94 (`LEAD.poolSd`, `poolMin`, `poolMax`, `leadNewPerson` in src/lead48.js), so the grid drifts weaker as the hand-made staff retire. In the S10 save: directors on the grid rated 10, 19, 31, 38, 40, 42; best free director 47, best free principal 66. A rating of 10 is not an F1 job.
+- Fix: new-generation potential mean 62, sd 14, range 40-95; about 3-4% exceptional talents with potential 85-95. F1 floor: no director or principal below 35 (existing weaker ones lifted to 35 or replaced). Teams replace a director below 35 or a principal below 40 in the winter more readily when the pool has a better candidate.
+- Check in the simulation (20 seasons): the grid's average director and principal ratings do not decline over time; nobody in F1 below 35; an 85+ talent appears about every 3-5 seasons; relative balance between teams roughly unchanged (development is league-mean-kept).
+- Revised 2 Dec 2026 (player: even the worst should be 50, a floor of 35 is still too low). Replaces the 35 floor and the potential numbers above:
+  - Displayed ratings for F1 principals and directors run 50-99: 50 = good enough for F1 but the weakest on the grid.
+  - Keep the effect spread: today rating 0-100 maps to x0.8-x1.2 (director), x0.75-x1.25 (principal) via `LEAD.rng` / `leadRating` / `leadMul`. Re-map so 50 = the old bottom (x0.8 / x0.75), about 75 = x1.0, 99 = the old top. A plain floor at 50 on the old scale would halve the difference between the best and worst director and make staff choices matter less.
+  - New-generation potential about 72 on the new scale, range 50-97, 3-4% exceptional (90+). Existing people are converted (old 0-100 to new 50-99, relative order kept); anyone who would sit below the floor is lifted to 50.
+  - Every screen and the Story pack show the new scale; the changelog explains the conversion (e.g. 96 becomes about 98, 10 becomes 50).
+- 3.0.0 scope from the player (2 Dec 2026): a full team-manager game, in the manager genre (our own design on our own systems, not a copy of any existing game). Hire drivers; hire the technical director (and principal staff); upgrade the technical staff; plan development (parts, timing, wind tunnel allowance); manage money (fund, cost cap, sponsors); and the race itself changes: a pit wall giving orders to two cars instead of driving one.
+  - What exists to build on: driver market and contracts, staff market and pool, staff ratings, R&D projects and package timing, ATR, fund / cost cap / sponsors, the race engine.
+  - What is new: negotiating from the team's side, the player choosing staff and parts and timing, staff upgrades (budget, facilities), the pit-wall race view for two cars.
+  - Plan: a design document first (each race weekend, each winter, how the manager is judged), then stages: 3.0 alpha office (hiring, R&D, money, races simulated); 3.1 pit wall (strategy, team orders, pit calls for two cars); 3.2 polish, balance and story. A balance simulation at every stage.

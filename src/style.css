@@ -4102,3 +4102,4 @@ svg.lp-av { display: block; }
 .aw-tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; align-items: center; padding: 8px 10px; border-radius: 10px; background: linear-gradient(160deg, #f0b4291f, #f0b42908); border: 1px solid #f0b42955; }
 .aw-tr span { grid-row: span 2; font-size: 22px; } .aw-tr b { font: italic 800 12.5px/1.2 var(--disp); text-transform: uppercase; } .aw-tr b i { font-style: normal; color: #c88a00; } .aw-tr small { font: 600 9.5px var(--mono); color: var(--dim, #6b7390); }
 .aw-cab-h { margin: 12px 0 0; } .aw-cab-n { margin: 6px 0 0; font-size: 11px; color: var(--dim, #6b7390); }
+.hp-rev-link { margin-top: 8px; padding: 0; border: 0; background: none; font: 700 11px var(--mono); letter-spacing: .6px; text-transform: uppercase; color: inherit; opacity: .8; text-decoration: underline; cursor: pointer; }

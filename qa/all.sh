@@ -51,6 +51,7 @@ run "Keyboard: every mini game to the end without the mouse" keys 300 'ERRS \[\]
 run "Jump start: served at the pit stop, added only without a stop" jump 200 'ERRS \[\]'
 run "Money and R&D: cost cap on spending, no prestige gain, minimum fund" rd2 200 'ERRS \[\]'
 run "Annual awards: season counts, average car pace, prizes once" awards 300 'ERRS \[\]'
+run "Season end: review, Home, Start season" seasonflow 200 'ERRS \[\]'
 run "Season score: engine penalties and racing incidents" sts 200 'ERRS \[\]'
 run "Leadership (ratings, market, decisions)" leadership 170 'ERRS \[\]'
 run "Career HQ + money/academy actions" career_ui 150 'ERRS \[\]'
