@@ -25,3 +25,7 @@ Agreed with the player; not built yet. Build it when the player says the season 
   - Today 1 driver stat point is about 0.018 s/lap and 1 car pace point about 0.045 s/lap; the current Focus formula over 0-100 would be +/-0.25 s/lap (about 14 OVR points): too much.
   - Cap: Focus 100 = about -0.12 s/lap, Focus 0 = about +0.12 s/lap (about 6-7 OVR points, 2.5 car pace points). Normal range 40-70 = about +/-0.05 s/lap (2-3 OVR points), enough to settle close fights, not to overturn a big skill gap.
   - Check in the simulation: OVR 92 vs OVR 86 in the same car, the 86 on Focus 90 and the 92 on Focus 40, the 92 should still be slightly quicker; with equal Focus the 92 clearly ahead. Mistake risk scaled the same way (no more than today's range).
+- Revised 2 Dec 2026 (player: "F1 is all about confidence and focus"; real cases such as Gasly 2019 and Ricciardo at McLaren lost 0.3-0.5 s/lap to a team-mate in the same car). Replaces the flat +/-0.12 cap above:
+  - Non-linear curve: small in the normal range, steep at the extremes. Attributes and the car decide most races; confidence decides the rare streaks and slumps.
+  - Effects: race pace +/-0.04 s/lap at 40-70, up to +/-0.20 at 0/100; qualifying +/-0.05 s, up to +/-0.25; mistake risk +/-10%, up to +/-40%; overtaking and defending chance +/-5%, up to +/-25%.
+  - Extremes stay rare and short through the fairness rules (pull back, harder to climb high, fall cushion, rising expectations). Check in the simulation how often and how long any driver sits above 90 or below 20.
