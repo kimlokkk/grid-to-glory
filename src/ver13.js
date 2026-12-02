@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.22', date: '2 Dec 2026', save: 2 };
+var APEX = { ver: '2.6.23', date: '2 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.23', d: 'A pause between seasons', date: '2 Dec 2026', l: [
+    "After the season review you go back to Home instead of straight into the winter. The next-race card becomes Start season: look around first (standings, awards, dossiers), then tap it when you are ready for the offers, contracts and the winter. The review can be opened again from the card, and the pause survives closing the game."
+  ] },
   { v: '2.6.22', d: 'Trophy cabinet, award momentum, director rating', date: '2 Dec 2026', l: [
     "Your annual awards now give momentum for the start of next season: +3 for each award, up to +10. Momentum feeds race-day Focus (about +1.5 to +5 Focus at the first races, fading over four or five races). It replaces fame and morale, which a top driver already has at 100.",
     "Trophy cabinet: every annual award is kept. Your Career tab lists yours, every driver dossier has a Trophy cabinet panel, and every team dossier lists its team trophies (Constructors' Champions, Giant Killer, Development Award), with the seasons won.",

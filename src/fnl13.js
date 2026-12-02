@@ -82,7 +82,7 @@ function vReview() {
   else if (aw.length) h += '<div class="card stack"><h3>Season awards</h3>' + aw.map(function (a) { return '<div class="row sp" style="flex-wrap:nowrap"><span class="dim">' + a[0] + '</span><b style="text-align:right">' + esc(a[1]) + '</b></div>'; }).join('') + '</div>';
   h += '<div class="card"><h3 style="margin-bottom:8px">Drivers · top 10</h3><table class="t"><tbody>' + c.ds.slice(0, 10).map(function (d, i) { return '<tr class="' + (d === p ? 'me' : '') + '"><td class="mono dim" style="width:28px">' + (i + 1) + '</td><td>' + tagD(d) + ' ' + esc(d.name) + '</td><td class="r mono">' + d.pts + '</td></tr>'; }).join('') + '</tbody></table></div>';
   h += '<div class="card"><h3 style="margin-bottom:8px">Constructors</h3><table class="t"><tbody>' + c.ts.map(function (x, i) { return '<tr class="' + (x === t ? 'me' : '') + '"><td class="mono dim" style="width:28px">' + (i + 1) + '</td><td>' + tagT(x) + ' ' + esc(spxDisp(x)) + '</td><td class="r mono">' + x.pts + '</td></tr>'; }).join('') + '</tbody></table></div>';
-  return h + '<button class="btn pri wide" data-act="rev-done">Contract and what is next</button></div>';
+  return h + '<button class="btn pri wide" data-act="rev-done">Back to the paddock</button></div>';
 }
 if (typeof A !== 'undefined') {
   var fnlSE = A['season-end'], fnlRN = A['r-next'];
@@ -90,7 +90,10 @@ if (typeof A !== 'undefined') {
     if (!S.sit && S.revSeen !== S.season && S.round >= seasonRounds(S) && !S.lastSummary && typeof vReview === 'function') { UI.screen = 'review'; render(); return; }
     fnlSE();
   };
-  A['rev-done'] = function () { S.revSeen = S.season; fnlSE(); };
+  /* 2.6.23: the review goes back to Home; the winter (offers, contracts) starts only when the player taps Start season on the Home card */
+  A['rev-done'] = function () { S.revSeen = S.season; save(); UI.screen = 'hub'; UI.tab = 'utama'; render(); window.scrollTo(0, 0); };
+  A['rev-open'] = function () { UI.screen = 'review'; render(); window.scrollTo(0, 0); };
+  A['season-start'] = function () { fnlSE(); };
   A['r-next'] = function () { fnlRN(); if (!S.sit && S.round >= seasonRounds(S) && !S.lastSummary && S.revSeen !== S.season) { UI.screen = 'review'; render(); } };
 }
 /* ---- keluar semasa race: keputusan dikunci ----
