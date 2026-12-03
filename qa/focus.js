@@ -35,6 +35,11 @@ const path = require('node:path');
       let got = []; for (let k = 0; k < 4 && !got.length; k++) { S.retired[S.retired.length - 1].name = 'Test Veteran ' + k; got = exTPJoin(S, N); }
       ck('a retired F1 driver can join the principal pool, with his record', got.length && got[0].exd && got[0].exd.w === 30 && got[0].exTeam === S.teams[2].id && leadPool(S).tp.indexOf(got[0]) >= 0, got[0] && got[0].exd);
       ck('and only once', exTPJoin(S, N).every(p => p !== got[0]));
+      const ex = got[0]; ck('ties to the old team: +3 a season, at most 20', ex.exBond[S.teams[2].id] === 20 && ex.exTeam === S.teams[2].id, ex.exBond);
+      ck('experience lifts the rating (7 F1 seasons, 30 wins, 2 titles, good feedback)', leadRating('tp', ex.skill) >= 55, leadRating('tp', ex.skill));
+      ck('the principal dossier shows the racing career, season by season', /Racing career/.test(exTPCareerHTML(ex)) && (exTPCareerHTML(ex).match(/<tr><td>S/g) || []).length === 7);
+      let mine = 0, tries = 20; for (let k = 0; k < tries; k++) { seedRnd(500 + k); const other = Object.assign({}, ex, { name: 'Other ' + k, exd: null, exBond: null, exTeam: null, skill: leadMul('tp', leadRating('tp', ex.skill) + 6) }); const pool = [{ p: ex, from: ex.exTeam }, { p: other, from: -1 }]; pool.forEach(c => delete c.done); const open = {}; open[S.teams[2].id] = 1; const rk = {}; S.teams.forEach((t, i) => rk[t.id] = i + 1); const res = leadFill(S, N, 'tp', pool, open, rk); if (res[0] && res[0].c.p === ex) mine++; }
+      ck('his old team usually picks him over a slightly better outsider', mine >= 14, mine + ' of ' + tries);
       return rows;
     });
     for (const r of rows) console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d)));

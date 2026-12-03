@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.1', date: '3 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.2', date: '3 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.2', d: 'Former drivers on the pit wall: career, experience and old ties', date: '3 Dec 2026', l: [
+    "A former driver's principal dossier now has his Racing career: F1 seasons, starts, wins and titles, season by season with his teams, and a link to his driver profile. His driver profile shows After racing, with a link back to the principal.",
+    "Experience counts more: the rating comes from F1 seasons raced, wins, titles, feedback and consistency, with some luck left in (a great driver is not always a great principal).",
+    "Old ties: every team he raced for has a tie with him (+3 a season, +5 a title won there, at most 20). That team rates him higher when it hires and he prefers it; any other team can still hire him.",
+    "Fix (2.7.0): the principal and director dossiers worked out upgrade odds, judgement and asking salary from the new 50-99 display number; they use the real rating again."
+  ] },
   { v: '2.7.1', d: 'Race objectives after qualifying', date: '3 Dec 2026', l: [
     "Fix: a race objective \"Gain 3 places from the grid\" is chosen before qualifying; when you then qualified on the front rows it could not be done (on pole, gain 3 places). From P1 to P4 it now becomes \"Finish at your grid place or better\" (on pole: convert the pole)."
   ] },

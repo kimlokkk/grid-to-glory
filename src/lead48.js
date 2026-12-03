@@ -127,7 +127,7 @@ function leadRoom(S, t, kind) {
 }
 /* how much a person likes a team's offer */
 function leadScore(S, t, c, offer, ask, rankP, n, N) {
-  return offer / ask + 0.03 * t.prestige + 0.35 * (1 - (rankP - 1) / Math.max(1, n - 1)) + (c.from === t.id ? 0.25 * (c.p.loy == null ? 0.5 : c.p.loy) : 0) + hgauss(t.id + c.p.name + N) * 0.08;
+  return offer / ask + 0.03 * t.prestige + 0.35 * (1 - (rankP - 1) / Math.max(1, n - 1)) + (c.from === t.id ? 0.25 * (c.p.loy == null ? 0.5 : c.p.loy) : 0) + (c.p.exBond && c.p.exBond[t.id] ? 0.015 * c.p.exBond[t.id] : 0) + hgauss(t.id + c.p.name + N) * 0.08;
 }
 /* Two-sided matching (like a draft where both sides choose).
    Each open team ranks the candidates by what it thinks their rating is: its own principal's eye is not perfect (a weak principal can rank a mediocre
@@ -152,7 +152,7 @@ function leadFill(S, N, kind, pool, open, rankP) {
     var avail = pool.filter(function (c) { return !c.done; }), prefs = {}, idx = {}, held = {};
     free.forEach(function (id) {
       var sd = judge(S.teams[id]);
-      prefs[id] = avail.map(function (c) { return { c: c, v: rate(c) + gauss() * sd }; }).sort(function (a, b) { return b.v - a.v; }).map(function (x) { return x.c; });
+      prefs[id] = avail.map(function (c) { return { c: c, v: rate(c) + gauss() * sd + (c.p.exBond && c.p.exBond[id] ? c.p.exBond[id] : 0) }; })   /* 2.7.2: a team leans towards its own former driver */.sort(function (a, b) { return b.v - a.v; }).map(function (x) { return x.c; });
       idx[id] = 0;
     });
     var queue = free.slice();
@@ -254,7 +254,7 @@ function leadRoute(kind, tid, pid) { return { kind: 'staff', k: kind, team: tid,
 function leadLink(kind, t, p) { return 'data-act="pd-staff" data-v="' + kind + ':' + (t ? 't:' + t.id : 'p:' + p.pid) + '"'; }
 function leadStaffHTML(r) {
   var f = leadFind(S, r.k, r.team, r.pid); if (!f) return '';
-  var kind = r.k, p = leadPerson(S, f.p, kind, f.t), t = f.t, col = t ? t.color : '#7d8799', rt = leadR(kind, p), first = p.name.split(' ')[0];
+  var kind = r.k, p = leadPerson(S, f.p, kind, f.t), t = f.t, col = t ? t.color : '#7d8799', rt = leadR(kind, p), ri = Math.round(leadRating(kind, p.skill)), first = p.name.split(' ')[0];
   var role = kind === 'td' ? 'Technical director' : 'Team principal', status = t ? 'F1 ' + role.toLowerCase() : 'Free agent' + (p.fired ? ' · let go in S' + p.fired : '');
   var hero = '<section class="pd-driver-hero"><div class="pd-helmet lp-hero-av">' + leadAvatarSVG(p, kind, col, 138) + '</div><div class="pd-identity"><small class="pd-eyebrow">' + esc(status) + '</small><h2>' + esc(p.name) + '</h2><p>' + flagE(p.nat) + ' ' + esc(natName(p.nat)) + ' <span>· Age ' + p.age + '</span></p>' + (t ? '<button class="pd-team-link" ' + pdTeamLink(t, leagueOf(S)) + '>' + esc(t.name) + ' ↗</button>' : '<span class="lp-free">Available to hire</span>') + '</div><div class="pd-rating"><b>' + rt + '</b><small>RATING</small></div></section>';
   var phase = leadPhase(p), bio = first + ' is a ' + p.age + '-year-old ' + role.toLowerCase() + ' from ' + natName(p.nat) + '. ' +
@@ -262,14 +262,15 @@ function leadStaffHTML(r) {
     (p.exd ? 'A former F1 driver: ' + p.exd.st + ' starts, ' + p.exd.w + ' wins' + (p.exd.ti ? ', ' + p.exd.ti + ' world title' + (p.exd.ti === 1 ? '' : 's') : '') + (p.exd.tm ? ', last raced for ' + p.exd.tm : '') + '. ' : '') + (kind === 'tp' ? (p.amb >= 2 ? 'Bold: sets high targets and pushes development hard.' : p.amb <= 0 ? 'Cautious: protects the budget and the team’s position.' : 'Balanced: steady targets and steady spending.') : ((p.over || 0) >= 2 ? 'Has been overruled ' + p.over + ' times recently and may not stay quiet.' : 'Leads the factory and advises the principal on each upgrade.'));
   var tags = '<div class="pd-tags"><span>' + phase + '</span>' + (kind === 'tp' ? '<span>' + tpStyle(p.amb) + ' approach</span>' : '<span>Factory leader</span>') + '<span>Loyalty ' + (p.loy >= 0.66 ? 'high' : p.loy <= 0.33 ? 'low' : 'normal') + '</span>' + (phase === 'Rising talent' ? '<span>Potential ' + leadStars(p) + '</span>' : '') + '</div>';
   var overview = pdPanel(role, 'Meet ' + first, '<p>' + esc(bio) + '</p>' + tags + pdStats([['Seasons', leadSeasons(p)], ['Teams', leadTeams(p)], ['Rating', rt]]));
-  if (kind === 'td') overview += pdPanel('In the factory', 'Upgrade odds', pdStats([['Big hit', Math.round(leadLerp(LEAD.hit, rt) * 100) + '%'], ['Miss', Math.round(leadLerp(LEAD.miss, rt) * 100) + '%'], ['Failures', 'x' + leadLerp(LEAD.failTD, rt).toFixed(2)]]) + '<p class="pd-note">Chances for each package, never a certainty. A big hit adds about ' + Math.round((LEAD.hitMul - 1) * 100) + '% to the gain; a miss keeps only ' + Math.round(LEAD.missMul * 100) + '%.</p>');
-  else overview += pdPanel('On the pit wall', 'Judgement', pdStats([['Right calls', t && t.dev.tdp ? Math.round(leadOdds(S, t).right * 100) + '%' : '—'], ['Driver eye', '±' + leadLerp(LEAD.eyeOvr, rt).toFixed(1) + ' OVR'], ['Budget', '±' + Math.round(leadLerp(LEAD.budErr, rt) * 100) + '%']]) + '<p class="pd-note">How often the principal picks the right part, how far off a driver’s real level the principal can be, and how far the budget can miss.</p>');
+  if (kind === 'td') overview += pdPanel('In the factory', 'Upgrade odds', pdStats([['Big hit', Math.round(leadLerp(LEAD.hit, ri) * 100) + '%'], ['Miss', Math.round(leadLerp(LEAD.miss, ri) * 100) + '%'], ['Failures', 'x' + leadLerp(LEAD.failTD, ri).toFixed(2)]]) + '<p class="pd-note">Chances for each package, never a certainty. A big hit adds about ' + Math.round((LEAD.hitMul - 1) * 100) + '% to the gain; a miss keeps only ' + Math.round(LEAD.missMul * 100) + '%.</p>');
+  else overview += pdPanel('On the pit wall', 'Judgement', pdStats([['Right calls', t && t.dev.tdp ? Math.round(leadOdds(S, t).right * 100) + '%' : '—'], ['Driver eye', '±' + leadLerp(LEAD.eyeOvr, ri).toFixed(1) + ' OVR'], ['Budget', '±' + Math.round(leadLerp(LEAD.budErr, ri) * 100) + '%']]) + '<p class="pd-note">How often the principal picks the right part, how far off a driver’s real level the principal can be, and how far the budget can miss.</p>');
   var rh = (p.rh || []).slice(-8), vals = rh.map(function (x) { return typeof staffShow === 'function' ? staffShow(x.r) : x.r; }).concat([rt]);
+  if (typeof exTPCareerHTML === 'function') overview += exTPCareerHTML(p);
   if (vals.length > 1) overview += pdPanel('Development', 'Rating over time', '<div style="--tc:' + col + '">' + rateSpark(vals, rh) + '</div>', 'pd-span');
   var hist = (p.hist || []).reduce(function (a, h) { var l = a[a.length - 1]; if (l && l.t === h.t && l.e != null && l.e === h.s - 1) { a[a.length - 1] = Object.assign({}, l, { e: h.e, pay: h.pay }); if (h.e == null) delete a[a.length - 1].e; } else a.push(h); return a; }, []).reverse(), career = pdPanel('Career record', 'Every move', pdStats([['Seasons', leadSeasons(p)], ['Teams', leadTeams(p)], ['Peak rating', Math.max.apply(null, vals)]]), 'pd-span');
   career += pdPanel('Season archive', 'Where ' + esc(first) + ' worked', hist.length ? '<div class="pd-scroll"><table class="t"><thead><tr><th>Seasons</th><th>Team</th><th>Rating</th><th>Pay</th></tr></thead><tbody>' + hist.map(function (h) { var tt = S.teams[h.t]; return '<tr><td>S' + h.s + (h.e == null ? '–now' : h.e !== h.s ? '–S' + h.e : '') + '</td><td><span class="lp-dot" style="background:' + (tt ? tt.color : '#999') + '"></span>' + esc(tt ? tt.name : 'Team') + '</td><td>' + (typeof staffShow === 'function' ? staffShow(h.r) : Math.round(h.r)) + '</td><td>' + (h.pay != null ? payTxt(h.pay) : '—') + '</td></tr>'; }).join('') + '</tbody></table></div>' : pdEmpty('No F1 job yet. A new name in the paddock.'), 'pd-span');
   var contract = t && p.con ? pdPanel('Contract', 'With ' + esc(t.name), pdStats([['Until', 'S' + p.con.end], ['Per year', payTxt(p.con.pay)], ['Years left', Math.max(0, p.con.end - S.season + 1)]]) + '<p class="pd-note">' + (kind === 'td' ? 'The principal can let a director go early; the team pays half of what is left on the contract.' : 'The team can sack a principal who misses the board target by four places or more; half of the rest of the contract is paid.') + '</p>', 'pd-span')
-    : pdPanel('Contract', 'Free to sign', pdStats([['Asking', payTxt(leadAsk(rt))], ['Status', 'Available'], ['Winters out', p.idle || 0]]) + '<p class="pd-note">Teams look at the pool every winter. Those who stay out too long, or reach retirement age, leave the sport.</p>', 'pd-span');
+    : pdPanel('Contract', 'Free to sign', pdStats([['Asking', payTxt(leadAsk(ri))], ['Status', 'Available'], ['Winters out', p.idle || 0]]) + '<p class="pd-note">Teams look at the pool every winter. Those who stay out too long, or reach retirement age, leave the sport.</p>', 'pd-span');
   var tabs = [['overview', 'Overview'], ['career', 'Career'], ['contract', 'Contract']], body = PD42.tab === 'career' ? career : PD42.tab === 'contract' ? contract : overview;
   return pdFrame(r, tabs, hero, '<div class="pd-grid">' + body + '</div>', col);
 }
@@ -291,7 +292,7 @@ function leadStaffCards(o) {
   var free = list.filter(function (x) { return !x.t; }).length;
   return '<p class="pw-count" role="status">' + list.length + ' people · ' + free + ' free agent' + (free === 1 ? '' : 's') + (q ? ' matching “' + esc(o.query) + '”' : '') + '</p><div class="pw-grid">' + (list.length ? list.map(function (x) {
     var col = x.t ? x.t.color : '#7d8799', rt = leadR(x.k, x.p);
-    return '<button class="pw-driver lp-card' + (x.t ? '' : ' is-free') + '" ' + leadLink(x.k, x.t, x.p) + ' style="--tc:' + col + '"><span class="pw-card-top"><span>' + esc(x.t ? x.t.short : 'FREE AGENT') + '</span><b>' + (x.k === 'td' ? 'TECH DIRECTOR' : 'PRINCIPAL') + '</b></span><span class="pw-driver-art">' + leadAvatarSVG(x.p, x.k, col, 104) + '<span class="pw-ovr"><b>' + rt + '</b><small>RTG</small></span></span><span class="pw-name">' + esc(x.p.name) + '</span><span class="pw-sub">' + flagE(x.p.nat) + ' ' + esc(natName(x.p.nat)) + ' · Age ' + x.p.age + ' · ' + leadPhase(x.p) + '</span><span class="pw-card-stats"><span><b>' + leadSeasons(x.p) + '</b> SEASONS</span><span>' + (x.t && x.p.con ? '<b>S' + x.p.con.end + '</b> CONTRACT' : '<b>' + payTxt(leadAsk(rt)) + '</b> ASKING') + '</span><span>PROFILE ↗</span></span></button>';
+    return '<button class="pw-driver lp-card' + (x.t ? '' : ' is-free') + '" ' + leadLink(x.k, x.t, x.p) + ' style="--tc:' + col + '"><span class="pw-card-top"><span>' + esc(x.t ? x.t.short : 'FREE AGENT') + '</span><b>' + (x.k === 'td' ? 'TECH DIRECTOR' : 'PRINCIPAL') + '</b></span><span class="pw-driver-art">' + leadAvatarSVG(x.p, x.k, col, 104) + '<span class="pw-ovr"><b>' + rt + '</b><small>RTG</small></span></span><span class="pw-name">' + esc(x.p.name) + '</span><span class="pw-sub">' + flagE(x.p.nat) + ' ' + esc(natName(x.p.nat)) + ' · Age ' + x.p.age + ' · ' + leadPhase(x.p) + '</span><span class="pw-card-stats"><span><b>' + leadSeasons(x.p) + '</b> SEASONS</span><span>' + (x.t && x.p.con ? '<b>S' + x.p.con.end + '</b> CONTRACT' : '<b>' + payTxt(leadAsk(Math.round(leadRating(x.k, x.p.skill)))) + '</b> ASKING') + '</span><span>PROFILE ↗</span></span></button>';
   }).join('') : pdEmpty('No matches. Try another name, nationality or team.')) + '</div>';
 }
 function leadStaffTab(o) { return typeof leadOn === 'function' && leadOn(S) && o.league === leagueOf(S) && S.teams[0] && !S.teams[0].spec; }
@@ -301,7 +302,7 @@ function leadFreeAgentsHTML(S) {
   var out = '';
   [['td', 'Free technical directors'], ['tp', 'Free principals']].forEach(function (k) {
     var L = (S.lead.pool[k[0]] || []).slice().sort(function (a, b) { return b.skill - a.skill; }).slice(0, 5); if (!L.length) return;
-    out += '<h5>' + k[1] + '</h5><div class="lp-fa-list">' + L.map(function (p) { var rt = leadR(k[0], p); return '<button class="lp-fa" ' + leadLink(k[0], null, p) + '>' + leadAvatarSVG(p, k[0], '#7d8799', 44) + '<span><b>' + esc(p.name) + '</b><em>' + flagE(p.nat) + ' Age ' + p.age + ' · ' + leadPhase(p) + ' · asks ' + payTxt(leadAsk(rt)) + '</em></span><strong>' + rt + '<small>RTG</small></strong></button>'; }).join('') + '</div>';
+    out += '<h5>' + k[1] + '</h5><div class="lp-fa-list">' + L.map(function (p) { var rt = leadR(k[0], p); return '<button class="lp-fa" ' + leadLink(k[0], null, p) + '>' + leadAvatarSVG(p, k[0], '#7d8799', 44) + '<span><b>' + esc(p.name) + '</b><em>' + flagE(p.nat) + ' Age ' + p.age + ' · ' + leadPhase(p) + ' · asks ' + payTxt(leadAsk(Math.round(leadRating(k[0], p.skill)))) + '</em></span><strong>' + rt + '<small>RTG</small></strong></button>'; }).join('') + '</div>';
   });
   return out;
 }

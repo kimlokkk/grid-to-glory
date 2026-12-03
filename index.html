@@ -11472,8 +11472,14 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.1', date: '3 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.2', date: '3 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.2', d: 'Former drivers on the pit wall: career, experience and old ties', date: '3 Dec 2026', l: [
+    "A former driver's principal dossier now has his Racing career: F1 seasons, starts, wins and titles, season by season with his teams, and a link to his driver profile. His driver profile shows After racing, with a link back to the principal.",
+    "Experience counts more: the rating comes from F1 seasons raced, wins, titles, feedback and consistency, with some luck left in (a great driver is not always a great principal).",
+    "Old ties: every team he raced for has a tie with him (+3 a season, +5 a title won there, at most 20). That team rates him higher when it hires and he prefers it; any other team can still hire him.",
+    "Fix (2.7.0): the principal and director dossiers worked out upgrade odds, judgement and asking salary from the new 50-99 display number; they use the real rating again."
+  ] },
   { v: '2.7.1', d: 'Race objectives after qualifying', date: '3 Dec 2026', l: [
     "Fix: a race objective \"Gain 3 places from the grid\" is chosen before qualifying; when you then qualified on the front rows it could not be done (on pole, gain 3 places). From P1 to P4 it now becomes \"Finish at your grid place or better\" (on pole: convert the pole)."
   ] },
@@ -15471,6 +15477,7 @@ function pdDriverHTML(r) {
   if(rh.length>1)attrs+=pdPanel('Development','Rating over time',rateSpark(rh,rhs),'pd-span');
   var history=(d.sh||[]).slice().reverse(),career=pdPanel('Career record','Every league kept apart',pdLeagueTable(d)+'<p class="pd-note">'+c.starts+(c.starts===1?' race start and ':' race starts and ')+c.poles+(c.poles===1?' pole':' poles')+' across all series. Wins, podiums and titles are counted per league and never added together.</p>','pd-span');
   if(typeof awCabinetHTML==='function'&&S.mode==='pro')career+=pdPanel('Trophy cabinet','Annual awards',awCabinetHTML(d.name,false),'pd-span');
+  var ex=typeof exTPOf==='function'?exTPOf(d):null;if(ex)career+=pdPanel('After racing','Team principal','<p>'+esc(d.name)+(ex.t?' runs '+esc(ex.t.name)+' as team principal.':' is a free team principal, waiting for a job.')+'</p><button class="pd-team-link" data-act="pd-staff" data-v="tp:'+(ex.t?'t:'+ex.t.id:'p:'+ex.p.pid)+'">Principal dossier ↗</button>','pd-span');
   if(d.worldHistory&&d.worldHistory.length)career+=pdPanel('Season archive','Across the ladder',worldDriverHistoryHTML(d),'pd-span');
   if(history.length)career+=pdPanel('Race record','Season by season','<div class="pd-scroll"><table class="t"><thead><tr><th>Season</th><th>League</th><th>Team</th><th>Pos</th><th>Wins</th><th>Pts</th></tr></thead><tbody>'+history.map(function(x){return '<tr><td>S'+x.s+'</td><td>'+shLeague(d,x).toUpperCase()+'</td><td>'+esc(x.t||'—')+'</td><td>P'+x.pos+'</td><td>'+x.wins+'</td><td>'+x.pts+'</td></tr>';}).join('')+'</tbody></table></div>','pd-span');
   if(!history.length&&!(d.worldHistory||[]).length)career+=pdPanel('Season archive','The story starts here',pdEmpty('No completed seasons recorded yet. Current-season results are shown in Overview.'),'pd-span');
@@ -16693,7 +16700,7 @@ function leadRoom(S, t, kind) {
 }
 /* how much a person likes a team's offer */
 function leadScore(S, t, c, offer, ask, rankP, n, N) {
-  return offer / ask + 0.03 * t.prestige + 0.35 * (1 - (rankP - 1) / Math.max(1, n - 1)) + (c.from === t.id ? 0.25 * (c.p.loy == null ? 0.5 : c.p.loy) : 0) + hgauss(t.id + c.p.name + N) * 0.08;
+  return offer / ask + 0.03 * t.prestige + 0.35 * (1 - (rankP - 1) / Math.max(1, n - 1)) + (c.from === t.id ? 0.25 * (c.p.loy == null ? 0.5 : c.p.loy) : 0) + (c.p.exBond && c.p.exBond[t.id] ? 0.015 * c.p.exBond[t.id] : 0) + hgauss(t.id + c.p.name + N) * 0.08;
 }
 /* Two-sided matching (like a draft where both sides choose).
    Each open team ranks the candidates by what it thinks their rating is: its own principal's eye is not perfect (a weak principal can rank a mediocre
@@ -16718,7 +16725,7 @@ function leadFill(S, N, kind, pool, open, rankP) {
     var avail = pool.filter(function (c) { return !c.done; }), prefs = {}, idx = {}, held = {};
     free.forEach(function (id) {
       var sd = judge(S.teams[id]);
-      prefs[id] = avail.map(function (c) { return { c: c, v: rate(c) + gauss() * sd }; }).sort(function (a, b) { return b.v - a.v; }).map(function (x) { return x.c; });
+      prefs[id] = avail.map(function (c) { return { c: c, v: rate(c) + gauss() * sd + (c.p.exBond && c.p.exBond[id] ? c.p.exBond[id] : 0) }; })   /* 2.7.2: a team leans towards its own former driver */.sort(function (a, b) { return b.v - a.v; }).map(function (x) { return x.c; });
       idx[id] = 0;
     });
     var queue = free.slice();
@@ -16820,7 +16827,7 @@ function leadRoute(kind, tid, pid) { return { kind: 'staff', k: kind, team: tid,
 function leadLink(kind, t, p) { return 'data-act="pd-staff" data-v="' + kind + ':' + (t ? 't:' + t.id : 'p:' + p.pid) + '"'; }
 function leadStaffHTML(r) {
   var f = leadFind(S, r.k, r.team, r.pid); if (!f) return '';
-  var kind = r.k, p = leadPerson(S, f.p, kind, f.t), t = f.t, col = t ? t.color : '#7d8799', rt = leadR(kind, p), first = p.name.split(' ')[0];
+  var kind = r.k, p = leadPerson(S, f.p, kind, f.t), t = f.t, col = t ? t.color : '#7d8799', rt = leadR(kind, p), ri = Math.round(leadRating(kind, p.skill)), first = p.name.split(' ')[0];
   var role = kind === 'td' ? 'Technical director' : 'Team principal', status = t ? 'F1 ' + role.toLowerCase() : 'Free agent' + (p.fired ? ' · let go in S' + p.fired : '');
   var hero = '<section class="pd-driver-hero"><div class="pd-helmet lp-hero-av">' + leadAvatarSVG(p, kind, col, 138) + '</div><div class="pd-identity"><small class="pd-eyebrow">' + esc(status) + '</small><h2>' + esc(p.name) + '</h2><p>' + flagE(p.nat) + ' ' + esc(natName(p.nat)) + ' <span>· Age ' + p.age + '</span></p>' + (t ? '<button class="pd-team-link" ' + pdTeamLink(t, leagueOf(S)) + '>' + esc(t.name) + ' ↗</button>' : '<span class="lp-free">Available to hire</span>') + '</div><div class="pd-rating"><b>' + rt + '</b><small>RATING</small></div></section>';
   var phase = leadPhase(p), bio = first + ' is a ' + p.age + '-year-old ' + role.toLowerCase() + ' from ' + natName(p.nat) + '. ' +
@@ -16828,14 +16835,15 @@ function leadStaffHTML(r) {
     (p.exd ? 'A former F1 driver: ' + p.exd.st + ' starts, ' + p.exd.w + ' wins' + (p.exd.ti ? ', ' + p.exd.ti + ' world title' + (p.exd.ti === 1 ? '' : 's') : '') + (p.exd.tm ? ', last raced for ' + p.exd.tm : '') + '. ' : '') + (kind === 'tp' ? (p.amb >= 2 ? 'Bold: sets high targets and pushes development hard.' : p.amb <= 0 ? 'Cautious: protects the budget and the team’s position.' : 'Balanced: steady targets and steady spending.') : ((p.over || 0) >= 2 ? 'Has been overruled ' + p.over + ' times recently and may not stay quiet.' : 'Leads the factory and advises the principal on each upgrade.'));
   var tags = '<div class="pd-tags"><span>' + phase + '</span>' + (kind === 'tp' ? '<span>' + tpStyle(p.amb) + ' approach</span>' : '<span>Factory leader</span>') + '<span>Loyalty ' + (p.loy >= 0.66 ? 'high' : p.loy <= 0.33 ? 'low' : 'normal') + '</span>' + (phase === 'Rising talent' ? '<span>Potential ' + leadStars(p) + '</span>' : '') + '</div>';
   var overview = pdPanel(role, 'Meet ' + first, '<p>' + esc(bio) + '</p>' + tags + pdStats([['Seasons', leadSeasons(p)], ['Teams', leadTeams(p)], ['Rating', rt]]));
-  if (kind === 'td') overview += pdPanel('In the factory', 'Upgrade odds', pdStats([['Big hit', Math.round(leadLerp(LEAD.hit, rt) * 100) + '%'], ['Miss', Math.round(leadLerp(LEAD.miss, rt) * 100) + '%'], ['Failures', 'x' + leadLerp(LEAD.failTD, rt).toFixed(2)]]) + '<p class="pd-note">Chances for each package, never a certainty. A big hit adds about ' + Math.round((LEAD.hitMul - 1) * 100) + '% to the gain; a miss keeps only ' + Math.round(LEAD.missMul * 100) + '%.</p>');
-  else overview += pdPanel('On the pit wall', 'Judgement', pdStats([['Right calls', t && t.dev.tdp ? Math.round(leadOdds(S, t).right * 100) + '%' : '—'], ['Driver eye', '±' + leadLerp(LEAD.eyeOvr, rt).toFixed(1) + ' OVR'], ['Budget', '±' + Math.round(leadLerp(LEAD.budErr, rt) * 100) + '%']]) + '<p class="pd-note">How often the principal picks the right part, how far off a driver’s real level the principal can be, and how far the budget can miss.</p>');
+  if (kind === 'td') overview += pdPanel('In the factory', 'Upgrade odds', pdStats([['Big hit', Math.round(leadLerp(LEAD.hit, ri) * 100) + '%'], ['Miss', Math.round(leadLerp(LEAD.miss, ri) * 100) + '%'], ['Failures', 'x' + leadLerp(LEAD.failTD, ri).toFixed(2)]]) + '<p class="pd-note">Chances for each package, never a certainty. A big hit adds about ' + Math.round((LEAD.hitMul - 1) * 100) + '% to the gain; a miss keeps only ' + Math.round(LEAD.missMul * 100) + '%.</p>');
+  else overview += pdPanel('On the pit wall', 'Judgement', pdStats([['Right calls', t && t.dev.tdp ? Math.round(leadOdds(S, t).right * 100) + '%' : '—'], ['Driver eye', '±' + leadLerp(LEAD.eyeOvr, ri).toFixed(1) + ' OVR'], ['Budget', '±' + Math.round(leadLerp(LEAD.budErr, ri) * 100) + '%']]) + '<p class="pd-note">How often the principal picks the right part, how far off a driver’s real level the principal can be, and how far the budget can miss.</p>');
   var rh = (p.rh || []).slice(-8), vals = rh.map(function (x) { return typeof staffShow === 'function' ? staffShow(x.r) : x.r; }).concat([rt]);
+  if (typeof exTPCareerHTML === 'function') overview += exTPCareerHTML(p);
   if (vals.length > 1) overview += pdPanel('Development', 'Rating over time', '<div style="--tc:' + col + '">' + rateSpark(vals, rh) + '</div>', 'pd-span');
   var hist = (p.hist || []).reduce(function (a, h) { var l = a[a.length - 1]; if (l && l.t === h.t && l.e != null && l.e === h.s - 1) { a[a.length - 1] = Object.assign({}, l, { e: h.e, pay: h.pay }); if (h.e == null) delete a[a.length - 1].e; } else a.push(h); return a; }, []).reverse(), career = pdPanel('Career record', 'Every move', pdStats([['Seasons', leadSeasons(p)], ['Teams', leadTeams(p)], ['Peak rating', Math.max.apply(null, vals)]]), 'pd-span');
   career += pdPanel('Season archive', 'Where ' + esc(first) + ' worked', hist.length ? '<div class="pd-scroll"><table class="t"><thead><tr><th>Seasons</th><th>Team</th><th>Rating</th><th>Pay</th></tr></thead><tbody>' + hist.map(function (h) { var tt = S.teams[h.t]; return '<tr><td>S' + h.s + (h.e == null ? '–now' : h.e !== h.s ? '–S' + h.e : '') + '</td><td><span class="lp-dot" style="background:' + (tt ? tt.color : '#999') + '"></span>' + esc(tt ? tt.name : 'Team') + '</td><td>' + (typeof staffShow === 'function' ? staffShow(h.r) : Math.round(h.r)) + '</td><td>' + (h.pay != null ? payTxt(h.pay) : '—') + '</td></tr>'; }).join('') + '</tbody></table></div>' : pdEmpty('No F1 job yet. A new name in the paddock.'), 'pd-span');
   var contract = t && p.con ? pdPanel('Contract', 'With ' + esc(t.name), pdStats([['Until', 'S' + p.con.end], ['Per year', payTxt(p.con.pay)], ['Years left', Math.max(0, p.con.end - S.season + 1)]]) + '<p class="pd-note">' + (kind === 'td' ? 'The principal can let a director go early; the team pays half of what is left on the contract.' : 'The team can sack a principal who misses the board target by four places or more; half of the rest of the contract is paid.') + '</p>', 'pd-span')
-    : pdPanel('Contract', 'Free to sign', pdStats([['Asking', payTxt(leadAsk(rt))], ['Status', 'Available'], ['Winters out', p.idle || 0]]) + '<p class="pd-note">Teams look at the pool every winter. Those who stay out too long, or reach retirement age, leave the sport.</p>', 'pd-span');
+    : pdPanel('Contract', 'Free to sign', pdStats([['Asking', payTxt(leadAsk(ri))], ['Status', 'Available'], ['Winters out', p.idle || 0]]) + '<p class="pd-note">Teams look at the pool every winter. Those who stay out too long, or reach retirement age, leave the sport.</p>', 'pd-span');
   var tabs = [['overview', 'Overview'], ['career', 'Career'], ['contract', 'Contract']], body = PD42.tab === 'career' ? career : PD42.tab === 'contract' ? contract : overview;
   return pdFrame(r, tabs, hero, '<div class="pd-grid">' + body + '</div>', col);
 }
@@ -16857,7 +16865,7 @@ function leadStaffCards(o) {
   var free = list.filter(function (x) { return !x.t; }).length;
   return '<p class="pw-count" role="status">' + list.length + ' people · ' + free + ' free agent' + (free === 1 ? '' : 's') + (q ? ' matching “' + esc(o.query) + '”' : '') + '</p><div class="pw-grid">' + (list.length ? list.map(function (x) {
     var col = x.t ? x.t.color : '#7d8799', rt = leadR(x.k, x.p);
-    return '<button class="pw-driver lp-card' + (x.t ? '' : ' is-free') + '" ' + leadLink(x.k, x.t, x.p) + ' style="--tc:' + col + '"><span class="pw-card-top"><span>' + esc(x.t ? x.t.short : 'FREE AGENT') + '</span><b>' + (x.k === 'td' ? 'TECH DIRECTOR' : 'PRINCIPAL') + '</b></span><span class="pw-driver-art">' + leadAvatarSVG(x.p, x.k, col, 104) + '<span class="pw-ovr"><b>' + rt + '</b><small>RTG</small></span></span><span class="pw-name">' + esc(x.p.name) + '</span><span class="pw-sub">' + flagE(x.p.nat) + ' ' + esc(natName(x.p.nat)) + ' · Age ' + x.p.age + ' · ' + leadPhase(x.p) + '</span><span class="pw-card-stats"><span><b>' + leadSeasons(x.p) + '</b> SEASONS</span><span>' + (x.t && x.p.con ? '<b>S' + x.p.con.end + '</b> CONTRACT' : '<b>' + payTxt(leadAsk(rt)) + '</b> ASKING') + '</span><span>PROFILE ↗</span></span></button>';
+    return '<button class="pw-driver lp-card' + (x.t ? '' : ' is-free') + '" ' + leadLink(x.k, x.t, x.p) + ' style="--tc:' + col + '"><span class="pw-card-top"><span>' + esc(x.t ? x.t.short : 'FREE AGENT') + '</span><b>' + (x.k === 'td' ? 'TECH DIRECTOR' : 'PRINCIPAL') + '</b></span><span class="pw-driver-art">' + leadAvatarSVG(x.p, x.k, col, 104) + '<span class="pw-ovr"><b>' + rt + '</b><small>RTG</small></span></span><span class="pw-name">' + esc(x.p.name) + '</span><span class="pw-sub">' + flagE(x.p.nat) + ' ' + esc(natName(x.p.nat)) + ' · Age ' + x.p.age + ' · ' + leadPhase(x.p) + '</span><span class="pw-card-stats"><span><b>' + leadSeasons(x.p) + '</b> SEASONS</span><span>' + (x.t && x.p.con ? '<b>S' + x.p.con.end + '</b> CONTRACT' : '<b>' + payTxt(leadAsk(Math.round(leadRating(x.k, x.p.skill)))) + '</b> ASKING') + '</span><span>PROFILE ↗</span></span></button>';
   }).join('') : pdEmpty('No matches. Try another name, nationality or team.')) + '</div>';
 }
 function leadStaffTab(o) { return typeof leadOn === 'function' && leadOn(S) && o.league === leagueOf(S) && S.teams[0] && !S.teams[0].spec; }
@@ -16867,7 +16875,7 @@ function leadFreeAgentsHTML(S) {
   var out = '';
   [['td', 'Free technical directors'], ['tp', 'Free principals']].forEach(function (k) {
     var L = (S.lead.pool[k[0]] || []).slice().sort(function (a, b) { return b.skill - a.skill; }).slice(0, 5); if (!L.length) return;
-    out += '<h5>' + k[1] + '</h5><div class="lp-fa-list">' + L.map(function (p) { var rt = leadR(k[0], p); return '<button class="lp-fa" ' + leadLink(k[0], null, p) + '>' + leadAvatarSVG(p, k[0], '#7d8799', 44) + '<span><b>' + esc(p.name) + '</b><em>' + flagE(p.nat) + ' Age ' + p.age + ' · ' + leadPhase(p) + ' · asks ' + payTxt(leadAsk(rt)) + '</em></span><strong>' + rt + '<small>RTG</small></strong></button>'; }).join('') + '</div>';
+    out += '<h5>' + k[1] + '</h5><div class="lp-fa-list">' + L.map(function (p) { var rt = leadR(k[0], p); return '<button class="lp-fa" ' + leadLink(k[0], null, p) + '>' + leadAvatarSVG(p, k[0], '#7d8799', 44) + '<span><b>' + esc(p.name) + '</b><em>' + flagE(p.nat) + ' Age ' + p.age + ' · ' + leadPhase(p) + ' · asks ' + payTxt(leadAsk(Math.round(leadRating(k[0], p.skill)))) + '</em></span><strong>' + rt + '<small>RTG</small></strong></button>'; }).join('') + '</div>';
   });
   return out;
 }
@@ -18943,10 +18951,14 @@ function exTPJoin(S, N) {
     if (hashS(x.name + '|extp|' + N) > Math.min(0.85, 0.2 + ti * 0.15 + w * 0.005)) return;
     x.tp = N;
     var head = x.fb != null && x.cons != null ? ((x.fb - 70) * 0.5 + (x.cons - 70) * 0.4) : 0;   /* feedback (knows the car) and consistency (calm), when the record has them */
-    var r = clamp(Math.round(30 + head + ti * 6 + Math.min(w, 40) * 0.3 + hgauss(x.name + '|tpr') * 9), 20, 75), pot = clamp(Math.round(r + 10 + hashS(x.name + '|tpp') * 18), r, 95);
+    /* experience counts: F1 seasons, wins and titles, how well he read the car (feedback) and kept calm (consistency); still not a sure thing */
+    var r = clamp(Math.round(32 + head + Math.min(f1.length, 15) + ti * 6 + Math.min(w, 40) * 0.3 + hgauss(x.name + '|tpr') * 8), 25, 85), pot = clamp(Math.round(r + 8 + hashS(x.name + '|tpp') * 16), r, 97);
+    /* ties to old teams: +3 a season raced for it, +5 a title won with it, at most 20 rating points when that team chooses */
+    var bond = {}; f1.forEach(function (h) { var tt = S.teams.filter(function (t) { return t.short === h.t; })[0]; if (tt) bond[tt.id] = Math.min(20, (bond[tt.id] || 0) + 3 + (h.pos === 1 ? 5 : 0)); });
+    var hist = f1.map(function (h) { return { s: h.s, t: h.t, tc: h.tc, pos: h.pos, w: h.wins || 0, pts: h.pts || 0 }; }).slice(-20);
     var last = f1[f1.length - 1], tm = last && last.t ? S.teams.filter(function (t) { return t.short === last.t; })[0] : null;
     var p = { gen: 1, name: x.name, nat: x.nat, age: age, skill: leadMul('tp', r), loy: 0.6 + hashS(x.name + '|loy') * 0.4, pot: pot, peak: Math.max(age + 4, LEADP.peak.tp), status: 'free', hist: [], idle: 0,
-      amb: (function () { if (x.pace == null || typeof typeOf !== 'function') return Math.round(clamp(hgauss(x.name + '|amb') * 1.2 + 0.6, -1, 3)); var ty = typeOf(x); return ty === 'racer' || ty === 'speed' ? 2 : ty === 'calc' || ty === 'tyre' ? 0 : 1; })(),   /* the driving style becomes the principal style */ exd: { st: cs.starts || 0, w: w, ti: ti, tm: last ? last.t : '' }, exTeam: tm ? tm.id : null };
+      amb: (function () { if (x.pace == null || typeof typeOf !== 'function') return Math.round(clamp(hgauss(x.name + '|amb') * 1.2 + 0.6, -1, 3)); var ty = typeOf(x); return ty === 'racer' || ty === 'speed' ? 2 : ty === 'calc' || ty === 'tyre' ? 0 : 1; })(),   /* the driving style becomes the principal style */ exd: { st: cs.starts || 0, w: w, ti: ti, tm: last ? last.t : '', uid: x.uid || null, sh: hist, pods: cs.pods || 0 }, exBond: bond, exTeam: (function () { var b = -1, id = tm ? tm.id : null; Object.keys(bond).forEach(function (k) { if (bond[k] > b) { b = bond[k]; id = +k; } }); return id; })() };
     leadPerson(S, p, 'tp', null); pool.tp.push(p); out.push(p);
     pushNews(S, { k: 'garage', kick: 'PADDOCK', s: N, r: 0, head: x.name + ' returns as a team principal candidate', sub: 'The former driver (' + w + ' wins' + (ti ? ', ' + ti + ' title' + (ti === 1 ? '' : 's') : '') + ') is ready to run a team.' });
   });
@@ -18961,4 +18973,20 @@ function exTPJoin(S, N) {
     return r;
   };
 })();
+
+/* the dossiers: a former driver's racing career on his principal page, and his principal job on his driver page */
+function exTPCareerHTML(p) {
+  if (!p || !p.exd || !p.exd.sh || !p.exd.sh.length) return '';
+  var bond = p.exBond || {}, ties = Object.keys(bond).sort(function (a, b) { return bond[b] - bond[a]; }).slice(0, 3).map(function (k) { var t = S.teams[k]; return t ? '<span>' + esc(t.short) + ' · ties ' + bond[k] + '</span>' : ''; }).join('');
+  return pdPanel('Racing career', 'Before the pit wall', pdStats([['F1 seasons', p.exd.sh.length], ['Starts', p.exd.st], ['Wins', p.exd.w], ['Titles', p.exd.ti]]) +
+    '<div class="pd-scroll"><table class="t"><thead><tr><th>Season</th><th>Team</th><th>Pos</th><th>Wins</th><th>Pts</th></tr></thead><tbody>' + p.exd.sh.slice().reverse().map(function (h) { return '<tr><td>S' + h.s + '</td><td>' + esc(h.t || '—') + '</td><td>P' + h.pos + '</td><td>' + h.w + '</td><td>' + h.pts + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    (ties ? '<div class="pd-tags">' + ties + '</div><p class="pd-note">Old teams lean towards hiring him; any team can.</p>' : '') +
+    (p.exd.uid ? '<button class="pd-team-link" data-act="world-driver" data-v="' + esc(p.exd.uid) + '">Driver profile ↗</button>' : ''), 'pd-span');
+}
+function exTPOf(d) {
+  if (!d || typeof leadPool !== 'function' || !S.lead) return null;
+  var key = d.uid || d.name, m = function (p) { return p && p.exd && ((p.exd.uid && p.exd.uid === d.uid) || p.name === d.name); };
+  for (var i = 0; i < S.teams.length; i++) if (m(S.teams[i].dev.tp)) return { p: S.teams[i].dev.tp, t: S.teams[i] };
+  var q = (leadPool(S).tp || []).filter(m)[0]; return q ? { p: q, t: null } : null;
+}
 </script>

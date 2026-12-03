@@ -162,10 +162,14 @@ function exTPJoin(S, N) {
     if (hashS(x.name + '|extp|' + N) > Math.min(0.85, 0.2 + ti * 0.15 + w * 0.005)) return;
     x.tp = N;
     var head = x.fb != null && x.cons != null ? ((x.fb - 70) * 0.5 + (x.cons - 70) * 0.4) : 0;   /* feedback (knows the car) and consistency (calm), when the record has them */
-    var r = clamp(Math.round(30 + head + ti * 6 + Math.min(w, 40) * 0.3 + hgauss(x.name + '|tpr') * 9), 20, 75), pot = clamp(Math.round(r + 10 + hashS(x.name + '|tpp') * 18), r, 95);
+    /* experience counts: F1 seasons, wins and titles, how well he read the car (feedback) and kept calm (consistency); still not a sure thing */
+    var r = clamp(Math.round(32 + head + Math.min(f1.length, 15) + ti * 6 + Math.min(w, 40) * 0.3 + hgauss(x.name + '|tpr') * 8), 25, 85), pot = clamp(Math.round(r + 8 + hashS(x.name + '|tpp') * 16), r, 97);
+    /* ties to old teams: +3 a season raced for it, +5 a title won with it, at most 20 rating points when that team chooses */
+    var bond = {}; f1.forEach(function (h) { var tt = S.teams.filter(function (t) { return t.short === h.t; })[0]; if (tt) bond[tt.id] = Math.min(20, (bond[tt.id] || 0) + 3 + (h.pos === 1 ? 5 : 0)); });
+    var hist = f1.map(function (h) { return { s: h.s, t: h.t, tc: h.tc, pos: h.pos, w: h.wins || 0, pts: h.pts || 0 }; }).slice(-20);
     var last = f1[f1.length - 1], tm = last && last.t ? S.teams.filter(function (t) { return t.short === last.t; })[0] : null;
     var p = { gen: 1, name: x.name, nat: x.nat, age: age, skill: leadMul('tp', r), loy: 0.6 + hashS(x.name + '|loy') * 0.4, pot: pot, peak: Math.max(age + 4, LEADP.peak.tp), status: 'free', hist: [], idle: 0,
-      amb: (function () { if (x.pace == null || typeof typeOf !== 'function') return Math.round(clamp(hgauss(x.name + '|amb') * 1.2 + 0.6, -1, 3)); var ty = typeOf(x); return ty === 'racer' || ty === 'speed' ? 2 : ty === 'calc' || ty === 'tyre' ? 0 : 1; })(),   /* the driving style becomes the principal style */ exd: { st: cs.starts || 0, w: w, ti: ti, tm: last ? last.t : '' }, exTeam: tm ? tm.id : null };
+      amb: (function () { if (x.pace == null || typeof typeOf !== 'function') return Math.round(clamp(hgauss(x.name + '|amb') * 1.2 + 0.6, -1, 3)); var ty = typeOf(x); return ty === 'racer' || ty === 'speed' ? 2 : ty === 'calc' || ty === 'tyre' ? 0 : 1; })(),   /* the driving style becomes the principal style */ exd: { st: cs.starts || 0, w: w, ti: ti, tm: last ? last.t : '', uid: x.uid || null, sh: hist, pods: cs.pods || 0 }, exBond: bond, exTeam: (function () { var b = -1, id = tm ? tm.id : null; Object.keys(bond).forEach(function (k) { if (bond[k] > b) { b = bond[k]; id = +k; } }); return id; })() };
     leadPerson(S, p, 'tp', null); pool.tp.push(p); out.push(p);
     pushNews(S, { k: 'garage', kick: 'PADDOCK', s: N, r: 0, head: x.name + ' returns as a team principal candidate', sub: 'The former driver (' + w + ' wins' + (ti ? ', ' + ti + ' title' + (ti === 1 ? '' : 's') : '') + ') is ready to run a team.' });
   });
@@ -180,3 +184,19 @@ function exTPJoin(S, N) {
     return r;
   };
 })();
+
+/* the dossiers: a former driver's racing career on his principal page, and his principal job on his driver page */
+function exTPCareerHTML(p) {
+  if (!p || !p.exd || !p.exd.sh || !p.exd.sh.length) return '';
+  var bond = p.exBond || {}, ties = Object.keys(bond).sort(function (a, b) { return bond[b] - bond[a]; }).slice(0, 3).map(function (k) { var t = S.teams[k]; return t ? '<span>' + esc(t.short) + ' · ties ' + bond[k] + '</span>' : ''; }).join('');
+  return pdPanel('Racing career', 'Before the pit wall', pdStats([['F1 seasons', p.exd.sh.length], ['Starts', p.exd.st], ['Wins', p.exd.w], ['Titles', p.exd.ti]]) +
+    '<div class="pd-scroll"><table class="t"><thead><tr><th>Season</th><th>Team</th><th>Pos</th><th>Wins</th><th>Pts</th></tr></thead><tbody>' + p.exd.sh.slice().reverse().map(function (h) { return '<tr><td>S' + h.s + '</td><td>' + esc(h.t || '—') + '</td><td>P' + h.pos + '</td><td>' + h.w + '</td><td>' + h.pts + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    (ties ? '<div class="pd-tags">' + ties + '</div><p class="pd-note">Old teams lean towards hiring him; any team can.</p>' : '') +
+    (p.exd.uid ? '<button class="pd-team-link" data-act="world-driver" data-v="' + esc(p.exd.uid) + '">Driver profile ↗</button>' : ''), 'pd-span');
+}
+function exTPOf(d) {
+  if (!d || typeof leadPool !== 'function' || !S.lead) return null;
+  var key = d.uid || d.name, m = function (p) { return p && p.exd && ((p.exd.uid && p.exd.uid === d.uid) || p.name === d.name); };
+  for (var i = 0; i < S.teams.length; i++) if (m(S.teams[i].dev.tp)) return { p: S.teams[i].dev.tp, t: S.teams[i] };
+  var q = (leadPool(S).tp || []).filter(m)[0]; return q ? { p: q, t: null } : null;
+}
