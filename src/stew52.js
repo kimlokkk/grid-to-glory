@@ -196,9 +196,23 @@ function stewCardHTML() {
 }
 function stewResultHTML(R) {
   if (!R || !R.stewOn) return '';
-  var L = (R.stew || []).filter(function (e) { return e.k !== 'noaction'; }), G = R.stewGrid || [], inc = (R.stew || []).filter(function (e) { return e.k === 'noaction'; }).length;
-  var rows = G.map(function (g) { return '<li class="g"><b>GRID</b><span>' + esc(g.n) + ' started ' + g.places + ' places back: ' + esc(g.why) + '</span></li>'; }).concat(L.map(function (e) { return '<li class="' + (e.k === 'added' ? 'a' : e.k === 'grid' ? 'g' : 't') + '"><b>' + (e.k === 'grid' ? 'GRID' : e.k === 'added' ? '+' + e.sec + 's' : e.sec + 's') + '</b><span>' + esc(e.txt) + '</span></li>'; })).join('');
-  return '<div class="stw-res">' + (rows ? '<ul>' + rows + '</ul>' : '<p class="dim">No penalties this race.</p>') + '<p class="dim">' + inc + ' other contact' + (inc === 1 ? ' was' : 's were') + ' judged racing incidents. Time penalties are served at the next pit stop; if a car does not stop again, they are added at the flag.</p>' + stewCardHTML() + '</div>';
+  /* 2.6.24: broadcast style, every decision with what became of it (served in the stop, added at the flag, grid drop next race) */
+  var L = (R.stew || []).filter(function (e) { return e.k !== 'noaction' && e.k !== 'added'; }), G = R.stewGrid || [], inc = (R.stew || []).filter(function (e) { return e.k === 'noaction'; }).length;
+  var me = R.p ? R.p.di : (S.pi), code = function (di) { var d = S.drivers[di]; return d ? d.code || d.name : '?'; };
+  var status = function (e) {
+    if (e.k === 'grid') return ['Grid drop at the next race', 'g'];
+    var sv = (R.log || []).filter(function (x) { return x.k === 'penserve' && x.b === e.b; })[0], ad = (R.stew || []).filter(function (x) { return x.k === 'added' && x.b === e.b; })[0];
+    if (sv) return ['Served in the pit stop, lap ' + sv.lap, 'ok']; if (ad) return ['Added to the race time at the flag', 'a'];
+    var f = (R.cars || []).filter(function (c) { return c.di === e.b; })[0]; if (f && f.dnf) return ['Not served: the car retired', 'a'];
+    return ['To be served', 'a'];
+  };
+  var rows = G.map(function (g) { return '<li class="sd-r g' + (S.drivers[g.di] && g.di === me ? ' me' : '') + '"><b class="sd-b">GRID</b><div><span>' + esc(g.n) + ' started ' + g.places + ' places back</span><small>' + esc(g.why) + '</small></div></li>'; })
+    .concat(L.map(function (e) { var st = status(e), lab = e.k === 'grid' ? 'GRID' : e.sec + 's', why = e.k === 'jump' ? 'Jump start' : e.a != null ? 'Collision with ' + code(e.a) : 'Stewards';
+      return '<li class="sd-r ' + st[1] + (e.b === me ? ' me' : '') + '"><b class="sd-b">' + lab + '</b><div><span><em>' + esc(code(e.b)) + '</em> ' + why + (e.lap ? ' · lap ' + e.lap : '') + '</span><small>' + st[0] + '</small></div></li>'; })).join('');
+  var n = G.length + L.length;
+  return '<section class="f1g stw-dec" style="--tc:#e10600"><header class="f1g-h"><span class="f1g-chip">STEWARDS</span><div><small>Race control</small><h3>Decisions</h3></div><span class="f1g-per"><b>' + n + '</b><small>' + (n === 1 ? 'DECISION' : 'DECISIONS') + '</small></span></header>' +
+    (rows ? '<ul class="sd-list">' + rows + '</ul>' : '<p class="sd-none">No penalties this race. Clean racing.</p>') +
+    '<p class="f1g-foot">' + inc + ' other contact' + (inc === 1 ? '' : 's') + ' judged racing incident' + (inc === 1 ? '' : 's') + ' · time penalties are served at the next stop, or added at the flag</p></section>' + stewCardHTML();
 }
 function stewPackText(S) {
   if (!stewOn(S)) return '';
@@ -208,7 +222,7 @@ function stewPackText(S) {
   return out.join('\n');
 }
 (function () {
-  if (typeof vResult === 'function') { var vr0 = vResult; vResult = function () { var h = vr0.apply(this, arguments), wk = UI.wk, R = wk && wk.R; if (!R || !R.stewOn || typeof rvFold !== 'function') return h; var L = (R.stew || []).filter(function (e) { return e.k !== 'noaction'; }).length + (R.stewGrid || []).length; var fold = rvFold('stewards', "Stewards' decisions", L ? L + ' decision' + (L === 1 ? '' : 's') + ' · your penalty points' : 'No penalties · your penalty points', stewResultHTML(R)); var k = h.indexOf('<details class="rv-file" data-rv-fold="storypack"'); return k >= 0 ? h.slice(0, k) + fold + h.slice(k) : h; }; }
+  if (typeof vResult === 'function') { var vr0 = vResult; vResult = function () { var h = vr0.apply(this, arguments), wk = UI.wk, R = wk && wk.R; if (!R || !R.stewOn || typeof rvFold !== 'function') return h; var L = (R.stew || []).filter(function (e) { return e.k !== 'noaction' && e.k !== 'added'; }).length + (R.stewGrid || []).length; var fold = rvFold('stewards', "Stewards' decisions", L ? L + ' decision' + (L === 1 ? '' : 's') + ' · your penalty points' : 'No penalties · your penalty points', stewResultHTML(R)); var k = h.indexOf('<details class="rv-file" data-rv-fold="storypack"'); return k >= 0 ? h.slice(0, k) + fold + h.slice(k) : h; }; }
   if (typeof hAku === 'function') { var ha0 = hAku; hAku = function () { var h = ha0.apply(this, arguments), box = stewCardHTML(); if (!box) return h; var k = h.indexOf('<div class="dg-col">', h.indexOf('<div class="dg-col">') + 1); return k >= 0 ? h.slice(0, k + 20) + box + h.slice(k + 20) : h; }; }
 })();
 
