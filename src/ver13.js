@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.5', date: '3 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.6', date: '3 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.6', d: 'Story pack: Season review', date: '3 Dec 2026', l: [
+    "A new Story pack scope, Season review, for writing the story of a whole season: about 14K characters instead of about 100K for Whole season. Your season in numbers (with the season score and your teammate), the annual awards, the final standings, one line a race (winner, pole, your grid and finish, fastest lap, Driver of the Day, rain, safety cars), the title fight round by round, one line a team (car pace through the year, upgrades, money, principal and director, prestige), the headlines and the next regulation change.",
+    "The season review screen has a button for it: Copy the season story pack."
+  ] },
   { v: '2.7.5', d: 'Awards in the Story pack at the review', date: '3 Dec 2026', l: [
     "The Story pack lists the annual awards as soon as the season is over, at the season review; before, they only appeared after Start season, when they are given."
   ] },

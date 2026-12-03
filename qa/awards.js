@@ -26,6 +26,8 @@ const path = require('node:path');
       S.paceA.sum = keep;
       if (A['onb-style']) A['onb-style']({ v: 'casual' }); UI.screen = 'review'; render();
       const g = document.querySelector('.aw-gala');
+      const rv = storyPackText('review'); ck('the Season review story pack is compact (under 20K characters) and has every section', rv.length < 20000 && ['MY DRIVER', 'ANNUAL AWARDS', 'FINAL STANDINGS', 'THE SEASON, RACE BY RACE', 'THE TITLE FIGHT', 'TEAMS', 'HEADLINES'].every(k => rv.indexOf('## ' + k) >= 0) && (rv.match(/^R\d+ /gm) || []).length >= seasonRounds(S), [rv.length, storyPackText('season').length]);
+      ck('the season review has a button for it', !!document.querySelector('[data-act="sp-open"][data-v="review"]'));
       ck('the gala is on the season review and fits a phone', g && g.scrollWidth <= g.clientWidth + 1 && document.documentElement.scrollWidth <= 391 && g.querySelectorAll('.aw-c').length >= 6);
       const list = awList(S), mine = list.filter(a => a.mine && ['wcc', 'giant', 'dev', 'under'].indexOf(a.k) < 0), f0 = progressionPlayer(S).mind.momentum, gk = list.find(a => a.k === 'giant'), gt = gk && S.teams.find(x => x.short === gk.team), p0 = gt && gt.prestige;
       ck('the Story pack lists the awards already at the season review, before the season closes', new RegExp('## ANNUAL AWARDS\\nAnnual awards S' + S.season + ' \\(prizes are given').test(storyPackText(S)));
