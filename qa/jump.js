@@ -24,6 +24,8 @@ const path = require('node:path');
       const b = go(4, false), pitB = b.R.log.find(e => e.k === 'pit' && e.b === b.p.di);
       ck('with no stop it is added at the flag', !pitB && b.p.pen === 5 && b.R.stew.some(e => e.k === 'added' && e.b === b.p.di), [!!pitB, b.p.pen]);
       const pts0 = JSON.stringify(S.stew.pts || {}); stewCommit(S, b.R); const mine = (S.stew.pts || {})[stewKey(S.drivers[S.pi])] || [];
+      const h = stewResultHTML(a.R); ck('the result shows the jump start as served in the pit stop', /Jump start/.test(h) && /Served in the pit stop, lap/.test(h) && /class="sd-r ok me"/.test(h), h.slice(0, 300));
+      const hb = stewResultHTML(b.R); ck('and, with no stop, as added at the flag (counted once)', /Added to the race time at the flag/.test(hb) && (hb.match(/class="sd-r /g) || []).length === b.R.stew.filter(e => e.k !== 'noaction' && e.k !== 'added').length + (b.R.stewGrid || []).length);
       ck('no penalty points for a jump start', mine.length === 0, mine);
       const S0 = S; seedRnd(6); S = newProCareer('Old', 'pace', 7, 'f1'); const ci = S.cal[0], R = makeRace2(S, ci, qualiGrid2(S, ci), {}); R.stewOn = false; R.p = R.p || R.cars.find(f => f.isP); UI.wk = { R: R, mg: {} }; applyStart(0.2, true, 0);
       ck('without the stewards (older save before them) the old rule stays: 5 s on the race time', R.p.pen === 5 && !(R.p.penQ > 0));

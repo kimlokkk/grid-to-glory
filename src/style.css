@@ -4103,3 +4103,15 @@ svg.lp-av { display: block; }
 .aw-tr span { grid-row: span 2; font-size: 22px; } .aw-tr b { font: italic 800 12.5px/1.2 var(--disp); text-transform: uppercase; } .aw-tr b i { font-style: normal; color: #c88a00; } .aw-tr small { font: 600 9.5px var(--mono); color: var(--dim, #6b7390); }
 .aw-cab-h { margin: 12px 0 0; } .aw-cab-n { margin: 6px 0 0; font-size: 11px; color: var(--dim, #6b7390); }
 .hp-rev-link { margin-top: 8px; padding: 0; border: 0; background: none; font: 700 11px var(--mono); letter-spacing: .6px; text-transform: uppercase; color: inherit; opacity: .8; text-decoration: underline; cursor: pointer; }
+/* stewards decisions on the result (2.6.24) */
+.stw-dec { margin: 4px 0 10px; }
+.sd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.sd-r { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px 8px 8px; border-radius: 8px; background: #ffffff08; border-left: 3px solid #ffffff26; }
+.sd-r.ok { border-left-color: #2fe0a3; } .sd-r.a { border-left-color: #ffb020; } .sd-r.g { border-left-color: var(--f1r, #e10600); }
+.sd-r.me { background: linear-gradient(90deg, #ffd24a22, #ffffff08); box-shadow: inset 0 0 0 1px #ffd24a66; }
+.sd-b { display: grid; place-items: center; height: 26px; border-radius: 6px; font: 800 12px var(--mono); color: #182032; background: #ffd24a; } .sd-r.g .sd-b { background: var(--f1r, #e10600); color: #fff; }
+.sd-r span { display: block; font-size: 12.5px; color: #e9edf6; } .sd-r span em { font: 800 12px var(--mono); font-style: normal; color: #fff; margin-right: 2px; }
+.sd-r small { display: block; margin-top: 2px; font: 600 9.5px var(--mono); letter-spacing: .4px; text-transform: uppercase; color: #9aa3ba; } .sd-r.ok small { color: #2fe0a3; } .sd-r.a small { color: #ffb020; }
+.sd-none { margin: 0; font-size: 12.5px; color: #8fe3c4; }
+[data-rv-fold="stewards"] .stw-dec, [data-rv-fold="stewards"] .stw-card { margin-left: 12px; margin-right: 12px; }
+.rv-pen { display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 4px; font: 800 10px var(--mono); color: #182032; background: #ffb020; vertical-align: middle; }

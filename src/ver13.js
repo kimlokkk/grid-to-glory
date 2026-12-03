@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.23', date: '2 Dec 2026', save: 2 };
+var APEX = { ver: '2.6.24', date: '3 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.6.24', d: 'Stewards on the race result', date: '3 Dec 2026', l: [
+    "The Stewards' decisions on the race result are redrawn in the broadcast style, with proper spacing. Each decision shows the driver, the reason (jump start, collision with whom, on which lap) and what became of it: served in the pit stop on lap N, added to the race time at the flag, not served because the car retired, or a grid drop at the next race. Your own decisions are highlighted; your penalty points follow below.",
+    "The count on the folded panel no longer counts a penalty twice when it was added at the flag."
+  ] },
   { v: '2.6.23', d: 'A pause between seasons', date: '2 Dec 2026', l: [
     "After the season review you go back to Home instead of straight into the winter. The next-race card becomes Start season: look around first (standings, awards, dossiers), then tap it when you are ready for the offers, contracts and the winter. The review can be opened again from the card, and the pause survives closing the game."
   ] },
