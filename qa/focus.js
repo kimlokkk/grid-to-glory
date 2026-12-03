@@ -32,13 +32,19 @@ const path = require('node:path');
       let pots = []; for (let i = 0; i < 400; i++) pots.push(stPot(S)); const pm = pots.reduce((a, x) => a + x, 0) / pots.length;
       ck('new principals and directors are stronger (potential about 60 inside, 79 on screen)', pm > 57 && pm < 64 && Math.min(...pots) >= 20, pm);
       const N = S.season + 1; S.retired = S.retired || []; S.retired.push({ name: 'Test Veteran', nat: 'GB', age: 39, exitSeason: S.season, league: 'f1', cs: { starts: 180, wins: 30, titles: 2 }, sh: [1, 2, 3, 4, 5, 6, 7].map(k => ({ s: k, league: 'f1', t: S.teams[2].short })), fb: 85, cons: 88, pace: 85, race: 84, wet: 80, tyre: 86 });
-      let got = []; for (let k = 0; k < 4 && !got.length; k++) { S.retired[S.retired.length - 1].name = 'Test Veteran ' + k; got = exTPJoin(S, N); }
+      let got = []; for (let k = 0; k < 4 && !got.length; k++) { S.retired[S.retired.length - 1].name = 'Test Veteran ' + k; got = exTPJoin(S, N).filter(p => /^Test Veteran/.test(p.name)); }
       ck('a retired F1 driver can join the principal pool, with his record', got.length && got[0].exd && got[0].exd.w === 30 && got[0].exTeam === S.teams[2].id && leadPool(S).tp.indexOf(got[0]) >= 0, got[0] && got[0].exd);
       ck('and only once', exTPJoin(S, N).every(p => p !== got[0]));
       const ex = got[0]; ck('ties to the old team: +3 a season, at most 20', ex.exBond[S.teams[2].id] === 20 && ex.exTeam === S.teams[2].id, ex.exBond);
       ck('experience lifts the rating (7 F1 seasons, 30 wins, 2 titles, good feedback)', leadRating('tp', ex.skill) >= 55, leadRating('tp', ex.skill));
       ck('the principal dossier shows the racing career, season by season', /Racing career/.test(exTPCareerHTML(ex)) && (exTPCareerHTML(ex).match(/<tr><td>S/g) || []).length === 7);
       let mine = 0, tries = 20; for (let k = 0; k < tries; k++) { seedRnd(500 + k); const other = Object.assign({}, ex, { name: 'Other ' + k, exd: null, exBond: null, exTeam: null, skill: leadMul('tp', leadRating('tp', ex.skill) + 6) }); const pool = [{ p: ex, from: ex.exTeam }, { p: other, from: -1 }]; pool.forEach(c => delete c.done); const open = {}; open[S.teams[2].id] = 1; const rk = {}; S.teams.forEach((t, i) => rk[t.id] = i + 1); const res = leadFill(S, N, 'tp', pool, open, rk); if (res[0] && res[0].c.p === ex) mine++; }
+      { const N2 = S.season + 1; S.retired.push({ name: 'Old Champ', nat: 'DE', age: 36, exitSeason: S.season - 4, league: 'f1', cs: { starts: 196, wins: 47, titles: 3 }, sh: [{ s: 1, league: 'f1', t: S.teams[0].short, pos: 1, wins: 10 }], fb: 60, cons: 90, pace: 88, race: 85, wet: 84, tyre: 86 });
+        const S0 = JSON.parse(JSON.stringify(S.foc)); delete S.foc.backDone; let g2 = []; for (let k = 0; k < 6 && !g2.some(p => p.exd.st === 196); k++) { delete S.foc.backDone; S.retired[S.retired.length - 1].name = 'Old Champ ' + k; g2 = exTPJoin(S, N2); }
+        const oc = g2.find(p => p.exd.st === 196);
+        ck('the first winter gives a driver who retired before the feature one chance, counting his career starts as seasons', oc && oc.exd.ns >= 9, oc && oc.exd);
+        S.retired.push({ name: 'Too Late', nat: 'DE', age: 36, exitSeason: S.season - 4, league: 'f1', cs: { starts: 300, wins: 60, titles: 4 }, sh: [] });
+        ck('after that first winter only recent retirees can return', exTPJoin(S, N2 + 1).every(p => p.name !== 'Too Late')); S.foc = Object.assign(S0, { backDone: S.foc.backDone }); }
       ck('his old team usually picks him over a slightly better outsider', mine >= 14, mine + ' of ' + tries);
       return rows;
     });

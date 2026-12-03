@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.2', date: '3 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.3', date: '3 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.3', d: 'Earlier champions can return as principals', date: '3 Dec 2026', l: [
+    "A driver's F1 experience counts his career starts too (about 20 starts a season), so a champion whose career began before your save is no longer counted short.",
+    "The first winter of Form for everyone gives drivers who retired before it one chance to return as a principal: retired up to six winters ago and under 50. After that, as before, only one or two winters after retiring."
+  ] },
   { v: '2.7.2', d: 'Former drivers on the pit wall: career, experience and old ties', date: '3 Dec 2026', l: [
     "A former driver's principal dossier now has his Racing career: F1 seasons, starts, wins and titles, season by season with his teams, and a link to his driver profile. His driver profile shows After racing, with a link back to the principal.",
     "Experience counts more: the rating comes from F1 seasons raced, wins, titles, feedback and consistency, with some luck left in (a great driver is not always a great principal).",

@@ -11472,8 +11472,12 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.2', date: '3 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.3', date: '3 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.3', d: 'Earlier champions can return as principals', date: '3 Dec 2026', l: [
+    "A driver's F1 experience counts his career starts too (about 20 starts a season), so a champion whose career began before your save is no longer counted short.",
+    "The first winter of Form for everyone gives drivers who retired before it one chance to return as a principal: retired up to six winters ago and under 50. After that, as before, only one or two winters after retiring."
+  ] },
   { v: '2.7.2', d: 'Former drivers on the pit wall: career, experience and old ties', date: '3 Dec 2026', l: [
     "A former driver's principal dossier now has his Racing career: F1 seasons, starts, wins and titles, season by season with his teams, and a link to his driver profile. His driver profile shows After racing, with a link back to the principal.",
     "Experience counts more: the rating comes from F1 seasons raced, wins, titles, feedback and consistency, with some luck left in (a great driver is not always a great principal).",
@@ -18938,27 +18942,31 @@ function stPot(S) {   /* internal 0-100 potential of a new principal or director
   return rnd() < 0.035 ? Math.round(rr(85, 98)) : clamp(Math.round(60 + gauss() * 14), 20, 92);
 }
 /* ---------- former drivers become team principals (with the gate) ---------- */
-var EXTP = { max: 2, gapMin: 1, gapMax: 2, seasons: 6, ageMax: 46 };
+var EXTP = { max: 2, gapMin: 1, gapMax: 2, seasons: 6, ageMax: 46, backGap: 6, backAge: 50, backMax: 3, perSeason: 20 };
 function exTPJoin(S, N) {
   if (!focOn(S, N) || !S.retired || !S.lead) return [];
   var pool = leadPool(S), used = {}, out = [];
   pool.tp.concat(pool.td).forEach(function (q) { used[q.name] = 1; }); S.teams.forEach(function (t) { if (t.dev.tp) used[t.dev.tp.name] = 1; if (t.dev.tdp) used[t.dev.tdp.name] = 1; });
   var outS = function (x) { return x.s != null ? x.s : x.exitSeason; };   /* Pro careers archive a full copy with exitSeason */
-  S.retired.filter(function (x) { var s0 = outS(x); return !x.tp && s0 != null && N - s0 >= EXTP.gapMin && N - s0 <= EXTP.gapMax && !used[x.name] && (x.league == null || x.league === 'f1'); }).forEach(function (x) {
-    if (out.length >= EXTP.max) return;
+  /* 2.7.3: the first winter of the feature gives drivers who retired before it (up to 6 winters back, under 50) one chance */
+  var back = !S.foc.backDone; S.foc.backDone = N;
+  var gapMax = back ? EXTP.backGap : EXTP.gapMax, ageMax = back ? EXTP.backAge : EXTP.ageMax, maxN = back ? EXTP.backMax : EXTP.max;
+  S.retired.filter(function (x) { var s0 = outS(x); return !x.tp && s0 != null && N - s0 >= EXTP.gapMin && N - s0 <= gapMax && !used[x.name] && (x.league == null || x.league === 'f1'); }).forEach(function (x) {
+    if (out.length >= maxN) return;
     var f1 = (x.sh || []).filter(function (h) { return (typeof shLeague === 'function' ? shLeague(x, h) : h.league || 'f1') === 'f1'; }), cs = x.cs || {}, ti = cs.titles || 0, w = cs.wins || 0, age = (x.age || 38) + (N - outS(x));
-    if (f1.length < EXTP.seasons || age > EXTP.ageMax) return;
+    var seasons = Math.max(f1.length, Math.round((cs.starts || 0) / EXTP.perSeason));   /* starts count too: a career that began before this game */
+    if (seasons < EXTP.seasons || age > ageMax) return;
     if (hashS(x.name + '|extp|' + N) > Math.min(0.85, 0.2 + ti * 0.15 + w * 0.005)) return;
     x.tp = N;
     var head = x.fb != null && x.cons != null ? ((x.fb - 70) * 0.5 + (x.cons - 70) * 0.4) : 0;   /* feedback (knows the car) and consistency (calm), when the record has them */
     /* experience counts: F1 seasons, wins and titles, how well he read the car (feedback) and kept calm (consistency); still not a sure thing */
-    var r = clamp(Math.round(32 + head + Math.min(f1.length, 15) + ti * 6 + Math.min(w, 40) * 0.3 + hgauss(x.name + '|tpr') * 8), 25, 85), pot = clamp(Math.round(r + 8 + hashS(x.name + '|tpp') * 16), r, 97);
+    var r = clamp(Math.round(32 + head + Math.min(seasons, 15) + ti * 6 + Math.min(w, 40) * 0.3 + hgauss(x.name + '|tpr') * 8), 25, 85), pot = clamp(Math.round(r + 8 + hashS(x.name + '|tpp') * 16), r, 97);
     /* ties to old teams: +3 a season raced for it, +5 a title won with it, at most 20 rating points when that team chooses */
     var bond = {}; f1.forEach(function (h) { var tt = S.teams.filter(function (t) { return t.short === h.t; })[0]; if (tt) bond[tt.id] = Math.min(20, (bond[tt.id] || 0) + 3 + (h.pos === 1 ? 5 : 0)); });
     var hist = f1.map(function (h) { return { s: h.s, t: h.t, tc: h.tc, pos: h.pos, w: h.wins || 0, pts: h.pts || 0 }; }).slice(-20);
     var last = f1[f1.length - 1], tm = last && last.t ? S.teams.filter(function (t) { return t.short === last.t; })[0] : null;
     var p = { gen: 1, name: x.name, nat: x.nat, age: age, skill: leadMul('tp', r), loy: 0.6 + hashS(x.name + '|loy') * 0.4, pot: pot, peak: Math.max(age + 4, LEADP.peak.tp), status: 'free', hist: [], idle: 0,
-      amb: (function () { if (x.pace == null || typeof typeOf !== 'function') return Math.round(clamp(hgauss(x.name + '|amb') * 1.2 + 0.6, -1, 3)); var ty = typeOf(x); return ty === 'racer' || ty === 'speed' ? 2 : ty === 'calc' || ty === 'tyre' ? 0 : 1; })(),   /* the driving style becomes the principal style */ exd: { st: cs.starts || 0, w: w, ti: ti, tm: last ? last.t : '', uid: x.uid || null, sh: hist, pods: cs.pods || 0 }, exBond: bond, exTeam: (function () { var b = -1, id = tm ? tm.id : null; Object.keys(bond).forEach(function (k) { if (bond[k] > b) { b = bond[k]; id = +k; } }); return id; })() };
+      amb: (function () { if (x.pace == null || typeof typeOf !== 'function') return Math.round(clamp(hgauss(x.name + '|amb') * 1.2 + 0.6, -1, 3)); var ty = typeOf(x); return ty === 'racer' || ty === 'speed' ? 2 : ty === 'calc' || ty === 'tyre' ? 0 : 1; })(),   /* the driving style becomes the principal style */ exd: { ns: seasons, st: cs.starts || 0, w: w, ti: ti, tm: last ? last.t : '', uid: x.uid || null, sh: hist, pods: cs.pods || 0 }, exBond: bond, exTeam: (function () { var b = -1, id = tm ? tm.id : null; Object.keys(bond).forEach(function (k) { if (bond[k] > b) { b = bond[k]; id = +k; } }); return id; })() };
     leadPerson(S, p, 'tp', null); pool.tp.push(p); out.push(p);
     pushNews(S, { k: 'garage', kick: 'PADDOCK', s: N, r: 0, head: x.name + ' returns as a team principal candidate', sub: 'The former driver (' + w + ' wins' + (ti ? ', ' + ti + ' title' + (ti === 1 ? '' : 's') : '') + ') is ready to run a team.' });
   });
@@ -18978,7 +18986,7 @@ function exTPJoin(S, N) {
 function exTPCareerHTML(p) {
   if (!p || !p.exd || !p.exd.sh || !p.exd.sh.length) return '';
   var bond = p.exBond || {}, ties = Object.keys(bond).sort(function (a, b) { return bond[b] - bond[a]; }).slice(0, 3).map(function (k) { var t = S.teams[k]; return t ? '<span>' + esc(t.short) + ' · ties ' + bond[k] + '</span>' : ''; }).join('');
-  return pdPanel('Racing career', 'Before the pit wall', pdStats([['F1 seasons', p.exd.sh.length], ['Starts', p.exd.st], ['Wins', p.exd.w], ['Titles', p.exd.ti]]) +
+  return pdPanel('Racing career', 'Before the pit wall', pdStats([['F1 seasons', p.exd.ns || p.exd.sh.length], ['Starts', p.exd.st], ['Wins', p.exd.w], ['Titles', p.exd.ti]]) +
     '<div class="pd-scroll"><table class="t"><thead><tr><th>Season</th><th>Team</th><th>Pos</th><th>Wins</th><th>Pts</th></tr></thead><tbody>' + p.exd.sh.slice().reverse().map(function (h) { return '<tr><td>S' + h.s + '</td><td>' + esc(h.t || '—') + '</td><td>P' + h.pos + '</td><td>' + h.w + '</td><td>' + h.pts + '</td></tr>'; }).join('') + '</tbody></table></div>' +
     (ties ? '<div class="pd-tags">' + ties + '</div><p class="pd-note">Old teams lean towards hiring him; any team can.</p>' : '') +
     (p.exd.uid ? '<button class="pd-team-link" data-act="world-driver" data-v="' + esc(p.exd.uid) + '">Driver profile ↗</button>' : ''), 'pd-span');
