@@ -6792,7 +6792,7 @@ var OBJT = {
   q3: { n: 'Reach Q3', xp: 6 }, q2: { n: 'Make it to Q2', xp: 5 },
   menang: { n: 'Win the race', xp: 10 }, podium: { n: 'Finish on the podium', xp: 8 }, mata: { n: 'Score points (top 10)', xp: 6 },
   mate: { n: 'Finish ahead of your teammate', xp: 5 }, naik: { n: 'Gain 3 places from the grid', xp: 5 },
-  tamat: { n: 'Finish without a DNF', xp: 3 }, rival: { n: 'Finish ahead of your rival', xp: 5 }
+  tamat: { n: 'Finish without a DNF', xp: 3 }, rival: { n: 'Finish ahead of your rival', xp: 5 }, jaga: { n: 'Keep your grid place or better', xp: 5 }
 };
 var HEAD2 = {
   rivalW: ['{n} Beats {r}. The Paddock Is Talking', 'THE RIVALRY HEATS UP: {n} Ahead of {r}, Fans Go Wild', '{r} Hunts for New Excuses After Losing to {n}'],
@@ -6829,6 +6829,9 @@ function makeObjectives(S) {
 function judgeQuali(wk) {
   var mine = wk.q.filter(function (r) { return r.di === S.pi; })[0];
   wk.obj.forEach(function (o) { if (o.k === 'q3') o.ok = mine.sess === 2; if (o.k === 'q2') o.ok = mine.sess >= 1; });
+  /* 2.7.1: "gain 3 places" set before qualifying makes no sense from the front rows: it becomes "finish where you start, or better" */
+  var qp = wk.q.indexOf(mine) + 1;
+  wk.obj.forEach(function (o) { if (o.k === 'naik' && o.ok == null && qp >= 1 && qp <= 4) { o.k = 'jaga'; o.g = qp; o.n = qp === 1 ? 'Convert pole: finish P1' : 'Finish P' + qp + ' or better (your grid place)'; } });
 }
 function judgeRace(wk, R) {
   var P = R.p, mate = R.cars.filter(function (f) { return f.team === P.team && !f.isP; })[0], rv = S.rival ? R.cars.filter(function (f) { return f.di === S.rival.di; })[0] : null, fin = !P.dnf;
@@ -6840,6 +6843,7 @@ function judgeRace(wk, R) {
     else if (o.k === 'mate') o.ok = !mate || P.pos < mate.pos;
     else if (o.k === 'naik') o.ok = fin && P.grid - P.pos >= 3;
     else if (o.k === 'tamat') o.ok = fin;
+    else if (o.k === 'jaga') o.ok = fin && P.pos <= (o.g || P.grid);
     else if (o.k === 'rival') o.ok = !rv || P.pos < rv.pos;
   });
   var xp = 0, mor = 0;
@@ -11468,8 +11472,11 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.0', date: '3 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.1', date: '3 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.1', d: 'Race objectives after qualifying', date: '3 Dec 2026', l: [
+    "Fix: a race objective \"Gain 3 places from the grid\" is chosen before qualifying; when you then qualified on the front rows it could not be done (on pole, gain 3 places). From P1 to P4 it now becomes \"Finish at your grid place or better\" (on pole: convert the pole)."
+  ] },
   { v: '2.7.0', d: 'Form for every driver, Driver of the Day, former drivers on the pit wall', date: '3 Dec 2026', l: [
     "Every driver now has Form, 0 to 100, not only you. It moves after every race with the result against what the car should give: beat the car and it rises, fall short or crash on your own and it drops; a mechanical failure is nobody's fault. A win, a podium and Driver of the Day add a little.",
     "It is kept fair both ways: each race Form drifts 10% back towards 50, so staying on top needs results every race; the higher it is, the harder it climbs, and a driver in form is expected to do better (hunted); one race moves it at most 15 up or 12 down. Consistent drivers swing less. In testing a driver was above 90 in about 1 race in 300, never for more than a few races in a row.",

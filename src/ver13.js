@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.0', date: '3 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.1', date: '3 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.1', d: 'Race objectives after qualifying', date: '3 Dec 2026', l: [
+    "Fix: a race objective \"Gain 3 places from the grid\" is chosen before qualifying; when you then qualified on the front rows it could not be done (on pole, gain 3 places). From P1 to P4 it now becomes \"Finish at your grid place or better\" (on pole: convert the pole)."
+  ] },
   { v: '2.7.0', d: 'Form for every driver, Driver of the Day, former drivers on the pit wall', date: '3 Dec 2026', l: [
     "Every driver now has Form, 0 to 100, not only you. It moves after every race with the result against what the car should give: beat the car and it rises, fall short or crash on your own and it drops; a mechanical failure is nobody's fault. A win, a podium and Driver of the Day add a little.",
     "It is kept fair both ways: each race Form drifts 10% back towards 50, so staying on top needs results every race; the higher it is, the harder it climbs, and a driver in form is expected to do better (hunted); one race moves it at most 15 up or 12 down. Consistent drivers swing less. In testing a driver was above 90 in about 1 race in 300, never for more than a few races in a row.",
