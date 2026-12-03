@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.6', date: '3 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.7', date: '3 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.7', d: 'Team orders with a reason', date: '3 Dec 2026', l: [
+    "Team orders now come from what is at stake, worked out by each team before the race: late in the season a driver still in the title fight gets priority over a teammate who is not; with the title decided, a driver fighting for a top-five place in the drivers' standings does (the champion is not favoured any more); in a close constructors' fight a faster teammate behind (better pace or fresher tyres) is let through to attack the car ahead and has three laps, or the places are swapped back; late in a race with nothing to gain the cars are told to hold position. With nothing at stake only the old lead-driver rule is left, rarely and not early in the season. Two contenders in the same team race each other.",
+    "Every team uses them now, not only yours: you hear them on the radio, and they are in the race log and the Story pack (who let whom through and why, swaps back, refusals).",
+    "When you are asked, the radio says why. Refusing a title order costs more trust than refusing a lead-driver order; obeying earns more. Your head-to-head and season score stay protected when a team order swaps you.",
+    "In testing about 18 orders a season across the whole grid, nearly all in the second half of the season."
+  ] },
   { v: '2.7.6', d: 'Story pack: Season review', date: '3 Dec 2026', l: [
     "A new Story pack scope, Season review, for writing the story of a whole season: about 14K characters instead of about 100K for Whole season. Your season in numbers (with the season score and your teammate), the annual awards, the final standings, one line a race (winner, pole, your grid and finish, fastest lap, Driver of the Day, rain, safety cars), the title fight round by round, one line a team (car pace through the year, upgrades, money, principal and director, prestige), the headlines and the next regulation change.",
     "The season review screen has a button for it: Copy the season story pack."

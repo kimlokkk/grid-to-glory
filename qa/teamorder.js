@@ -1,0 +1,41 @@
+/* Team orders with a reason (2.7.7): what is at stake decides who gets priority; swap back; hold position; every team. */
+const { chromium } = require('playwright');
+const { assert } = require('./flow');
+const { pathToFileURL } = require('node:url');
+const path = require('node:path');
+(async () => {
+  const browser = await chromium.launch(), errors = [];
+  try {
+    const pg = await browser.newPage(); pg.on('pageerror', e => errors.push(e.message));
+    await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForFunction(() => STORE.ready);
+    const rows = await pg.evaluate(() => {
+      const rows = [], ck = (n, p, d) => rows.push({ n, p: !!p, d });
+      seedRnd(4); S = newProCareer('To', 'pace', 7, 'f1'); const n = seasonRounds(S);
+      const team = S.teams[2], [m1, m2] = S.drivers.filter(d => d.team === team.id), others = S.drivers.filter(d => d.team !== team.id);
+      const setPts = (a, b, rest) => { S.drivers.forEach(d => d.pts = 0); others.forEach((d, i) => d.pts = Math.max(0, rest - i * 10)); m1.pts = a; m2.pts = b; S.teams.forEach(t => t.pts = S.drivers.filter(d => d.team === t.id).reduce((x, d) => x + d.pts, 0)); };
+      S.clinch = { s: S.season, lg: leagueOf(S) };
+      S.round = Math.round(n * 0.8); setPts(300, 120, 290);
+      let st = toStakes(S, team.id); ck('late season, one driver still in the title fight: he gets priority', st.mode === 'title' && st.fav === m1, st);
+      setPts(300, 295, 290); st = toStakes(S, team.id); ck('two contenders in one team race each other', st.mode === 'free', st);
+      setPts(400, 205, 200); S.clinch.d = { n: m1.name }; st = toStakes(S, team.id); ck('the title decided: no priority for the champion, his teammate\'s championship place counts', st.mode === 'place' && st.fav === m2, st);
+      S.clinch.d = null; S.round = Math.round(n * 0.5); setPts(60, 50, 300); team.pts = 110; const t2 = S.teams.find(t => t !== team); S.teams.forEach(t => { if (t !== team) t.pts = 500 - t.id * 37; }); t2.pts = 125;
+      st = toStakes(S, team.id); ck('mid-season with a close constructors\' fight: team mode', st.mode === 'team', st);
+      S.round = 2; setPts(10, 8, 30); S.teams.forEach(t => t.pts = t.id * 40); st = toStakes(S, team.id); ck('early season, nothing at stake: only the lead-driver rule', st.mode === 'lead', st);
+      S.round = 0; const ci = S.cal[0], R = makeRace2(S, ci, qualiGrid2(S, ci), {}); R.cars.forEach(f => engineerLap(R, f));
+      const ca = R.cars.find(c => c.d === m1), cb = R.cars.find(c => c.d === m2); R.toHold = {}; R.toHold[team.id] = 1;
+      ck('hold position: teammates do not try to pass each other', attemptPass(R, cb, ca, { q: 0.5, n: 'T1' }) === false);
+      toRaceInit(S, R); ca.s = 5.30; cb.s = 5.28; ca.lap = cb.lap = 6; const ah = R.cars.find(c => c.team !== team.id); ah.s = 5.33;
+      toDoSwap(S, R, cb, ca, 'team', true); ck('a team swap with a promise to give it back', cb.s > ca.s && R.toBack.length === 1);
+      cb.lap = 6 + TO.back; ca.lap = cb.lap; ah.s = cb.s + 0.02; toTick(S, R); ck('no pass within 3 laps: the places are swapped back', ca.s > cb.s && R.log.some(e => e.k === 'teamorder' && e.why === 'swap back'));
+      const race = () => { const ci2 = S.cal[S.round], R2 = runRace2(S, ci2, qualiGrid2(S, ci2), {}); let fl = null; R2.cars.forEach(f => { if (!f.dnf && f.best < 900 && (!fl || f.best < fl.best)) fl = f; }); R2.fl = { di: fl.di, t: fl.best }; finishRace(S, { ci: R2.ci, c: R2.c, fl: R2.fl, cls: R2.cls.map(f => ({ car: { d: f.d, di: f.di, isP: f.isP, grid: f.grid, dnf: f.dnf }, pos: f.pos, dnf: !!f.dnf })) }, 4); return R2; };
+      seedRnd(7); S = newProCareer('To2', 'pace', 7, 'f1'); let orders = 0; for (let i = 0; i < seasonRounds(S); i++) { const R2 = race(); orders += R2.log.filter(e => e.k === 'teamorder').length; }
+      ck('over a season teams use orders (several, not every lap)', orders >= 4 && orders <= 45, orders);
+      const rec = S.rr[S.rr.length - 1]; rec.lg = (rec.lg || []).concat([[12, 'teamorder', 'CAS', 'BYR', 'title', 0], [15, 'teamorder', 'BYR', 'CAS', 'swap back', 0], [18, 'teamorder', 'LOK', 'MAR', 'team refused', 0]]);
+      const sp = storyPackText('latest'); ck('the Story pack tells the team orders, swaps back and refusals', /team order: BYR lets CAS through \(title\)/.test(sp) && /CAS gives the place back to BYR/.test(sp) && /LOK refused to let MAR through \(team\)/.test(sp), sp.split('\n').filter(l => /team order/.test(l)));
+      return rows;
+    });
+    for (const r of rows) console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d)));
+    assert.deepEqual(rows.filter(r => !r.p).map(r => r.n), []);
+    console.log('ERRS', errors); assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+})().catch(e => { console.error(e); process.exit(1); });
