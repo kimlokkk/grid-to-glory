@@ -52,6 +52,8 @@ run "Jump start: served at the pit stop, added only without a stop" jump 200 'ER
 run "Money and R&D: cost cap on spending, no prestige gain, minimum fund" rd2 200 'ERRS \[\]'
 run "Annual awards: season counts, average car pace, prizes once" awards 300 'ERRS \[\]'
 run "Season end: review, Home, Start season" seasonflow 200 'ERRS \[\]'
+run "Form for everyone, DOTD, former drivers as principals, staff 50-99" focus 400 'ERRS \[\]'
+run "Race objectives after qualifying" objq 120 'ERRS \[\]'
 run "Season score: engine penalties and racing incidents" sts 200 'ERRS \[\]'
 run "Leadership (ratings, market, decisions)" leadership 170 'ERRS \[\]'
 run "Career HQ + money/academy actions" career_ui 150 'ERRS \[\]'

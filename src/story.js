@@ -13,7 +13,7 @@ var OBJT = {
   q3: { n: 'Reach Q3', xp: 6 }, q2: { n: 'Make it to Q2', xp: 5 },
   menang: { n: 'Win the race', xp: 10 }, podium: { n: 'Finish on the podium', xp: 8 }, mata: { n: 'Score points (top 10)', xp: 6 },
   mate: { n: 'Finish ahead of your teammate', xp: 5 }, naik: { n: 'Gain 3 places from the grid', xp: 5 },
-  tamat: { n: 'Finish without a DNF', xp: 3 }, rival: { n: 'Finish ahead of your rival', xp: 5 }
+  tamat: { n: 'Finish without a DNF', xp: 3 }, rival: { n: 'Finish ahead of your rival', xp: 5 }, jaga: { n: 'Keep your grid place or better', xp: 5 }
 };
 var HEAD2 = {
   rivalW: ['{n} Beats {r}. The Paddock Is Talking', 'THE RIVALRY HEATS UP: {n} Ahead of {r}, Fans Go Wild', '{r} Hunts for New Excuses After Losing to {n}'],
@@ -50,6 +50,9 @@ function makeObjectives(S) {
 function judgeQuali(wk) {
   var mine = wk.q.filter(function (r) { return r.di === S.pi; })[0];
   wk.obj.forEach(function (o) { if (o.k === 'q3') o.ok = mine.sess === 2; if (o.k === 'q2') o.ok = mine.sess >= 1; });
+  /* 2.7.1: "gain 3 places" set before qualifying makes no sense from the front rows: it becomes "finish where you start, or better" */
+  var qp = wk.q.indexOf(mine) + 1;
+  wk.obj.forEach(function (o) { if (o.k === 'naik' && o.ok == null && qp >= 1 && qp <= 4) { o.k = 'jaga'; o.g = qp; o.n = qp === 1 ? 'Convert pole: finish P1' : 'Finish P' + qp + ' or better (your grid place)'; } });
 }
 function judgeRace(wk, R) {
   var P = R.p, mate = R.cars.filter(function (f) { return f.team === P.team && !f.isP; })[0], rv = S.rival ? R.cars.filter(function (f) { return f.di === S.rival.di; })[0] : null, fin = !P.dnf;
@@ -61,6 +64,7 @@ function judgeRace(wk, R) {
     else if (o.k === 'mate') o.ok = !mate || P.pos < mate.pos;
     else if (o.k === 'naik') o.ok = fin && P.grid - P.pos >= 3;
     else if (o.k === 'tamat') o.ok = fin;
+    else if (o.k === 'jaga') o.ok = fin && P.pos <= (o.g || P.grid);
     else if (o.k === 'rival') o.ok = !rv || P.pos < rv.pos;
   });
   var xp = 0, mor = 0;

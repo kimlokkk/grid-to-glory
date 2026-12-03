@@ -1,6 +1,39 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.6.24', date: '3 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.6', date: '3 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.6', d: 'Story pack: Season review', date: '3 Dec 2026', l: [
+    "A new Story pack scope, Season review, for writing the story of a whole season: about 14K characters instead of about 100K for Whole season. Your season in numbers (with the season score and your teammate), the annual awards, the final standings, one line a race (winner, pole, your grid and finish, fastest lap, Driver of the Day, rain, safety cars), the title fight round by round, one line a team (car pace through the year, upgrades, money, principal and director, prestige), the headlines and the next regulation change.",
+    "The season review screen has a button for it: Copy the season story pack."
+  ] },
+  { v: '2.7.5', d: 'Awards in the Story pack at the review', date: '3 Dec 2026', l: [
+    "The Story pack lists the annual awards as soon as the season is over, at the season review; before, they only appeared after Start season, when they are given."
+  ] },
+  { v: '2.7.4', d: 'A former driver\'s style as a principal', date: '3 Dec 2026', l: [
+    "A former driver's style as a principal comes from his archetype at his peak, not as a veteran: age lowers pace and racecraft first, so nearly every retired driver looked calculated and became cautious. Raw speed or a racer: bold; consistency or tyres: cautious; rain or an all-rounder: balanced. About 30% is left to personality, so there are surprises."
+  ] },
+  { v: '2.7.3', d: 'Earlier champions can return as principals', date: '3 Dec 2026', l: [
+    "A driver's F1 experience counts his career starts too (about 20 starts a season), so a champion whose career began before your save is no longer counted short.",
+    "The first winter of Form for everyone gives drivers who retired before it one chance to return as a principal: retired up to six winters ago and under 50. After that, as before, only one or two winters after retiring."
+  ] },
+  { v: '2.7.2', d: 'Former drivers on the pit wall: career, experience and old ties', date: '3 Dec 2026', l: [
+    "A former driver's principal dossier now has his Racing career: F1 seasons, starts, wins and titles, season by season with his teams, and a link to his driver profile. His driver profile shows After racing, with a link back to the principal.",
+    "Experience counts more: the rating comes from F1 seasons raced, wins, titles, feedback and consistency, with some luck left in (a great driver is not always a great principal).",
+    "Old ties: every team he raced for has a tie with him (+3 a season, +5 a title won there, at most 20). That team rates him higher when it hires and he prefers it; any other team can still hire him.",
+    "Fix (2.7.0): the principal and director dossiers worked out upgrade odds, judgement and asking salary from the new 50-99 display number; they use the real rating again."
+  ] },
+  { v: '2.7.1', d: 'Race objectives after qualifying', date: '3 Dec 2026', l: [
+    "Fix: a race objective \"Gain 3 places from the grid\" is chosen before qualifying; when you then qualified on the front rows it could not be done (on pole, gain 3 places). From P1 to P4 it now becomes \"Finish at your grid place or better\" (on pole: convert the pole)."
+  ] },
+  { v: '2.7.0', d: 'Form for every driver, Driver of the Day, former drivers on the pit wall', date: '3 Dec 2026', l: [
+    "Every driver now has Form, 0 to 100, not only you. It moves after every race with the result against what the car should give: beat the car and it rises, fall short or crash on your own and it drops; a mechanical failure is nobody's fault. A win, a podium and Driver of the Day add a little.",
+    "It is kept fair both ways: each race Form drifts 10% back towards 50, so staying on top needs results every race; the higher it is, the harder it climbs, and a driver in form is expected to do better (hunted); one race moves it at most 15 up or 12 down. Consistent drivers swing less. In testing a driver was above 90 in about 1 race in 300, never for more than a few races in a row.",
+    "Race-day Focus is Form minus the pressure of a title fight late in the season, for everyone; yours adds training (preparation, fatigue) on top. Its effect is small in the middle and steep at the ends: about 0.01 s a lap at 60, 0.05 at 80, 0.09 at 90 and 0.20 at 100 (qualifying a little more, mistakes up to 40% fewer or more, and overtaking and defending at the extremes). Attributes and the car still decide most races: an OVR 86 on 90 stays just behind an OVR 92 on 40 in the same car.",
+    "A season starts from a little of the last one: Form at the end, the final place against the car, wins, awards and (for you) the season score, at most 15 either way, so a season starts between 35 and 65. Awards now feed this for every driver instead of giving you momentum alone.",
+    "Driver of the Day after every race, on the race result and in the Story pack (places gained, the result against the car, a win). A new annual award, Fans' Favourite, goes to the driver with the most.",
+    "Former drivers can become team principals: an F1 driver with six or more F1 seasons may return one or two winters after retiring, more likely with titles and wins. The rating comes from feedback, consistency and the record; the driving style becomes the principal's style; the old team is favoured. News and the principal's dossier tell the story.",
+    "Principals and directors: ratings are shown on a 50 to 99 scale (50 is still good enough for F1); what a rating does is unchanged. New generations are stronger, with a rare exceptional talent.",
+    "Older saves switch at the start of the next season (or at once when loaded before the first race of a season). Driver of the Day is shown from now on."
+  ] },
   { v: '2.6.24', d: 'Stewards on the race result', date: '3 Dec 2026', l: [
     "The Stewards' decisions on the race result are redrawn in the broadcast style, with proper spacing. Each decision shows the driver, the reason (jump start, collision with whom, on which lap) and what became of it: served in the pit stop on lap N, added to the race time at the flag, not served because the car retired, or a grid drop at the next race. Your own decisions are highlighted; your penalty points follow below.",
     "The count on the folded panel no longer counts a penalty twice when it was added at the flag."

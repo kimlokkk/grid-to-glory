@@ -6,7 +6,7 @@
 - Dynamic ceiling: stat caps move +/-1 per season from car-relative STS (max +/-3), +1 once for academy membership.
 - QA: legacy scripts start Classic via `career-mode`; scripts needing `../outputs/...` fixtures are reported as SKIP.
 
-## Pending (requested 2 Dec 2026, start after the player's current season): Focus for every driver
+## Built in 2.7.0 (3 Dec 2026): Focus for every driver (design notes kept below; numbers as built are in src/focus69.js)
 Agreed with the player; not built yet. Build it when the player says the season is done; it starts from the NEXT season for existing saves (new careers at once).
 - Every driver has Focus 0-100, the player included (the old 15-85 clamp goes). 50 is neutral. Same effect for all: pace and mistake risk (`focusPace`, `focusRisk` in src/training18.js; today AI focus is always 50 in `driverFocus`).
 - Focus rises and falls with performance against what the car should give: expectation from car pace rank (and driver skill), as `evaluationExpected` does for the player. Beat the car: confidence and momentum up; below it or a self-inflicted DNF: down; mechanical DNF neutral. Momentum fades each race as today (x0.65).
@@ -34,7 +34,7 @@ Agreed with the player; not built yet. Build it when the player says the season 
   - Total capped at +/-15, so a season starts between Focus 35 and 65; the per-race pull back to the baseline fades it over the first 5-8 races.
   - The 2.6.22 award momentum (+3 per award, player only) is folded into this when Focus for every driver ships, so awards are not counted twice.
 
-## Pending, same update (requested 2 Dec 2026): retired drivers can become team principals
+## Built in 2.7.0: retired drivers can become team principals
 - The principal pool already exists (src/lead48.js: `leadPool`, `leadNewPerson`, pool ageing and retirement). Add a way in from retired AI F1 drivers.
 - Who: an AI driver who retired (about 36-42) may enter the principal pool after 1-2 winters out (ambassador or junior team boss), aged about 38-45. More likely with a long F1 career (6+ seasons), high feedback and consistency, titles or many wins. At most 1-2 former drivers enter the pool a season.
 - Rating: starts as a rising talent, 35-65 from feedback, consistency and experience (a champion is not automatically a good principal). Style from the driver archetype: Racer / Raw speed bold, Calculated / Tyre whisperer cautious, All-rounder balanced. His old teams lean towards hiring him.
@@ -46,7 +46,7 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - Builds on what exists: Leadership (principal and director as people, decisions on parts and timing), team finances and sponsors, the driver market, the staff market, prestige, regulations.
 - To design when it starts: what the player decides each race weekend and each winter, how the season is shown without driving (race view as the pit wall), how a manager is judged (board, budget, results), and whether it can also start fresh as a manager.
 
-## Pending, same update (2 Dec 2026): a stronger principal and director pool
+## Built in 2.7.0: a stronger principal and director pool (as built: display scale 50 + 0.49 x rating; new-generation potential mean 60 internal, 3.5% exceptional 85-98)
 - Problem: new generations have potential mean 50, sd 15, clamp 6-94 (`LEAD.poolSd`, `poolMin`, `poolMax`, `leadNewPerson` in src/lead48.js), so the grid drifts weaker as the hand-made staff retire. In the S10 save: directors on the grid rated 10, 19, 31, 38, 40, 42; best free director 47, best free principal 66. A rating of 10 is not an F1 job.
 - Fix: new-generation potential mean 62, sd 14, range 40-95; about 3-4% exceptional talents with potential 85-95. F1 floor: no director or principal below 35 (existing weaker ones lifted to 35 or replaced). Teams replace a director below 35 or a principal below 40 in the winter more readily when the pool has a better candidate.
 - Check in the simulation (20 seasons): the grid's average director and principal ratings do not decline over time; nobody in F1 below 35; an 85+ talent appears about every 3-5 seasons; relative balance between teams roughly unchanged (development is league-mean-kept).
