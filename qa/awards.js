@@ -28,6 +28,7 @@ const path = require('node:path');
       const g = document.querySelector('.aw-gala');
       ck('the gala is on the season review and fits a phone', g && g.scrollWidth <= g.clientWidth + 1 && document.documentElement.scrollWidth <= 391 && g.querySelectorAll('.aw-c').length >= 6);
       const list = awList(S), mine = list.filter(a => a.mine && ['wcc', 'giant', 'dev', 'under'].indexOf(a.k) < 0), f0 = progressionPlayer(S).mind.momentum, gk = list.find(a => a.k === 'giant'), gt = gk && S.teams.find(x => x.short === gk.team), p0 = gt && gt.prestige;
+      ck('the Story pack lists the awards already at the season review, before the season closes', new RegExp('## ANNUAL AWARDS\\nAnnual awards S' + S.season + ' \\(prizes are given').test(storyPackText(S)));
       endSeason(S);
       ck('the awards are kept once for the season', S.awards.filter(a => a.s === S.season).length === 1);
       ck('your awards add momentum for next season (+3 each, at most +10)', !mine.length || Math.abs(progressionPlayer(S).mind.momentum - clamp(f0 + Math.min(10, 3 * mine.length), -20, 20)) < 1e-9, [mine.length, f0, progressionPlayer(S).mind.momentum]);

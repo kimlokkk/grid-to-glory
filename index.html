@@ -11472,8 +11472,11 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.4', date: '3 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.5', date: '3 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.5', d: 'Awards in the Story pack at the review', date: '3 Dec 2026', l: [
+    "The Story pack lists the annual awards as soon as the season is over, at the season review; before, they only appeared after Start season, when they are given."
+  ] },
   { v: '2.7.4', d: 'A former driver\'s style as a principal', date: '3 Dec 2026', l: [
     "A former driver's style as a principal comes from his archetype at his peak, not as a veteran: age lowers pace and racecraft first, so nearly every retired driver looked calculated and became cautious. Raw speed or a racer: bold; consistency or tyres: cautious; rain or an all-rounder: balanced. About 30% is left to personality, so there are surprises."
   ] },
@@ -18774,8 +18777,13 @@ function awGalaHTML() {
     '<p class="f1g-foot">Season counts only · team awards use the average car pace over the whole season · your prizes: momentum for the start of next season (up to +' + AWD.momMax + ') · team prizes: prestige</p></section>';
 }
 function awPackText(S) {
-  var a = (S.awards || []).filter(function (x) { return x.l === leagueOf(S); }).slice(-1)[0]; if (!a) return '';
-  return 'Annual awards S' + a.s + ': ' + a.list.map(function (x) { return x.n + ' ' + x.w + (x.t ? ' (' + x.t + ')' : '') + ', ' + x.v + (x.m ? ' [PLAYER]' : ''); }).join('; ');
+  var a = (S.awards || []).filter(function (x) { return x.l === leagueOf(S); }).slice(-1)[0];
+  /* 2.7.5: the season is over but not closed yet (the review, before Start season): the awards as the review shows them */
+  if (S.mode === 'pro' && !S.sit && S.round >= seasonRounds(S) && !S.lastSummary && !(a && a.s === S.season)) {
+    var live = awList(S); if (live.length) a = { s: S.season, list: live.map(function (x) { return { n: x.name, w: x.who, t: x.team, v: x.stat, m: x.mine ? 1 : 0 }; }), open: 1 };
+  }
+  if (!a) return '';
+  return 'Annual awards S' + a.s + (a.open ? ' (prizes are given when the next season starts)' : '') + ': ' + a.list.map(function (x) { return x.n + ' ' + x.w + (x.t ? ' (' + x.t + ')' : '') + ', ' + x.v + (x.m ? ' [PLAYER]' : ''); }).join('; ');
 }
 
 /* ---------- trophy cabinet (2.6.22): every award a driver or a team has won, from S.awards ---------- */

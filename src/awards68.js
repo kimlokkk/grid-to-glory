@@ -84,8 +84,13 @@ function awGalaHTML() {
     '<p class="f1g-foot">Season counts only · team awards use the average car pace over the whole season · your prizes: momentum for the start of next season (up to +' + AWD.momMax + ') · team prizes: prestige</p></section>';
 }
 function awPackText(S) {
-  var a = (S.awards || []).filter(function (x) { return x.l === leagueOf(S); }).slice(-1)[0]; if (!a) return '';
-  return 'Annual awards S' + a.s + ': ' + a.list.map(function (x) { return x.n + ' ' + x.w + (x.t ? ' (' + x.t + ')' : '') + ', ' + x.v + (x.m ? ' [PLAYER]' : ''); }).join('; ');
+  var a = (S.awards || []).filter(function (x) { return x.l === leagueOf(S); }).slice(-1)[0];
+  /* 2.7.5: the season is over but not closed yet (the review, before Start season): the awards as the review shows them */
+  if (S.mode === 'pro' && !S.sit && S.round >= seasonRounds(S) && !S.lastSummary && !(a && a.s === S.season)) {
+    var live = awList(S); if (live.length) a = { s: S.season, list: live.map(function (x) { return { n: x.name, w: x.who, t: x.team, v: x.stat, m: x.mine ? 1 : 0 }; }), open: 1 };
+  }
+  if (!a) return '';
+  return 'Annual awards S' + a.s + (a.open ? ' (prizes are given when the next season starts)' : '') + ': ' + a.list.map(function (x) { return x.n + ' ' + x.w + (x.t ? ' (' + x.t + ')' : '') + ', ' + x.v + (x.m ? ' [PLAYER]' : ''); }).join('; ');
 }
 
 /* ---------- trophy cabinet (2.6.22): every award a driver or a team has won, from S.awards ---------- */

@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.4', date: '3 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.5', date: '3 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.5', d: 'Awards in the Story pack at the review', date: '3 Dec 2026', l: [
+    "The Story pack lists the annual awards as soon as the season is over, at the season review; before, they only appeared after Start season, when they are given."
+  ] },
   { v: '2.7.4', d: 'A former driver\'s style as a principal', date: '3 Dec 2026', l: [
     "A former driver's style as a principal comes from his archetype at his peak, not as a veteran: age lowers pace and racecraft first, so nearly every retired driver looked calculated and became cautious. Raw speed or a racer: bold; consistency or tyres: cautious; rain or an all-rounder: balanced. About 30% is left to personality, so there are surprises."
   ] },
