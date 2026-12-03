@@ -101,9 +101,9 @@ function spTeams(S) {
 }
 /* principals and directors as people (Leadership B14): one line each, then the winter's moves and the free-agent pool */
 function spPerson(S, p, kind, t) {
-  var r = Math.round(leadRating(kind, p.skill)), h = (p.hist || []).filter(function (x) { return !t || x.t !== t.id; }), prev = h.length ? h[h.length - 1] : null, since = null;
+  var r = Math.round(leadRating(kind, p.skill)); if (typeof staffShow === 'function') r = staffShow(r); var h = (p.hist || []).filter(function (x) { return !t || x.t !== t.id; }), prev = h.length ? h[h.length - 1] : null, since = null;
   (p.hist || []).forEach(function (x) { if (t && x.t === t.id && (since == null || x.s < since)) since = x.s; });
-  return p.name + ' · ' + (typeof natName === 'function' ? natName(p.nat) : p.nat) + ' · age ' + p.age + ' · rating ' + r + '/100 (' + leadPhase(p).toLowerCase() + ')' +
+  return p.name + ' · ' + (typeof natName === 'function' ? natName(p.nat) : p.nat) + ' · age ' + p.age + ' · rating ' + r + (typeof focOn === 'function' && focOn(S) ? ' (scale 50-99, ' : '/100 (') + leadPhase(p).toLowerCase() + ')' +
     (kind === 'tp' ? ' · ' + tpStyle(p.amb).toLowerCase() + ' style' : (p.over ? ' · overruled ' + p.over + 'x recently' : '')) +
     (p.con ? ' · contract until S' + p.con.end + ', $' + p.con.pay + 'M a year' : '') + (since != null ? ' · with the team since S' + since : '') +
     (prev && S.teams[prev.t] ? ' · previously ' + S.teams[prev.t].name : '');
@@ -126,7 +126,7 @@ function spPeople(S) {
   [['td', 'Free technical directors'], ['tp', 'Free team principals']].forEach(function (k) {
     var F = (P[k[0]] || []).slice().sort(function (a, b) { return b.skill - a.skill; });
     L.push(k[1] + ' (all ' + F.length + ' in the pool, best first):');
-    F.forEach(function (p) { var last = p.hist && p.hist.length ? p.hist[p.hist.length - 1] : null; L.push('- ' + p.name + ' · ' + natName(p.nat) + ' · age ' + p.age + ' · rating ' + Math.round(leadRating(k[0], p.skill)) + ' (' + leadPhase(p).toLowerCase() + ') · asks $' + leadAsk(leadRating(k[0], p.skill)) + 'M' + (last && S.teams[last.t] ? ' · last job ' + S.teams[last.t].name + (p.fired ? ' (let go S' + p.fired + ')' : '') : ' · no F1 job yet')); });
+    F.forEach(function (p) { var last = p.hist && p.hist.length ? p.hist[p.hist.length - 1] : null; L.push('- ' + p.name + ' · ' + natName(p.nat) + ' · age ' + p.age + ' · rating ' + (typeof staffShow === 'function' ? staffShow(Math.round(leadRating(k[0], p.skill))) : Math.round(leadRating(k[0], p.skill))) + ' (' + leadPhase(p).toLowerCase() + ') · asks $' + leadAsk(leadRating(k[0], p.skill)) + 'M' + (last && S.teams[last.t] ? ' · last job ' + S.teams[last.t].name + (p.fired ? ' (let go S' + p.fired + ')' : '') : ' · no F1 job yet')); });
   });
   var ret = (P.ret || []).filter(function (x) { return x.s >= S.season; });
   if (ret.length) { L.push('Left the sport this winter:'); ret.forEach(function (x) { L.push('- ' + x.n + ' (' + role(x.k) + ', age ' + x.age + (x.t != null && S.teams[x.t] ? ', last at ' + S.teams[x.t].name : '') + ')'); }); }
@@ -180,6 +180,7 @@ function spRaces(S, scope) {
     var pl = S.pu && S.pu.log ? S.pu.log.filter(function (z) { return z.s === rec.s && z.r === rec.r; })[0] : null;
     if (pl) L.push('Power units: ' + (pl.me ? 'you ran unit ' + pl.me.unit + (pl.me.fresh ? ' (new' + (pl.me.pen ? ', with a grid penalty' : '') + ')' : ' (' + pl.me.w0 + '% worn at the start)') : 'not recorded for you') + ' · grid penalties: ' + (pl.pens.length ? pl.pens.map(function (q) { return q.n + ' -' + q.places + ' (unit ' + q.unit + ')'; }).join(', ') : 'none'));
     if (rec.fl) L.push('Fastest lap: ' + rec.fl + (m.flt ? ' ' + fmtT(m.flt) : ''));
+    if (typeof dotdOf === 'function' && S.mode === 'pro') { var dt = dotdOf(rec); if (dt) L.push('Driver of the Day: ' + dt.n + (dt.why ? ' (' + dt.why + ')' : '') + (rec.dotd ? '' : ' [worked out from places gained, this race had no vote recorded]')); }
     if (rec.qs && rec.qs.length) {
       var teamOf = {}; (rec.q || []).forEach(function (q) { teamOf[q[0]] = spTeamLine(S, q[1]); });
       var cuts = ['out in Q1', 'out in Q2', 'Q3 shoot-out'];

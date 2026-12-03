@@ -48,6 +48,9 @@ function awList(S) {
   var fl = best('fl'); if (fl) add('fl', 'Fastest Lap Award', '⏱️', fl, fl.fl + ' fastest lap' + (fl.fl === 1 ? '' : 's'), '+' + AWD.mom + ' momentum');
   var ch = best('gain', 5); if (ch) add('charger', 'Charger of the Year', '🚀', ch, '+' + ch.gain + ' places gained from the grid', '+' + AWD.mom + ' momentum');
   var cons = best('ptsF', 3); if (cons) add('cons', 'Consistency Award', '🎯', cons, cons.ptsF + ' points finishes of ' + cons.starts, '+' + AWD.mom + ' momentum');
+  if (typeof dotdOf === 'function') { var dc = {}; (S.rr || []).filter(function (r) { return r.s === S.season && (r.league || leagueOf(S)) === leagueOf(S); }).forEach(function (r) { var x = dotdOf(r); if (x) dc[x.n] = (dc[x.n] || 0) + 1; });
+    var dn = Object.keys(dc).sort(function (a, b) { return dc[b] - dc[a] || ((S.drivers.filter(function (d) { return d.name === b; })[0] || {}).pts || 0) - ((S.drivers.filter(function (d) { return d.name === a; })[0] || {}).pts || 0); })[0];
+    var dd = dn && S.drivers.filter(function (d) { return d.name === dn; })[0]; if (dd && dc[dn] >= 2) add('dotd', 'Fans\' Favourite', '🗳️', { n: dd.name, team: dd.team }, dc[dn] + ' Driver of the Day awards', '+' + AWD.mom + ' momentum'); }
   var rk = ds.filter(function (d) { return d.pts > 0 && awRookie(S, d); })[0]; if (rk) add('rookie', 'Rookie of the Year', '🌟', { n: rk.name, team: rk.team }, 'P' + (ds.indexOf(rk) + 1) + ' in a first F1 season · ' + rk.pts + ' points', '+' + AWD.mom + ' momentum');
   var gk = null, ua = null;
   ts.forEach(function (t, i) { var d = awAvgPaceRank(S, t) - (i + 1); if (!gk || d > gk.d) gk = { t: t, d: d, i: i }; if (!ua || d < ua.d) ua = { t: t, d: d, i: i }; });
@@ -63,7 +66,7 @@ function awGrant(S) {
   if (S.awards.some(function (a) { return a.s === S.season && a.l === leagueOf(S); })) return;
   var list = awList(S); if (!list.length) return;
   var mineN = list.filter(function (a) { return a.mine && ['wcc', 'giant', 'dev', 'under'].indexOf(a.k) < 0; }).length;
-  if (mineN && typeof progressionPlayer === 'function') { var m = progressionPlayer(S).mind; if (m) { var add = Math.min(AWD.momMax, mineN * AWD.mom); m.momentum = clamp((m.momentum || 0) + add, -20, 20); S.awMom = { s: S.season + 1, v: add }; } }
+  if (mineN && typeof progressionPlayer === 'function' && !(typeof focOn === 'function' && focOn(S, S.season + 1))) {   /* with Form for everyone the awards go into the season carry-over instead */ var m = progressionPlayer(S).mind; if (m) { var add = Math.min(AWD.momMax, mineN * AWD.mom); m.momentum = clamp((m.momentum || 0) + add, -20, 20); S.awMom = { s: S.season + 1, v: add }; } }
   list.forEach(function (a) {
     if (a.k === 'giant' || a.k === 'dev') { var t = S.teams.filter(function (x) { return x.short === a.team; })[0]; if (t && t.prestige != null) { if (!(t.presPrev && t.presPrev.s === S.season + 1)) t.presPrev = { s: S.season + 1, v: +t.prestige.toFixed(2) }; } if (t && t.prestige != null) t.prestige = clamp(t.prestige + (a.k === 'giant' ? AWD.giant : AWD.dev), PRES.lo, PRES.hi); }
   });
@@ -86,7 +89,7 @@ function awPackText(S) {
 }
 
 /* ---------- trophy cabinet (2.6.22): every award a driver or a team has won, from S.awards ---------- */
-var AW_ICON = { wdc: '🏆', wcc: '🏛️', pole: '⚡', fl: '⏱️', charger: '🚀', cons: '🎯', rookie: '🌟', giant: '⚔️', dev: '🔧' };
+var AW_ICON = { dotd: '🗳️', wdc: '🏆', wcc: '🏛️', pole: '⚡', fl: '⏱️', charger: '🚀', cons: '🎯', rookie: '🌟', giant: '⚔️', dev: '🔧' };
 var AW_TEAM = { wcc: 1, giant: 1, dev: 1, under: 1 };
 function awCabinet(name, team) {
   var by = {}; (S.awards || []).forEach(function (a) { a.list.forEach(function (x) { if (x.k === 'under' || !!AW_TEAM[x.k] !== !!team) return; if (team ? x.t !== name : x.w !== name) return; var o = by[x.k] || (by[x.k] = { k: x.k, n: x.n, s: [] }); o.s.push(a.s); }); });
