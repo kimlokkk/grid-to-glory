@@ -173,7 +173,7 @@ function exTPJoin(S, N) {
     var hist = f1.map(function (h) { return { s: h.s, t: h.t, tc: h.tc, pos: h.pos, w: h.wins || 0, pts: h.pts || 0 }; }).slice(-20);
     var last = f1[f1.length - 1], tm = last && last.t ? S.teams.filter(function (t) { return t.short === last.t; })[0] : null;
     var p = { gen: 1, name: x.name, nat: x.nat, age: age, skill: leadMul('tp', r), loy: 0.6 + hashS(x.name + '|loy') * 0.4, pot: pot, peak: Math.max(age + 4, LEADP.peak.tp), status: 'free', hist: [], idle: 0,
-      amb: (function () { if (x.pace == null || typeof typeOf !== 'function') return Math.round(clamp(hgauss(x.name + '|amb') * 1.2 + 0.6, -1, 3)); var ty = typeOf(x); return ty === 'racer' || ty === 'speed' ? 2 : ty === 'calc' || ty === 'tyre' ? 0 : 1; })(),   /* the driving style becomes the principal style */ exd: { ns: seasons, st: cs.starts || 0, w: w, ti: ti, tm: last ? last.t : '', uid: x.uid || null, sh: hist, pods: cs.pods || 0 }, exBond: bond, exTeam: (function () { var b = -1, id = tm ? tm.id : null; Object.keys(bond).forEach(function (k) { if (bond[k] > b) { b = bond[k]; id = +k; } }); return id; })() };
+      amb: exTPStyle(x),   /* the driving style becomes the principal style */ exd: { ns: seasons, st: cs.starts || 0, w: w, ti: ti, tm: last ? last.t : '', uid: x.uid || null, sh: hist, pods: cs.pods || 0 }, exBond: bond, exTeam: (function () { var b = -1, id = tm ? tm.id : null; Object.keys(bond).forEach(function (k) { if (bond[k] > b) { b = bond[k]; id = +k; } }); return id; })() };
     leadPerson(S, p, 'tp', null); pool.tp.push(p); out.push(p);
     pushNews(S, { k: 'garage', kick: 'PADDOCK', s: N, r: 0, head: x.name + ' returns as a team principal candidate', sub: 'The former driver (' + w + ' wins' + (ti ? ', ' + ti + ' title' + (ti === 1 ? '' : 's') : '') + ') is ready to run a team.' });
   });
@@ -203,4 +203,18 @@ function exTPOf(d) {
   var key = d.uid || d.name, m = function (p) { return p && p.exd && ((p.exd.uid && p.exd.uid === d.uid) || p.name === d.name); };
   for (var i = 0; i < S.teams.length; i++) if (m(S.teams[i].dev.tp)) return { p: S.teams[i].dev.tp, t: S.teams[i] };
   var q = (leadPool(S).tp || []).filter(m)[0]; return q ? { p: q, t: null } : null;
+}
+
+/* a former driver's principal style (2.7.4): his archetype at his peak, not at retirement (age lowers pace and racecraft first, so nearly every
+   veteran would look "calculated"), with 30% left to personality: bold from raw speed or racecraft, cautious from consistency or tyres, else balanced */
+function exTPPeakType(x) {
+  if (x.ty && typeof DTYPES !== 'undefined' && DTYPES[x.ty]) return x.ty;
+  if (x.pace == null || typeof typeOf !== 'function') return null;
+  var a = Math.max(0, (x.age || 30) - 30);
+  return typeOf({ pace: x.pace + a * 0.6, race: x.race + a * 0.4, cons: x.cons - a * 0.5, wet: x.wet, tyre: x.tyre });
+}
+function exTPStyle(x) {
+  var ty = exTPPeakType(x), luck = hashS(x.name + '|sty');
+  if (ty && luck >= 0.3) return ty === 'racer' || ty === 'speed' ? 2 : ty === 'calc' || ty === 'tyre' ? 0 : 1;
+  return Math.floor(hashS(x.name + '|amb2') * 3);   /* personality: 0 cautious, 1 balanced, 2 bold */
 }

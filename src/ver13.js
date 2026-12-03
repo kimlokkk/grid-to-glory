@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.3', date: '3 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.4', date: '3 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.4', d: 'A former driver\'s style as a principal', date: '3 Dec 2026', l: [
+    "A former driver's style as a principal comes from his archetype at his peak, not as a veteran: age lowers pace and racecraft first, so nearly every retired driver looked calculated and became cautious. Raw speed or a racer: bold; consistency or tyres: cautious; rain or an all-rounder: balanced. About 30% is left to personality, so there are surprises."
+  ] },
   { v: '2.7.3', d: 'Earlier champions can return as principals', date: '3 Dec 2026', l: [
     "A driver's F1 experience counts his career starts too (about 20 starts a season), so a champion whose career began before your save is no longer counted short.",
     "The first winter of Form for everyone gives drivers who retired before it one chance to return as a principal: retired up to six winters ago and under 50. After that, as before, only one or two winters after retiring."

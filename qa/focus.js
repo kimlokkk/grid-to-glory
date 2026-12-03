@@ -45,6 +45,10 @@ const path = require('node:path');
         ck('the first winter gives a driver who retired before the feature one chance, counting his career starts as seasons', oc && oc.exd.ns >= 9, oc && oc.exd);
         S.retired.push({ name: 'Too Late', nat: 'DE', age: 36, exitSeason: S.season - 4, league: 'f1', cs: { starts: 300, wins: 60, titles: 4 }, sh: [] });
         ck('after that first winter only recent retirees can return', exTPJoin(S, N2 + 1).every(p => p.name !== 'Too Late')); S.foc = Object.assign(S0, { backDone: S.foc.backDone }); }
+      { const vet = { name: 'Peak Test', age: 38, pace: 84, race: 80, cons: 90, wet: 78, tyre: 82 };
+        ck('a principal\'s style comes from the driver at his peak, not the veteran (fast when young, calm when old)', typeOf(vet) === 'calc' && exTPPeakType(vet) === 'speed', [typeOf(vet), exTPPeakType(vet)]);
+        let bold = 0; for (let k = 0; k < 200; k++) { if (exTPStyle(Object.assign({}, vet, { name: 'Peak ' + k })) === 2) bold++; }
+        ck('mostly bold from raw speed, with room for personality (about 70-80%)', bold > 120 && bold < 175, bold); }
       ck('his old team usually picks him over a slightly better outsider', mine >= 14, mine + ' of ' + tries);
       return rows;
     });
