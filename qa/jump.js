@@ -15,13 +15,14 @@ const path = require('node:path');
       const go = (sd, stops) => { seedRnd(sd); S = newProCareer('Jump', 'pace', 7, 'f1'); const ci = S.cal[0], R = makeRace2(S, ci, qualiGrid2(S, ci), {}); R.p = R.p || R.cars.find(f => f.isP); UI.wk = { R: R, mg: {} };
         R.cars.forEach(f => engineerLap(R, f)); applyStart(0.2, true, 0); const p = R.p; const q0 = p.penQ, pen0 = p.pen || 0;
         if (!stops) { p.plan = []; p.pitReq = null; }
-        while (!R.done) { if (!stops) { p.pitReq = null; p.plan = []; } tick2(R); }
+        let forced = false; while (!R.done) { if (!stops) { p.pitReq = null; p.plan = []; } else if (!forced && !p.stops && p.lap >= Math.round(R.L / 2) && !p.pitReq) { p.pitReq = p.comp === 'H' ? 'M' : 'H'; forced = true; } tick2(R); }   /* make sure there is a stop to serve it in */
         stewFinish(R); return { R, p, q0, pen0 }; };
-      const a = go(3, true), sv = a.R.log.find(e => e.k === 'penserve' && e.b === a.p.di), pit = a.R.log.find(e => e.k === 'pit' && e.b === a.p.di);
+      const goF = (sd, stops) => { for (let k = 0; k < 12; k++) { const r = go(sd + k, stops); if (!r.p.dnf) return r; } return go(sd, stops); };   /* a race the car finishes (a crash would leave nothing to serve) */
+      const a = goF(3, true), sv = a.R.log.find(e => e.k === 'penserve' && e.b === a.p.di), pit = a.R.log.find(e => e.k === 'pit' && e.b === a.p.di);
       ck('a jump start is queued to serve, not added to the time at once', a.q0 === 5 && a.pen0 === 0, [a.q0, a.pen0]);
       ck('the stewards record it', a.R.stew.some(e => e.k === 'jump' && e.b === a.p.di));
       ck('it is served at the first pit stop: held 5 s, nothing added at the flag', pit && sv && sv.sec === 5 && !(a.p.pen > 0) && a.p.penServed === 5, [!!pit, sv, a.p.pen]);
-      const b = go(4, false), pitB = b.R.log.find(e => e.k === 'pit' && e.b === b.p.di);
+      const b = goF(4, false), pitB = b.R.log.find(e => e.k === 'pit' && e.b === b.p.di);
       ck('with no stop it is added at the flag', !pitB && b.p.pen === 5 && b.R.stew.some(e => e.k === 'added' && e.b === b.p.di), [!!pitB, b.p.pen]);
       const pts0 = JSON.stringify(S.stew.pts || {}); stewCommit(S, b.R); const mine = (S.stew.pts || {})[stewKey(S.drivers[S.pi])] || [];
       const h = stewResultHTML(a.R); ck('the result shows the jump start as served in the pit stop', /Jump start/.test(h) && /Served in the pit stop, lap/.test(h) && /class="sd-r ok me"/.test(h), h.slice(0, 300));
