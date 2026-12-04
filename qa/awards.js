@@ -35,7 +35,7 @@ const path = require('node:path');
       endSeason(S);
       ck('the awards are kept once for the season', S.awards.filter(a => a.s === S.season).length === 1);
       ck('your awards add momentum for next season (+3 each, at most +10)', !mine.length || Math.abs(progressionPlayer(S).mind.momentum - clamp(f0 + Math.min(10, 3 * mine.length), -20, 20)) < 1e-9, [mine.length, f0, progressionPlayer(S).mind.momentum]);
-      ck('the Giant Killer gains prestige', !gt || Math.abs(gt.prestige - p0 - AWD.giant) < 1e-6);
+      const dv = gt && list.find(a => a.k === 'dev' && a.team === gt.short); ck('the Giant Killer gains prestige (plus the development award when the same team wins both)', !gt || Math.abs(gt.prestige - p0 - AWD.giant - (dv ? AWD.dev : 0)) < 1e-6, [gt && gt.short, p0, gt && gt.prestige, AWD.giant, !!dv]);
       const f1 = progressionPlayer(S).mind.momentum; awGrant(S); ck('granting again changes nothing', S.awards.filter(a => a.s === S.season).length === 1 && progressionPlayer(S).mind.momentum === f1);
       const w0 = S.awards[S.awards.length - 1].list.find(x => x.k === 'pole'), cab = awCabinet(w0.w, false);
       ck('the winner has the trophy in the cabinet', cab.some(o => o.k === 'pole' && o.s.indexOf(S.season) >= 0));
