@@ -1,0 +1,15 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const pg = await b.newPage(); await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForFunction(() => STORE.ready);
+  const t = await pg.evaluate(() => { if (typeof dgFormRings !== 'function') return 'missing';
+    const p = { fo: null, mind: { fatigue: 20, locked: { focus: 58, reasons: ['Form 60/100 (Confident)', 'Preparation 5.0/20', 'Fatigue 20.0/100', 'Pressure 4/15'] } } };
+    const G = { season: 3, mode: 'pro' }; const S0 = window.S; window.S = G; p.fo = { f: 60, s: 3, l: -1.2 };
+    const h = dgFormRings(p, p.mind, { slots: ['recovery', 'fitness'] }); window.S = S0; return h; });
+  let fail = 0; const ck = (ok, m) => { if (!ok) { fail++; console.log('FAIL ' + m); } };
+  ck(t !== 'missing', 'dgFormRings exists');
+  ck(/>Form</i.test(t) && /Last race/.test(t) && /Fatigue/.test(t), 'ring labels Form / Last race / Fatigue');
+  ck(!/Confidence/.test(t), 'no Confidence ring with Form on');
+  ck(/<b>Confident<\/b>/.test(t), 'Form level label');
+  ck(/-1\.2/.test(t), 'last race change shown');
+  ck(/Race Focus <b>58<\/b>/.test(t), 'race Focus');
+  ck(/Form <b>60<\/b>.*Prep <b>\+3\.0<\/b>.*Fatigue <b>−8\.0<\/b>.*Pressure <b>−1\.2<\/b>/.test(t), 'Focus parts');
+  console.log(fail ? fail + ' FAILED' : 'rings: all passed\nERRS []'); await b.close(); process.exit(fail ? 1 : 0); })();

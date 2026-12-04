@@ -4118,3 +4118,7 @@ svg.lp-av { display: block; }
 /* Driver of the Day (2.7.0) */
 .dotd-card { margin: 0 0 10px; } .dotd-w b { display: block; font: italic 800 22px/1.1 var(--disp); text-transform: uppercase; } .dotd-w b i { font: 700 9px var(--mono); font-style: normal; background: #ffd24a; color: #182032; padding: 2px 5px; border-radius: 3px; vertical-align: middle; }
 .dotd-w span { display: block; margin-top: 4px; font-size: 12px; color: #c9d0e0; } .dotd-card.mine { box-shadow: 0 0 0 1px #ffd24a, 0 12px 26px #0b10203d; }
+
+.dg-fo p { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; } .dg-fo em { font-style: normal; font-size: 12px; color: var(--muted); } .dg-fo em b { color: var(--ink); margin-left: 4px; }
+.dg-fo-sum { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; } .dg-fo-sum span { font-size: 11px; color: var(--muted); background: var(--panel); border-radius: 8px; padding: 3px 7px; } .dg-fo-sum span b { font-size: 12px; color: var(--ink); font-family: inherit; }
+.dg-fo small { display: block; margin-top: 6px; font-weight: 600; }
