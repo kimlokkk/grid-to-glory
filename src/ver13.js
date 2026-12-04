@@ -2,7 +2,7 @@
 var APEX = { ver: '2.7.10', date: '4 Dec 2026', save: 2 };
 var CHANGELOG = [
   { v: '2.7.10', d: 'Story pack: off the grid', date: '4 Dec 2026', l: [
-    "The story pack and the season review have a short new section, OFF THE GRID, for the people the races do not show: the F1 reserve drivers (and who stands in first for a banned driver), the free agents waiting for a seat, the older drivers closest to retiring with their score and its reasons, who left F1 last winter and what they do now, and the nations inspired by recent champions with their juniors in F3 and F2.",
+    "The story pack and the season review have a short new section, OFF THE GRID, for the people the races do not show: the F1 reserve drivers (and who stands in first for a banned driver), the free agents waiting for a seat, the older drivers closest to retiring with their score and its reasons, who left F1 last winter and what they do now, and your nation (or a small nation a champion has really changed, at least doubling its new juniors) with its juniors in F3 and F2. Big nations whose juniors would come anyway are left out, so a story does not credit a champion for them.",
     "So a story can follow a veteran waiting for one more chance, or the first juniors from your own country."
   ] },
   { v: '2.7.9', d: 'Free agents, and drivers who really retired', date: '4 Dec 2026', l: [

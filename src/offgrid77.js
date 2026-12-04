@@ -28,12 +28,14 @@ function ogPackText(S) {
   if (gone.length) L.push('Left F1 last winter: ' + gone.map(function (x) { var k = faKind(S, x), nx = typeof retNext === 'function' ? retNext(x) : null; return x.name + ' (' + (k === 'retired' ? 'retired' : 'left F1') + ' at ' + x.age + (nx ? ', now ' + nx.t.replace(/^now /, '') : '') + ')'; }).join('; ') + '.');
   /* the next generation */
   if (typeof genBoost === 'function' && !GEN.off) {
-    var b = genBoost(S), ks = Object.keys(b).sort(function (x, y) { return b[y] - b[x]; });
+    var b = genBoost(S), tot = WORLD_NATIONS.reduce(function (s0, x) { return s0 + x[1]; }, 0), cap = GEN.share * tot, me = S.drivers[S.pi], mine = me && me.nat;
+    /* only where it really changes who comes: your own nation, and any nation the titles at least double (a big nation is mostly capped) */
+    var ks = Object.keys(b).filter(function (k) { var w0 = (WORLD_NATIONS.filter(function (x) { return x[0] === k; })[0] || [k, 0])[1], w1 = w0 ? Math.max(w0, Math.min(w0 + b[k], cap)) : Math.min(b[k], cap); return k === mine || !w0 || w1 >= 2 * w0; }).sort(function (x, y) { return (y === mine) - (x === mine) || b[y] - b[x]; });
     if (ks.length) {
       var who = {}; genTitles(S).forEach(function (t) { var a = S.season - t.s; if (a >= GEN.lag && a <= GEN.span) (who[t.nat] = who[t.nat] || {})[t.name] = 1; });
       var kids = {}; ['f3', 'f2'].forEach(function (l) { var lv = worldView(S, l); (lv.drivers || []).concat(lv.reserves || []).forEach(function (d) { if (b[d.nat] && d.uid !== S.playerUid) (kids[d.nat] = kids[d.nat] || []).push(d.name + ' (' + l.toUpperCase() + ', ' + d.age + ')'); }); });
       var nm = function (k) { return typeof natName === 'function' ? natName(k) : k; };
-      L.push('Champions inspiring the next generation (more new juniors from their nations; a small nation gains most): ' + ks.map(function (k) { var kk = kids[k] || []; return nm(k) + ', inspired by ' + Object.keys(who[k] || {}).join(' and ') + ': ' + (kk.length ? kk.length + ' in F3/F2 now' + (kk.length <= 3 ? ' (' + kk.join(', ') + ')' : '') : 'none in F3/F2 yet'); }).join('; ') + '.');
+      L.push('Inspired by a champion (more new juniors from his nation): ' + ks.map(function (k) { var kk = kids[k] || []; return nm(k) + ', inspired by ' + Object.keys(who[k] || {}).join(' and ') + ': ' + (kk.length ? kk.length + ' in F3/F2 now (' + kk.slice(0, 5).join(', ') + (kk.length > 5 ? ' and ' + (kk.length - 5) + ' more' : '') + ')' : 'none in F3/F2 yet'); }).join('; ') + '.');
     }
   }
   return L.join('\n');
