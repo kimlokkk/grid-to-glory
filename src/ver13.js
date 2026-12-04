@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.7', date: '3 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.8', date: '4 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.8', d: 'Customer teams do not develop the engine', date: '4 Dec 2026', l: [
+    "A customer team buys its power unit and no longer develops the engine itself: its R&D goes into aero, chassis and reliability, and a project that was on the engine moves to another part (the progress is kept). Its engine follows the supplier: 70% of each works upgrade (was 50%) and a 50% pull towards the works engine every winter (was 20%). Works teams develop their engine as before.",
+    "Before, customers developed their own engine on top of the supplier's gains and ended up with a slightly stronger engine than the works teams on average. Tested over 60 seasons: works engines now lead customers' by about 7 points, customers make it up on aero and chassis (average car pace rank works 5.6, customers 5.5), customers won a third of the constructors' titles (was a half), and changing supplier happens about twice as often, since the choice now matters.",
+    "Applies at once, also mid-season: nothing in a save changes."
+  ] },
   { v: '2.7.7', d: 'Team orders with a reason', date: '3 Dec 2026', l: [
     "Team orders now come from what is at stake, worked out by each team before the race: late in the season a driver still in the title fight gets priority over a teammate who is not; with the title decided, a driver fighting for a top-five place in the drivers' standings does (the champion is not favoured any more); in a close constructors' fight a faster teammate behind (better pace or fresher tyres) is let through to attack the car ahead and has three laps, or the places are swapped back; late in a race with nothing to gain the cars are told to hold position. With nothing at stake only the old lead-driver rule is left, rarely and not early in the season. Two contenders in the same team race each other.",
     "Every team uses them now, not only yours: you hear them on the radio, and they are in the race log and the Story pack (who let whom through and why, swaps back, refusals).",
