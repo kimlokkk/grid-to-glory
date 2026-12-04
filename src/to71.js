@@ -9,7 +9,7 @@
    A driver who has the title already is not favoured. Two contenders in the same team race each other.
    Every team does it (AI teams obey), with a radio line, the race log and the Story pack. Your H2H and STS stay protected as before.
    Same gate as Form for everyone (S.foc). */
-var TO = { need: 70, win: 0.4, last: 2, gap: 0.05, back: 3, holdFrom: 0.7, leadFrom: 0.3, teamGap: 20, placeGap: 15, placeTop: 5 };
+var TO = { need: 70, holdWin: 0.25, win: 0.4, last: 2, gap: 0.05, back: 3, holdFrom: 0.7, leadFrom: 0.3, teamGap: 20, placeGap: 15, placeTop: 5 };
 function toStakes(S, tid) {
   var mates = S.drivers.filter(function (d) { return d.team === tid; }); if (mates.length < 2) return { mode: 'none' };
   var n = seasonRounds(S), left = n - S.round, ds = driverStandings(S), ts = teamStandings(S), lead = ds[0], maxD = (typeof CL !== 'undefined' ? CL.drv : 26) * left;
@@ -63,9 +63,9 @@ function toTick(S, R) {
   Object.keys(pairs).forEach(function (tid) {
     var P = pairs[tid]; if (P.length !== 2 || R.toDone[tid]) return;
     var a = P[0].s > P[1].s ? P[0] : P[1], b = a === P[0] ? P[1] : P[0], st = R.toSt[tid]; if (!st || st.mode === 'none' || st.mode === 'free') return;
-    if (a.lap < Math.round(L * TO.win) || a.lap > L - TO.last || a.lap !== b.lap || a.s - b.s > TO.gap) return;
+    if (a.lap < Math.round(L * TO.holdWin) || a.lap > L - TO.last || a.lap !== b.lap || a.s - b.s > TO.gap) return;   /* the principal watches from a quarter distance */
     if (raceOrderPos(R, a) + 1 !== raceOrderPos(R, b) || raceOrderPos(R, b) > 12) return;
-    if (R.toSeen[tid] === a.lap) return; R.toSeen[tid] = a.lap;
+    if (R.toSeen[tid] === a.lap) return; R.toClose = R.toClose || {}; var cl = R.toClose[tid]; R.toClose[tid] = { lap: a.lap, n: cl && cl.lap === R.toSeen[tid] && R.toSeen[tid] === a.lap - 1 ? cl.n + 1 : 1 }; R.toSeen[tid] = a.lap;   /* laps running nose to tail in a row */
     /* 2.7.8: no dice. Each case works out how much the order is needed (0-100%); the team gives it at 70% or more */
     var n = toNeed(S, R, a, b, st);
     if (n.need >= TO.need) { if (n.why === 'hold') toHoldOrder(S, R, a, b, n.need); else toOrder(S, R, b, a, n.why, n.why === 'team', st, n.need); }
@@ -73,6 +73,22 @@ function toTick(S, R) {
 }
 /* how much an order is needed: a behind b? no: b is behind a. Returns { why, need } */
 function toNeed(S, R, a, b, st) {
+  var sw = a.lap / R.L >= TO.win ? toSwapNeed(S, R, a, b, st) : { why: st.mode, need: 0 };
+  if (sw.need >= TO.need) return sw;
+  var h = toHoldNeed(S, R, a, b, st); return h.need >= TO.need ? h : sw;
+}
+/* 2.7.8: the principal gets nervous when his drivers keep fighting: avoid the contact, do not repair it.
+   20% for each passing attempt between them in the last 3 laps, 8% for each lap running nose to tail (up to 5), 15% in the points,
+   10% with something at stake, 10% late in the race; a cautious principal +15%, a bold one -10%. Order at 70%. */
+function toHoldNeed(S, R, a, b, st) {
+  if (R.toHold[a.team]) return { why: 'hold', need: 0 };
+  var f = (R.toFight && R.toFight[a.team]) || { laps: [] }, recent = (f.laps || []).filter(function (l) { return l >= a.lap - 2; }).length;
+  var close = R.toClose && R.toClose[a.team] ? Math.min(5, R.toClose[a.team].n) : 0, tp = S.teams[a.team] && S.teams[a.team].dev ? S.teams[a.team].dev.tp : null;
+  var style = !tp ? 0 : tp.amb <= 0 ? 15 : tp.amb >= 2 ? -10 : 0, pb = raceOrderPos(R, a) + 1;
+  if (!recent) return { why: 'hold', need: 0 };   /* running together without a fight is not a worry */
+  return { why: 'hold', need: Math.round(Math.max(0, Math.min(100, 20 * recent + 8 * close + (pb <= 10 ? 15 : 0) + (st.mode !== 'lead' ? 10 : 0) + (a.lap / R.L >= 0.6 ? 10 : 0) + style))) };
+}
+function toSwapNeed(S, R, a, b, st) {
   var pa = raceOrderPos(R, a), pb = pa + 1, L = R.L, late = a.lap / L, ptsGain = (PTS[pa - 1] || 0) - (PTS[pb - 1] || 0);
   var slower = b.pF - a.pF;   /* lap time: positive = the car behind is slower */
   if ((st.mode === 'title' || st.mode === 'place') && st.fav === b.d) {
@@ -85,9 +101,6 @@ function toNeed(S, R, a, b, st) {
     var ah = toCarAhead(R, a), /* points only go to the top 10, so the car to attack must be in it (pa <= 11) */ reach = ah && ah.team !== a.team && ah.s - a.s < 0.025,   /* the car ahead within about 2 s */ lapsLeft = L - a.lap;
     var adv = Math.max(0, a.pF - b.pF), tyre = Math.max(0, a.eff - b.eff);
     if (reach && pa <= 11 && lapsLeft >= TO.back && (adv >= 0.12 || tyre >= 5)) return { why: 'team', need: Math.round(Math.min(100, 5 + Math.min(60, adv * 100) + (pb <= 10 ? 15 : 0) + (tyre >= 8 ? 5 : 0))) };   /* pace already includes the tyres: about 0.5 s a lap quicker in the points = 70% */
-    /* hold position: only after a real fight between them, late on, with both in or near the points */
-    var f = (R.toFight && R.toFight[a.team]) || { n: 0, c: 0 };
-    if (late >= TO.holdFrom - 0.1 && !R.toHold[a.team]) return { why: 'hold', need: Math.round(Math.min(100, f.n * 25 + f.c * 60 + (pb <= 10 ? 20 : 0) + (late >= TO.holdFrom ? 10 : 0))) };
     return { why: 'team', need: 0 };
   }
   if (st.mode === 'lead' && S.round >= seasonRounds(S) * TO.leadFrom) {
@@ -106,7 +119,7 @@ function toOrder(S, R, f, g, why, back, st, need) {
 }
 function toHoldOrder(S, R, a, b, need) {
   R.toHold[a.team] = 1; R.toDone[a.team] = 1; R.log.push({ t: R.t, lap: a.lap, k: 'teamorder', b: a.di, a: b.di, why: 'hold', need: need, tags: ['team'] });
-  if (a.isP || b.isP) toSay(R, 'Hold position. No racing your teammate: we need both cars home.', 'e'); else toSay(R, S.teams[a.team].short + ': hold position between ' + a.d.code + ' and ' + b.d.code + '.', 'i');
+  if (a.isP || b.isP) toSay(R, 'Hold position. No racing your teammate: we need both cars home.', 'e'); else if (raceOrderPos(R, a) <= 6) toSay(R, S.teams[a.team].short + ': hold position between ' + a.d.code + ' and ' + b.d.code + '.', 'i');   /* other teams' holds outside the top 6 go to the race log only */
 }
 /* rewards and costs by reason, for the player */
 var TOW = { title: [2, 3, 1, -4, -5, -2], place: [2, 2, 0.8, -3, -4, -1.5], team: [1.5, 2, 0.5, -2, -3, -1], lead: [1.5, 2, 0.5, -2, -3, -1] };
@@ -147,7 +160,7 @@ function toCardWhy(R, p, mc, why, back, st, need) {
   if (typeof attemptPass === 'function') { var a0 = attemptPass; attemptPass = function (R, b, a, z) {
     if (R.toHold && b.team === a.team && R.toHold[b.team]) return false;
     var n0 = R.log.length, ok = a0.apply(this, arguments);
-    if (b.team === a.team) { R.toFight = R.toFight || {}; var f = R.toFight[b.team] = R.toFight[b.team] || { n: 0, c: 0 }; f.n++; var hit = false; for (var i = n0; i < R.log.length; i++) if (R.log[i].k === 'contact') { f.c++; hit = true; }
+    if (b.team === a.team) { R.toFight = R.toFight || {}; var f = R.toFight[b.team] = R.toFight[b.team] || { n: 0, c: 0, laps: [] }; f.n++; f.laps = (f.laps || []).concat([b.lap]).slice(-12); var hit = false; for (var i = n0; i < R.log.length; i++) if (R.log[i].k === 'contact') { f.c++; hit = true; }
       /* 2.7.8: teammates touched: the cars rarely stay side by side after it, so the pit wall reacts at once, wherever they are now */
       if (hit && typeof S !== 'undefined' && focOn(S)) toAfterContact(S, R, b, a); }   /* a fight between teammates: attempts and contacts */
     return ok;

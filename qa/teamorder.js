@@ -34,9 +34,13 @@ const path = require('node:path');
         R.cars.forEach(c => { if (c !== A0 && c !== B0) c.s = 18.5; }); nd = toNeed(S, R, A0, B0, stT);
         ck('no points between the two places: no order, however big the stakes', nd.need === 0, nd);
         R.cars.forEach(c => { if (c !== A0 && c !== B0) c.s = 18.0; });
-        const stM = { mode: 'team' }; nd = toNeed(S, R, A0, B0, stM); ck('hold position is not needed when they have not fought', nd.why === 'hold' && nd.need < TO.need, nd);
-        R.toFight[team.id] = { n: 2, c: 0 }; nd = toNeed(S, R, A0, B0, stM); ck('after a real fight (two attempts) in the points, late on: hold position', nd.why === 'hold' && nd.need >= TO.need, nd);
-        R.toFight[team.id] = { n: 0, c: 1 }; nd = toNeed(S, R, A0, B0, stM); ck('one contact between them is enough', nd.need >= TO.need, nd); }
+        const stM = { mode: 'team' }; nd = toNeed(S, R, A0, B0, stM); ck('hold position is not needed when they have not fought', nd.need < TO.need, nd);
+        R.toFight[team.id] = { n: 2, c: 0, laps: [17, 18] }; R.toClose = {}; R.toClose[team.id] = { lap: 18, n: 2 }; const tp = team.dev.tp, amb0 = tp.amb;
+        tp.amb = 1; nd = toNeed(S, R, A0, B0, stM); ck('two fights in three laps, nose to tail, in the points: the principal orders hold position before any contact', nd.why === 'hold' && nd.need >= TO.need, nd);
+        R.toFight[team.id] = { n: 1, c: 0, laps: [9] }; R.toClose[team.id] = { lap: 9, n: 2 }; A0.lap = B0.lap = 9;
+        tp.amb = 0; const nCaut = toNeed(S, R, A0, B0, stM).need; tp.amb = 3; const nBold = toNeed(S, R, A0, B0, stM).need; tp.amb = amb0;
+        ck('a cautious principal steps in earlier than a bold one (one fight, two laps nose to tail: cautious yes, bold no)', nCaut >= TO.need && nBold < TO.need, [nCaut, nBold]);
+        R.toFight[team.id] = { n: 3, c: 0, laps: [10, 11, 12] }; A0.lap = B0.lap = 18; nd = toNeed(S, R, A0, B0, stM); ck('fights long ago do not count', nd.need < TO.need, nd); A0.lap = B0.lap = 18; }
       { seedRnd(21); const R3 = makeRace2(S, S.cal[0], qualiGrid2(S, S.cal[0]), {}); R3.cars.forEach(f => engineerLap(R3, f)); toRaceInit(S, R3);
         const tid3 = S.teams[1].id, xs = R3.cars.filter(c => c.team === tid3); R3.toSt[tid3] = { mode: 'team' }; xs[0].s = 10.5; xs[1].s = 10.1; xs[0].lap = xs[1].lap = 11; R3.L = 24;
         xs[0].s = 10.5; xs[1].s = 10.48; xs[0].hold = xs[1].hold = 0; toAfterContact(S, R3, xs[1], xs[0]); xs[0].lap = xs[1].lap = 12; toPendCheck(S, R3);
@@ -48,7 +52,7 @@ const path = require('node:path');
         ck('two title contenders are still left to race after contact', !R3.toHold[tid4]); }
       const race = () => { const ci2 = S.cal[S.round], R2 = runRace2(S, ci2, qualiGrid2(S, ci2), {}); let fl = null; R2.cars.forEach(f => { if (!f.dnf && f.best < 900 && (!fl || f.best < fl.best)) fl = f; }); R2.fl = { di: fl.di, t: fl.best }; finishRace(S, { ci: R2.ci, c: R2.c, fl: R2.fl, cls: R2.cls.map(f => ({ car: { d: f.d, di: f.di, isP: f.isP, grid: f.grid, dnf: f.dnf }, pos: f.pos, dnf: !!f.dnf })) }, 4); return R2; };
       seedRnd(7); S = newProCareer('To2', 'pace', 7, 'f1'); let orders = 0; for (let i = 0; i < seasonRounds(S); i++) { const R2 = race(); orders += R2.log.filter(e => e.k === 'teamorder').length; }
-      ck('over a season teams use orders (several, not every lap)', orders >= 4 && orders <= 45, orders);
+      ck('over a season teams use orders (several, not every lap)', orders >= 10 && orders <= 90, orders);
       const rec = S.rr[S.rr.length - 1]; rec.lg = (rec.lg || []).concat([[12, 'teamorder', 'CAS', 'BYR', 'title', 0], [15, 'teamorder', 'BYR', 'CAS', 'swap back', 0], [18, 'teamorder', 'LOK', 'MAR', 'team refused', 0]]);
       const sp = storyPackText('latest'); ck('the Story pack tells the team orders, swaps back and refusals', /team order: BYR lets CAS through \(title\)/.test(sp) && /CAS gives the place back to BYR/.test(sp) && /LOK refused to let MAR through \(team\)/.test(sp), sp.split('\n').filter(l => /team order/.test(l)));
       return rows;
