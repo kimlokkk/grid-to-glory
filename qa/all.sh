@@ -56,6 +56,7 @@ run "Form for everyone, DOTD, former drivers as principals, staff 50-99" focus 4
 run "Race objectives after qualifying" objq 120 'ERRS \[\]'
 run "Team orders with a reason" teamorder 300 'ERRS \[\]'
 run "Customer teams do not develop the engine" eng 120 'ERRS \[\]'
+run "Driver buy-outs between teams" buy 300 'ERRS \[\]'
 run "Season score: engine penalties and racing incidents" sts 200 'ERRS \[\]'
 run "Leadership (ratings, market, decisions)" leadership 170 'ERRS \[\]'
 run "Career HQ + money/academy actions" career_ui 150 'ERRS \[\]'
