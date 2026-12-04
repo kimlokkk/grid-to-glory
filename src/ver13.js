@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.11', date: '4 Dec 2026', save: 2 };
+var APEX = { ver: '2.8.0', date: '4 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.8.0', d: 'Rivals fight back', date: '4 Dec 2026', l: [
+    'The best AI drivers in F1 now earn signature skills from their F1 record, as the player earns abilities: a slot for OVR 88+, a title or 10+ wins, one more with a title, one more with 30+ wins (at most 3). A champion starts with Champion\'s Edge; the rest follow his strongest ratings. The same limits as the player\'s abilities.',
+    'Shown in driver profiles, in the winter news ("The paddock answers back") and in the story pack (RIVALS).',
+    'Only drivers with 3+ F1 seasons: a champion of a new world must first become a veteran.',
+    'AI drivers now have circuit mastery like the player (1, 3, 5, 8, 12 visits, +0.02s a level, outside the ability limits, as for the player), counted from their F1 starts at each circuit. The player\'s mastery still counts F3 and F2 visits too.',
+    'A save in the middle of a season gets all of this from the next season.'
+  ] },
   { v: '2.7.11', d: 'Clearer Form and Focus', date: '4 Dec 2026', l: [
     'Training & mind: the rings now read Form (0-100, with its level: Steady, Confident, In form...), Last race (how much the last result moved it) and Fatigue. Before, Form was shown as "Confidence" and the last change as "Form", so a P2 that fell short of a P1 car read as negative form.',
     'Race Focus shown with its parts (Form, Prep, Fatigue, Pressure) in a small row; the long text moved into "How training and Focus work".'
