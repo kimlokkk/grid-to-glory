@@ -37,6 +37,9 @@ const { chromium } = require('playwright');
       if (mode === 'on') back = n; else ok(n === 0, 'FA.off: nobody comes back'); }
     FA.off = false;
     ok(back > 0, 'free agents win a seat back over 8 winters (' + back + ')'); ok(!bad.length, 'nobody is both on the grid and departed, line-ups whole ' + bad.slice(0, 3).join(' '));
+    const ns = (S.news || []).map(n => { try { return newsStory(n); } catch (e) { return null; } }).filter(Boolean), rt = ns.filter(n => n.kick === 'RETIREMENT'), dp = ns.filter(n => n.kick === 'DEPARTURE');
+    ok(rt.length > 0 && rt.every(n => !/after 0 wins/.test(n.sub)), 'retirements are in the news (' + rt.length + '): ' + (rt[0] ? rt[0].head + ' / ' + rt[0].sub : ''));
+    ok(dp.every(n => /leaves F1/.test(n.head)), 'young drivers leaving F1 are in the news (' + dp.length + ')');
     const h = pwDeparted(); ok(/Retired/.test(h) && !/Retired &amp; departed/.test(h), 'paddock lists departed drivers in groups');
     return out;
   });

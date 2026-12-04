@@ -9810,7 +9810,7 @@ function newsStory(n, game) {
       sub: n.n + ' (' + t.name + ') ' + (n.am == null || n.am >= 2 ? 'sets a bold goal. Journalists exchange knowing looks.' : n.am <= 0 ? 'plays it safe and asks for patience as the new season begins.' : 'lays out the plan for the new season.') };
     case 'retire': return { kick: 'RETIREMENT', kc: 'k-ana', col: t ? t.color : '#888', team: t,
       head: n.nd ? n.n + ' retires after finding no seat' : nPick(n, [n.n + ' calls time on his career', 'End of an era: ' + n.n + ' retires', n.n + ' hangs up his helmet']),
-      sub: 'The ' + n.a + '-year-old leaves ' + (t ? t.name : 'the grid') + ' after ' + (n.ti ? n.ti + ' world title' + (n.ti > 1 ? 's' : '') + ' and ' : '') + n.w + ' win' + (n.w === 1 ? '' : 's') + '. The paddock will miss him.' };
+      sub: 'The ' + n.a + '-year-old leaves ' + (t ? t.name : 'the grid') + (n.ti || n.w ? ' after ' + (n.ti ? n.ti + ' world title' + (n.ti > 1 ? 's' : '') + ' and ' : '') + n.w + ' win' + (n.w === 1 ? '' : 's') : '') + '.' + (n.ti || n.w >= 5 ? ' The paddock will miss him.' : '') };
     case 'rookie': return { kick: 'CONFIRMED', kc: 'k-trf', col: t ? t.color : '#888', team: t,
       head: (t ? t.name : 'Team') + ' promote ' + n.n + ' to the grid',
       sub: (typeof flagE === 'function' ? flagE(n.nat) + ' ' : '') + n.n + (n.jt ? ', the ' + JR_NAME + ' champion,' : n.ac ? ', a product of their own academy,' : ' from the ' + JR_NAME) + ' gets his big chance in Season ' + n.s + '.' };
@@ -11477,6 +11477,7 @@ var CHANGELOG = [
   { v: '2.7.9', d: 'Free agents, and drivers who really retired', date: '4 Dec 2026', l: [
     "Before, every driver who left the grid went into one list shown as \"Retired / departed\", and most of them had not retired: they lost their seat and could never come back, even at 20. Now an F1 driver who loses his seat before 34 is a free agent: he is in the F1 market for the next two winters, like a reserve, and can win a seat back (with a news story when he does).",
     "After two winters without a seat (or at 34) he has stopped: retired if he was 30 or older by then, otherwise he has left F1. Drivers who retire for age are retired as before. The Paddock now lists departed drivers in groups: free agents, retired, left F1 and left the junior ladder, and a driver's profile says which with the season.",
+    "Every F1 retirement is in the news, for age or after finding no seat, and so is a young driver leaving F1. A retirement story mentions titles and wins only when he has some.",
     "Only drivers who have really retired can become team principals. Tested over 60 seasons: about one free agent back on the grid every three winters, F2 rookies 2.5 a season as before (2.45), and the grid's average rating and age unchanged."
   ] },
   { v: '2.7.8', d: 'Customer teams do not develop the engine', date: '4 Dec 2026', l: [
@@ -19428,9 +19429,9 @@ function faLabel(S, x) {
       try {
         var ids = game.faBack || [], v1 = worldView(game, 'f1');
         v1.drivers.forEach(function (d) { if (ids.indexOf(d.uid) >= 0) { var yrs = game.season + 1 - (d.noSeat + 1); delete d.noSeat; if (typeof pushNews === 'function' && leagueOf(game) === 'f1') pushNews(game, { k: 'garage', kick: 'TRANSFER', t: d.team, s: game.season + 1, r: 0, head: d.name + ' is back in F1 with ' + v1.teams[d.team].name, sub: 'After ' + (yrs === 1 ? 'a season' : yrs + ' seasons') + ' without a race seat, he returns to the grid.' }); } });
-        (v1.reserves || []).forEach(function (d) { if (ids.indexOf(d.uid) >= 0) { /* a reserve again: still a free agent for the count */ } });
         delete game.faBack;
       } catch (e) { }
+      try { faNews(game); } catch (e) { }
       return r;
     };
   }
@@ -19449,4 +19450,18 @@ function faLabel(S, x) {
     };
   }
 })();
+/* the news of who stopped this winter: retirements (for age, or after finding no seat) and young drivers leaving F1 */
+function faNews(game) {
+  if (typeof pushNews !== 'function' || leagueOf(game) !== 'f1') return;
+  var v = worldView(game, 'f1'), next = { season: game.season + 1 }, N = game.season + 1;
+  (game.retired || []).forEach(function (x) {
+    if (x.exitSeason !== game.season || x.faNews === game.season || !faRaced(x)) return;
+    var k = x.exitReason === 'Retired' ? 'retired' : faKind(next, x); if (k === 'fa') return;
+    x.faNews = game.season;
+    var tk = /^f1:(\d+)$/.exec(x.teamKey || ''), t = tk ? +tk[1] : (x.team >= 0 ? x.team : null), cs = x.cs || {};
+    if (t != null && !v.teams[t]) t = null;
+    if (k === 'retired') pushNews(game, { k: 'retire', n: x.name, a: x.age, t: t, w: cs.wins || 0, ti: cs.titles || 0, nd: x.exitReason !== 'Retired', s: N, r: 0 });
+    else if (k === 'gone') pushNews(game, { k: 'garage', kick: 'DEPARTURE', t: t, s: N, r: 0, head: x.name + ' leaves F1', sub: 'No team found room for the ' + x.age + '-year-old' + (cs.starts ? ' after ' + cs.starts + ' starts' : '') + '. He will race elsewhere.' });
+  });
+}
 </script>

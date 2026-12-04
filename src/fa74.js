@@ -66,9 +66,9 @@ function faLabel(S, x) {
       try {
         var ids = game.faBack || [], v1 = worldView(game, 'f1');
         v1.drivers.forEach(function (d) { if (ids.indexOf(d.uid) >= 0) { var yrs = game.season + 1 - (d.noSeat + 1); delete d.noSeat; if (typeof pushNews === 'function' && leagueOf(game) === 'f1') pushNews(game, { k: 'garage', kick: 'TRANSFER', t: d.team, s: game.season + 1, r: 0, head: d.name + ' is back in F1 with ' + v1.teams[d.team].name, sub: 'After ' + (yrs === 1 ? 'a season' : yrs + ' seasons') + ' without a race seat, he returns to the grid.' }); } });
-        (v1.reserves || []).forEach(function (d) { if (ids.indexOf(d.uid) >= 0) { /* a reserve again: still a free agent for the count */ } });
         delete game.faBack;
       } catch (e) { }
+      try { faNews(game); } catch (e) { }
       return r;
     };
   }
@@ -87,3 +87,17 @@ function faLabel(S, x) {
     };
   }
 })();
+/* the news of who stopped this winter: retirements (for age, or after finding no seat) and young drivers leaving F1 */
+function faNews(game) {
+  if (typeof pushNews !== 'function' || leagueOf(game) !== 'f1') return;
+  var v = worldView(game, 'f1'), next = { season: game.season + 1 }, N = game.season + 1;
+  (game.retired || []).forEach(function (x) {
+    if (x.exitSeason !== game.season || x.faNews === game.season || !faRaced(x)) return;
+    var k = x.exitReason === 'Retired' ? 'retired' : faKind(next, x); if (k === 'fa') return;
+    x.faNews = game.season;
+    var tk = /^f1:(\d+)$/.exec(x.teamKey || ''), t = tk ? +tk[1] : (x.team >= 0 ? x.team : null), cs = x.cs || {};
+    if (t != null && !v.teams[t]) t = null;
+    if (k === 'retired') pushNews(game, { k: 'retire', n: x.name, a: x.age, t: t, w: cs.wins || 0, ti: cs.titles || 0, nd: x.exitReason !== 'Retired', s: N, r: 0 });
+    else if (k === 'gone') pushNews(game, { k: 'garage', kick: 'DEPARTURE', t: t, s: N, r: 0, head: x.name + ' leaves F1', sub: 'No team found room for the ' + x.age + '-year-old' + (cs.starts ? ' after ' + cs.starts + ' starts' : '') + '. He will race elsewhere.' });
+  });
+}

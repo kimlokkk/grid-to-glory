@@ -4,6 +4,7 @@ var CHANGELOG = [
   { v: '2.7.9', d: 'Free agents, and drivers who really retired', date: '4 Dec 2026', l: [
     "Before, every driver who left the grid went into one list shown as \"Retired / departed\", and most of them had not retired: they lost their seat and could never come back, even at 20. Now an F1 driver who loses his seat before 34 is a free agent: he is in the F1 market for the next two winters, like a reserve, and can win a seat back (with a news story when he does).",
     "After two winters without a seat (or at 34) he has stopped: retired if he was 30 or older by then, otherwise he has left F1. Drivers who retire for age are retired as before. The Paddock now lists departed drivers in groups: free agents, retired, left F1 and left the junior ladder, and a driver's profile says which with the season.",
+    "Every F1 retirement is in the news, for age or after finding no seat, and so is a young driver leaving F1. A retirement story mentions titles and wins only when he has some.",
     "Only drivers who have really retired can become team principals. Tested over 60 seasons: about one free agent back on the grid every three winters, F2 rookies 2.5 a season as before (2.45), and the grid's average rating and age unchanged."
   ] },
   { v: '2.7.8', d: 'Customer teams do not develop the engine', date: '4 Dec 2026', l: [
