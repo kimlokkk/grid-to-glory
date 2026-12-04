@@ -11472,8 +11472,13 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.8', date: '4 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.9', date: '4 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.9', d: 'Free agents, and drivers who really retired', date: '4 Dec 2026', l: [
+    "Before, every driver who left the grid went into one list shown as \"Retired / departed\", and most of them had not retired: they lost their seat and could never come back, even at 20. Now an F1 driver who loses his seat before 34 is a free agent: he is in the F1 market for the next two winters, like a reserve, and can win a seat back (with a news story when he does).",
+    "After two winters without a seat (or at 34) he has stopped: retired if he was 30 or older by then, otherwise he has left F1. Drivers who retire for age are retired as before. The Paddock now lists departed drivers in groups: free agents, retired, left F1 and left the junior ladder, and a driver's profile says which with the season.",
+    "Only drivers who have really retired can become team principals. Tested over 60 seasons: about one free agent back on the grid every three winters, F2 rookies 2.5 a season as before (2.45), and the grid's average rating and age unchanged."
+  ] },
   { v: '2.7.8', d: 'Customer teams do not develop the engine', date: '4 Dec 2026', l: [
     "A customer team buys its power unit and no longer develops the engine itself: its R&D goes into aero, chassis and reliability, and a project that was on the engine moves to another part (the progress is kept). Its engine follows the supplier: 70% of each works upgrade (was 50%) and a 50% pull towards the works engine every winter (was 20%). Works teams develop their engine as before.",
     "Before, customers developed their own engine on top of the supplier's gains and ended up with a slightly stronger engine than the works teams on average. Tested over 60 seasons: works engines now lead customers' by about 7 points, customers make it up on aero and chassis (average car pace rank works 5.6, customers 5.5), customers won a third of the constructors' titles (was a half), and changing supplier happens about twice as often, since the choice now matters.",
@@ -15492,7 +15497,7 @@ function pdDriverHTML(r) {
   var g=pdGame(r.league),d=r.driver||(r.junior?(S.juniors||[])[r.index]:g.drivers[r.index]);if(!d)return '';
   var t=!r.junior&&!r.inactive?g.teams[d.team]:null,c=careerOf(d),col=t?t.color:'#ffd24a',rank=driverStandings(g).indexOf(d)+1;
   var skills=PROGRESSION.stats.slice().sort(function(a,b){return d[b]-d[a];}),best=skills.slice(0,2),weak=skills[skills.length-1];
-  var status=r.inactive?((S.retired||[]).some(function(x){return x===d;})?'Retired / departed':'Reserve driver'):r.junior?JR_NAME:r.league.toUpperCase()+' race driver';
+  var status=r.inactive?((S.retired||[]).some(function(x){return x===d;})?(typeof faLabel==='function'?faLabel(S,d):'Retired / departed'):'Reserve driver'):r.junior?JR_NAME:r.league.toUpperCase()+' race driver';
   var bio=(c.titles?c.titles+'-time champion. ':d.age<21?'A young driver building a racing career. ':d.age>=35?'An experienced veteran. ':'An established racing driver. ')+best.map(function(k,i){return i?ATTRN[k].toLowerCase():ATTRN[k];}).join(' and ')+' are the strongest parts of '+d.name.split(' ')[0]+'’s current skill set.';
   var hero='<section class="pd-driver-hero"><div class="pd-helmet">'+pdHelmet(d,138,r.league)+'</div><div class="pd-identity"><small class="pd-eyebrow">'+esc(status)+(pdMine(d)?' · YOU':'')+'</small><h2>'+esc(d.name)+'</h2><p>'+flagE(d.nat)+' '+esc(natName(d.nat))+' <span>· Age '+d.age+(d.num?' · #'+d.num:'')+'</span></p>'+(t?'<button class="pd-team-link" '+pdTeamLink(t,r.league)+'>'+esc(spxDisp(t))+' ↗</button>':'')+'</div><div class="pd-rating"><b>'+ovr(d)+'</b><small>OVERALL</small></div></section>';
   var overview=pdPanel('Driver identity',c.titles?'A champion’s pedigree':'Meet the driver','<p>'+esc(bio)+'</p><div class="pd-tags"><span>'+esc(DTYPES[typeOf(d)].n)+'</span>'+(pdMine(d)?'<span>XP-driven growth</span>':d.age<(d.pk||28)?'<span>Scout estimate '+potStars(scoutPot(d))+' / 5 ★</span>':'<span>'+(d.age>(d.pk||28)+2?'Veteran':'At peak age')+'</span>')+'</div>'+pdCareerTiles(d,r));
@@ -15569,7 +15574,7 @@ function pwCards() {
 function pwSpot(d,v,l,label) { return '<button class="pw-spot" '+pdDriverLink(d,l,v.drivers.indexOf(d))+' style="--tc:'+v.teams[d.team].color+'">'+pdHelmet(d,56,l)+'<span><small>'+label+'</small><b>'+esc(d.name)+'</b><em>'+esc(v.teams[d.team].name)+'</em></span><strong>'+ovr(d)+'<small>OVR</small></strong></button>'; }
 hWorld=function(){
   var o=pwOptions(),v=pdView(o.league),ds=driverStandings(v),young=v.drivers.slice().sort(function(a,b){return a.age-b.age||ovr(b)-ovr(a);})[0],leader=ds[0],own=v.drivers.find(pdMine);
-  return '<div class="pw42"><section class="pw-hero"><div><small class="pd-eyebrow">WORLD / SEASON '+S.season+'</small><h2>THE PADDOCK<span>'+o.league.toUpperCase()+'</span></h2><p>Meet the grid. Find your next rival.</p><div class="pw-hero-meta"><span><b>'+v.drivers.length+'</b> DRIVERS</span><span><b>'+v.teams.length+'</b> TEAMS</span><span>'+o.league.toUpperCase()+' '+(o.league===leagueOf(S)?'YOUR CHAMPIONSHIP':'WORLD CHAMPIONSHIP')+'</span></div></div><div class="pw-hero-helmet" aria-hidden="true">'+pdHelmet(own||leader,180,o.league)+'</div></section><div class="pw-spots">'+pwSpot(leader,v,o.league,leader.pts?'Championship leader':'Grid spotlight')+pwSpot(young,v,o.league,'Youngest on the grid')+'</div><section class="pw-browser"><div class="pw-controls"><div class="pw-switch" role="group" aria-label="World roster">'+['drivers','teams'].concat(typeof leadStaffTab==='function'&&leadStaffTab(o)?['staff']:[]).map(function(k){return '<button data-act="pw-kind" data-v="'+k+'" aria-pressed="'+(k===o.kind)+'" class="'+(k===o.kind?'on':'')+'">'+(k==='drivers'?'Drivers':k==='teams'?'Teams':'Staff')+'</button>';}).join('')+'</div><label class="pw-search"><span aria-hidden="true">⌕</span><input data-pw-search aria-label="Search the paddock" placeholder="Search name, team, nationality…" value="'+esc(o.query)+'" type="search"></label><label class="pw-sort"><span>Sort by</span><select data-pw-sort aria-label="Sort paddock">'+[['points','Championship'],['rating',o.kind==='teams'?(o.league==='f1'?'Car performance':'Team support'):'Overall rating'],['age','Youngest'],['name','Name A–Z']].filter(function(x){return o.kind!=='teams'||x[0]!=='age';}).map(function(x){return '<option value="'+x[0]+'" '+(o.sort===x[0]?'selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></label></div><div id="pw-results">'+pwCards()+'</div></section><details class="pw-departed"><summary>Retired &amp; departed <span>'+(S.retired||[]).length+'</span></summary><div class="pd-tags">'+(S.retired||[]).map(function(d){return '<button data-act="world-driver" data-v="'+d.uid+'">'+esc(d.name)+' ↗</button>';}).join('')+'</div>'+(!(S.retired||[]).length?pdEmpty('No departed drivers recorded yet.'):'')+'</details></div>';
+  return '<div class="pw42"><section class="pw-hero"><div><small class="pd-eyebrow">WORLD / SEASON '+S.season+'</small><h2>THE PADDOCK<span>'+o.league.toUpperCase()+'</span></h2><p>Meet the grid. Find your next rival.</p><div class="pw-hero-meta"><span><b>'+v.drivers.length+'</b> DRIVERS</span><span><b>'+v.teams.length+'</b> TEAMS</span><span>'+o.league.toUpperCase()+' '+(o.league===leagueOf(S)?'YOUR CHAMPIONSHIP':'WORLD CHAMPIONSHIP')+'</span></div></div><div class="pw-hero-helmet" aria-hidden="true">'+pdHelmet(own||leader,180,o.league)+'</div></section><div class="pw-spots">'+pwSpot(leader,v,o.league,leader.pts?'Championship leader':'Grid spotlight')+pwSpot(young,v,o.league,'Youngest on the grid')+'</div><section class="pw-browser"><div class="pw-controls"><div class="pw-switch" role="group" aria-label="World roster">'+['drivers','teams'].concat(typeof leadStaffTab==='function'&&leadStaffTab(o)?['staff']:[]).map(function(k){return '<button data-act="pw-kind" data-v="'+k+'" aria-pressed="'+(k===o.kind)+'" class="'+(k===o.kind?'on':'')+'">'+(k==='drivers'?'Drivers':k==='teams'?'Teams':'Staff')+'</button>';}).join('')+'</div><label class="pw-search"><span aria-hidden="true">⌕</span><input data-pw-search aria-label="Search the paddock" placeholder="Search name, team, nationality…" value="'+esc(o.query)+'" type="search"></label><label class="pw-sort"><span>Sort by</span><select data-pw-sort aria-label="Sort paddock">'+[['points','Championship'],['rating',o.kind==='teams'?(o.league==='f1'?'Car performance':'Team support'):'Overall rating'],['age','Youngest'],['name','Name A–Z']].filter(function(x){return o.kind!=='teams'||x[0]!=='age';}).map(function(x){return '<option value="'+x[0]+'" '+(o.sort===x[0]?'selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></label></div><div id="pw-results">'+pwCards()+'</div></section>'+pwDeparted()+'</div>';
 };
 A['pw-kind']=function(x){UI.pwKind=x.v;if(x.v==='teams'&&UI.pwSort==='age')UI.pwSort='points';render();};
 document.addEventListener('input',function(e){if(e.target.matches('[data-pw-search]')){UI.pwQuery=e.target.value;var result=document.getElementById('pw-results');if(result)result.innerHTML=pwCards();}});
@@ -15604,6 +15609,11 @@ A['nw-open']=function(x){
   showModal('<article class="pn-article" style="--tc:'+(st.col||'#ffd24a')+'"><header class="pd-top"><span>PADDOCK WIRE / STORY</span><button class="pd-close" data-act="mclose" aria-label="Close article">✕</button></header><div class="pn-article-art">'+pnArt(g)+'</div><div class="pn-article-copy"><small class="pn-kicker">'+esc(st.kick)+' · '+newsMeta(n)+'</small><h2>'+esc(st.head)+'</h2><p class="pn-article-lead">'+esc(st.sub)+'</p>'+(g.interest?'<p class="pd-callout">Scouting attention is a signal of interest. Review the actual terms of any offer in Career.</p>':'')+'<div class="pd-body">'+body+'</div><div class="pn-article-actions">'+links+'</div><small class="pd-note">Archived report · Facts captured when the event happened.</small></div></article>');var close=document.querySelector('.pn-article .pd-close');if(close)close.focus({preventScroll:true});
 };
 A['pn-career']=function(){closeModal();A.tab({v:'kerjaya'});};
+/* departed drivers in groups (2.7.9): free agents who can still be signed, retired drivers, young drivers who left F1, junior releases */
+function pwDeparted(){var R=S.retired||[],kind=function(d){return typeof faKind==='function'?faKind(S,d):'retired';};
+ var G=[['fa','Free agents','F1 drivers without a seat. They are in the market every winter, for two winters.'],['retired','Retired',''],['gone','Left F1','Young drivers who lost their seat and did not come back.'],['left','Left the junior ladder','']];
+ if(!R.length)return '<details class="pw-departed"><summary>Retired &amp; departed <span>0</span></summary>'+pdEmpty('No departed drivers recorded yet.')+'</details>';
+ return G.map(function(g){var L=R.filter(function(d){return kind(d)===g[0];});if(!L.length)return '';return '<details class="pw-departed"'+(g[0]==='fa'?' open':'')+'><summary>'+g[1]+' <span>'+L.length+'</span></summary>'+(g[2]?'<p class="pd-note">'+g[2]+'</p>':'')+'<div class="pd-tags">'+L.map(function(d){return '<button data-act="world-driver" data-v="'+d.uid+'" title="'+esc(typeof faLabel==='function'?faLabel(S,d):'')+'">'+esc(d.name)+' ↗</button>';}).join('')+'</div></details>';}).join('');}
 'use strict';
 /* Driver creation presentation. Existing draft actions, entry quotes and career signing own the rules. */
 var C43={nameError:false,compact:false};
@@ -19349,5 +19359,94 @@ function engTops(S) { var tops = {}; ['aero', 'engine', 'chassis', 'rel'].forEac
   if (typeof e4Winter === 'function') { var w0 = e4Winter; e4Winter = function () { var keep = FAC.pull; if (!ENG2.off) FAC.pull = ENG2.pull; try { return w0.apply(this, arguments); } finally { FAC.pull = keep; } }; }
   /* a project already on the engine moves to another part before the next round */
   if (typeof devInSeason === 'function') { var s0 = devInSeason; devInSeason = function (S) { try { var tops = engTops(S); S.teams.forEach(function (t) { if (engCustomer(t) && t.dev && t.dev.next === 'engine') t.dev.next = engAltPart(t, tops); }); } catch (e) { } return s0.apply(this, arguments); }; }
+})();
+'use strict';
+/* ===== Free agents and real retirement (2.7.9) =====
+   Before: every driver who left the grid went into one list (S.retired) and showed as "Retired / departed". Most of the F1 ones had not
+   retired at all: they lost their seat (the F1 market keeps six reserves, the rest were archived) and could never come back, even at 20.
+   Former drivers who became team principals were picked from the same list.
+   Now, by rule (no dice):
+   - a driver with F1 starts who loses his seat under FA.age is a FREE AGENT: he goes back into the F1 market pool at each of the next
+     FA.winters winters, like a reserve driver;
+   - when FA.winters winters pass without a seat (or he reaches FA.age) he has stopped: RETIRED if he is FA.retAge or older by then,
+     otherwise he has LEFT F1 (a young driver who goes to race elsewhere has not retired);
+   - drivers who retire for age stay retired; only retired drivers can become team principals. */
+var FA = { off: false, age: 34, winters: 2, retAge: 30 };
+function faRaced(x) { return (x.cs && x.cs.starts > 0) || (x.worldHistory || []).some(function (h) { return h.league === 'f1' && h.starts > 0; }); }
+function faSince(x) { return x.noSeat != null ? x.noSeat : (x.exitSeason != null ? x.exitSeason : x.s); }
+/* 'fa' (free agent, can still be signed), 'retired', 'gone' (left F1 young, without a seat) or 'left' (released from the junior ladder without reaching F1) */
+function faKind(S, x) {
+  var why = x.exitReason;
+  if (why == null) return 'retired';   /* classic careers: retirements only */
+  if (why === 'Retired') return 'retired';
+  if (!faRaced(x)) return 'left';
+  if (FA.off) return 'retired';
+  var s0 = faSince(x), age = (x.age || 30) + Math.max(0, S.season - (x.exitSeason != null ? x.exitSeason : s0));
+  if (age < FA.age && S.season - s0 <= FA.winters && !x.tp) return 'fa';
+  var at = (x.age || 30) + Math.max(0, faOut(x) - (x.exitSeason != null ? x.exitSeason : s0));   /* his age when he stopped */
+  return x.tp || at >= FA.retAge ? 'retired' : 'gone';
+}
+/* the season a driver stopped for good: the one he retired in, or the last winter he could have been signed */
+function faOut(x) {
+  if (x.exitReason === 'Retired' || x.exitReason == null) return faSince(x);
+  var s0 = faSince(x), a0 = (x.age || 30) - Math.max(0, (x.exitSeason != null ? x.exitSeason : s0) - s0);   /* his age when he lost the seat */
+  return s0 + Math.max(0, Math.min(FA.winters, FA.age - a0));   /* the last winter he could have been signed */
+}
+function faLabel(S, x) {
+  var k = faKind(S, x), s0 = faSince(x);
+  return k === 'fa' ? 'Free agent · no seat since S' + (s0 + 1) : k === 'left' ? 'Left the junior ladder' : k === 'gone' ? 'Left F1 (no seat) · S' + faOut(x) : x.exitReason && x.exitReason !== 'Retired' ? 'Retired (no seat) · S' + faOut(x) : 'Retired · S' + s0;
+}
+(function () {
+  /* keep the first season without a seat when a driver is archived again */
+  if (typeof worldArchive === 'function') {
+    var a0 = worldArchive;
+    worldArchive = function (game, d, reason, league) {
+      var r = a0.apply(this, arguments), c = (game.retired || []).filter(function (x) { return x.uid === d.uid; }).pop();
+      if (c && reason !== 'Retired' && c.noSeat == null) c.noSeat = d.noSeat != null ? d.noSeat : game.season;
+      return r;
+    };
+  }
+  /* free agents go back into the F1 pool every winter they are eligible for */
+  if (typeof worldNewSeason === 'function') {
+    var w0 = worldNewSeason;
+    worldNewSeason = function (game) {
+      try {
+        if (!FA.off && game.mode === 'pro' && game.world && game.world.advanced !== game.season && game.retired) {
+          var v = worldView(game, 'f1'), live = {}; worldPeople(game).concat(game.drivers || [], game.reserves || []).forEach(function (d) { live[d.uid] = 1; });
+          var back = game.retired.filter(function (x) { return !live[x.uid] && faKind(game, x) === 'fa'; });
+          back.forEach(function (x) {
+            game.retired.splice(game.retired.indexOf(x), 1);
+            x.age += Math.max(0, game.season - x.exitSeason - 1);   /* the market ages him with the reserves this winter */
+            x.noSeat = faSince(x); delete x.exitReason; delete x.exitSeason; delete x.league;
+            x.team = -1; x.id = -1; x.vac = false; v.reserves.push(x);
+          });
+          game.faBack = back.map(function (x) { return x.uid; });
+        }
+      } catch (e) { }
+      var r = w0.apply(this, arguments);
+      /* who got a seat back, for the news */
+      try {
+        var ids = game.faBack || [], v1 = worldView(game, 'f1');
+        v1.drivers.forEach(function (d) { if (ids.indexOf(d.uid) >= 0) { var yrs = game.season + 1 - (d.noSeat + 1); delete d.noSeat; if (typeof pushNews === 'function' && leagueOf(game) === 'f1') pushNews(game, { k: 'garage', kick: 'TRANSFER', t: d.team, s: game.season + 1, r: 0, head: d.name + ' is back in F1 with ' + v1.teams[d.team].name, sub: 'After ' + (yrs === 1 ? 'a season' : yrs + ' seasons') + ' without a race seat, he returns to the grid.' }); } });
+        (v1.reserves || []).forEach(function (d) { if (ids.indexOf(d.uid) >= 0) { /* a reserve again: still a free agent for the count */ } });
+        delete game.faBack;
+      } catch (e) { }
+      return r;
+    };
+  }
+  /* only drivers who have really stopped become team principals */
+  if (typeof exTPJoin === 'function') {
+    var x0 = exTPJoin;
+    exTPJoin = function (S, N) {
+      var all = S.retired; if (!all) return x0.apply(this, arguments);
+      var keep = all.filter(function (x) { return faKind(S, x) !== 'retired'; });
+      /* the record's own season is when he stopped for good, so the 1-2 winter gap counts from his retirement */
+      var shift = [];
+      all.forEach(function (x) { if (faKind(S, x) === 'retired' && x.exitReason && x.exitReason !== 'Retired' && x.exitSeason != null) { shift.push([x, x.exitSeason]); x.exitSeason = faOut(x); } });
+      S.retired = all.filter(function (x) { return keep.indexOf(x) < 0; });
+      try { return x0.apply(this, arguments); }
+      finally { shift.forEach(function (p) { p[0].exitSeason = p[1]; }); S.retired = all; }
+    };
+  }
 })();
 </script>

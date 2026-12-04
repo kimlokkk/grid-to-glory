@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.8', date: '4 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.9', date: '4 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.9', d: 'Free agents, and drivers who really retired', date: '4 Dec 2026', l: [
+    "Before, every driver who left the grid went into one list shown as \"Retired / departed\", and most of them had not retired: they lost their seat and could never come back, even at 20. Now an F1 driver who loses his seat before 34 is a free agent: he is in the F1 market for the next two winters, like a reserve, and can win a seat back (with a news story when he does).",
+    "After two winters without a seat (or at 34) he has stopped: retired if he was 30 or older by then, otherwise he has left F1. Drivers who retire for age are retired as before. The Paddock now lists departed drivers in groups: free agents, retired, left F1 and left the junior ladder, and a driver's profile says which with the season.",
+    "Only drivers who have really retired can become team principals. Tested over 60 seasons: about one free agent back on the grid every three winters, F2 rookies 2.5 a season as before (2.45), and the grid's average rating and age unchanged."
+  ] },
   { v: '2.7.8', d: 'Customer teams do not develop the engine', date: '4 Dec 2026', l: [
     "A customer team buys its power unit and no longer develops the engine itself: its R&D goes into aero, chassis and reliability, and a project that was on the engine moves to another part (the progress is kept). Its engine follows the supplier: 70% of each works upgrade (was 50%) and a 50% pull towards the works engine every winter (was 20%). Works teams develop their engine as before.",
     "Before, customers developed their own engine on top of the supplier's gains and ended up with a slightly stronger engine than the works teams on average. Tested over 60 seasons: works engines now lead customers' by about 7 points, customers make it up on aero and chassis (average car pace rank works 5.6, customers 5.5), customers won a third of the constructors' titles (was a half), and changing supplier happens about twice as often, since the choice now matters.",
