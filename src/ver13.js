@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.9', date: '4 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.10', date: '4 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.10', d: 'Story pack: off the grid', date: '4 Dec 2026', l: [
+    "The story pack and the season review have a short new section, OFF THE GRID, for the people the races do not show: the F1 reserve drivers (and who stands in first for a banned driver), the free agents waiting for a seat, the older drivers closest to retiring with their score and its reasons, who left F1 last winter and what they do now, and your nation (or a small nation a champion has really changed, at least doubling its new juniors) with its juniors in F3 and F2. Big nations whose juniors would come anyway are left out, so a story does not credit a champion for them.",
+    "So a story can follow a veteran waiting for one more chance, or the first juniors from your own country."
+  ] },
   { v: '2.7.9', d: 'Free agents, and drivers who really retired', date: '4 Dec 2026', l: [
     "Before, every driver who left the grid went into one list shown as \"Retired / departed\", and most of them had not retired: they lost their seat and could never come back, even at 20. Now an F1 driver who loses his seat before 34 is a free agent: he is in the F1 market for the next two winters, like a reserve, and can win a seat back (with a news story when he does).",
     "After two winters without a seat (or at 34) he has stopped: retired if he was 30 or older by then, otherwise he has left F1. Drivers who retire for age are retired as before. The Paddock now lists departed drivers in groups: free agents, retired, left F1 and left the junior ladder, and a driver's profile says which with the season.",
