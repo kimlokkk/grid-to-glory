@@ -7,18 +7,21 @@
      a slot for OVR AIAB.ovr+, a title or AIAB.wins+ wins; +1 with a title; +1 with AIAB.wins2+ wins; at most AIAB.max
      a champion's first skill is Champion's Edge; the rest follow his strongest ratings (pace: Qualifying Instinct, racecraft:
      Race Rhythm, tyres: Tyre Savant, consistency: Composure, wet: Rain Craft)
-     together at most AIAB.cap a lap (the player: 0.20 + mastery), tyre wear at least AIAB.tyre, mistake risk at least AIAB.risk.
+     together at most AIAB.cap a lap (the player: 0.20 + mastery), tyre wear at least AIAB.tyre, mistake risk at least AIAB.risk;
+     only after AIAB.seasons F1 seasons: a champion of a new world must first become a veteran.
+   Circuit mastery as the player's (1, 3, 5, 8, 12 visits: +0.02s and 1% fewer mistakes a level, on top of the cap): visits are his F1
+   starts there in the race records, plus one a season for F1 seasons before the records (the player's count also has F3 and F2).
    A save part-way through a season gets them from the next season, so a title fight is not changed half-way. */
-var AIAB = { off: false, ovr: 88, wins: 10, wins2: 30, max: 3, cap: 0.15, tyre: 0.94, risk: 0.88 };
+var AIAB = { off: false, seasons: 3, mastery: true, ovr: 88, wins: 10, wins2: 30, max: 3, cap: 0.15, tyre: 0.94, risk: 0.88 };
 var AIAB_STAT = [['pace', 'qualifier'], ['race', 'racer'], ['tyre', 'tyrecraft'], ['cons', 'composure'], ['wet', 'raincraft']];
 function aiabRecord(d) {
-  var r = { titles: 0, wins: 0 };
-  (d.worldHistory || []).forEach(function (h) { if (h.league === 'f1') { r.wins += h.wins || 0; if (h.pos === 1) r.titles++; } });
+  var r = { titles: 0, wins: 0, seasons: 0 };
+  (d.worldHistory || []).forEach(function (h) { if (h.league === 'f1') { r.wins += h.wins || 0; if (h.pos === 1) r.titles++; if (h.starts > 0) r.seasons++; } });
   return r;
 }
 function aiabSlots(d) {
   var r = aiabRecord(d), o = ovr(d);
-  if (o < AIAB.ovr && !r.titles && r.wins < AIAB.wins) return 0;
+  if (r.seasons < AIAB.seasons || (o < AIAB.ovr && !r.titles && r.wins < AIAB.wins)) return 0;
   return Math.min(AIAB.max, 1 + (r.titles ? 1 : 0) + (r.wins >= AIAB.wins2 ? 1 : 0));
 }
 function aiabOn(game) {
@@ -45,13 +48,29 @@ function aiabEffect(ids) {
   e.risk = Math.max(AIAB.risk, e.risk); e.tyre = Math.max(AIAB.tyre, e.tyre);
   return e;
 }
+/* F1 visits of every driver at a circuit: from the race records, plus one for each earlier F1 season with no records (cached per race) */
+var AIAB_V = { k: null, m: null };
+function aiabVisits(game, ci, d) {
+  var c = CIRCUITS[ci]; if (!c) return 0;
+  var k = game.season + ':' + game.round + ':' + ci + ':' + (game.rr || []).length;
+  if (AIAB_V.k !== k) {
+    var m = {}, rs = {};
+    (game.rr || []).forEach(function (r) { if ((r.league || 'f1') !== 'f1') return; rs[r.s] = 1; if (r.circuitId !== c.key && r.ci !== ci) return; (r.c || []).forEach(function (x) { if (x[7]) m[x[7]] = (m[x[7]] || 0) + 1; }); });
+    AIAB_V = { k: k, m: m, rs: rs };
+  }
+  var n = AIAB_V.m[d.uid] || 0;
+  (d.worldHistory || []).forEach(function (h) { if (h.league === 'f1' && h.starts > 0 && !AIAB_V.rs[h.season]) n++; });
+  return n;
+}
 (function () {
   if (typeof abilityEffects !== 'function') return;
   var a0 = abilityEffects;
   abilityEffects = function (game, ci, di) {
     if (di == null || di === game.pi || !aiabOn(game)) return a0.apply(this, arguments);
     var d = game.drivers[di]; if (!d) return a0.apply(this, arguments);
-    return aiabEffect(aiabIds(game, d));
+    var e = aiabEffect(aiabIds(game, d));
+    if (AIAB.mastery && d.uid !== game.playerUid) { var lv = masteryLevel(aiabVisits(game, ci, d)); e.mastery = lv * 0.02; e.risk *= Math.pow(0.99, lv); }
+    return e;
   };
 })();
 /* the winter news: who has new skills this season */
