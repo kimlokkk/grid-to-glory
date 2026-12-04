@@ -146,7 +146,20 @@ function toCardWhy(R, p, mc, why, back, st, need) {
   if (typeof attemptPass === 'function') { var a0 = attemptPass; attemptPass = function (R, b, a, z) {
     if (R.toHold && b.team === a.team && R.toHold[b.team]) return false;
     var n0 = R.log.length, ok = a0.apply(this, arguments);
-    if (b.team === a.team) { R.toFight = R.toFight || {}; var f = R.toFight[b.team] = R.toFight[b.team] || { n: 0, c: 0 }; f.n++; for (var i = n0; i < R.log.length; i++) if (R.log[i].k === 'contact') f.c++; }   /* a fight between teammates: attempts and contacts */
+    if (b.team === a.team) { R.toFight = R.toFight || {}; var f = R.toFight[b.team] = R.toFight[b.team] || { n: 0, c: 0 }; f.n++; var hit = false; for (var i = n0; i < R.log.length; i++) if (R.log[i].k === 'contact') { f.c++; hit = true; }
+      /* 2.7.8: teammates touched: the cars rarely stay side by side after it, so the pit wall reacts at once, wherever they are now */
+      if (hit && typeof S !== 'undefined' && focOn(S)) toAfterContact(S, R, b, a); }   /* a fight between teammates: attempts and contacts */
     return ok;
   }; }
 })();
+
+/* teammates collided: hold position at once (they rarely stay side by side, so this does not wait for the usual checks) */
+function toAfterContact(S, R, b, a) {
+  if (!R.toInit) toRaceInit(S, R); var st = R.toSt[a.team];
+  if (!st || st.mode === 'free' || st.mode === 'none' || R.toHold[a.team] || b.dnf || a.dnf || b.fin || a.fin) return;   /* two title contenders are left to race; a retired car needs no order */
+  var inPts = Math.min(raceOrderPos(R, a), raceOrderPos(R, b)) <= 10, need = Math.min(100, 60 + (inPts ? 20 : 0) + (a.lap / R.L >= TO.holdFrom ? 10 : 0) + (st.mode !== 'lead' ? 10 : 0));
+  if (need < TO.need) return;
+  var front = a.s >= b.s ? a : b, back = front === a ? b : a; R.toDone[a.team] = 0;   /* a hold after contact can follow an earlier order */
+  toHoldOrder(S, R, front, back, need);
+  if (a.isP || b.isP) toSay(R, 'That was too close. Hold position from here, no more racing your teammate.', 'x');
+}
