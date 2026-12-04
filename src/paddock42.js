@@ -42,6 +42,7 @@ function pdDriverHTML(r) {
   if(typeof awCabinetHTML==='function'&&S.mode==='pro')career+=pdPanel('Trophy cabinet','Annual awards',awCabinetHTML(d.name,false),'pd-span');
   var ex=typeof exTPOf==='function'?exTPOf(d):null;if(ex)career+=pdPanel('After racing','Team principal','<p>'+esc(d.name)+(ex.t?' runs '+esc(ex.t.name)+' as team principal.':' is a free team principal, waiting for a job.')+'</p><button class="pd-team-link" data-act="pd-staff" data-v="tp:'+(ex.t?'t:'+ex.t.id:'p:'+ex.p.pid)+'">Principal dossier ↗</button>','pd-span');
   if(typeof retPanelHTML==='function')career+=retPanelHTML(d);
+  if(typeof aiabPanelHTML==='function')career+=aiabPanelHTML(d);
   if(d.worldHistory&&d.worldHistory.length)career+=pdPanel('Season archive','Across the ladder',worldDriverHistoryHTML(d),'pd-span');
   if(history.length)career+=pdPanel('Race record','Season by season','<div class="pd-scroll"><table class="t"><thead><tr><th>Season</th><th>League</th><th>Team</th><th>Pos</th><th>Wins</th><th>Pts</th></tr></thead><tbody>'+history.map(function(x){return '<tr><td>S'+x.s+'</td><td>'+shLeague(d,x).toUpperCase()+'</td><td>'+esc(x.t||'—')+'</td><td>P'+x.pos+'</td><td>'+x.wins+'</td><td>'+x.pts+'</td></tr>';}).join('')+'</tbody></table></div>','pd-span');
   if(!history.length&&!(d.worldHistory||[]).length)career+=pdPanel('Season archive','The story starts here',pdEmpty('No completed seasons recorded yet. Current-season results are shown in Overview.'),'pd-span');

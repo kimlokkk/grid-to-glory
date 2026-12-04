@@ -11476,8 +11476,13 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.11', date: '4 Dec 2026', save: 2 };
+var APEX = { ver: '2.8.0', date: '4 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.8.0', d: 'Rivals fight back', date: '4 Dec 2026', l: [
+    'The best AI drivers in F1 now earn signature skills from their F1 record, as the player earns abilities: a slot for OVR 88+, a title or 10+ wins, one more with a title, one more with 30+ wins (at most 3). A champion starts with Champion\'s Edge; the rest follow his strongest ratings. Together at most 0.15s a lap.',
+    'Shown in driver profiles, in the winter news ("The paddock answers back") and in the story pack (RIVALS).',
+    'A save in the middle of a season gets them from the next season.'
+  ] },
   { v: '2.7.11', d: 'Clearer Form and Focus', date: '4 Dec 2026', l: [
     'Training & mind: the rings now read Form (0-100, with its level: Steady, Confident, In form...), Last race (how much the last result moved it) and Fatigue. Before, Form was shown as "Confidence" and the last change as "Form", so a P2 that fell short of a P1 car read as negative form.',
     'Race Focus shown with its parts (Form, Prep, Fatigue, Pressure) in a small row; the long text moved into "How training and Focus work".'
@@ -15542,6 +15547,7 @@ function pdDriverHTML(r) {
   if(typeof awCabinetHTML==='function'&&S.mode==='pro')career+=pdPanel('Trophy cabinet','Annual awards',awCabinetHTML(d.name,false),'pd-span');
   var ex=typeof exTPOf==='function'?exTPOf(d):null;if(ex)career+=pdPanel('After racing','Team principal','<p>'+esc(d.name)+(ex.t?' runs '+esc(ex.t.name)+' as team principal.':' is a free team principal, waiting for a job.')+'</p><button class="pd-team-link" data-act="pd-staff" data-v="tp:'+(ex.t?'t:'+ex.t.id:'p:'+ex.p.pid)+'">Principal dossier ↗</button>','pd-span');
   if(typeof retPanelHTML==='function')career+=retPanelHTML(d);
+  if(typeof aiabPanelHTML==='function')career+=aiabPanelHTML(d);
   if(d.worldHistory&&d.worldHistory.length)career+=pdPanel('Season archive','Across the ladder',worldDriverHistoryHTML(d),'pd-span');
   if(history.length)career+=pdPanel('Race record','Season by season','<div class="pd-scroll"><table class="t"><thead><tr><th>Season</th><th>League</th><th>Team</th><th>Pos</th><th>Wins</th><th>Pts</th></tr></thead><tbody>'+history.map(function(x){return '<tr><td>S'+x.s+'</td><td>'+shLeague(d,x).toUpperCase()+'</td><td>'+esc(x.t||'—')+'</td><td>P'+x.pos+'</td><td>'+x.wins+'</td><td>'+x.pts+'</td></tr>';}).join('')+'</tbody></table></div>','pd-span');
   if(!history.length&&!(d.worldHistory||[]).length)career+=pdPanel('Season archive','The story starts here',pdEmpty('No completed seasons recorded yet. Current-season results are shown in Overview.'),'pd-span');
@@ -19722,6 +19728,127 @@ function ogPackText(S) {
     try { og = ogPackText(S); } catch (e) { og = ''; }
     if (!og) return t;
     var sec = '## OFF THE GRID\n' + og + '\n\n', at = t.indexOf(scope === 'review' ? '## HEADLINES' : '## NEWS');
+    return at >= 0 ? t.slice(0, at) + sec + t.slice(at) : t + '\n' + sec;
+  };
+})();
+'use strict';
+/* ===== Rivals' signature skills (2.8.0) =====
+   Before: only the player had abilities (up to about 0.25s a lap, -8% tyre wear, -15% mistake risk); every AI driver had none,
+   so a double world champion raced like a rookie with the same ratings. A simulation from a Legend save: 79% race wins with
+   abilities, 29% without, in the same car.
+   Now the best AI drivers in F1 earn signature skills by rule, from their F1 record before the season (no dice):
+     a slot for OVR AIAB.ovr+, a title or AIAB.wins+ wins; +1 with a title; +1 with AIAB.wins2+ wins; at most AIAB.max
+     a champion's first skill is Champion's Edge; the rest follow his strongest ratings (pace: Qualifying Instinct, racecraft:
+     Race Rhythm, tyres: Tyre Savant, consistency: Composure, wet: Rain Craft)
+     together at most AIAB.cap a lap (the player: 0.20 + mastery), tyre wear at least AIAB.tyre, mistake risk at least AIAB.risk.
+   A save part-way through a season gets them from the next season, so a title fight is not changed half-way. */
+var AIAB = { off: false, ovr: 88, wins: 10, wins2: 30, max: 3, cap: 0.15, tyre: 0.94, risk: 0.88 };
+var AIAB_STAT = [['pace', 'qualifier'], ['race', 'racer'], ['tyre', 'tyrecraft'], ['cons', 'composure'], ['wet', 'raincraft']];
+function aiabRecord(d) {
+  var r = { titles: 0, wins: 0 };
+  (d.worldHistory || []).forEach(function (h) { if (h.league === 'f1') { r.wins += h.wins || 0; if (h.pos === 1) r.titles++; } });
+  return r;
+}
+function aiabSlots(d) {
+  var r = aiabRecord(d), o = ovr(d);
+  if (o < AIAB.ovr && !r.titles && r.wins < AIAB.wins) return 0;
+  return Math.min(AIAB.max, 1 + (r.titles ? 1 : 0) + (r.wins >= AIAB.wins2 ? 1 : 0));
+}
+function aiabOn(game) {
+  if (AIAB.off || !game || game.mode !== 'pro' || game.sit || game.worldAI) return false;
+  if (game.aiabFrom == null) game.aiabFrom = game.season + (game.round > 0 ? 1 : 0);
+  return game.season >= game.aiabFrom && leagueOf(game) === 'f1';
+}
+/* the skills of one driver this season: fixed at the first look of the season */
+function aiabIds(game, d) {
+  if (!d || d.uid === game.playerUid) return [];
+  if (d.aiab && d.aiab.s === game.season) return d.aiab.ids;
+  var n = aiabSlots(d), ids = [];
+  if (n) {
+    if (aiabRecord(d).titles) ids.push('legend');
+    AIAB_STAT.slice().sort(function (a, b) { return (d[b[0]] || 0) - (d[a[0]] || 0); }).forEach(function (x) { if (ids.length < n) ids.push(x[1]); });
+  }
+  d.aiab = { s: game.season, ids: ids };
+  return ids;
+}
+function aiabEffect(ids) {
+  var e = { q: 0, r: 0, wet: 0, risk: 1, tyre: 1, feedback: 0, mastery: 0 };
+  ids.forEach(function (id) { var b = ABILITIES[id] && ABILITIES[id].effect; if (!b) return; e.q += b.q || 0; e.r += b.r || 0; e.wet += b.wet || 0; e.risk *= b.risk || 1; e.tyre *= b.tyre || 1; });
+  e.q = Math.min(AIAB.cap, e.q); e.r = Math.min(AIAB.cap, e.r); e.wet = Math.min(AIAB.cap, e.wet);
+  e.risk = Math.max(AIAB.risk, e.risk); e.tyre = Math.max(AIAB.tyre, e.tyre);
+  return e;
+}
+(function () {
+  if (typeof abilityEffects !== 'function') return;
+  var a0 = abilityEffects;
+  abilityEffects = function (game, ci, di) {
+    if (di == null || di === game.pi || !aiabOn(game)) return a0.apply(this, arguments);
+    var d = game.drivers[di]; if (!d) return a0.apply(this, arguments);
+    return aiabEffect(aiabIds(game, d));
+  };
+})();
+/* the winter news: who has new skills this season */
+(function () {
+  if (typeof startNewSeason !== 'function') return;
+  var s0 = startNewSeason;
+  startNewSeason = function (game) {
+    var r = s0.apply(this, arguments);
+    try { aiabNews(game); } catch (e) { }
+    return r;
+  };
+})();
+function aiabNews(game) {
+  if (!aiabOn(game) || typeof pushNews !== 'function') return;
+  var first = !game.aiabSeen, got = [];
+  game.drivers.forEach(function (d) {
+    var was = d.aiab ? d.aiab.ids.slice() : [], now = aiabIds(game, d), nw = now.filter(function (id) { return was.indexOf(id) < 0; });
+    if (nw.length) got.push({ d: d, nw: nw, all: now });
+  });
+  game.aiabSeen = 1;
+  if (!got.length) return;
+  got.sort(function (a, b) { return b.all.length - a.all.length || ovr(b.d) - ovr(a.d); });
+  var nm = function (id) { return ABILITIES[id].n; }, ln = function (d) { return d.name.split(' ').slice(-1)[0]; };
+  if (first) {
+    var top = got.slice(0, 3);
+    pushNews(game, { k: 'garage', kick: 'PADDOCK', t: top[0].d.team, s: game.season, r: 0, head: 'The paddock answers back',
+      sub: 'After seasons of studying the fastest laps on the grid, the leading drivers arrive with new weapons: ' + top.map(function (x) { return ln(x.d) + ' (' + x.all.map(nm).join(', ') + ')'; }).join('; ') + '.' });
+    got = got.slice(3);
+  }
+  got.slice(0, 3).forEach(function (x) {
+    pushNews(game, { k: 'garage', kick: 'SIGNATURE SKILL', t: x.d.team, s: game.season, r: 0, head: x.d.name + ' adds ' + x.nw.map(nm).join(' and '),
+      sub: ABILITIES[x.nw[0]].d.replace(/ Uses one normal slot; active only as Legend\./, '') + ' He now races with ' + x.all.length + ' signature skill' + (x.all.length === 1 ? '' : 's') + '.' });
+  });
+}
+/* profile panel */
+function aiabPanelHTML(d) {
+  if (typeof S === 'undefined' || !S || S.mode !== 'pro' || typeof pdPanel !== 'function' || d.uid === S.playerUid || AIAB.off) return '';
+  if (!worldView(S, 'f1').drivers.some(function (x) { return x.uid === d.uid; })) return '';
+  var on = aiabOn(S), ids = on ? aiabIds(S, d) : [];
+  if (!ids.length) return '';
+  var e = aiabEffect(ids);
+  return pdPanel('Signature skills', ids.length + ' of ' + AIAB.max, '<div class="pd-tags">' + ids.map(function (id) { return '<span>' + esc(ABILITIES[id].n) + '</span>'; }).join('') + '</div><p class="pd-note">Together: ' +
+    [e.q ? e.q.toFixed(2) + 's in qualifying' : '', e.r ? e.r.toFixed(2) + 's in the race' : '', e.wet ? 'up to ' + e.wet.toFixed(2) + 's in the wet' : '', e.tyre < 1 ? Math.round((1 - e.tyre) * 100) + '% less tyre wear' : '', e.risk < 1 ? Math.round((1 - e.risk) * 100) + '% fewer mistakes' : ''].filter(Boolean).join(', ') + '.</p>', 'pd-span');
+}
+/* story pack */
+function aiabPackText(game) {
+  if (!aiabOn(game)) return '';
+  var v = worldView(game, 'f1'), L = [];
+  v.drivers.forEach(function (d) { var ids = aiabIds(game, d); if (ids.length) L.push([d, ids]); });
+  if (!L.length) return '';
+  L.sort(function (a, b) { return b[1].length - a[1].length || ovr(b[0]) - ovr(a[0]); });
+  return 'Rivals\' signature skills (earned from their F1 record; the player has his own abilities):\n' + L.map(function (x) {
+    var r = aiabRecord(x[0]); return '- ' + x[0].name + ' (' + (v.teams[x[0].team] ? v.teams[x[0].team].short : '?') + ', OVR ' + ovr(x[0]) + (r.titles ? ', ' + r.titles + ' title' + (r.titles === 1 ? '' : 's') : '') + ', ' + r.wins + ' F1 wins): ' + x[1].map(function (id) { return ABILITIES[id].n; }).join(', ');
+  }).join('\n');
+}
+(function () {
+  if (typeof storyPackText !== 'function') return;
+  var t0 = storyPackText;
+  storyPackText = function (scope) {
+    var t = t0.apply(this, arguments), x = '';
+    try { x = aiabPackText(S); } catch (e) { x = ''; }
+    if (!x) return t;
+    var at = t.indexOf('## OFF THE GRID'); if (at < 0) at = t.indexOf(scope === 'review' ? '## HEADLINES' : '## NEWS');
+    var sec = '## RIVALS\n' + x + '\n\n';
     return at >= 0 ? t.slice(0, at) + sec + t.slice(at) : t + '\n' + sec;
   };
 })();
