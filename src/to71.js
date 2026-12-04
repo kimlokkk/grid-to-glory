@@ -51,6 +51,7 @@ function toDoSwap(S, R, f, g, why, back, need) {
 function toPairs(R) { var by = {}; R.cars.forEach(function (c) { if (c.fin || c.dnf || c.hold > 0) return; (by[c.team] = by[c.team] || []).push(c); }); return by; }
 function toTick(S, R) {
   if (!R.toInit) toRaceInit(S, R);
+  toPendCheck(S, R);
   /* swap back after 3 laps when the attack did not work */
   R.toBack = R.toBack.filter(function (b) {
     if (b.f.dnf || b.g.dnf || b.f.fin || b.g.fin) return false; if (b.f.lap < b.due) return true;
@@ -153,13 +154,24 @@ function toCardWhy(R, p, mc, why, back, st, need) {
   }; }
 })();
 
-/* teammates collided: hold position at once (they rarely stay side by side, so this does not wait for the usual checks) */
+/* teammates collided: the time lost in a contact usually drops one car back, so the pit wall waits a lap and only orders "hold position"
+   if they are still close (about 3-4 s, at most two places apart); far apart there is nothing left to hold. The contact itself is unchanged. */
 function toAfterContact(S, R, b, a) {
   if (!R.toInit) toRaceInit(S, R); var st = R.toSt[a.team];
   if (!st || st.mode === 'free' || st.mode === 'none' || R.toHold[a.team] || b.dnf || a.dnf || b.fin || a.fin) return;   /* two title contenders are left to race; a retired car needs no order */
-  var inPts = Math.min(raceOrderPos(R, a), raceOrderPos(R, b)) <= 10, need = Math.min(100, 60 + (inPts ? 20 : 0) + (a.lap / R.L >= TO.holdFrom ? 10 : 0) + (st.mode !== 'lead' ? 10 : 0));
-  if (need < TO.need) return;
-  var front = a.s >= b.s ? a : b, back = front === a ? b : a; R.toDone[a.team] = 0;   /* a hold after contact can follow an earlier order */
-  toHoldOrder(S, R, front, back, need);
-  if (a.isP || b.isP) toSay(R, 'That was too close. Hold position from here, no more racing your teammate.', 'x');
+  R.toPend = R.toPend || {}; R.toPend[a.team] = { lap: Math.max(a.lap, b.lap) + 1, a: a, b: b };
+}
+function toPendCheck(S, R) {
+  if (!R.toPend) return;
+  Object.keys(R.toPend).forEach(function (tid) {
+    var q = R.toPend[tid], a = q.a, b = q.b; if (Math.max(a.lap, b.lap) < q.lap) return; delete R.toPend[tid];
+    if (a.dnf || b.dnf || a.fin || b.fin || R.toHold[tid] || a.hold > 0 || b.hold > 0) return;
+    var pa = raceOrderPos(R, a), pb = raceOrderPos(R, b), close = Math.abs(a.s - b.s) <= 0.04 && Math.abs(pa - pb) <= 2;
+    if (!close) return;   /* one of them has dropped back: nothing to hold */
+    var st = R.toSt[tid], need = Math.min(100, 60 + (Math.min(pa, pb) <= 10 ? 20 : 0) + (a.lap / R.L >= TO.holdFrom ? 10 : 0) + (st && st.mode !== 'lead' ? 10 : 0));
+    if (need < TO.need) return;
+    var front = a.s >= b.s ? a : b, back = front === a ? b : a; R.toDone[tid] = 0;
+    toHoldOrder(S, R, front, back, need);
+    if (a.isP || b.isP) toSay(R, 'That was too close. Hold position from here, no more racing your teammate.', 'x');
+  });
 }

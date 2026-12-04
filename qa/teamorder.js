@@ -39,8 +39,11 @@ const path = require('node:path');
         R.toFight[team.id] = { n: 0, c: 1 }; nd = toNeed(S, R, A0, B0, stM); ck('one contact between them is enough', nd.need >= TO.need, nd); }
       { seedRnd(21); const R3 = makeRace2(S, S.cal[0], qualiGrid2(S, S.cal[0]), {}); R3.cars.forEach(f => engineerLap(R3, f)); toRaceInit(S, R3);
         const tid3 = S.teams[1].id, xs = R3.cars.filter(c => c.team === tid3); R3.toSt[tid3] = { mode: 'team' }; xs[0].s = 10.5; xs[1].s = 10.1; xs[0].lap = xs[1].lap = 11; R3.L = 24;
-        R3.log.push({ k: 'contact', b: xs[1].di, a: xs[0].di }); toAfterContact(S, R3, xs[1], xs[0]);
-        ck('teammates who touch get hold position at once, even when no longer side by side', R3.toHold[tid3] === 1 && R3.log.some(e => e.k === 'teamorder' && e.why === 'hold'));
+        xs[0].s = 10.5; xs[1].s = 10.48; xs[0].hold = xs[1].hold = 0; toAfterContact(S, R3, xs[1], xs[0]); xs[0].lap = xs[1].lap = 12; toPendCheck(S, R3);
+        ck('teammates still close a lap after touching: hold position', R3.toHold[tid3] === 1 && R3.log.some(e => e.k === 'teamorder' && e.why === 'hold'));
+        const tid5 = S.teams[5].id, zs = R3.cars.filter(c => c.team === tid5); R3.toSt[tid5] = { mode: 'team' }; zs[0].s = 10.5; zs[1].s = 10.3; zs[0].lap = zs[1].lap = 11; zs[0].hold = zs[1].hold = 0;
+        toAfterContact(S, R3, zs[1], zs[0]); zs[0].lap = zs[1].lap = 12; toPendCheck(S, R3);
+        ck('one car dropped well back after the contact: no order, nothing left to hold', !R3.toHold[tid5]);
         const tid4 = S.teams[3].id, ys = R3.cars.filter(c => c.team === tid4); R3.toSt[tid4] = { mode: 'free' }; toAfterContact(S, R3, ys[1], ys[0]);
         ck('two title contenders are still left to race after contact', !R3.toHold[tid4]); }
       const race = () => { const ci2 = S.cal[S.round], R2 = runRace2(S, ci2, qualiGrid2(S, ci2), {}); let fl = null; R2.cars.forEach(f => { if (!f.dnf && f.best < 900 && (!fl || f.best < fl.best)) fl = f; }); R2.fl = { di: fl.di, t: fl.best }; finishRace(S, { ci: R2.ci, c: R2.c, fl: R2.fl, cls: R2.cls.map(f => ({ car: { d: f.d, di: f.di, isP: f.isP, grid: f.grid, dnf: f.dnf }, pos: f.pos, dnf: !!f.dnf })) }, 4); return R2; };
