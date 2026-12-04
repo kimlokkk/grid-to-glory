@@ -11472,8 +11472,12 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.10', date: '4 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.11', date: '4 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.11', d: 'Clearer Form and Focus', date: '4 Dec 2026', l: [
+    'Training & mind: the rings now read Form (0-100, with its level: Steady, Confident, In form...), Last race (how much the last result moved it) and Fatigue. Before, Form was shown as "Confidence" and the last change as "Form", so a P2 that fell short of a P1 car read as negative form.',
+    'Race-day Focus is shown as a sum: Form + preparation − fatigue − title pressure.'
+  ] },
   { v: '2.7.10', d: 'Story pack: off the grid', date: '4 Dec 2026', l: [
     "The story pack and the season review have a short new section, OFF THE GRID, for the people the races do not show: the F1 reserve drivers (and who stands in first for a banned driver), the free agents waiting for a seat, the older drivers closest to retiring with their score and its reasons, who left F1 last winter and what they do now, and your nation (or a small nation a champion has really changed, at least doubling its new juniors) with its juniors in F3 and F2. Big nations whose juniors would come anyway are left out, so a story does not credit a champion for them.",
     "So a story can follow a veteran waiting for one more chance, or the first juniors from your own country."
@@ -14065,8 +14069,9 @@ function dgTraining() {
   function select(field, options, value, index) { return '<select data-training="' + field + '"' + (index == null ? '' : ' data-index="' + index + '"') + ' aria-label="' + (field === 'slot' ? 'Training slot ' + (index + 1) : 'Training ' + field) + '">' + Object.keys(options).map(function (k) { return '<option value="' + k + '"' + (value === k ? ' selected' : '') + '>' + (options[k].n || options[k]) + '</option>'; }).join('') + '</select>'; }
   var inten = {}; Object.keys(TRAINING.intensity).forEach(function (k) { inten[k] = TRAINING.intensity[k].n; });
   var h = '<section class="card driver-panel dg-train" id="training-plan"><header class="dg-head"><div><h3>Training &amp; mind</h3><h2>Prepare for race day</h2></div><span class="home-tag">' + (prepared ? 'Weekend prepared' : 'Repeating plan') + '</span></header>' +
+    (typeof focOn === 'function' && focOn(S) && !S.sit ? dgFormRings(p, m, plan) :
     '<div class="dg-rings">' + dgRing('Confidence', m.confidence, 100, m.confidence >= 60 ? 'good' : m.confidence >= 40 ? 'mid' : 'bad', Math.round(m.confidence)) + dgRing('Form', Math.abs(m.momentum), 20, m.momentum > 0.5 ? 'good' : m.momentum < -0.5 ? 'bad' : 'mid', (m.momentum > 0 ? '+' : '') + m.momentum.toFixed(1)) + dgRing('Fatigue', m.fatigue, 100, m.fatigue >= 55 ? 'bad' : m.fatigue >= 30 ? 'mid' : 'good', m.fatigue.toFixed(0)) + '</div>' +
-    '<p class="dg-focus ' + (m.fatigue >= 55 ? 'warn' : '') + '">' + (m.locked ? 'Last race-day Focus: <b>' + m.locked.focus + '</b> / 100. ' : '') + (m.fatigue >= 55 ? 'You are tired. Pick Recovery before the next race.' : 'Lower fatigue and good form raise your Focus.') + '</p>' +
+    '<p class="dg-focus ' + (m.fatigue >= 55 ? 'warn' : '') + '">' + (m.locked ? 'Last race-day Focus: <b>' + m.locked.focus + '</b> / 100. ' : '') + (m.fatigue >= 55 ? 'You are tired. Pick Recovery before the next race.' : 'Lower fatigue and good form raise your Focus.') + '</p>') +
     '<div class="training-controls dg-ctl"><label>Who plans?' + select('mode', { manual: 'I choose', auto: 'Auto training' }, t.mode) + '</label><label>Workload' + select('intensity', inten, t.intensity) + '</label>' + (t.mode === 'auto' ? '<label class="training-goal">Auto priority' + select('goal', TRAINING.goals, t.goal) + '</label>' : '') + '</div>' +
     '<div class="training-sessions dg-sessions">' + plan.slots.map(function (k, i) { return '<div class="training-session dg-session' + (t.mode === 'manual' ? ' pick' : '') + '"><span class="dg-ico" aria-hidden="true">' + DG_TRN[k] + '</span><div><small>Session ' + (i + 1) + '</small><b>' + TRAINING.focuses[k] + (t.mode === 'manual' ? ' <i>▾</i>' : '') + '</b><p>' + hints[k] + '</p></div>' + (t.mode === 'manual' ? select('slot', TRAINING.focuses, t.slots[i], i) : '') + '</div>'; }).join('') + '</div>' +
     '<p class="driver-caption">' + (prepared ? 'This weekend is already prepared. Changes apply before the following qualifying.' : 'The plan runs before qualifying each weekend. Sessions never give extra XP; a skill point you cannot afford is skipped.') + '</p>' +
@@ -14079,6 +14084,19 @@ hAku = function () {
   if (S.mode !== 'pro' || S.sit) return dgOldAku();
   return '<div class="driver-page dg">' + dgHero() + '<div class="dg-col">' + dgShop() + dgTraining() + '</div><div class="dg-col">' + dgTier() + dgAbilities() + '</div></div>';
 };
+/* 2.7.11: with Form on, the rings say what they are: Form (0-100), the change from the last race, fatigue; and race-day Focus is
+   explained from its parts (Form + preparation from training - fatigue - title pressure) */
+function dgFormRings(p, m, plan) {
+  var f = foForm(S, p), fo = foState(S, p), l = fo.l || 0, lk = m.locked, prepNow = plan && plan.slots ? plan.slots.filter(function (k) { return k !== 'recovery' && k !== 'fitness'; }).length : 0;
+  var n = function (i) { return parseFloat(((lk.reasons[i] || '').match(/[\d.]+/) || [0])[0]); };
+  var parts = lk && lk.reasons && /^Form /.test(lk.reasons[0] || '') ? 'Form ' + Math.round(n(0)) + ' + preparation ' + (n(1) * 0.6).toFixed(1) + ' − fatigue ' + (n(2) * 0.4).toFixed(1) + ' − pressure ' + (n(3) * 0.3).toFixed(1) : '';
+  return '<div class="dg-rings">' + dgRing('Form', f, 100, f >= 60 ? 'good' : f >= 40 ? 'mid' : 'bad', Math.round(f)) +
+    dgRing('Last race', Math.abs(l), 15, l > 0.5 ? 'good' : l < -0.5 ? 'bad' : 'mid', (l > 0 ? '+' : '') + l.toFixed(1)) +
+    dgRing('Fatigue', m.fatigue, 100, m.fatigue >= 55 ? 'bad' : m.fatigue >= 30 ? 'mid' : 'good', m.fatigue.toFixed(0)) + '</div>' +
+    '<p class="dg-focus ' + (m.fatigue >= 55 ? 'warn' : '') + '"><b>' + foLabel(f) + '.</b> Form changes after each race: beat what your car should give and it rises, fall short and it drops. It slowly returns to 50. ' +
+    (lk ? 'Last race-day Focus: <b>' + lk.focus + '</b> / 100' + (parts ? ' = ' + parts : '') + '. ' : '') +
+    (m.fatigue >= 55 ? 'You are tired. Pick Recovery before the next race.' : prepNow ? 'Your plan adds preparation on top of Form.' : 'Recovery and Fitness add no preparation.') + '</p>';
+}
 'use strict';
 /* ===== Team v3: Team Garage. Presentation only: development, finance, orders and facility rules are unchanged. ===== */
 var TG = { seen: null, pop: null };

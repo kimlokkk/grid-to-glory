@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.10', date: '4 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.11', date: '4 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.7.11', d: 'Clearer Form and Focus', date: '4 Dec 2026', l: [
+    'Training & mind: the rings now read Form (0-100, with its level: Steady, Confident, In form...), Last race (how much the last result moved it) and Fatigue. Before, Form was shown as "Confidence" and the last change as "Form", so a P2 that fell short of a P1 car read as negative form.',
+    'Race-day Focus is shown as a sum: Form + preparation − fatigue − title pressure.'
+  ] },
   { v: '2.7.10', d: 'Story pack: off the grid', date: '4 Dec 2026', l: [
     "The story pack and the season review have a short new section, OFF THE GRID, for the people the races do not show: the F1 reserve drivers (and who stands in first for a banned driver), the free agents waiting for a seat, the older drivers closest to retiring with their score and its reasons, who left F1 last winter and what they do now, and your nation (or a small nation a champion has really changed, at least doubling its new juniors) with its juniors in F3 and F2. Big nations whose juniors would come anyway are left out, so a story does not credit a champion for them.",
     "So a story can follow a veteran waiting for one more chance, or the first juniors from your own country."
