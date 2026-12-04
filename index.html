@@ -11479,10 +11479,10 @@ if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); 
 var APEX = { ver: '2.8.0', date: '4 Dec 2026', save: 2 };
 var CHANGELOG = [
   { v: '2.8.0', d: 'Rivals fight back', date: '4 Dec 2026', l: [
-    'The best AI drivers in F1 now earn signature skills from their F1 record, as the player earns abilities: a slot for OVR 88+, a title or 10+ wins, one more with a title, one more with 30+ wins (at most 3). A champion starts with Champion\'s Edge; the rest follow his strongest ratings. Together at most 0.15s a lap.',
+    'The best AI drivers in F1 now earn signature skills from their F1 record, as the player earns abilities: a slot for OVR 88+, a title or 10+ wins, one more with a title, one more with 30+ wins (at most 3). A champion starts with Champion\'s Edge; the rest follow his strongest ratings. The same limits as the player\'s abilities.',
     'Shown in driver profiles, in the winter news ("The paddock answers back") and in the story pack (RIVALS).',
     'Only drivers with 3+ F1 seasons: a champion of a new world must first become a veteran.',
-    'AI drivers now have circuit mastery like the player (1, 3, 5, 8, 12 visits, +0.02s a level, outside the 0.15s cap), counted from their F1 starts at each circuit. The player\'s mastery still counts F3 and F2 visits too.',
+    'AI drivers now have circuit mastery like the player (1, 3, 5, 8, 12 visits, +0.02s a level, outside the ability limits, as for the player), counted from their F1 starts at each circuit. The player\'s mastery still counts F3 and F2 visits too.',
     'A save in the middle of a season gets all of this from the next season.'
   ] },
   { v: '2.7.11', d: 'Clearer Form and Focus', date: '4 Dec 2026', l: [
@@ -19742,12 +19742,12 @@ function ogPackText(S) {
      a slot for OVR AIAB.ovr+, a title or AIAB.wins+ wins; +1 with a title; +1 with AIAB.wins2+ wins; at most AIAB.max
      a champion's first skill is Champion's Edge; the rest follow his strongest ratings (pace: Qualifying Instinct, racecraft:
      Race Rhythm, tyres: Tyre Savant, consistency: Composure, wet: Rain Craft)
-     together at most AIAB.cap a lap (the player: 0.20 + mastery), tyre wear at least AIAB.tyre, mistake risk at least AIAB.risk;
+     the same limits as the player's abilities (0.20s qualifying, 0.20s race, 0.15s wet, tyre wear and mistakes);
      only after AIAB.seasons F1 seasons: a champion of a new world must first become a veteran.
    Circuit mastery as the player's (1, 3, 5, 8, 12 visits: +0.02s and 1% fewer mistakes a level, on top of the cap): visits are his F1
    starts there in the race records, plus one a season for F1 seasons before the records (the player's count also has F3 and F2).
    A save part-way through a season gets them from the next season, so a title fight is not changed half-way. */
-var AIAB = { off: false, seasons: 3, mastery: true, ovr: 88, wins: 10, wins2: 30, max: 3, cap: 0.15, tyre: 0.94, risk: 0.88 };
+var AIAB = { off: false, seasons: 3, mastery: true, ovr: 88, wins: 10, wins2: 30, max: 3, cap: 0.20, wet: 0.15, tyre: 0.90, risk: 0.80 };   /* the player's own limits (abilityEffects) */
 var AIAB_STAT = [['pace', 'qualifier'], ['race', 'racer'], ['tyre', 'tyrecraft'], ['cons', 'composure'], ['wet', 'raincraft']];
 function aiabRecord(d) {
   var r = { titles: 0, wins: 0, seasons: 0 };
@@ -19779,7 +19779,7 @@ function aiabIds(game, d) {
 function aiabEffect(ids) {
   var e = { q: 0, r: 0, wet: 0, risk: 1, tyre: 1, feedback: 0, mastery: 0 };
   ids.forEach(function (id) { var b = ABILITIES[id] && ABILITIES[id].effect; if (!b) return; e.q += b.q || 0; e.r += b.r || 0; e.wet += b.wet || 0; e.risk *= b.risk || 1; e.tyre *= b.tyre || 1; });
-  e.q = Math.min(AIAB.cap, e.q); e.r = Math.min(AIAB.cap, e.r); e.wet = Math.min(AIAB.cap, e.wet);
+  e.q = Math.min(AIAB.cap, e.q); e.r = Math.min(AIAB.cap, e.r); e.wet = Math.min(AIAB.wet, e.wet);
   e.risk = Math.max(AIAB.risk, e.risk); e.tyre = Math.max(AIAB.tyre, e.tyre);
   return e;
 }
