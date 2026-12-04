@@ -9,7 +9,7 @@
    A driver who has the title already is not favoured. Two contenders in the same team race each other.
    Every team does it (AI teams obey), with a radio line, the race log and the Story pack. Your H2H and STS stay protected as before.
    Same gate as Form for everyone (S.foc). */
-var TO = { need: 70, holdWin: 0.25, win: 0.4, last: 2, gap: 0.05, back: 3, holdFrom: 0.7, leadFrom: 0.3, teamGap: 20, placeGap: 15, placeTop: 5 };
+var TO = { need: 70, paceSwap: 0.25, holdWin: 0.25, win: 0.4, last: 2, gap: 0.05, back: 3, holdFrom: 0.7, leadFrom: 0.3, teamGap: 20, placeGap: 15, placeTop: 5 };
 function toStakes(S, tid) {
   var mates = S.drivers.filter(function (d) { return d.team === tid; }); if (mates.length < 2) return { mode: 'none' };
   var n = seasonRounds(S), left = n - S.round, ds = driverStandings(S), ts = teamStandings(S), lead = ds[0], maxD = (typeof CL !== 'undefined' ? CL.drv : 26) * left;
@@ -75,7 +75,14 @@ function toTick(S, R) {
 function toNeed(S, R, a, b, st) {
   var sw = a.lap / R.L >= TO.win ? toSwapNeed(S, R, a, b, st) : { why: st.mode, need: 0 };
   if (sw.need >= TO.need) return sw;
-  var h = toHoldNeed(S, R, a, b, st); return h.need >= TO.need ? h : sw;
+  var h = toHoldNeed(S, R, a, b, st); if (h.need < TO.need) return sw;
+  /* 2.7.8: race pace decides what to do with the fight. Holding a slower car in front costs the team time, so a clearly quicker
+     car behind (0.25 s a lap or more) is let through instead; a little quicker makes holding less attractive. A title or
+     championship-place driver in front is protected whatever the pace. */
+  var adv = a.pF - b.pF, protect = (st.mode === 'title' || st.mode === 'place') && st.fav === a.d;
+  if (!protect && adv >= TO.paceSwap) return { why: 'pace', need: h.need, adv: adv };
+  if (!protect && adv > 0.1) { h.need = Math.round(h.need - adv * 100); if (h.need < TO.need) return sw; }
+  return h;
 }
 /* 2.7.8: the principal gets nervous when his drivers keep fighting: avoid the contact, do not repair it.
    20% for each passing attempt between them in the last 3 laps, 8% for each lap running nose to tail (up to 5), 15% in the points,
@@ -111,7 +118,7 @@ function toSwapNeed(S, R, a, b, st) {
 }
 /* f (behind) is favoured over g (ahead) */
 function toOrder(S, R, f, g, why, back, st, need) {
-  var who = st && st.mode === why ? toStakesText(st) : why === 'team' ? 'faster now' : 'lead driver';
+  var who = st && st.mode === why ? toStakesText(st) : why === 'team' ? 'faster now' : why === 'pace' ? 'quicker, no point fighting' : 'lead driver';
   if (g.isP) { if (typeof toCardWhy === 'function' && typeof RUN !== 'undefined' && RUN && RUN.R === R && !RUN.fast && typeof asking === 'function' && asking()) toCardWhy(R, g, f, why, back, st, need); else { toDoSwap(S, R, f, g, why, back, need); toPlayerObeyed(S, why); } return; }
   toDoSwap(S, R, f, g, why, back, need);
   if (f.isP) { toSay(R, 'Team order: ' + g.d.name.split(' ').slice(-1)[0] + ' lets you through (' + who + ').' + (back ? ' If you cannot pass in ' + TO.back + ' laps you give it back.' : ''), 'me'); if (typeof cap === 'function') cap('Team order: positions swapped', 'sc'); if (typeof tmAdd === 'function') tmAdd(S, TM.favour); }
@@ -122,7 +129,7 @@ function toHoldOrder(S, R, a, b, need) {
   if (a.isP || b.isP) toSay(R, 'Hold position. No racing your teammate: we need both cars home.', 'e'); else if (raceOrderPos(R, a) <= 6) toSay(R, S.teams[a.team].short + ': hold position between ' + a.d.code + ' and ' + b.d.code + '.', 'i');   /* other teams' holds outside the top 6 go to the race log only */
 }
 /* rewards and costs by reason, for the player */
-var TOW = { title: [2, 3, 1, -4, -5, -2], place: [2, 2, 0.8, -3, -4, -1.5], team: [1.5, 2, 0.5, -2, -3, -1], lead: [1.5, 2, 0.5, -2, -3, -1] };
+var TOW = { pace: [1.5, 2, 0.5, -2, -3, -1], title: [2, 3, 1, -4, -5, -2], place: [2, 2, 0.8, -3, -4, -1.5], team: [1.5, 2, 0.5, -2, -3, -1], lead: [1.5, 2, 0.5, -2, -3, -1] };
 function toPlayerObeyed(S, why) { var w = TOW[why] || TOW.lead, t = tmInit(S); t.yes++; tmAdd(S, w[0]); S.morale = clamp((S.morale == null ? 50 : S.morale) + w[1], 0, 100); var r = repInit(S), tid = S.drivers[S.pi].team; r.rel[tid] = clamp((r.rel[tid] || 0) + w[2], -10, 10); }
 function toPlayerRefused(S, why) { var w = TOW[why] || TOW.lead, t = tmInit(S); t.no++; tmAdd(S, w[3]); S.morale = clamp((S.morale == null ? 50 : S.morale) + w[4], 0, 100); var r = repInit(S), tid = S.drivers[S.pi].team; r.rel[tid] = clamp((r.rel[tid] || 0) + w[5], -10, 10); }
 function toCardWhy(R, p, mc, why, back, st, need) {
@@ -130,6 +137,7 @@ function toCardWhy(R, p, mc, why, back, st, need) {
   var sn = mc.d.name.split(' ').slice(-1)[0], ah = toCarAhead(R, p), txt =
     why === 'title' ? 'He is ' + toStakesText(st) + '. The team needs every point for him.' :
     why === 'place' ? 'He is ' + toStakesText(st) + ', and the team wants it.' :
+    why === 'pace' ? 'You two keep fighting and he is clearly quicker right now. Better to let him go than to lose time, or both cars.' :
     why === 'team' ? 'He is faster right now' + (ah ? ' and can attack ' + esc(ah.d.code) : '') + '. Constructors\' points matter. If he cannot pass within ' + TO.back + ' laps, you get the place back.' :
     'He is the lead driver and has the pace to attack the cars ahead.';
   var w = TOW[why] || TOW.lead;

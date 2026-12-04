@@ -40,6 +40,11 @@ const path = require('node:path');
         R.toFight[team.id] = { n: 1, c: 0, laps: [9] }; R.toClose[team.id] = { lap: 9, n: 2 }; A0.lap = B0.lap = 9;
         tp.amb = 0; const nCaut = toNeed(S, R, A0, B0, stM).need; tp.amb = 3; const nBold = toNeed(S, R, A0, B0, stM).need; tp.amb = amb0;
         ck('a cautious principal steps in earlier than a bold one (one fight, two laps nose to tail: cautious yes, bold no)', nCaut >= TO.need && nBold < TO.need, [nCaut, nBold]);
+        R.toFight[team.id] = { n: 2, c: 0, laps: [17, 18] }; R.toClose[team.id] = { lap: 18, n: 2 }; A0.lap = B0.lap = 18; tp.amb = 1;
+        A0.pF = 90.4; B0.pF = 90.0; nd = toNeed(S, R, A0, B0, stM); ck('fighting, and the car behind is clearly quicker: let him through instead of holding', nd.why === 'pace' && nd.need >= TO.need, nd);
+        A0.pF = 90.0; B0.pF = 90.2; nd = toNeed(S, R, A0, B0, stM); ck('fighting, the car in front is as quick or quicker: hold position', nd.why === 'hold', nd);
+        A0.pF = 90.4; B0.pF = 90.0; nd = toNeed(S, R, A0, B0, { mode: 'title', fav: A0.d, gap: 5, left: 3 }); ck('the title contender in front is protected even when slower: hold', nd.why === 'hold', nd);
+        A0.pF = B0.pF = 90; tp.amb = amb0;
         R.toFight[team.id] = { n: 3, c: 0, laps: [10, 11, 12] }; A0.lap = B0.lap = 18; nd = toNeed(S, R, A0, B0, stM); ck('fights long ago do not count', nd.need < TO.need, nd); A0.lap = B0.lap = 18; }
       { seedRnd(21); const R3 = makeRace2(S, S.cal[0], qualiGrid2(S, S.cal[0]), {}); R3.cars.forEach(f => engineerLap(R3, f)); toRaceInit(S, R3);
         const tid3 = S.teams[1].id, xs = R3.cars.filter(c => c.team === tid3); R3.toSt[tid3] = { mode: 'team' }; xs[0].s = 10.5; xs[1].s = 10.1; xs[0].lap = xs[1].lap = 11; R3.L = 24;
