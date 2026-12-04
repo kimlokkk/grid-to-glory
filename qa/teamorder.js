@@ -27,6 +27,16 @@ const path = require('node:path');
       toRaceInit(S, R); ca.s = 5.30; cb.s = 5.28; ca.lap = cb.lap = 6; const ah = R.cars.find(c => c.team !== team.id); ah.s = 5.33;
       toDoSwap(S, R, cb, ca, 'team', true); ck('a team swap with a promise to give it back', cb.s > ca.s && R.toBack.length === 1);
       cb.lap = 6 + TO.back; ca.lap = cb.lap; ah.s = cb.s + 0.02; toTick(S, R); ck('no pass within 3 laps: the places are swapped back', ca.s > cb.s && R.log.some(e => e.k === 'teamorder' && e.why === 'swap back'));
+      { toRaceInit(S, R); const x = R.cars.filter(c => !c.dnf); const A0 = x[0], B0 = x[1]; A0.team = B0.team = team.id; A0.lap = B0.lap = 18; R.L = 24;
+        A0.s = 18.30; B0.s = 18.29; R.cars.forEach(c => { if (c !== A0 && c !== B0) c.s = Math.min(c.s, 18.0); }); A0.pF = B0.pF = 90; R.toFight = {};
+        const stT = { mode: 'title', fav: B0.d, gap: 10, left: 3 }; let nd = toNeed(S, R, A0, B0, stT);
+        ck('title: leading the race in P1/P2, the contender behind gets the order (points between the places, not slower)', nd.why === 'title' && nd.need >= TO.need, nd);
+        R.cars.forEach(c => { if (c !== A0 && c !== B0) c.s = 18.5; }); nd = toNeed(S, R, A0, B0, stT);
+        ck('no points between the two places: no order, however big the stakes', nd.need === 0, nd);
+        R.cars.forEach(c => { if (c !== A0 && c !== B0) c.s = 18.0; });
+        const stM = { mode: 'team' }; nd = toNeed(S, R, A0, B0, stM); ck('hold position is not needed when they have not fought', nd.why === 'hold' && nd.need < TO.need, nd);
+        R.toFight[team.id] = { n: 2, c: 0 }; nd = toNeed(S, R, A0, B0, stM); ck('after a real fight (two attempts) in the points, late on: hold position', nd.why === 'hold' && nd.need >= TO.need, nd);
+        R.toFight[team.id] = { n: 0, c: 1 }; nd = toNeed(S, R, A0, B0, stM); ck('one contact between them is enough', nd.need >= TO.need, nd); }
       const race = () => { const ci2 = S.cal[S.round], R2 = runRace2(S, ci2, qualiGrid2(S, ci2), {}); let fl = null; R2.cars.forEach(f => { if (!f.dnf && f.best < 900 && (!fl || f.best < fl.best)) fl = f; }); R2.fl = { di: fl.di, t: fl.best }; finishRace(S, { ci: R2.ci, c: R2.c, fl: R2.fl, cls: R2.cls.map(f => ({ car: { d: f.d, di: f.di, isP: f.isP, grid: f.grid, dnf: f.dnf }, pos: f.pos, dnf: !!f.dnf })) }, 4); return R2; };
       seedRnd(7); S = newProCareer('To2', 'pace', 7, 'f1'); let orders = 0; for (let i = 0; i < seasonRounds(S); i++) { const R2 = race(); orders += R2.log.filter(e => e.k === 'teamorder').length; }
       ck('over a season teams use orders (several, not every lap)', orders >= 4 && orders <= 45, orders);
