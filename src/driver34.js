@@ -106,7 +106,7 @@ function dgTraining() {
     '<div class="training-controls dg-ctl"><label>Who plans?' + select('mode', { manual: 'I choose', auto: 'Auto training' }, t.mode) + '</label><label>Workload' + select('intensity', inten, t.intensity) + '</label>' + (t.mode === 'auto' ? '<label class="training-goal">Auto priority' + select('goal', TRAINING.goals, t.goal) + '</label>' : '') + '</div>' +
     '<div class="training-sessions dg-sessions">' + plan.slots.map(function (k, i) { return '<div class="training-session dg-session' + (t.mode === 'manual' ? ' pick' : '') + '"><span class="dg-ico" aria-hidden="true">' + DG_TRN[k] + '</span><div><small>Session ' + (i + 1) + '</small><b>' + TRAINING.focuses[k] + (t.mode === 'manual' ? ' <i>▾</i>' : '') + '</b><p>' + hints[k] + '</p></div>' + (t.mode === 'manual' ? select('slot', TRAINING.focuses, t.slots[i], i) : '') + '</div>'; }).join('') + '</div>' +
     '<p class="driver-caption">' + (prepared ? 'This weekend is already prepared. Changes apply before the following qualifying.' : 'The plan runs before qualifying each weekend. Sessions never give extra XP; a skill point you cannot afford is skipped.') + '</p>' +
-    dgHelp('How training and Focus work', '<p>Light and Normal can buy up to one skill point per session; Hard can buy up to two. Sessions choose the weaker eligible skill. Existing XP and growth caps still apply.</p><p>Hard adds more fatigue and preparation. Auto selects Recovery at high fatigue and reduces Hard workload before overload. Fitness gains are capped at 18 per season. Recovery reduces fatigue; these loads scale with season length.</p><p>Focus combines confidence, recent form, preparation, fatigue and pressure. It affects qualifying and race pace and mistakes; it does not change base Overall or XP rewards.</p>') + '</section>';
+    dgHelp('How training and Focus work', '<p>Light and Normal can buy up to one skill point per session; Hard can buy up to two. Sessions choose the weaker eligible skill. Existing XP and growth caps still apply.</p><p>Hard adds more fatigue and preparation. Auto selects Recovery at high fatigue and reduces Hard workload before overload. Fitness gains are capped at 18 per season. Recovery reduces fatigue; these loads scale with season length.</p><p>Race Focus = Form + preparation − fatigue − title pressure. It affects qualifying, race pace and mistakes; it does not change Overall or XP.</p><p>Form goes up when you beat what your car should give and down when you fall short, then drifts back to 50. Only Simulator, Racecraft, Wet and Technical sessions add preparation.</p>') + '</section>';
   return h;
 }
 
@@ -115,16 +115,16 @@ hAku = function () {
   if (S.mode !== 'pro' || S.sit) return dgOldAku();
   return '<div class="driver-page dg">' + dgHero() + '<div class="dg-col">' + dgShop() + dgTraining() + '</div><div class="dg-col">' + dgTier() + dgAbilities() + '</div></div>';
 };
-/* 2.7.11: with Form on, the rings say what they are: Form (0-100), the change from the last race, fatigue; and race-day Focus is
-   explained from its parts (Form + preparation from training - fatigue - title pressure) */
+/* 2.7.11: with Form on, the rings are Form (0-100), the change from the last race and fatigue; race Focus is shown with its parts */
 function dgFormRings(p, m, plan) {
   var f = foForm(S, p), fo = foState(S, p), l = fo.l || 0, lk = m.locked, prepNow = plan && plan.slots ? plan.slots.filter(function (k) { return k !== 'recovery' && k !== 'fitness'; }).length : 0;
-  var n = function (i) { return parseFloat(((lk.reasons[i] || '').match(/[\d.]+/) || [0])[0]); };
-  var parts = lk && lk.reasons && /^Form /.test(lk.reasons[0] || '') ? 'Form ' + Math.round(n(0)) + ' + preparation ' + (n(1) * 0.6).toFixed(1) + ' − fatigue ' + (n(2) * 0.4).toFixed(1) + ' − pressure ' + (n(3) * 0.3).toFixed(1) : '';
+  var n = function (i) { return parseFloat(((lk.reasons[i] || '').match(/[\d.]+/) || [0])[0]); }, ok = lk && lk.reasons && /^Form /.test(lk.reasons[0] || '');
+  var chip = function (t, v) { return '<span>' + t + ' <b>' + v + '</b></span>'; };
   return '<div class="dg-rings">' + dgRing('Form', f, 100, f >= 60 ? 'good' : f >= 40 ? 'mid' : 'bad', Math.round(f)) +
     dgRing('Last race', Math.abs(l), 15, l > 0.5 ? 'good' : l < -0.5 ? 'bad' : 'mid', (l > 0 ? '+' : '') + l.toFixed(1)) +
     dgRing('Fatigue', m.fatigue, 100, m.fatigue >= 55 ? 'bad' : m.fatigue >= 30 ? 'mid' : 'good', m.fatigue.toFixed(0)) + '</div>' +
-    '<p class="dg-focus ' + (m.fatigue >= 55 ? 'warn' : '') + '"><b>' + foLabel(f) + '.</b> Form changes after each race: beat what your car should give and it rises, fall short and it drops. It slowly returns to 50. ' +
-    (lk ? 'Last race-day Focus: <b>' + lk.focus + '</b> / 100' + (parts ? ' = ' + parts : '') + '. ' : '') +
-    (m.fatigue >= 55 ? 'You are tired. Pick Recovery before the next race.' : prepNow ? 'Your plan adds preparation on top of Form.' : 'Recovery and Fitness add no preparation.') + '</p>';
+    '<div class="dg-focus dg-fo' + (m.fatigue >= 55 ? ' warn' : '') + '"><p><b>' + foLabel(f) + '</b>' + (lk ? '<em>Race Focus <b>' + lk.focus + '</b></em>' : '') + '</p>' +
+    (ok ? '<div class="dg-fo-sum">' + chip('Form', Math.round(n(0))) + chip('Prep', '+' + (n(1) * 0.6).toFixed(1)) + chip('Fatigue', '−' + (n(2) * 0.4).toFixed(1)) + chip('Pressure', '−' + (n(3) * 0.3).toFixed(1)) + '</div>' : '') +
+    (m.fatigue >= 55 ? '<small>Tired. Pick Recovery.</small>' : '') + '</div>';
+
 }
