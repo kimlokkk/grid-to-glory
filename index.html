@@ -5089,7 +5089,7 @@ function worldRankCandidate(d){var last=(d.worldHistory||[]).slice(-1)[0];return
 function worldAssign(game,league,drivers,teams,startYear){var N=startYear==null?game.season+1:startYear,previous={},used={},nums={},player=progressionPlayer(game);drivers.forEach(function(d,i){previous[d.uid]=d.teamKey;d.id=i;d.vac=false;d.teamKey=league==='f1'?'f1:'+d.team:teams[d.team].key;if(d.uid===game.playerUid||league===leagueOf(game)&&game.sit&&d.stand){game.pi=i;nums[d.num]=true;}});drivers.forEach(function(d){if(d.uid!==game.playerUid&&!(league===leagueOf(game)&&game.sit&&d.stand)){if(!d.num||nums[d.num]){var n=2;while(nums[n])n++;d.num=n;}nums[d.num]=true;}d.code=mkCode(d.name,used);d.pts=0;d.wins=0;d.pods=0;d.fp=[];d.perf={n:0,s:0};if(d.uid!==game.playerUid&&(!d.con||d.con.end<N||previous[d.uid]!==d.teamKey)){var length=league==='f1'?(d.age>=35||teams[d.team].prestige<=3?1:2+Math.floor(rnd()*2)):1;d.con={len:length,end:N+length-1,pay:league==='f1'?payFor(ovr(d),.75)*(typeof leadPayMul==='function'&&teams[d.team]?leadPayMul(game,teams[d.team])*leadFbPay(game,teams[d.team],d):1):league==='f2'?.6:.1};}});}
 function worldNewSeason(game,log){
  var w=game.world;if(w.advanced===game.season)return;worldPrepareAnnual(game);marketApplyAI(game);game.mkt={s:game.season+1,moves:[],staff:[],gold:null,seen:false};var active=leagueOf(game),views={};['f1','f2','f3'].forEach(function(l){views[l]=worldView(game,l);});
- var player=progressionPlayer(game),retiring={};['f1','f2','f3'].forEach(function(l){var v=views[l];v.drivers.concat(v.reserves).forEach(function(d){if(d.uid===game.playerUid)return;if(l!==active||v.reserves.indexOf(d)>=0)d.age++;if(d.age>=AGEING.retireAt||l==='f1'&&d.age>=34&&rnd()<.04*(d.age-33)){retiring[d.uid]=true;worldArchive(game,d,'Retired',l);return;}var last=(d.worldHistory||[]).slice(-1)[0];var team=d.team>=0?v.teams[d.team]:null,coaching=team&&team.ops?clamp(.9+team.ops.coaching*.2,.9,1.1):1;drvGrow(d,(last&&last.pos<=3?1.1:1)*coaching*(d.mentor&&d.mentor.season===game.season?1.03:1));d.fb=clamp(Math.round(d.fb+(d.age<30?.6:0)),40,99);});});
+ var player=progressionPlayer(game),retiring={};['f1','f2','f3'].forEach(function(l){var v=views[l];v.drivers.concat(v.reserves).forEach(function(d){if(d.uid===game.playerUid)return;if(l!==active||v.reserves.indexOf(d)>=0)d.age++;if(d.age>=AGEING.retireAt||(l==='f1'&&typeof retWill==='function'&&!RET.off?retWill(game,d,v):l==='f1'&&d.age>=34&&rnd()<.04*(d.age-33))){retiring[d.uid]=true;worldArchive(game,d,'Retired',l);return;}var last=(d.worldHistory||[]).slice(-1)[0];var team=d.team>=0?v.teams[d.team]:null,coaching=team&&team.ops?clamp(.9+team.ops.coaching*.2,.9,1.1):1;drvGrow(d,(last&&last.pos<=3?1.1:1)*coaching*(d.mentor&&d.mentor.season===game.season?1.03:1));d.fb=clamp(Math.round(d.fb+(d.age<30?.6:0)),40,99);});});
  var taken={},f1=views.f1,kept=[],pool=[];
  f1.drivers.concat(f1.reserves).forEach(function(d){if(retiring[d.uid])return;if(d.uid===game.playerUid||f1.drivers.indexOf(d)>=0&&d.con&&d.con.end>=game.season+1)kept.push(d);else pool.push(d);});
  var candidates=views.f2.drivers.concat(views.f2.reserves).filter(function(d){return d.uid!==game.playerUid&&!retiring[d.uid]&&worldQualifiesF1(d);});pool=pool.concat(candidates);
@@ -9810,7 +9810,7 @@ function newsStory(n, game) {
       sub: n.n + ' (' + t.name + ') ' + (n.am == null || n.am >= 2 ? 'sets a bold goal. Journalists exchange knowing looks.' : n.am <= 0 ? 'plays it safe and asks for patience as the new season begins.' : 'lays out the plan for the new season.') };
     case 'retire': return { kick: 'RETIREMENT', kc: 'k-ana', col: t ? t.color : '#888', team: t,
       head: n.nd ? n.n + ' retires after finding no seat' : nPick(n, [n.n + ' calls time on his career', 'End of an era: ' + n.n + ' retires', n.n + ' hangs up his helmet']),
-      sub: 'The ' + n.a + '-year-old leaves ' + (t ? t.name : 'the grid') + (n.ti || n.w ? ' after ' + (n.ti ? n.ti + ' world title' + (n.ti > 1 ? 's' : '') + ' and ' : '') + n.w + ' win' + (n.w === 1 ? '' : 's') : '') + '.' + (n.ti || n.w >= 5 ? ' The paddock will miss him.' : '') };
+      sub: 'The ' + n.a + '-year-old leaves ' + (t ? t.name : 'the grid') + (n.ti || n.w ? ' after ' + (n.ti ? n.ti + ' world title' + (n.ti > 1 ? 's' : '') + ' and ' : '') + n.w + ' win' + (n.w === 1 ? '' : 's') : '') + '.' + (n.ti || n.w >= 5 ? ' The paddock will miss him.' : '') + (n.nx ? ' Next: ' + n.nx + '.' : '') };
     case 'rookie': return { kick: 'CONFIRMED', kc: 'k-trf', col: t ? t.color : '#888', team: t,
       head: (t ? t.name : 'Team') + ' promote ' + n.n + ' to the grid',
       sub: (typeof flagE === 'function' ? flagE(n.nat) + ' ' : '') + n.n + (n.jt ? ', the ' + JR_NAME + ' champion,' : n.ac ? ', a product of their own academy,' : ' from the ' + JR_NAME) + ' gets his big chance in Season ' + n.s + '.' };
@@ -11478,6 +11478,9 @@ var CHANGELOG = [
     "Before, every driver who left the grid went into one list shown as \"Retired / departed\", and most of them had not retired: they lost their seat and could never come back, even at 20. Now an F1 driver who loses his seat before 34 is a free agent: he is in the F1 market for the next two winters, like a reserve, and can win a seat back (with a news story when he does).",
     "After two winters without a seat (or at 34) he has stopped: retired if he was 30 or older by then, otherwise he has left F1. Drivers who retire for age are retired as before. The Paddock now lists departed drivers in groups: free agents, retired, left F1 and left the junior ladder, and a driver's profile says which with the season.",
     "Every F1 retirement is in the news, for age or after finding no seat, and so is a young driver leaving F1. A retirement story mentions titles and wins only when he has some.",
+    "Retirement has reasons now instead of dice (before: from 34, a 4% chance that grew 4% a year, whatever the driver's level). Every winter an F1 driver of 33 or older gets a \"ready to stop\" score and stops at 70 (always at 42): +12 a year over 33, +3 a rating point under the grid median, -20 in the top five, -15 for P1-P5 in the championship and +10 for P15 or worse, -25 with a contract for next season and +15 when it ends, -10 in a top-three car, +10 when a young driver in F2 or the reserves already rates as high, and his own wish (-15 to +15, fixed for each driver: some want to race forever). A veteran the market leaves without a seat gets +20 and retires by choice rather than waiting. An older driver's profile shows the score and its reasons.",
+    "Tested over 60 seasons: nobody retires under contract or from the top eight any more (3 and 3 before), the average age is 36.6 (36.0), champions retire on their own terms as often as they lose their seat (6 and 6; 4 and 9 before), and F2 rookies stay at 2.5 a season.",
+    "Life after F1, just for colour: every driver who stops gets a next chapter, chosen from his nationality, age and strengths: IndyCar, Le Mans and the WEC, IMSA from the Daytona 24 Hours, Super Formula, Formula E, DTM, Supercars, NASCAR, GT racing, rallying, the Dakar, TV, ambassador, coaching, his own junior team, or stepping away for good. It is in his profile and in the news.",
     "Only drivers who have really retired can become team principals. Tested over 60 seasons: about one free agent back on the grid every three winters, F2 rookies 2.5 a season as before (2.45), and the grid's average rating and age unchanged."
   ] },
   { v: '2.7.8', d: 'Customer teams do not develop the engine', date: '4 Dec 2026', l: [
@@ -15510,6 +15513,7 @@ function pdDriverHTML(r) {
   var history=(d.sh||[]).slice().reverse(),career=pdPanel('Career record','Every league kept apart',pdLeagueTable(d)+'<p class="pd-note">'+c.starts+(c.starts===1?' race start and ':' race starts and ')+c.poles+(c.poles===1?' pole':' poles')+' across all series. Wins, podiums and titles are counted per league and never added together.</p>','pd-span');
   if(typeof awCabinetHTML==='function'&&S.mode==='pro')career+=pdPanel('Trophy cabinet','Annual awards',awCabinetHTML(d.name,false),'pd-span');
   var ex=typeof exTPOf==='function'?exTPOf(d):null;if(ex)career+=pdPanel('After racing','Team principal','<p>'+esc(d.name)+(ex.t?' runs '+esc(ex.t.name)+' as team principal.':' is a free team principal, waiting for a job.')+'</p><button class="pd-team-link" data-act="pd-staff" data-v="tp:'+(ex.t?'t:'+ex.t.id:'p:'+ex.p.pid)+'">Principal dossier ↗</button>','pd-span');
+  if(typeof retPanelHTML==='function')career+=retPanelHTML(d);
   if(d.worldHistory&&d.worldHistory.length)career+=pdPanel('Season archive','Across the ladder',worldDriverHistoryHTML(d),'pd-span');
   if(history.length)career+=pdPanel('Race record','Season by season','<div class="pd-scroll"><table class="t"><thead><tr><th>Season</th><th>League</th><th>Team</th><th>Pos</th><th>Wins</th><th>Pts</th></tr></thead><tbody>'+history.map(function(x){return '<tr><td>S'+x.s+'</td><td>'+shLeague(d,x).toUpperCase()+'</td><td>'+esc(x.t||'—')+'</td><td>P'+x.pos+'</td><td>'+x.wins+'</td><td>'+x.pts+'</td></tr>';}).join('')+'</tbody></table></div>','pd-span');
   if(!history.length&&!(d.worldHistory||[]).length)career+=pdPanel('Season archive','The story starts here',pdEmpty('No completed seasons recorded yet. Current-season results are shown in Overview.'),'pd-span');
@@ -19463,5 +19467,122 @@ function faNews(game) {
     if (k === 'retired') pushNews(game, { k: 'retire', n: x.name, a: x.age, t: t, w: cs.wins || 0, ti: cs.titles || 0, nd: x.exitReason !== 'Retired', s: N, r: 0 });
     else if (k === 'gone') pushNews(game, { k: 'garage', kick: 'DEPARTURE', t: t, s: N, r: 0, head: x.name + ' leaves F1', sub: 'No team found room for the ' + x.age + '-year-old' + (cs.starts ? ' after ' + cs.starts + ' starts' : '') + '. He will race elsewhere.' });
   });
+}
+'use strict';
+/* ===== Retirement by reason, and life after F1 (2.7.9) =====
+   Before: an F1 driver retired by dice from 34 (4% at 34, 8% at 35 ...), whatever his rating, results, car or contract.
+   Now every winter each F1 driver of RET.from or older gets a "ready to stop" score, and stops at RET.need or more (always at 42):
+     age            +RET.age a year over 33
+     his level      +RET.below a point under the grid's median rating; -RET.top in the top five
+     the season     -RET.good for P1-P5 in the championship, +RET.bad for P15 or worse
+     his seat       -RET.con with a contract for next season (he honours it), +RET.ends when it ends now; -RET.car in a top-three car
+                    and when the market leaves him without a seat, +RET.noSeat: a veteran then retires by choice instead of waiting
+     the young      +RET.young when a driver of 25 or under in F2 or the reserves already rates as high as he does
+     his wish       -RET.wish..+RET.wish: some drivers want to race forever, some have had enough (fixed for each driver)
+   Everything is shown in his profile. Drivers who stop, retired or leaving F1 young, get a next chapter (another series, TV, a team...),
+   chosen from his nationality, age and strengths; fixed for each driver, it is just for colour. */
+var RET = { off: false, from: 33, need: 70, age: 12, below: 3, top: 20, good: 15, bad: 10, con: 25, ends: 15, noSeat: 20, car: 10, young: 10, wish: 15 };
+function retWish(d) { return Math.round((hashS((d.uid || d.name) + '|wish') * 2 - 1) * RET.wish); }
+function retParts(game, d, v) {
+  v = v || worldView(game, 'f1');
+  var o = ovr(d), all = v.drivers.map(ovr).sort(function (a, b) { return b - a; }), med = all[Math.floor(all.length / 2)], rank = all.filter(function (x) { return x > o; }).length + 1;
+  var last = (d.worldHistory || []).filter(function (h) { return h.league === 'f1'; }).slice(-1)[0], pos = last && last.season >= game.season - 1 ? last.pos : null;
+  var seat = d.team >= 0 && v.drivers.some(function (x) { return x.uid === d.uid; }), con = seat && d.con && d.con.end >= game.season + 1;
+  var cr = null; if (seat) { var ord = v.teams.slice().sort(function (a, b) { return teamPower(b) - teamPower(a); }); for (var i = 0; i < ord.length; i++) if (ord[i].id === d.team) cr = i + 1; }
+  var f2 = worldView(game, 'f2'), kids = (f2 ? f2.drivers.concat(f2.reserves || []) : []).concat(v.reserves || []).filter(function (x) { return x.uid !== d.uid && x.age <= 25 && x.uid !== game.playerUid; });
+  var young = kids.some(function (x) { return ovr(x) >= o; });
+  var p = [['Age ' + d.age, RET.age * Math.max(0, d.age - 33)]];
+  if (o < med) p.push(['Rating ' + o + ', under the grid median ' + med, RET.below * (med - o)]);
+  if (rank <= 5) p.push(['Top five on the grid (#' + rank + ')', -RET.top]);
+  if (pos != null && pos <= 5) p.push(['P' + pos + ' in the championship', -RET.good]); else if (pos != null && pos >= 15) p.push(['P' + pos + ' in the championship', RET.bad]);
+  if (con) p.push(['Under contract for next season', -RET.con]); else if (seat) p.push(['Contract ends this season', RET.ends]);
+  if (cr != null && cr <= 3) p.push(['Drives a top-three car', -RET.car]);
+  if (young) p.push(['Young drivers already as good', RET.young]);
+  var w = retWish(d); if (w) p.push([w > 0 ? 'Thinking about life after racing' : 'Wants to race as long as he can', w]);
+  return p;
+}
+/* the market left a veteran without a seat: he retires by choice when the score says so, rather than waiting as a free agent */
+(function () {
+  if (typeof worldArchive !== 'function') return;
+  var a0 = worldArchive;
+  worldArchive = function (game, d, reason, league) {
+    try {
+      if (!RET.off && reason !== 'Retired' && league === 'f1' && game.mode === 'pro' && d.uid !== game.playerUid && d.age >= RET.from && faRaced(d)) {
+        var sc = retScore(game, d) + RET.noSeat; d.retS = { s: game.season, v: Math.round(sc), seat: 0 };
+        if (sc >= RET.need) { arguments[2] = 'Retired'; return a0.apply(this, arguments); }
+      }
+    } catch (e) { }
+    return a0.apply(this, arguments);
+  };
+})();
+function retScore(game, d, v) { return retParts(game, d, v).reduce(function (a, x) { return a + x[1]; }, 0); }
+function retWill(game, d, v) {
+  if (d.uid === game.playerUid || d.age < RET.from) return false;
+  var sc = retScore(game, d, v); d.retS = { s: game.season, v: Math.round(sc) };
+  return sc >= RET.need;
+}
+/* ---------- life after F1 ---------- */
+var RET_NEXT = {
+  indy: { w: 1, n: 'IndyCar', t: 'racing in IndyCar in America', race: 1, nat: ['US', 'CA', 'MX', 'BR', 'NZ', 'AU', 'CO', 'AR'], pace: 1 },
+  wec: { w: 1.2, n: 'Le Mans and the WEC', t: 'racing hypercars at Le Mans and in the World Endurance Championship', race: 1, cons: 1, nat: ['FR', 'GB', 'DE', 'JP', 'DK', 'BE'] },
+  imsa: { w: 0.8, n: 'IMSA', t: 'endurance racing in America, from the Daytona 24 Hours', race: 1, cons: 1, nat: ['US', 'CA', 'GB'] },
+  sf: { w: 0.6, n: 'Super Formula', t: 'racing Super Formula in Japan', race: 1, pace: 1, nat: ['JP', 'NZ'] },
+  fe: { w: 0.6, n: 'Formula E', t: 'racing in Formula E', race: 1, young: 1, nat: ['CH', 'DE', 'GB', 'FR', 'NL', 'IN', 'CN'] },
+  dtm: { w: 0.8, n: 'DTM', t: 'racing GT cars in the DTM', race: 1, nat: ['DE', 'AT', 'CH', 'NL', 'IT'] },
+  sc: { w: 0.6, n: 'Supercars', t: 'racing Supercars in Australia', race: 1, nat: ['AU', 'NZ'] },
+  nascar: { w: 0.5, n: 'NASCAR', t: 'trying stock cars in NASCAR', race: 1, nat: ['US', 'MX', 'CA'] },
+  gt: { w: 1, n: 'GT racing', t: 'racing GT cars around the world', race: 1, cons: 1 },
+  wrc: { w: 0.5, n: 'rallying', t: 'switching to rallying', race: 1, wet: 1, nat: ['FI', 'SE', 'NO', 'EE', 'FR', 'ES', 'IE'] },
+  dakar: { w: 0.4, n: 'the Dakar', t: 'heading into the desert for the Dakar Rally', race: 1, old: 1, nat: ['ES', 'FR', 'SA', 'QA', 'AR', 'NL'] },
+  tv: { w: 1, n: 'TV', t: 'working as a TV pundit in the paddock', stop: 1, star: 1 },
+  amb: { w: 0.8, n: 'ambassador', t: 'staying with his last team as an ambassador', stop: 1, star: 1 },
+  coach: { w: 0.7, n: 'driver coach', t: 'coaching young drivers', stop: 1, fb: 1 },
+  own: { w: 0.5, n: 'his own team', t: 'running his own junior team', stop: 1, rich: 1 },
+  home: { w: 1, n: 'family', t: 'stepping away from racing for good', stop: 1 }
+};
+function retNext(x, season) {
+  if (x.tp) return { k: 'tp', n: 'team principal', t: 'now a team principal' };
+  var kind = typeof faKind === 'function' && typeof S !== 'undefined' && S ? faKind(season != null ? { season: season } : S, x) : 'retired';
+  if (kind === 'fa' || kind === 'left') return null;
+  var age = x.age || 34, cs = x.cs || {}, star = (cs.titles || 0) * 3 + Math.min(10, (cs.wins || 0) / 3), nat = x.nat || '', best = null, bv = -1;
+  Object.keys(RET_NEXT).forEach(function (k) {
+    var o = RET_NEXT[k], w = o.w || 1;
+    if (o.stop && kind === 'gone') return;   /* a young driver leaving F1 keeps racing */
+    if (o.race && age >= 41) w *= 0.2; if (o.race && !o.old && age >= 38) w *= 0.6; if (o.old && age < 34) w *= 0.4;
+    if (o.nat && o.nat.indexOf(nat) >= 0) w *= 4;
+    if (o.pace && x.pace >= 85) w *= 1.5; if (o.cons && x.cons >= 85) w *= 1.5; if (o.wet && x.wet >= 85) w *= 1.5; if (o.fb && x.fb >= 85) w *= 1.8;
+    if (o.young && age <= 30) w *= 1.2;
+    if (o.star) w *= star >= 6 ? 3 : star >= 2 ? 1.2 : 0.3; if (o.rich) w *= star >= 6 ? 1.5 : 0.4;
+    if (kind === 'retired' && o.stop) w *= age >= 37 ? 2 : 1.2;
+    var v = w * (0.3 + hashS((x.uid || x.name) + '|next|' + k));   /* the same answer every time for the same driver */
+    if (v > bv) { bv = v; best = k; }
+  });
+  return best ? { k: best, n: RET_NEXT[best].n, t: RET_NEXT[best].t } : null;
+}
+(function () {
+  /* the label: "Retired · S9 · now racing at Le Mans" */
+  if (typeof faLabel === 'function') { var l0 = faLabel; faLabel = function (S0, x) { var s = l0.apply(this, arguments), n = retNext(x); return n ? s + ' · ' + n.t : s; }; }
+  /* the news says what he does next */
+  if (typeof pushNews === 'function') {
+    var p0 = pushNews;
+    pushNews = function (S0, n) {
+      try {
+        if (n && (n.k === 'retire' || (n.k === 'garage' && n.kick === 'DEPARTURE')) && !n.nx) {
+          var x = (S0.retired || []).filter(function (r) { return r.name === n.n || (n.head && n.head.indexOf(r.name + ' ') === 0); }).pop(), nx = x ? retNext(x, n.s) : null;
+          if (nx) { if (n.k === 'retire') n.nx = nx.t; else n.sub = n.sub.replace(/ He will race elsewhere\.$/, '') + ' He is ' + nx.t + '.'; }
+        }
+      } catch (e) { }
+      return p0.apply(this, arguments);
+    };
+  }
+})();
+/* profile panels: what he does after F1, or how close an older driver is to stopping */
+function retPanelHTML(d) {
+  if (typeof S === 'undefined' || !S || S.mode !== 'pro' || typeof pdPanel !== 'function') return '';
+  if ((S.retired || []).indexOf(d) >= 0) { var nx = retNext(d); return nx && nx.k !== 'tp' ? pdPanel('After F1', nx.n, '<p>' + esc(d.name) + ' is ' + esc(nx.t) + '.</p>', 'pd-span') : ''; }
+  var v = worldView(S, 'f1'); if (RET.off || d.uid === S.playerUid || v.drivers.indexOf(d) < 0 || d.age + 1 < RET.from) return '';
+  var dd = Object.create(d); dd.age = d.age + 1;   /* as he will be at the end of the season */
+  var p = retParts(S, dd, v), sc = Math.round(p.reduce(function (a, x) { return a + x[1]; }, 0));
+  return pdPanel('Retirement watch', sc >= RET.need ? 'Ready to stop' : sc >= RET.need - 20 ? 'Thinking about it' : 'Racing on', '<p>If he decided now: <b>' + sc + '</b> (he stops at ' + RET.need + ' or more, and always at ' + AGEING.retireAt + ').</p><div class="pd-tags">' + p.map(function (x) { return '<span>' + esc(x[0]) + ' ' + (x[1] > 0 ? '+' : '') + Math.round(x[1]) + '</span>'; }).join('') + '</div>', 'pd-span');
 }
 </script>

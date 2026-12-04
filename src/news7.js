@@ -83,7 +83,7 @@ function newsStory(n, game) {
       sub: n.n + ' (' + t.name + ') ' + (n.am == null || n.am >= 2 ? 'sets a bold goal. Journalists exchange knowing looks.' : n.am <= 0 ? 'plays it safe and asks for patience as the new season begins.' : 'lays out the plan for the new season.') };
     case 'retire': return { kick: 'RETIREMENT', kc: 'k-ana', col: t ? t.color : '#888', team: t,
       head: n.nd ? n.n + ' retires after finding no seat' : nPick(n, [n.n + ' calls time on his career', 'End of an era: ' + n.n + ' retires', n.n + ' hangs up his helmet']),
-      sub: 'The ' + n.a + '-year-old leaves ' + (t ? t.name : 'the grid') + (n.ti || n.w ? ' after ' + (n.ti ? n.ti + ' world title' + (n.ti > 1 ? 's' : '') + ' and ' : '') + n.w + ' win' + (n.w === 1 ? '' : 's') : '') + '.' + (n.ti || n.w >= 5 ? ' The paddock will miss him.' : '') };
+      sub: 'The ' + n.a + '-year-old leaves ' + (t ? t.name : 'the grid') + (n.ti || n.w ? ' after ' + (n.ti ? n.ti + ' world title' + (n.ti > 1 ? 's' : '') + ' and ' : '') + n.w + ' win' + (n.w === 1 ? '' : 's') : '') + '.' + (n.ti || n.w >= 5 ? ' The paddock will miss him.' : '') + (n.nx ? ' Next: ' + n.nx + '.' : '') };
     case 'rookie': return { kick: 'CONFIRMED', kc: 'k-trf', col: t ? t.color : '#888', team: t,
       head: (t ? t.name : 'Team') + ' promote ' + n.n + ' to the grid',
       sub: (typeof flagE === 'function' ? flagE(n.nat) + ' ' : '') + n.n + (n.jt ? ', the ' + JR_NAME + ' champion,' : n.ac ? ', a product of their own academy,' : ' from the ' + JR_NAME) + ' gets his big chance in Season ' + n.s + '.' };
