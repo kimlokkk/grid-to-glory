@@ -1,11 +1,6 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.7.9', date: '4 Dec 2026', save: 2 };
+var APEX = { ver: '2.7.8', date: '4 Dec 2026', save: 2 };
 var CHANGELOG = [
-  { v: '2.7.9', d: 'Teams can buy a driver out of his contract', date: '4 Dec 2026', l: [
-    "Before, a driver under contract could never leave: a strong driver whose contract ran out in the wrong winter stayed in a slow car for years while the top teams kept or signed weaker drivers. Now, after the winter market, one of the four strongest teams can buy a driver out of his contract at a team at least two places slower, when he rates 4 or more above its weakest driver. That driver moves the other way and takes the seat (a swap).",
-    "No dice: it happens when the numbers say so. The driver has done at least a season at his team and is under 34; the release fee (half his pay for each season left) is at most 35% of the buyer's R&D fund and comes out of next season's fund, while his old team gets it; with Leadership his new pay must fit the driver budget. At most two a winter, the strongest teams first. The fee shows on both balance sheets, and the move is in the news.",
-    "You are never bought or swapped by this (your own offers work as before), but your team-mate can be. Tested over 60 seasons: about 0.8 buy-outs a winter, the gap between the best driver outside the top four and the weakest inside fell from 5.0 to 3.4, and top drivers stuck in a slow car for three seasons or more from 12 cases to 7."
-  ] },
   { v: '2.7.8', d: 'Customer teams do not develop the engine', date: '4 Dec 2026', l: [
     "A customer team buys its power unit and no longer develops the engine itself: its R&D goes into aero, chassis and reliability, and a project that was on the engine moves to another part (the progress is kept). Its engine follows the supplier: 70% of each works upgrade (was 50%) and a 50% pull towards the works engine every winter (was 20%). Works teams develop their engine as before.",
     "Before, customers developed their own engine on top of the supplier's gains and ended up with a slightly stronger engine than the works teams on average. Tested over 60 seasons: works engines now lead customers' by about 7 points, customers make it up on aero and chassis (average car pace rank works 5.6, customers 5.5), customers won a third of the constructors' titles (was a half), and changing supplier happens about twice as often, since the choice now matters.",

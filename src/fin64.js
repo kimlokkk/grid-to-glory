@@ -17,7 +17,6 @@ function finFundLines(t) {
     if (b.carry > 0.5) L += finLine('pos', 'Carried over', b.carry, 'saved from last season');
     if (b.debt > 0.5) L += finLine('neg', 'Debt and loan', b.debt);
     if (b.bonus > 0.5) L += finLine('neg', 'Win bonuses', b.bonus, 'paid to the drivers');
-    if (b.buy > 0.5) L += finLine('neg', 'Driver buy-out', b.buy, 'release fee and pay-off'); else if (b.buy < -0.5) L += finLine('pos', 'Buy-out fee received', -b.buy, 'a driver bought out of his contract');
     if (b.early > 0.5) L += finLine('neg', 'Prize paid early', b.early, 'received race by race last season');
     var cut = b.raw - f.fund; if (cut > 0.5) L += finLine('neg', 'Cost cap', cut, 'only 20% above $' + FIN.cap + 'M counts'); else if (cut < -0.5) L += finLine('pos', 'Minimum budget', -cut);
   } else {
