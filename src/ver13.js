@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.8.1', date: '4 Dec 2026', save: 2 };
+var APEX = { ver: '2.8.2', date: '4 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.8.2', d: 'No serving a penalty under the safety car', date: '5 Dec 2026', l: [
+    'Fix: a time penalty could be served in a pit stop under the safety car or VSC, when the field is slow and the held seconds cost about half. It now waits for the next stop under green, or is added at the flag if the car does not stop again. The engineer says so on the radio, and the race log and Story pack record it.'
+  ] },
   { v: '2.8.1', d: 'Rivals news for updated saves', date: '5 Dec 2026', l: [
     'A save updated before the first race of a season (for example straight from an old version) now gets the "The paddock answers back" news when it is loaded: the rivals\' skills start that season, and the winter that gives the news had already passed.'
   ] },

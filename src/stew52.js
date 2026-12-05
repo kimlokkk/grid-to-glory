@@ -75,7 +75,11 @@ function stewQualiPost(Q, si, rows) {
   };
 })();
 /* served at a pit stop: the car is held for the penalty before the crew may work */
-function stewServe(R, f) { f.hold += f.penQ; f.penServed = (f.penServed || 0) + f.penQ; R.log.push({ t: R.t, lap: f.lap, k: 'penserve', b: f.di, sec: f.penQ, txt: f.d.name + ' serves a ' + f.penQ + '-second penalty in the pit stop', tags: ['stewards'] }); f.penQ = 0; }
+
+/* 2.8.2: not under a safety car or VSC (the field is slow, so the held seconds cost far less): it waits for the next stop, or the flag */
+function stewServe(R, f) {
+  if (R.sc) { if (f.penSC !== f.lap) { f.penSC = f.lap; R.log.push({ t: R.t, lap: f.lap, k: 'pendefer', b: f.di, sec: f.penQ, txt: f.d.name + ' cannot serve the ' + f.penQ + '-second penalty under the ' + (R.sc === 'VSC' ? 'virtual safety car' : 'safety car'), tags: ['stewards'] }); } return; }
+  f.hold += f.penQ; f.penServed = (f.penServed || 0) + f.penQ; R.log.push({ t: R.t, lap: f.lap, k: 'penserve', b: f.di, sec: f.penQ, txt: f.d.name + ' serves a ' + f.penQ + '-second penalty in the pit stop', tags: ['stewards'] }); f.penQ = 0; }
 /* at the flag: whatever was not served is added to the race time */
 function stewFinish(R) {
   if (!R.stewOn || R.stewDone) return; R.stewDone = true;
@@ -234,7 +238,8 @@ function stewPackText(S) {
     try {
       var p = R.p;
       for (var i = RUN.logI; i < R.log.length; i++) {
-        var e = R.log[i]; if (e.k !== 'pen' && e.k !== 'penserve') continue;
+        var e = R.log[i]; if (e.k === 'pendefer') { if (e.b === p.di) radio(R, typeof rvSay === 'function' ? rvSay('penDefer', { sec: e.sec }) : 'No serving the penalty under the safety car.', 'x', 1); continue; }
+        if (e.k !== 'pen' && e.k !== 'penserve') continue;
         var b = S.drivers[e.b], a = e.a != null ? S.drivers[e.a] : null;
         if (e.k === 'pen') {
           var say = typeof rvSay === 'function' ? rvSay : null;
