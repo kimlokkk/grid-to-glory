@@ -138,3 +138,14 @@ function aiabPackText(game) {
     return at >= 0 ? t.slice(0, at) + sec + t.slice(at) : t + '\n' + sec;
   };
 })();
+/* a save loaded before the first race of the season they start in (e.g. updated from an old version at R0) never had the winter
+   when the news is given: give it on loading instead */
+(function () {
+  if (typeof migrate !== 'function') return;
+  var m0 = migrate;
+  migrate = function () {
+    var o = m0.apply(this, arguments);
+    try { if (o && o.mode === 'pro' && !o.aiabSeen && o.round === 0 && !o.live && aiabOn(o)) aiabNews(o); } catch (e) { }
+    return o;
+  };
+})();
