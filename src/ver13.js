@@ -1,6 +1,14 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.8.2', date: '4 Dec 2026', save: 2 };
+var APEX = { ver: '2.9.0', date: '4 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.9.0', d: 'Car damage: front wing and floor', date: '5 Dec 2026', l: [
+    'A contact now has a kind, from what was happening: the lap-one crush, a late lunge into the hairpin or turn 1, running into the back of a much quicker car or with DRS, being squeezed wide by an aggressive defender, or touching wheels side by side. Each kind can break a front wing or damage the floor, of the one at fault more often.',
+    'Skill counts: a driver with high racecraft is damaged about half as often as a weak one, and a good defender is in fewer contacts in the first place. Strategic Calm, Composure and the rivals\' skills help too. The number of contacts and penalties a race stays as before (tested: about 2.3 contacts and 0.8 penalties a race, damage on about 1.4 cars a race, a 90+ racer damaged in 5.6% of races against 8.9% below 90).',
+    'Front wing: from an endplate (0.15-0.25 s a lap) to the whole wing gone (1.0-1.3 s, sometimes a VSC for the debris). Any stop fits a new nose for 6 s more. Your engineer tells you whether to box now or wait for the next stop; AI teams box at once when the laps left times the loss is worth more than a stop, and count the nose when a safety car makes a stop cheap. A spin can break the wing too.',
+    'Floor: 0.15-0.45 s a lap, more on downforce tracks, and it cannot be fixed in the race.',
+    'Stewards: side by side, the lap-one crush and being squeezed wide are racing incidents unless the move was hopeless; a dive-bomb gets at least 5 seconds.',
+    'Shown on the timing tower (WING, FLOOR), on the radio, in the race log and in the Story pack.'
+  ] },
   { v: '2.8.2', d: 'No serving a penalty under the safety car', date: '5 Dec 2026', l: [
     'Fix: a time penalty could be served in a pit stop under the safety car or VSC, when the field is slow and the held seconds cost about half. It now waits for the next stop under green, or is added at the flag if the car does not stop again. The engineer says so on the radio, and the race log and Story pack record it.'
   ] },

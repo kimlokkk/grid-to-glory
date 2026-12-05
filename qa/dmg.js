@@ -1,0 +1,18 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const pg = await b.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForFunction(() => STORE.ready);
+  const r = await pg.evaluate(() => { const out = [], car = (o) => Object.assign({ di: 0, lap: 5, a: { risk: 50 }, d: { race: 85, name: 'A B' }, pF: 80, hold: 0 }, o), R = { v: 2, t: 0, wet: 0, log: [], L: 30, c: { pit: 14, pw: 0.5 }, cars: [] };
+    out.push(['lap 1 is the crush', dmgKind(R, car({ lap: 1 }), car({}), { n: 'chicane' }) === 'lap1']);
+    out.push(['aggressive defender squeezes', dmgKind(R, car({}), car({ a: { risk: 80 } }), { n: 'turn 1' }) === 'squeeze']);
+    out.push(['risky lunge at the hairpin', dmgKind(R, car({ a: { risk: 70 } }), car({}), { n: 'hairpin' }) === 'dive']);
+    out.push(['DRS into the back', dmgKind(R, car({ drs: true }), car({}), { n: 'chicane' }) === 'rear']);
+    out.push(['skilled driver is damaged less', dmgSkill(car({ d: { race: 95 } })) < dmgSkill(car({ d: { race: 70 } }))]);
+    const f = car({ dmgW: 0.5, dmgF: 0.3, crewT: 2.5 }); dmgPit(R, f);
+    out.push(['a stop fits a new nose, the floor stays', f.dmgW === 0 && f.dmgF === 0.3 && f.hold === DMG.nose && R.log.some(e => e.k === 'nose')]);
+    const g = car({ dmgW: 1.1, lap: 4, crewT: 2.5 }), h = car({ dmgW: 0.2, lap: 27, crewT: 2.5 });
+    out.push(['big damage early: box now', dmgWorth(R, g)]); out.push(['small damage late: stay out', !dmgWorth(R, h)]);
+    const R2 = { v: 2, sc: 'SC', L: 30, c: { pit: 14 } }, j = car({ dmgW: 0.6, lap: 8, crewT: 2.5 });
+    out.push(['safety car: worth boxing for the nose', dmgSCWorth(R2, j, 22) && !dmgSCWorth(Object.assign({}, R2, { sc: null }), j, 22) && !dmgSCWorth(R2, car({ dmgW: 0.2, crewT: 2.5 }), 5)]);
+    out.push(['green flag, same damage: not yet worth a stop', !dmgWorth(R, car({ dmgW: 0.6, lap: 20, crewT: 2.5 }))]);
+    return out; });
+  let fail = 0; r.forEach(([m, ok]) => { if (!ok) { fail++; console.log('FAIL ' + m); } });
+  console.log(fail ? fail + ' FAILED' : 'dmg: all passed'); console.log('ERRS ' + JSON.stringify(errs)); await b.close(); process.exit(fail ? 1 : 0); })();
