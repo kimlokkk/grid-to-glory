@@ -86,7 +86,7 @@ function dmgWorth(R, f) { var rem = R.L - f.lap; return f.dmgW > 0 && rem * f.dm
           var other = e.a != null ? S.drivers[e.a] : null, who = other ? other.code : '';
           var what = e.part === 'wing' ? (e.lv === 3 ? 'Front wing is gone' : e.lv === 2 ? 'Front wing damage' : 'Endplate damage on the front wing') : 'Floor damage';
           var why = e.cause === 'spin' ? '' : who ? ' from the contact with ' + who : '';
-          var adv = e.part === 'floor' ? 'We can\'t fix that in a stop. Manage it.' : dmgWorth(R, p) ? 'Box this lap for a new nose (' + DMG.nose + 's on top of the stop).' : 'Stay out, we change the nose at the next stop.';
+          var adv = e.part === 'floor' ? 'We can\'t fix that in a stop. Manage it.' : R.sc ? 'Safety car: cheap stop, box for a new nose.' : dmgWorth(R, p) ? 'Box this lap for a new nose (' + DMG.nose + 's on top of the stop).' : 'Stay out, we change the nose at the next stop.';
           radio(R, what + why + ': about ' + e.loss.toFixed(1) + 's a lap. ' + adv, e.lv >= 2 ? 'x' : 'e', 1);
           if (typeof cap === 'function') cap(e.part === 'wing' ? 'Front wing damage' : 'Floor damage', 'lost');
         }
@@ -94,4 +94,18 @@ function dmgWorth(R, f) { var rem = R.L - f.lap; return f.dmgW > 0 && rem * f.dm
       return r0.apply(this, arguments);
     };
   }
+})();
+function dmgSCWorth(R, f, rem) { return !!R.sc && f.dmgW > 0 && rem * f.dmgW > pitLossOf(f, R) * (R.sc === 'SC' ? 0.5 : 0.7) + DMG.nose + P2.stopTraffic; }
+/* under a safety car a stop costs about half: an AI car with a broken wing counts the nose too when it decides whether to stop */
+(function () {
+  if (typeof scEval !== 'function') return;
+  var s0 = scEval;
+  scEval = function (R, f, rem) {
+    var k = s0.apply(this, arguments);
+    try {
+      if (k || !dmgOn(R) || !f.dmgW || (f.isP && dmgLive(R))) return k;
+      if (dmgSCWorth(R, f, rem)) { f.why = 'sc+nose'; return chooseComp(f, R, rem); }
+    } catch (e) { }
+    return k;
+  };
 })();
