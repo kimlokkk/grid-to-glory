@@ -112,6 +112,7 @@ function paceFree(R, f) {
   }
   p += tyreThermalLoss(f);
   if (f.atk > 0 && !R.sc) p += P2.atk.pace;
+  if (f.dmgW || f.dmgF) p += (f.dmgW || 0) + (f.dmgF || 0) * (0.6 + (1 - (R.c.pw == null ? 0.5 : R.c.pw)) * 0.8);   /* 2.9.0: damage; the floor costs more where downforce matters */
   p += combinedPace(f.focus, f.ability, false, R.wet);
   p += f.lapNoise;
   return p;
@@ -469,7 +470,7 @@ function incidents(R, trk) {
       if (rnd() < P2.crashPerSpin * (1 + wet)) retire(R, f, 'Crash', P2.scCrash, P2.scCrash * 0.4);
       else {
         f.hold += rr(5, 11);
-        var sp = { t: R.t, lap: f.lap, k: 'spin', b: f.di, p0: raceOrderPos(R, f), tags: ['kesilapan'] }; R.log.push(sp); (R.pend = R.pend || []).push({ f: f, e: sp });
+        var sp = { t: R.t, lap: f.lap, k: 'spin', b: f.di, p0: raceOrderPos(R, f), tags: ['kesilapan'] }; R.log.push(sp); (R.pend = R.pend || []).push({ f: f, e: sp }); if (typeof dmgSpin === 'function') dmgSpin(R, f);
         maybeSC(R, 0, P2.vscSpin);
       }
     }
@@ -495,10 +496,11 @@ function attemptPass(R, b, a, z) {
   else {
     R.nFail++;
     var pc = 0.012 * (1 + (b.push === 2 ? 1 : 0)) * (0.6 + c.ot) * (1 + (100 - (b.a.attack + b.a.defend) / 2) / 60) * (1 + (b.a.risk - 50) / 110);
-    if (rnd() < pc) {
+    if (rnd() < pc * (typeof dmgContactK === 'function' ? dmgContactK(R, b, a) : 1)) {
       R.nContact++; b.hold += rr(2, 6); if (rnd() < 0.35) a.hold += rr(1, 3);
       if (rnd() < P2.contactDNF) retire(R, b, 'Crash', P2.scCrash, P2.scCrash * 0.4);
-      R.log.push({ t: R.t, lap: b.lap, k: 'contact', b: b.di, a: a.di, pb: raceOrderPos(R, b), pa: raceOrderPos(R, a), zone: z.n, tags: ['sentuhan'] });
+      var ce = { t: R.t, lap: b.lap, k: 'contact', b: b.di, a: a.di, pb: raceOrderPos(R, b), pa: raceOrderPos(R, a), zone: z.n, tags: ['sentuhan'] }; R.log.push(ce);
+      if (typeof dmgContact === 'function') dmgContact(R, b, a, z, ce);
     }
   }
   return ok;
@@ -578,7 +580,7 @@ function tick2(R) {
       dl = pitS - f.sPrev; drive(dl); tm = Math.max(0, tm - dl * f.pA);
       f.s = pitS; var entryT = R.t + dt - tm;
       var k = f.pitReq; f.pitReq = null;
-      f.hold = pitLossOf(f, R) * (R.sc === 'SC' ? 0.5 : R.sc === 'VSC' ? 0.7 : 1); if (f.penQ > 0 && typeof stewServe === 'function') stewServe(R, f); f.crewT = null; if (f.c0 == null) f.c0 = f.comp; f.comp = k; f.eff = 0; f.tyreTemp = 0.3; f.stops++; f.used[k] = 1; f.pitFresh = 1; f.lastPit = f.lap;
+      f.hold = pitLossOf(f, R) * (R.sc === 'SC' ? 0.5 : R.sc === 'VSC' ? 0.7 : 1); if (f.penQ > 0 && typeof stewServe === 'function') stewServe(R, f); if (typeof dmgPit === 'function') dmgPit(R, f); f.crewT = null; if (f.c0 == null) f.c0 = f.comp; f.comp = k; f.eff = 0; f.tyreTemp = 0.3; f.stops++; f.used[k] = 1; f.pitFresh = 1; f.lastPit = f.lap;
       var pitE = { t: entryT, lap: f.lap, k: 'pit', b: f.di, comp: k, loss: f.hold, p0: raceOrderPos(R, f), tags: ['pit'].concat(f.why ? [f.why] : []) }; R.log.push(pitE); (R.pend = R.pend || []).push({ f: f, e: pitE }); f.why = null;
       var pitWait = Math.min(f.hold, tm); f.hold -= pitWait; tm -= pitWait; f.waitT += pitWait;
       if (tm > 0) drive(tm / f.pA);
