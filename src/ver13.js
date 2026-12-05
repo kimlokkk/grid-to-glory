@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.8.0', date: '4 Dec 2026', save: 2 };
+var APEX = { ver: '2.8.1', date: '4 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.8.1', d: 'Rivals news for updated saves', date: '5 Dec 2026', l: [
+    'A save updated before the first race of a season (for example straight from an old version) now gets the "The paddock answers back" news when it is loaded: the rivals\' skills start that season, and the winter that gives the news had already passed.'
+  ] },
   { v: '2.8.0', d: 'Rivals fight back', date: '4 Dec 2026', l: [
     'The best AI drivers in F1 now earn signature skills from their F1 record, as the player earns abilities: a slot for OVR 88+, a title or 10+ wins, one more with a title, one more with 30+ wins (at most 3). A champion starts with Champion\'s Edge; the rest follow his strongest ratings. The same limits as the player\'s abilities.',
     'Shown in driver profiles, in the winter news ("The paddock answers back") and in the story pack (RIVALS).',
