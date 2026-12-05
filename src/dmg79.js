@@ -15,7 +15,7 @@
    Floor: 0.15-0.45 s a lap, more on downforce tracks, and it cannot be fixed in the race. */
 var DMG = { off: false, nose: 6, k: { lap1: [0.45, 0.25], squeeze: [0.35, 0.10], dive: [0.55, 0.35], rear: [0.60, 0.12], wheel: [0.15, 0.15] },
   part: { lap1: ['wing', 'wing'], squeeze: ['floor', 'floor'], dive: ['wing', 'floor'], rear: ['wing', 'floor'], wheel: ['floor', 'floor'] },
-  spin: 0.2, vscMajor: 0.35 };
+  spin: 0.2, vscMajor: 0.35, hope: 0.25 };
 var DMG_TXT = { lap1: 'in the lap-one crush', squeeze: 'squeezed wide', dive: 'a late lunge', rear: 'ran into the back', wheel: 'side by side' };
 function dmgOn(R) { return !DMG.off && R && R.v === 2; }
 function dmgSkill(f) { return clamp(1 - ((f.d && f.d.race || 75) - 75) / 50, 0.5, 1.3) * (f.ability && f.ability.risk ? f.ability.risk : 1); }
@@ -26,11 +26,15 @@ function dmgContactK(R, b, a) {
   /* against the grid's own average, so the number of contacts stays as it was; who is in them changes */
   return clamp(1 + (R.dmgMean - (a.d && a.d.race || R.dmgMean)) / 30, 0.5, 1.5) * Math.sqrt((a.ability && a.ability.risk || 1) * (b.ability && b.ability.risk || 1));
 }
-function dmgKind(R, b, a, z) {
+/* heavy braking: every zone but the chicane (the circuits name them turn 1, hairpin, tight corner or braking zone) */
+var DMG_HEAVY = { 'turn 1': 1, 'hairpin': 1, 'tight corner': 1, 'braking zone': 1 };
+/* a dive-bomb is a hopeless move (the pass had under DMG.hope chance) by a risky driver or in the wet, into a heavy braking zone */
+function dmgKind(R, b, a, z, p) {
   if (b.lap <= 1) return 'lap1';
+  var heavy = !!DMG_HEAVY[z.n];
+  if (heavy && p != null && p < DMG.hope && ((b.a && b.a.risk > 60) || R.wet > 0.3)) return 'dive';
   if (a.a && a.a.risk > 72 && z.n !== 'hairpin') return 'squeeze';
-  if ((z.n === 'hairpin' || z.n === 'turn 1') && ((b.a && b.a.risk > 65) || R.wet > 0.3)) return 'dive';
-  if (b.drs || (a.pF - b.pF) > 0.5) return 'rear';
+  if (b.drs || (a.pF - b.pF) > 0.5 || (heavy && z.n !== 'hairpin')) return 'rear';
   return 'wheel';
 }
 function dmgHit(R, f, part, cause, other) {
@@ -45,7 +49,8 @@ function dmgHit(R, f, part, cause, other) {
 }
 function dmgContact(R, b, a, z, ce) {
   if (!dmgOn(R)) return;
-  var kd = dmgKind(R, b, a, z), k = DMG.k[kd], pt = DMG.part[kd];
+  var fl = R.log[R.log.length - 2], p = fl && fl.k === 'fail' && fl.b === b.di ? fl.p : null;   /* how likely the pass was */
+  var kd = dmgKind(R, b, a, z, p), k = DMG.k[kd], pt = DMG.part[kd];
   ce.ct = kd; ce.tags = ['sentuhan', kd];
   var fault = kd === 'squeeze' ? 'a' : kd === 'wheel' || kd === 'lap1' ? null : 'b';
   var pb = k[0] * (fault === 'b' ? Math.sqrt(dmgSkill(b)) : dmgSkill(b)), pa = k[1] * (fault === 'a' ? Math.sqrt(dmgSkill(a)) : dmgSkill(a));

@@ -64,8 +64,8 @@ function stewQualiPost(Q, si, rows) {
     var c = null, fl = null; for (var i = n0; i < R.log.length; i++) { if (R.log[i].k === 'contact') c = R.log[i]; if (R.log[i].k === 'fail') fl = R.log[i]; }
     if (!c || !fl) return ok;
     var p = fl.p, sec = p < STW.p10 ? 10 : p < STW.p5 ? 5 : 0, hurt = a.hold > ah + STW.hurtS, out = !!b.dnf;
-    /* 2.9.0: the kind of contact: side by side or the lap-one crush is a racing incident unless it was hopeless; a dive-bomb is a penalty; being squeezed off is not the attacker's fault */
-    if (fl.ct === 'wheel' || fl.ct === 'lap1' || fl.ct === 'squeeze') { if (p >= STW.p10) sec = 0; } else if (fl.ct === 'dive' && !sec && p < STW.p5 * 2) sec = 5;
+    /* 2.9.0: the kind of contact: side by side or the lap-one crush is a racing incident unless it was hopeless; a dive-bomb (a hopeless lunge, see dmgKind) is always a penalty; being squeezed off is not the attacker's fault */
+    var ct = c && c.ct; if (ct === 'wheel' || ct === 'lap1' || ct === 'squeeze') { if (p >= STW.p10) sec = 0; } else if (ct === 'dive' && !sec) sec = 5;   /* a dive-bomb is always penalised */
     if (sec && (hurt || out)) sec = 10; else if (!sec && out && p < STW.p5 * 1.5) sec = 5;
     if (!sec) { R.stew.push({ lap: b.lap, k: 'noaction', b: b.di, a: a.di, p: +p.toFixed(3), txt: 'Contact ' + b.d.name + ' / ' + a.d.name + ': racing incident, no further action' }); return ok; }
     var e = { lap: b.lap, k: out ? 'grid' : 'time', sec: sec, b: b.di, a: a.di, p: +p.toFixed(3), places: out ? (sec >= 10 ? STW.gridServe10 : STW.gridServe5) : 0 };

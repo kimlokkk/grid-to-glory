@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.9.0', date: '4 Dec 2026', save: 2 };
+var APEX = { ver: '2.9.1', date: '4 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.9.1', d: 'Damage fixes: the kind of contact', date: '5 Dec 2026', l: [
+    'Fix: the kind of contact only knew corners called "hairpin" and "turn 1"; circuits also have a "tight corner" and a "braking zone". All heavy braking zones count now.',
+    'A late lunge is now a hopeless move only (the pass had under 25% chance), by a risky driver or in the wet, and the stewards always penalise it (at least 5 s). Before, a fair move could be called a lunge and then judged a racing incident.',
+    'Fix: the stewards\' rule for the kind of contact (side by side, lap one and squeezed wide are racing incidents) read the wrong record and never applied; it does now.',
+    'Tested over 120 races: 2.35 contacts a race (2.63 before damage), 0.67 penalties (0.71), damage on 1.4 cars a race, a 90+ racer damaged in 5.8% of races against about 8.5% below 90.'
+  ] },
   { v: '2.9.0', d: 'Car damage: front wing and floor', date: '5 Dec 2026', l: [
     'A contact now has a kind, from what was happening: the lap-one crush, a late lunge into the hairpin or turn 1, running into the back of a much quicker car or with DRS, being squeezed wide by an aggressive defender, or touching wheels side by side. Each kind can break a front wing or damage the floor, of the one at fault more often.',
     'Skill counts: a driver with high racecraft is damaged about half as often as a weak one, and a good defender is in fewer contacts in the first place. Strategic Calm, Composure and the rivals\' skills help too. The number of contacts and penalties a race stays as before (tested: about 2.3 contacts and 0.8 penalties a race, damage on about 1.4 cars a race, a 90+ racer damaged in 5.6% of races against 8.9% below 90).',
