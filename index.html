@@ -11476,8 +11476,11 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.8.1', date: '4 Dec 2026', save: 2 };
+var APEX = { ver: '2.8.2', date: '4 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.8.2', d: 'No serving a penalty under the safety car', date: '5 Dec 2026', l: [
+    'Fix: a time penalty could be served in a pit stop under the safety car or VSC, when the field is slow and the held seconds cost about half. It now waits for the next stop under green, or is added at the flag if the car does not stop again. The engineer says so on the radio, and the race log and Story pack record it.'
+  ] },
   { v: '2.8.1', d: 'Rivals news for updated saves', date: '5 Dec 2026', l: [
     'A save updated before the first race of a season (for example straight from an old version) now gets the "The paddock answers back" news when it is loaded: the rivals\' skills start that season, and the winter that gives the news had already passed.'
   ] },
@@ -15795,9 +15798,9 @@ function storyRecord(S, wk) {
   if (wk.qr && wk.qr.length) rec.qs = wk.qr.map(function (rows) { return rows.map(function (r) { return [code(r[0]), +r[1].toFixed(3)]; }); });
   rec.q = (wk.q || []).map(function (r) { return [code(r.di), S.drivers[r.di] ? S.drivers[r.di].team : -1, +(r.lap || 0).toFixed(3), r.sess]; });
   rec.m = { w: R.w ? R.w.type : '', sc: R.nSC || 0, vsc: R.nVSC || 0, ot: R.nClean || 0, flt: R.fl && R.fl.t ? +R.fl.t.toFixed(3) : 0, L: R.L };
-  var keep = { pass: 1, contact: 1, spin: 1, dnf: 1, pit: 1, sc: 1, vsc: 1, restart: 1, wx: 1, pen: 1, penserve: 1, jump: 1, teamorder: 1 };
+  var keep = { pass: 1, contact: 1, spin: 1, dnf: 1, pit: 1, sc: 1, vsc: 1, restart: 1, wx: 1, pen: 1, penserve: 1, pendefer: 1, jump: 1, teamorder: 1 };
   rec.lg = (R.log || []).filter(function (e) { return keep[e.k]; }).map(function (e) {
-    var info = e.k === 'teamorder' ? (e.why || '') + (e.need ? ', need ' + e.need + '%' : '') : e.k === 'jump' ? e.sec + ' s time penalty for a jump start' : e.k === 'pen' ? (e.out ? e.places + '-place grid drop next race' : e.sec + ' s time penalty') + ' for the contact' : e.k === 'penserve' ? e.sec + ' s held in the stop' : e.k === 'pit' ? 'for ' + (COMP[e.comp] ? COMP[e.comp].n : (e.comp || '?')) + ' tyres' + (e.loss != null ? ', ' + e.loss.toFixed(1) + 's lost' : '') + (e.tags && e.tags[1] ? ' (' + e.tags[1] + ')' : '') : e.k === 'pass' ? [e.zone].concat((e.tags || []).filter(function (t) { return t !== 'peluang'; })).join(', ') : (e.tags || []).join(', ');
+    var info = e.k === 'teamorder' ? (e.why || '') + (e.need ? ', need ' + e.need + '%' : '') : e.k === 'jump' ? e.sec + ' s time penalty for a jump start' : e.k === 'pen' ? (e.out ? e.places + '-place grid drop next race' : e.sec + ' s time penalty') + ' for the contact' : e.k === 'penserve' ? e.sec + ' s held in the stop' : e.k === 'pendefer' ? e.sec + ' s not served (stopped under the safety car)' : e.k === 'pit' ? 'for ' + (COMP[e.comp] ? COMP[e.comp].n : (e.comp || '?')) + ' tyres' + (e.loss != null ? ', ' + e.loss.toFixed(1) + 's lost' : '') + (e.tags && e.tags[1] ? ' (' + e.tags[1] + ')' : '') : e.k === 'pass' ? [e.zone].concat((e.tags || []).filter(function (t) { return t !== 'peluang'; })).join(', ') : (e.tags || []).join(', ');
     var pos = e.k === 'pass' || e.k === 'contact' ? [e.pb, e.pa] : e.k === 'spin' || e.k === 'pit' ? [e.p0, e.p1] : e.k === 'dnf' ? [e.p0] : null;
     return [e.lap || 0, e.k, e.b != null ? code(e.b) : '', e.a != null ? code(e.a) : '', info, pos && pos[0] != null ? pos : 0];
   });
@@ -15974,6 +15977,7 @@ function spRaces(S, scope) {
           : k === 'teamorder' ? 'team order: ' + (/hold/.test(e[4]) ? e[2] + ' and ' + e[3] + ' told to hold position' : /refused/.test(e[4]) ? e[2] + ' refused to let ' + e[3] + ' through (' + e[4].replace(' refused', '') + ')' : /swap back/.test(e[4]) ? e[3] + ' gives the place back to ' + e[2] : e[3] + ' lets ' + e[2] + ' through (' + e[4] + ')')
           : k === 'jump' ? 'stewards: ' + e[2] + ' jumped the start (' + e[4] + ')'
           : k === 'penserve' ? 'penalty served in the pit stop: ' + e[2] + (e[4] ? ' (' + e[4] + ')' : '')
+          : k === 'pendefer' ? 'penalty not served, safety car: ' + e[2] + (e[4] ? ' (' + e[4] + ')' : '')
           : k === 'contact' ? 'contact: ' + e[2] + ' (attacking' + (ps ? ', ' + pp(ps[0]) : '') + ') and ' + e[3] + (ps ? ' (' + pp(ps[1]) + ')' : '')
           : k === 'spin' ? e[2] + ' spins' + (ps ? ' from ' + pp(ps[0]) + (ps[1] ? ', rejoins ' + pp(ps[1]) + (ps[1] > ps[0] ? ' (lost ' + (ps[1] - ps[0]) + ')' : ' (no places lost)') : '') : '')
           : k === 'dnf' ? e[2] + ' retires' + (ps ? ' from ' + pp(ps[0]) : '') + ': ' + e[4]
@@ -17402,7 +17406,11 @@ function stewQualiPost(Q, si, rows) {
   };
 })();
 /* served at a pit stop: the car is held for the penalty before the crew may work */
-function stewServe(R, f) { f.hold += f.penQ; f.penServed = (f.penServed || 0) + f.penQ; R.log.push({ t: R.t, lap: f.lap, k: 'penserve', b: f.di, sec: f.penQ, txt: f.d.name + ' serves a ' + f.penQ + '-second penalty in the pit stop', tags: ['stewards'] }); f.penQ = 0; }
+
+/* 2.8.2: not under a safety car or VSC (the field is slow, so the held seconds cost far less): it waits for the next stop, or the flag */
+function stewServe(R, f) {
+  if (R.sc) { if (f.penSC !== f.lap) { f.penSC = f.lap; R.log.push({ t: R.t, lap: f.lap, k: 'pendefer', b: f.di, sec: f.penQ, txt: f.d.name + ' cannot serve the ' + f.penQ + '-second penalty under the ' + (R.sc === 'VSC' ? 'virtual safety car' : 'safety car'), tags: ['stewards'] }); } return; }
+  f.hold += f.penQ; f.penServed = (f.penServed || 0) + f.penQ; R.log.push({ t: R.t, lap: f.lap, k: 'penserve', b: f.di, sec: f.penQ, txt: f.d.name + ' serves a ' + f.penQ + '-second penalty in the pit stop', tags: ['stewards'] }); f.penQ = 0; }
 /* at the flag: whatever was not served is added to the race time */
 function stewFinish(R) {
   if (!R.stewOn || R.stewDone) return; R.stewDone = true;
@@ -17561,7 +17569,8 @@ function stewPackText(S) {
     try {
       var p = R.p;
       for (var i = RUN.logI; i < R.log.length; i++) {
-        var e = R.log[i]; if (e.k !== 'pen' && e.k !== 'penserve') continue;
+        var e = R.log[i]; if (e.k === 'pendefer') { if (e.b === p.di) radio(R, typeof rvSay === 'function' ? rvSay('penDefer', { sec: e.sec }) : 'No serving the penalty under the safety car.', 'x', 1); continue; }
+        if (e.k !== 'pen' && e.k !== 'penserve') continue;
         var b = S.drivers[e.b], a = e.a != null ? S.drivers[e.a] : null;
         if (e.k === 'pen') {
           var say = typeof rvSay === 'function' ? rvSay : null;
@@ -17663,6 +17672,7 @@ var RV_LINES = {
   pen: ['Stewards have given us a {sec}-second penalty for the contact with {a}. We serve it at the next stop. If we don\'t stop again it goes on our race time.', '{sec} seconds from the stewards for the contact with {a}. We take it at the next stop, or it goes on the race time.', 'Penalty: {sec} seconds for the incident with {a}. We\'ll serve it in the box.', 'Bad news, {sec}-second penalty for that one with {a}. Keep pushing, we\'ll serve it at the stop.'],
   penGrid: ['Stewards: that collision is a {places}-place grid drop at the next race.', 'We\'re out, and the stewards add a {places}-place grid drop for next time.', '{places}-place grid penalty for the next race. Not ideal.'],
   penVictim: ['Stewards: {b} gets {pen} for hitting us.', '{b} is penalised, {pen}. Justice.', 'The stewards agree: {pen} for {b}.', '{pen} for {b} for that contact. Keep your head down.'],
+  penDefer: ['No serving the penalty under the safety car. It stays with us for the next stop.', 'Stewards won\'t let us serve it under the safety car. Still {sec} seconds to do.', 'Penalty not served: safety car. If we don\'t stop again it goes on our race time.'],
   penServe: ['Penalty served: we held you {sec} seconds in the box.', 'That\'s the {sec} seconds done. Clean slate.', 'Penalty served. Go get those places back.', '{sec} seconds served. Now we race.'],
   champ: ['WORLD CHAMPION! You are the world champion! Nobody can catch you now!', 'That\'s it! That\'s the title! You are the champion of the world!', 'You\'ve done it! Champion! The whole team is going crazy here!', 'Mathematically done! You are the world champion! Enjoy every second of this.'],
   champTeam: ['And that\'s the constructors\' title for the team too! Everyone in the factory thanks you!', 'Constructors\' champions as well! What a team, what a season!'],
