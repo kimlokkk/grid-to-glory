@@ -68,7 +68,7 @@ function awGrant(S) {
   var mineN = list.filter(function (a) { return a.mine && ['wcc', 'giant', 'dev', 'under'].indexOf(a.k) < 0; }).length;
   if (mineN && typeof progressionPlayer === 'function' && !(typeof focOn === 'function' && focOn(S, S.season + 1))) {   /* with Form for everyone the awards go into the season carry-over instead */ var m = progressionPlayer(S).mind; if (m) { var add = Math.min(AWD.momMax, mineN * AWD.mom); m.momentum = clamp((m.momentum || 0) + add, -20, 20); S.awMom = { s: S.season + 1, v: add }; } }
   list.forEach(function (a) {
-    if (a.k === 'giant' || a.k === 'dev') { var t = S.teams.filter(function (x) { return x.short === a.team; })[0]; if (t && t.prestige != null) { if (!(t.presPrev && t.presPrev.s === S.season + 1)) t.presPrev = { s: S.season + 1, v: +t.prestige.toFixed(2) }; } if (t && t.prestige != null) t.prestige = clamp(t.prestige + (a.k === 'giant' ? AWD.giant : AWD.dev), PRES.lo, PRES.hi); }
+    if (a.k === 'giant' || a.k === 'dev') { var t = typeof tkoTeamBy === 'function' ? tkoTeamBy(S, a.team) : S.teams.filter(function (x) { return x.short === a.team; })[0]; if (t && t.prestige != null) { if (!(t.presPrev && t.presPrev.s === S.season + 1)) t.presPrev = { s: S.season + 1, v: +t.prestige.toFixed(2) }; } if (t && t.prestige != null) t.prestige = clamp(t.prestige + (a.k === 'giant' ? AWD.giant : AWD.dev), PRES.lo, PRES.hi); }
   });
   S.awards.push({ s: S.season, l: leagueOf(S), list: list.map(function (a) { return { k: a.k, n: a.name, w: a.who, t: a.team, v: a.stat, m: a.mine ? 1 : 0 }; }) });
   if (S.awards.length > 30) S.awards = S.awards.slice(-30);
