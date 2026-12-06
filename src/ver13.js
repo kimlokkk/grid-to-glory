@@ -1,6 +1,14 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.10.7', date: '6 Dec 2026', save: 2 };
+var APEX = { ver: '2.10.8', date: '6 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.10.8', d: 'Race weekend and Settings tidied', date: '6 Dec 2026', l: [
+    'Strategy shows the 3 best plans first; the rest fold under "Show more plans" (the one you picked always stays).',
+    'The plan bar no longer cuts off: tyres on the big line, pit laps under it.',
+    'Tips appear under the weekend header instead of above it, and long tips fold to 3 lines.',
+    'The engineer\'s engine radio says health, like the gauges ("21% health", not "79% worn").',
+    'Bigger labels on the race steering wheel and the post-race screen on phones.',
+    'Settings in three cards: Game, Save file, Danger zone. Retire now asks before ending your career.'
+  ] },
   { v: '2.10.7', d: 'Season menu tidied, Records in one place', date: '6 Dec 2026', l: [
     'Season has six buttons now: Calendar, Results, Standings, News, World, Records (Regs shows only when new rules are coming).',
     'History and Archive are one page, Records. The two used to count records differently, so they did not agree.',
