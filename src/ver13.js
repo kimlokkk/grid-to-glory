@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.9.1', date: '4 Dec 2026', save: 2 };
+var APEX = { ver: '2.9.2', date: '6 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.9.2', d: 'Smarter AI pit calls: rain, safety car, VSC', date: '6 Dec 2026', l: [
+    'Every AI team now has a strategist: the team principal. A better principal reads the rain radar better and plans stops better; the best read the rain about as well as your engineer.',
+    'Rain: AI cars spend about half as many laps on slicks in the wet (0.32 -> 0.14 a car in heavy rain) and on wet tyres in the dry (0.27 -> 0.13).',
+    'Safety car: the AI takes a cheap stop when it gains at least 1 s (was 4 s). Cars that stayed out and then stopped at full price a few laps later: 206 -> 58 in 60 races.',
+    'Fix: a stop under a VSC or safety car is only counted as cheap when the car reaches the pit entry before it is expected to end. Before, the AI could decide to stop under a short VSC and pay full price. Your engineer uses the same check.',
+    'Tested in the same races, half the field with the old calls and half with the new: the new calls gain 0.5 positions a car on average (0.8 under a safety car, 0.7 in a light shower, 0.6 in dry races from better planning).'
+  ] },
   { v: '2.9.1', d: 'Damage fixes: the kind of contact', date: '5 Dec 2026', l: [
     'Fix: the kind of contact only knew corners called "hairpin" and "turn 1"; circuits also have a "tight corner" and a "braking zone". All heavy braking zones count now.',
     'A late lunge is now a hopeless move only (the pass had under 25% chance), by a risky driver or in the wet, and the stewards always penalise it (at least 5 s). Before, a fair move could be called a lunge and then judged a racing incident.',

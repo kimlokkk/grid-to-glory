@@ -100,7 +100,7 @@ function dmgWorth(R, f) { var rem = R.L - f.lap; return f.dmgW > 0 && rem * f.dm
     };
   }
 })();
-function dmgSCWorth(R, f, rem) { return !!R.sc && f.dmgW > 0 && rem * f.dmgW > pitLossOf(f, R) * (R.sc === 'SC' ? 0.5 : 0.7) + DMG.nose + P2.stopTraffic; }
+function dmgSCWorth(R, f, rem) { return !!R.sc && (typeof aipReach !== 'function' || aipReach(R, f)) && f.dmgW > 0 && rem * f.dmgW > pitLossOf(f, R) * (R.sc === 'SC' ? 0.5 : 0.7) + DMG.nose + P2.stopTraffic; }
 /* under a safety car a stop costs about half: an AI car with a broken wing counts the nose too when it decides whether to stop */
 (function () {
   if (typeof scEval !== 'function') return;

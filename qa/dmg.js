@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
     out.push(['a stop fits a new nose, the floor stays', f.dmgW === 0 && f.dmgF === 0.3 && f.hold === DMG.nose && R.log.some(e => e.k === 'nose')]);
     const g = car({ dmgW: 1.1, lap: 4, crewT: 2.5 }), h = car({ dmgW: 0.2, lap: 27, crewT: 2.5 });
     out.push(['big damage early: box now', dmgWorth(R, g)]); out.push(['small damage late: stay out', !dmgWorth(R, h)]);
-    const R2 = { v: 2, sc: 'SC', L: 30, c: { pit: 14 } }, j = car({ dmgW: 0.6, lap: 8, crewT: 2.5 });
+    const R2 = { v: 2, sc: 'SC', L: 30, scT: 300, c: { pit: 14, base: 90 } }, j = car({ dmgW: 0.6, lap: 8, crewT: 2.5, s: 7.9, pA: 135 });   /* 2.9.2: near the pit entry, the SC still out */
     out.push(['safety car: worth boxing for the nose', dmgSCWorth(R2, j, 22) && !dmgSCWorth(Object.assign({}, R2, { sc: null }), j, 22) && !dmgSCWorth(R2, car({ dmgW: 0.2, crewT: 2.5 }), 5)]);
     out.push(['green flag, same damage: not yet worth a stop', !dmgWorth(R, car({ dmgW: 0.6, lap: 20, crewT: 2.5 }))]);
     return out; });
