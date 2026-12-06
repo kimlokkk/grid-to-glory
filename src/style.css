@@ -4242,3 +4242,10 @@ svg.lp-av { display: block; }
   .rm-ident span, .rv-points small, .rv-radio span, .rv-room-heading span, .rv-section-label small, .rv-session span, .rv-xp small { font-size: 9px; }
   .pu-tr, .tgap i { font-size: 9.5px; }
 }
+/* ===== Contract term picker (2.11.0) ===== */
+.cv-clauses li.c89-term b { display: grid; gap: 6px; }
+.c89-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.c89-pick button { font: 700 12.5px var(--disp); padding: 7px 11px; border-radius: 999px; border: 1.5px solid var(--line2, #d8d2c4); background: transparent; color: inherit; cursor: pointer; min-height: 34px; }
+.c89-pick button.on { background: var(--tc, #1b2340); border-color: var(--tc, #1b2340); color: #fff; }
+.c89-pick button:focus-visible { outline: 2px solid var(--acc, #7c5cff); outline-offset: 2px; }
+.c89-note { font-style: normal; font-weight: 500; font-size: 12.5px; line-height: 1.4; color: var(--dim, #6b7280); }
