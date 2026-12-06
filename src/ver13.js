@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.10.6', date: '6 Dec 2026', save: 2 };
+var APEX = { ver: '2.10.7', date: '6 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.10.7', d: 'Season menu tidied, Records in one place', date: '6 Dec 2026', l: [
+    'Season has six buttons now: Calendar, Results, Standings, News, World, Records (Regs shows only when new rules are coming).',
+    'History and Archive are one page, Records. The two used to count records differently, so they did not agree.',
+    'The trophy cabinet lives in Career only, and each season row there shows your wins too.',
+    'The Silly Season card keeps the moves; the free technical directors and principals are in World › Staff, with a link.'
+  ] },
   { v: '2.10.6', d: 'Team HQ in four parts', date: '6 Dec 2026', l: [
     'Team HQ is split into Overview, Car, Business and People instead of one long page.',
     'Overview: your team, the constructors fight with the boss target, the car pace ladder and the trophy room.',

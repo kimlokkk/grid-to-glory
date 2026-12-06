@@ -4214,3 +4214,12 @@ svg.lp-av { display: block; }
 @media (min-width: 900px) { .u86-sub { max-width: 640px; } }
 .u86-body .tg-history-body { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 12px; }
 .u85-row { width: 100%; } details.u85-list > .u85-row + .u85-row { margin-top: 4px; }
+/* ===== UI phase 4 (2.10.7) ===== */
+.cv-seasons .p { white-space: nowrap; }
+.cv-seasons .p em { font-style: normal; margin-left: 6px; }
+.cv-seasons .p em::before { content: '· '; }
+.cv-seasons > div { grid-template-columns: 34px 30px minmax(0, 1fr) 44px auto; }
+@media (max-width: 420px) { .cv-seasons > div { grid-template-columns: 30px 26px minmax(0, 1fr) 40px; row-gap: 2px; } .cv-seasons .p { display: block; grid-column: 3 / -1; text-align: left; font-size: 11px; margin-top: -4px; } }
+@media (max-width: 700px) { .u87-nav:has(.btn:nth-child(7)) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.u87-fa { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #ffffff0d; font-size: 13px; }
+@media (min-width: 701px) { .u87-nav .btn { flex: 1 1 0; } }
