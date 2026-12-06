@@ -169,9 +169,9 @@ function exTPJoin(S, N) {
     /* experience counts: F1 seasons, wins and titles, how well he read the car (feedback) and kept calm (consistency); still not a sure thing */
     var r = clamp(Math.round(32 + head + Math.min(seasons, 15) + ti * 6 + Math.min(w, 40) * 0.3 + hgauss(x.name + '|tpr') * 8), 25, 85), pot = clamp(Math.round(r + 8 + hashS(x.name + '|tpp') * 16), r, 97);
     /* ties to old teams: +3 a season raced for it, +5 a title won with it, at most 20 rating points when that team chooses */
-    var bond = {}; f1.forEach(function (h) { var tt = S.teams.filter(function (t) { return t.short === h.t; })[0]; if (tt) bond[tt.id] = Math.min(20, (bond[tt.id] || 0) + 3 + (h.pos === 1 ? 5 : 0)); });
+    var bond = {}; f1.forEach(function (h) { var tt = typeof tkoTeamBy === 'function' ? tkoTeamBy(S, h.t) : S.teams.filter(function (t) { return t.short === h.t; })[0]; if (tt) bond[tt.id] = Math.min(20, (bond[tt.id] || 0) + 3 + (h.pos === 1 ? 5 : 0)); });
     var hist = f1.map(function (h) { return { s: h.s, t: h.t, tc: h.tc, pos: h.pos, w: h.wins || 0, pts: h.pts || 0 }; }).slice(-20);
-    var last = f1[f1.length - 1], tm = last && last.t ? S.teams.filter(function (t) { return t.short === last.t; })[0] : null;
+    var last = f1[f1.length - 1], tm = last && last.t ? (typeof tkoTeamBy === 'function' ? tkoTeamBy(S, last.t) : S.teams.filter(function (t) { return t.short === last.t; })[0]) : null;
     var p = { gen: 1, name: x.name, nat: x.nat, age: age, skill: leadMul('tp', r), loy: 0.6 + hashS(x.name + '|loy') * 0.4, pot: pot, peak: Math.max(age + 4, LEADP.peak.tp), status: 'free', hist: [], idle: 0,
       amb: exTPStyle(x),   /* the driving style becomes the principal style */ exd: { ns: seasons, st: cs.starts || 0, w: w, ti: ti, tm: last ? last.t : '', uid: x.uid || null, sh: hist, pods: cs.pods || 0 }, exBond: bond, exTeam: (function () { var b = -1, id = tm ? tm.id : null; Object.keys(bond).forEach(function (k) { if (bond[k] > b) { b = bond[k]; id = +k; } }); return id; })() };
     leadPerson(S, p, 'tp', null); pool.tp.push(p); out.push(p);

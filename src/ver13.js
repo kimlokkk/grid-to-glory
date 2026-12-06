@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.9.4', date: '6 Dec 2026', save: 2 };
+var APEX = { ver: '2.10.0', date: '6 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.10.0', d: 'Takeovers: new owners for teams stuck at the back', date: '6 Dec 2026', l: [
+    'A team in the bottom two of the constructors for six seasons in a row, with the least money or the weakest facilities, is sold at the end of the season (from season 8, at most one takeover every 10 seasons in the whole grid). Any team can be sold, yours included; contracts stay.',
+    'The new owners, a car maker or an investment group, rename the team (new name, code and colour), raise its prestige, hire a stronger technical director and team principal if the old ones are weaker, add engineers, and put money into the R&D fund for five seasons with faster facility growth. Car pace is not touched: it comes from the upgrades.',
+    'Simulated over 24 careers of 20 seasons: about one takeover a career. Three seasons later the team is usually in the midfield (about P6-P7, against P8-P9 without new owners); some reach the podium, a few win the title, some stay at the back and may be sold again.',
+    'The old name stays in the history: the team profile and the story pack show former names, the owner and how many seasons of owner money are left.',
+    'Facilities: the same rules as before (they follow a team\'s money), now reported. A step up or down is news ("upgrade to Advanced facilities", "facilities fall behind"), and the team profile shows the trend this winter.'
+  ] },
   { v: '2.9.4', d: 'Smarter power unit choice', date: '6 Dec 2026', l: [
     'Teams now plan their power units over the rest of the calendar, not race by race. Each option for this race (each healthy unit, or a new one) is scored with the rest of the season played out: pace lost to wear, the higher failure risk of a worn unit, and a grid penalty (costlier where passing is hard).',
     'So fresh units are saved for the power tracks still to come, worn ones go to the engine-light tracks, and an unavoidable penalty is taken where passing is easy and the fresh unit pays back.',
