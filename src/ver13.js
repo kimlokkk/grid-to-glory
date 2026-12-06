@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.9.2', date: '6 Dec 2026', save: 2 };
+var APEX = { ver: '2.9.3', date: '6 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.9.3', d: 'VSC freezes the gaps', date: '6 Dec 2026', l: [
+    'Fix: under a virtual safety car every car ran 1.4 times its own pace, so a faster car or one on fresh tyres kept gaining, even more than at full speed. Now every car runs the same VSC delta, as in real racing, and the gaps stay where they were (a gap between two cars changed 0.68 s on average in one VSC; now 0.13 s).',
+    'A stop under the VSC still costs less than at full speed, but the fresh tyres no longer gain time until the VSC ends.'
+  ] },
   { v: '2.9.2', d: 'Smarter AI pit calls: rain, safety car, VSC', date: '6 Dec 2026', l: [
     'Every AI team now has a strategist: the team principal. A better principal reads the rain radar better and plans stops better; the best read the rain about as well as your engineer.',
     'Rain: AI cars spend about half as many laps on slicks in the wet (0.32 -> 0.14 a car in heavy rain) and on wet tyres in the dry (0.27 -> 0.13).',

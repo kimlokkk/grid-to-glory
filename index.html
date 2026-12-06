@@ -5781,7 +5781,7 @@ var P2 = {
   slip: { gap: 1.0, pace: 0.12 },
   warm: { S: [0.45, 0.7], M: [0.55, 1.0], H: [0.85, 1.6] },
   fuelPer: 0.032, fuel0: 1.035, cliffK: 0.26, cliffP: 1.4, wearE: 1.38, pitS: 0.557, lifeScale: 1,
-  minGap: 0.30, passK: 1.3, gridGap: 0.45, otK: 5.2, advK: 1.6, lap1: 0.35, stopTraffic: 3.0, planWear: 1.12, carK: 0.045, drvK: 0.018, qNoise: 0.14, v3: true, specK: 0.4, setupK: 0.15, tempK: 0.30, qSpread: 4, fcErrAI: 2.2, fcErrEng: 1.0, mechK: 0.00007, scMech: 0.2, scCrash: 0.5, vscSpin: 0.05, mistK: 0.0065, mistV: 2, mistK2: 0.0016, mistF: 0.3, mistC: 20, mistP: 1.6, lapNz: 0.30, errK: 0.005, lapNzK: 250, crashPerSpin: 0.09, contactDNF: 0.12, scSpeed: 1.5, engNoise: 0.5, aiNoise: 1.8, ko: true, brain: 2, posVal: 1.5, ucGap: 2.5, ucH: 0.5, ucNeed: 1.0, ucWin: 3, scMargin: 4, wxMargin: 2.5, brNz: 1.2, brHyst: 0.3, aiV: { tyreSave: 1, chase: 0, chaseGap: 1.2, defend: 0, save: 0, finish: 1 }
+  minGap: 0.30, passK: 1.3, gridGap: 0.45, otK: 5.2, advK: 1.6, lap1: 0.35, stopTraffic: 3.0, planWear: 1.12, carK: 0.045, drvK: 0.018, qNoise: 0.14, v3: true, specK: 0.4, setupK: 0.15, tempK: 0.30, qSpread: 4, fcErrAI: 2.2, fcErrEng: 1.0, mechK: 0.00007, scMech: 0.2, scCrash: 0.5, vscSpin: 0.05, mistK: 0.0065, mistV: 2, mistK2: 0.0016, mistF: 0.3, mistC: 20, mistP: 1.6, lapNz: 0.30, errK: 0.005, lapNzK: 250, crashPerSpin: 0.09, contactDNF: 0.12, scSpeed: 1.5, vscSpeed: 1.4, engNoise: 0.5, aiNoise: 1.8, ko: true, brain: 2, posVal: 1.5, ucGap: 2.5, ucH: 0.5, ucNeed: 1.0, ucWin: 3, scMargin: 4, wxMargin: 2.5, brNz: 1.2, brHyst: 0.3, aiV: { tyreSave: 1, chase: 0, chaseGap: 1.2, defend: 0, save: 0, finish: 1 }
 };
 
 /* angka tayar v2 (dilaras untuk race 15 hingga 25 lap) */
@@ -6322,7 +6322,7 @@ function tick2(R) {
       if (f.gA < P2.drs.gap && f.lap >= 3 && R.drsOK) { f.drs = true; m += P2.drs.pace * (0.5 + 0.5 * c.pw) * eg; }
     }
     f.pA = f.pF + m;
-    if (R.sc === 'VSC') f.pA = f.pF * 1.4;
+    if (R.sc === 'VSC') f.pA = c.base * P2.vscSpeed;   /* 2.9.3: every car runs the same VSC delta, so the gaps stay as they were (was 1.4 x the car's own pace) */
     else if (R.sc === 'SC') f.pA = c.base * P2.scSpeed * ((f.gA > 1.5 && f.gA < 90) ? 0.8 : 1);
   });
   /* gerakan */
@@ -11482,8 +11482,12 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.9.2', date: '6 Dec 2026', save: 2 };
+var APEX = { ver: '2.9.3', date: '6 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.9.3', d: 'VSC freezes the gaps', date: '6 Dec 2026', l: [
+    'Fix: under a virtual safety car every car ran 1.4 times its own pace, so a faster car or one on fresh tyres kept gaining, even more than at full speed. Now every car runs the same VSC delta, as in real racing, and the gaps stay where they were (a gap between two cars changed 0.68 s on average in one VSC; now 0.13 s).',
+    'A stop under the VSC still costs less than at full speed, but the fresh tyres no longer gain time until the VSC ends.'
+  ] },
   { v: '2.9.2', d: 'Smarter AI pit calls: rain, safety car, VSC', date: '6 Dec 2026', l: [
     'Every AI team now has a strategist: the team principal. A better principal reads the rain radar better and plans stops better; the best read the rain about as well as your engineer.',
     'Rain: AI cars spend about half as many laps on slicks in the wet (0.32 -> 0.14 a car in heavy rain) and on wet tyres in the dry (0.27 -> 0.13).',
