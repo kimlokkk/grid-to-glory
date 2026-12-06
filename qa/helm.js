@@ -26,6 +26,7 @@ const path = require('node:path');
       ck('pre-season: the career page offers a redesign', /hx-open/.test(cvHero()));
       A['hx-open']();
       ck('the editor shows all designs', document.querySelectorAll('#modal [data-act="hx-pat"]').length === 21 || document.querySelectorAll('[data-act="hx-pat"]').length === 21);
+      { const sw = [...document.querySelectorAll('[data-act="hx-col"] > span')]; ck('the redesign colour swatches show their colours', sw.length >= 30 && sw.every(e => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)'), sw.length); }
       const s0 = _s; A['hx-rand'](); ck('surprise me does not touch the game random numbers', _s === s0);
       A['hx-pat']({ v: '19' }); A['hx-fin']({ v: '2' }); A['hx-col']({ k: 'c1', v: '#38bdf8' }); A['hx-save']();
       ck('saved', me.helm.p === 19 && me.helm.f === 2 && me.helm.c1 === '#38bdf8', me.helm);

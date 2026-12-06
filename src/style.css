@@ -4249,3 +4249,10 @@ svg.lp-av { display: block; }
 .c89-pick button.on { background: var(--tc, #1b2340); border-color: var(--tc, #1b2340); color: #fff; }
 .c89-pick button:focus-visible { outline: 2px solid var(--acc, #7c5cff); outline-offset: 2px; }
 .c89-note { font-style: normal; font-weight: 500; font-size: 12.5px; line-height: 1.4; color: var(--dim, #6b7280); }
+/* ===== Pre-season helmet redesign: colour swatches (2.11.1) =====
+   The swatch styles were written for the career-creation page (.c43) only, so in this modal every colour showed as a grey circle. */
+.hx .c43-swatch-row .w8-sw{display:flex;flex-wrap:wrap;gap:5px}
+.hx .c43-swatch-row .w8-sw button{border:1px solid #d1d9c5;border-radius:50%;background:transparent;width:36px;height:36px;display:grid;place-items:center;padding:4px;position:relative;cursor:pointer}
+.hx .c43-swatch-row .w8-sw button>span{display:block;width:100%;height:100%;border-radius:50%;background:var(--swatch);border:1px solid #0002}
+.hx .c43-swatch-row .w8-sw button.on{box-shadow:none;border:2px solid #8e9d74;background:#e6eddb}
+@media(max-width:700px){.hx .c43-swatch-row .w8-sw button{width:44px;height:44px;padding:6px}}

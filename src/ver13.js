@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.11.0', date: '6 Dec 2026', save: 2 };
+var APEX = { ver: '2.11.1', date: '6 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.11.1', d: 'Helmet redesign colours', date: '6 Dec 2026', l: [
+    'The pre-season helmet redesign showed every colour as a grey circle. The colours are back.'
+  ] },
   { v: '2.11.0', d: 'Contracts by negotiation, a fairer driver market', date: '6 Dec 2026', l: [
     'Sponsor money no longer beats talent: small teams use a driver\'s backing as a tie-breaker (worth at most 3 rating points, was up to 11). Fewer good young drivers are left without a seat.',
     'AI contracts are negotiated: a star in a weak car signs short to stay free for a better seat, a star in a top car signs long, teams lock in rising talent for 3-4 seasons and give older or weaker drivers one year. The better the driver, the more he gets his way.',
