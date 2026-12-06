@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.10.3', date: '6 Dec 2026', save: 2 };
+var APEX = { ver: '2.10.4', date: '6 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.10.4', d: 'Tidier screens: no more broken or tiny text', date: '6 Dec 2026', l: [
+    'Race results: "You P14" no longer breaks across lines, and long Grand Prix names wrap instead of being cut.',
+    'Career: the salary and contract labels show in full. Season history fits a phone (the champion is in Archive).',
+    'Home: the championship tower, driver licence and race chips fit their space on every screen size.',
+    'Bigger small print on the World, News and Team pages.'
+  ] },
   { v: '2.10.3', d: 'Teams refresh their liveries', date: '6 Dec 2026', l: [
     'The original teams launch a new livery every 3 seasons, each in a different winter. Their colours stay the same.',
     'Now and then a team brings back its classic design. Every launch is in the news.',
