@@ -14,8 +14,8 @@ const path = require('node:path');
       const rows = [], ck = (n, p, d) => rows.push({ n, p: !!p, d });
       seedRnd(7); S = newProCareer('Pace', 'pace', 7, 'f1');
       for (let i = 0; i < 10; i++) { const ci = S.cal[S.round], R = runRace2(S, ci, qualiGrid2(S, ci), {}); let fl = null; R.cars.forEach(f => { if (!f.dnf && f.best < 900 && (!fl || f.best < fl.best)) fl = f; }); R.fl = { di: fl.di, t: fl.best }; finishRace(S, { ci: R.ci, c: R.c, fl: R.fl, cls: R.cls.map(f => ({ car: { d: f.d, di: f.di, isP: f.isP, grid: f.grid, dnf: f.dnf }, pos: f.pos, dnf: !!f.dnf })) }, 4); }
-      if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal(); UI.screen = 'hub'; UI.tab = 'team'; render();
-      const t = myTeam(), want = teamPaceRank(S, t.id), txt = document.querySelector('#app').innerText.replace(/\s+/g, ' ');
+      if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal(); UI.screen = 'hub'; UI.tab = 'team'; UI.teamSub = 'car'; render(); const txtCar = document.querySelector('#app').innerText.replace(/\s+/g, ' '); UI.teamSub = 'overview'; render();
+      const t = myTeam(), want = teamPaceRank(S, t.id), txt = document.querySelector('#app').innerText.replace(/\s+/g, ' ') + ' ' + txtCar;
       const head = (txt.match(/CAR PACE #(\d+)/i) || [])[1], bp = (txt.match(/#(\d+) of 10 · reliability/i) || [])[1], lad = document.querySelector('.cp-card .f1g-per b');
       ck('Team HQ header, blueprint and ladder show the same car pace rank', +head === want && +bp === want && lad && lad.textContent === '#' + want, [head, bp, lad && lad.textContent, want]);
       const ex = rgExposure(S, 'minor'), L = Array.isArray(ex) ? ex : ex.rows;

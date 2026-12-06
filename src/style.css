@@ -4204,3 +4204,12 @@ svg.lp-av { display: block; }
 .u85-res { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; } .u85-res b { font-family: var(--disp); font-style: italic; font-size: 18px; } .u85-res em { font: 600 11.5px var(--mono); font-style: normal; color: var(--good); }
 .u85-row.done { border-left-color: var(--line2); } .u85-row.pts { border-left-color: var(--good); } .u85-row.bad { border-left-color: var(--bad); } .u85-row.bad .u85-res b { color: var(--bad); }
 .u85-row.p1, .u85-row.p2, .u85-row.p3 { border-left-color: #f0b429; } .u85-row.p1 .u85-res b, .u85-row.p2 .u85-res b, .u85-row.p3 .u85-res b { color: #b77a00; } .u85-row.pts .u85-res b { color: var(--good); }
+/* ===== UI audit phase 3 (2.10.6): Team HQ in four parts ===== */
+.u86-sub { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 0 0 12px; border-radius: 14px; background: var(--navy, #1b2340); position: sticky; top: 6px; z-index: 5; box-shadow: 0 6px 16px #0d112030; }
+.u86-sub button { all: unset; box-sizing: border-box; cursor: pointer; text-align: center; padding: 10px 4px; border-radius: 10px; font: 700 12px var(--disp); font-style: italic; letter-spacing: .06em; text-transform: uppercase; color: #ffffffb0; white-space: nowrap; }
+.u86-sub button.on { background: #ffd24a; color: #0d1120; } .u86-sub button:focus-visible { outline: 2px solid #fff; }
+.u86-body { display: grid; gap: 14px; align-items: start; }
+@media (min-width: 900px) { .u86-body { display: block; columns: 2 380px; column-gap: 16px; } .u86-body > * { break-inside: avoid; margin: 0 0 16px; display: block; width: 100%; box-sizing: border-box; } }
+.team-hq.u86 { display: block !important; } .team-hq.u86 > .tg-hero { margin-bottom: 14px; }
+@media (min-width: 900px) { .u86-sub { max-width: 640px; } }
+.u86-body .tg-history-body { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 12px; }

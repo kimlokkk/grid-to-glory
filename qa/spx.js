@@ -28,7 +28,7 @@ const path = require('node:path');
       const w = teamStandings(S)[0];
       ck('podiums and wins pay sponsor bonuses', w.fin.spxBonus > 0, w.fin.spxBonus);
       ck('the story pack lists the sponsors', /Sponsors \$[\d.]+M\/yr: title /.test(storyPackText('season')));
-      UI.screen = 'hub'; UI.tab = 'team'; if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal(); render();
+      UI.screen = 'hub'; UI.tab = 'team'; UI.teamSub = 'business'; if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal(); render();
       ck('the Team tab shows the Partners panel', !!document.querySelector('.spx-card .spx-title') && document.querySelectorAll('.spx-card .spx-pt').length === 3);
       endSeason(S); startNewSeason(S, me.team, 2);
       ck('next season sponsorship is the contracts plus backing', S.teams.every(t => Math.abs(t.fin.spon - spxSum(S, t) - spxBackSum(S, t)) < 0.01), S.teams.map(t => [t.fin.spon, spxSum(S, t)]));

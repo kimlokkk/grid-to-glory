@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.10.5', date: '6 Dec 2026', save: 2 };
+var APEX = { ver: '2.10.6', date: '6 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.10.6', d: 'Team HQ in four parts', date: '6 Dec 2026', l: [
+    'Team HQ is split into Overview, Car, Business and People instead of one long page.',
+    'Overview: your team, the constructors fight with the boss target, the car pace ladder and the trophy room.',
+    'Car: blueprint, engines and R&D. Business: sponsors, budget, facilities and prestige. People: who runs the team, contracts, line-up and teammate.'
+  ] },
   { v: '2.10.5', d: 'Shorter News and Calendar', date: '6 Dec 2026', l: [
     'News shows the newest 12 stories with Show more for the rest, and marks where each older season starts. It was every story at once.',
     'Calendar: the next race comes first with its key facts, then the races still to come as a compact list. Finished races fold away with your result on each.'

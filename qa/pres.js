@@ -37,7 +37,7 @@ const path = require('node:path');
         S = old; save(); UI.screen = 'menu'; const f = sfCareer(); ck('a file saved from the menu carries the updates of the new version', f.presFix === 1 && f.teams.some(t => t.prestige !== 2), f.presFix);
         A['continue'](); const st = loadSave(); ck('continuing writes the updated career back at once', st && st.presFix === 1 && st.teams.some(t => t.prestige !== 2), st && st.presFix);
         S = keep; save(); }
-      if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal(); UI.screen = 'hub'; UI.tab = 'team'; render();
+      if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal(); UI.screen = 'hub'; UI.tab = 'team'; UI.teamSub = 'business'; render();
       ck('Team HQ shows the panel for your team', document.querySelectorAll('.pr-card').length === 1 && document.documentElement.scrollWidth <= 391);
       const t = S.teams[4]; pdOpen({ kind: 'team', league: 'f1', index: t.id });
       const c = document.querySelector('#modal .pr-card'); ck('the team dossier overview shows it, nothing cut off', c && c.scrollWidth <= c.clientWidth + 1 && c.textContent.indexOf(t.prestige.toFixed(1)) >= 0);
