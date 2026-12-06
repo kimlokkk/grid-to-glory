@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.9.3', date: '6 Dec 2026', save: 2 };
+var APEX = { ver: '2.9.4', date: '6 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.9.4', d: 'Smarter power unit choice', date: '6 Dec 2026', l: [
+    'Teams now plan their power units over the rest of the calendar, not race by race. Each option for this race (each healthy unit, or a new one) is scored with the rest of the season played out: pace lost to wear, the higher failure risk of a worn unit, and a grid penalty (costlier where passing is hard).',
+    'So fresh units are saved for the power tracks still to come, worn ones go to the engine-light tracks, and an unavoidable penalty is taken where passing is easy and the fresh unit pays back.',
+    'Tested over the rest of a season, teammates against each other (one on the old choice, one on the new, swapped every run): about 12 s less pace lost to engine wear a driver, fewer engine failures, a few more planned penalties, about +1 point a driver.',
+    'Your engineer\'s pick on the power unit card uses the same plan. You still choose.'
+  ] },
   { v: '2.9.3', d: 'VSC freezes the gaps', date: '6 Dec 2026', l: [
     'Fix: under a virtual safety car every car ran 1.4 times its own pace, so a faster car or one on fresh tyres kept gaining, even more than at full speed. Now every car runs the same VSC delta, as in real racing, and the gaps stay where they were (a gap between two cars changed 0.68 s on average in one VSC; now 0.13 s).',
     'A stop under the VSC still costs less than at full speed, but the fresh tyres no longer gain time until the VSC ends.'
