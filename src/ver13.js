@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.10.1', date: '6 Dec 2026', save: 2 };
+var APEX = { ver: '2.10.2', date: '6 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.10.2', d: 'Liveries 2.0: new patterns, owner liveries', date: '6 Dec 2026', l: [
+    '9 new car livery patterns: split, fade, pinstripe, sponsor block, spear, hoops, ribbon, two-tone side, shard.',
+    'Each of the 10 takeover owners has its own hand-made livery instead of a plain made-up one.',
+    'Vantor is copper now, so it is no longer a second blue next to Fairlane.',
+    'Cosmetic only: nothing about racing changes.'
+  ] },
   { v: '2.10.1', d: 'Helmets 2.0: more designs, a look that evolves', date: '6 Dec 2026', l: [
     '12 new helmet designs (21 in all), 5 new details (8 in all), 2 new visors (Iridium, Silver) and 4 finishes: gloss, matte, chrome, pearl.',
     'Rival drivers keep their colours but refresh details, finish and visor every season, and redraw their main design every few years.',
