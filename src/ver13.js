@@ -1,6 +1,35 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.10.3', date: '6 Dec 2026', save: 2 };
+var APEX = { ver: '2.10.8', date: '6 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.10.8', d: 'Race weekend and Settings tidied', date: '6 Dec 2026', l: [
+    'Strategy shows the 3 best plans first; the rest fold under "Show more plans" (the one you picked always stays).',
+    'The plan bar no longer cuts off: tyres on the big line, pit laps under it.',
+    'Tips appear under the weekend header instead of above it, and long tips fold to 3 lines.',
+    'The engineer\'s engine radio says health, like the gauges ("21% health", not "79% worn").',
+    'Bigger labels on the race steering wheel and the post-race screen on phones.',
+    'Settings in three cards: Game, Save file, Danger zone. Retire now asks before ending your career.'
+  ] },
+  { v: '2.10.7', d: 'Season menu tidied, Records in one place', date: '6 Dec 2026', l: [
+    'Season has six buttons now: Calendar, Results, Standings, News, World, Records (Regs shows only when new rules are coming).',
+    'History and Archive are one page, Records. The two used to count records differently, so they did not agree.',
+    'The trophy cabinet lives in Career only, and each season row there shows your wins too.',
+    'The Silly Season card keeps the moves; the free technical directors and principals are in World › Staff, with a link.'
+  ] },
+  { v: '2.10.6', d: 'Team HQ in four parts', date: '6 Dec 2026', l: [
+    'Team HQ is split into Overview, Car, Business and People instead of one long page.',
+    'Overview: your team, the constructors fight with the boss target, the car pace ladder and the trophy room.',
+    'Car: blueprint, engines and R&D. Business: sponsors, budget, facilities and prestige. People: who runs the team, contracts, line-up and teammate.'
+  ] },
+  { v: '2.10.5', d: 'Shorter News and Calendar', date: '6 Dec 2026', l: [
+    'News shows the newest 12 stories with Show more for the rest, and marks where each older season starts. It was every story at once.',
+    'Calendar: the next race comes first with its key facts, then the races still to come as a compact list. Finished races fold away with your result on each.'
+  ] },
+  { v: '2.10.4', d: 'Tidier screens: no more broken or tiny text', date: '6 Dec 2026', l: [
+    'Race results: "You P14" no longer breaks across lines, and long Grand Prix names wrap instead of being cut.',
+    'Career: the salary and contract labels show in full. Season history fits a phone (the champion is in Archive).',
+    'Home: the championship tower, driver licence and race chips fit their space on every screen size.',
+    'Bigger small print on the World, News and Team pages.'
+  ] },
   { v: '2.10.3', d: 'Teams refresh their liveries', date: '6 Dec 2026', l: [
     'The original teams launch a new livery every 3 seasons, each in a different winter. Their colours stay the same.',
     'Now and then a team brings back its classic design. Every launch is in the news.',

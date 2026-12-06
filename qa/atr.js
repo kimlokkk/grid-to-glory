@@ -25,7 +25,7 @@ const path = require('node:path');
       play(2); ck('the mid-season order stays fixed after that', atrOrder(S).k === o2.k && ts.every(t => atrOrder(S).pos[t.id] === o2.pos[t.id]));
       ck('one package is capped: small gains unchanged, a huge one bends to the cap (season 14, winter 30)', devCap(S, 5, false) === 5 && devCap(S, 36, false) <= DEVCAP.cap && devCap(S, 36, false) > DEVCAP.knee && devCap(S, 15, true) === 15 && devCap(S, 90, true) <= DEVCAP.wCap, [devCap(S, 36, false), devCap(S, 90, true)]);
       ck('the story pack lists the allowance', /Wind tunnel allowance \(ATR\): \d+% as P\d+/.test(storyPackText('season')));
-      UI.screen = 'hub'; UI.tab = 'team'; if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal(); render();
+      UI.screen = 'hub'; UI.tab = 'team'; UI.teamSub = 'car'; if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal(); render();
       ck('the R&D workshop shows the allowance strip', !!document.querySelector('.atr-strip .atr-bars i.on'));
       play(seasonRounds(S) - S.round); const fin = teamStandings(S);
       ck('the winter car uses the final order', atrMul(S, fin[0], true) < 1 && atrMul(S, fin[9], true) > 1);
