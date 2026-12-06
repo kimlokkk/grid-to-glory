@@ -256,7 +256,7 @@ function wetPath(R, f, H) {
 var KS = ['S', 'M', 'H'], KI = { S: 0, M: 1, H: 2 };
 /* pelan terbaik dari keadaan sekarang: 0, 1 atau 2 pit. Hingar tetap-per-kereta ikut kemahiran jurutera. */
 function planFrom(f, R, comp, eff0, rem, needMand, pitC) {
-  var pw = plannedWear(f, R), nz = (f.isP ? P2.engNoise : P2.aiNoise) * P2.brNz, cum0 = [0], t = 0, cumF = {}, n, i;
+  var pw = plannedWear(f, R), nz = (f.isP ? P2.engNoise : P2.aiNoise * (f.nzK || 1)) * P2.brNz, cum0 = [0], t = 0, cumF = {}, n, i;
   for (n = 0; n < rem; n++) { t += lossAt(f, R, comp, eff0 + (n + 0.5) * pw); cum0.push(t); }
   KS.forEach(function (k) { var a = [0], s = 0; for (var m = 0; m < rem; m++) { s += lossAt(f, R, k, (m + 0.5) * pw); a.push(s); } cumF[k] = a; });
   function e(code) { return (hash01(f.di + 1, 100 + code + 17 * R.ci) * 2 - 1) * nz * 1.7; }
@@ -313,7 +313,8 @@ function brainPlan(R, f, rem) {                  /* kemas kini pelan pit dari ke
 function wetEval(R, f, rem) {
   var r = Math.min(rem, 24); if (r < 2) return null;
   var wp = wetPath(R, f, r), K = ['I', 'W', 'S', 'M', 'H'], cur = f.comp, e0 = f.eff, i, k, s;
-  var sc = R.sc === 'SC' ? 0.5 : R.sc === 'VSC' ? 0.7 : 1, pit0 = pitLossOf(f, R) * sc, pitF = pitLossOf(f, R) + P2.stopTraffic * 0.5;
+  var sc = R.sc && (typeof aipReach !== 'function' || aipReach(R, f)) ? (R.sc === 'SC' ? 0.5 : 0.7) : 1, pit0 = pitLossOf(f, R) * sc,   /* 2.9.2: cheap only if the pit entry comes before the SC ends */
+  pitF = pitLossOf(f, R) + P2.stopTraffic * 0.5;
   var INIT = [], LT = {};
   for (i = 0; i < r; i++) INIT.push(lossW(f, R, cur, e0 + (i + 0.5) * raceDistance(R), wp[i]));
   K.forEach(function (kk) { LT[kk] = []; for (var a = 0; a < r; a++) { var row = []; for (var ii = a; ii < r; ii++) row[ii] = lossW(f, R, kk, (a + 0.5) * raceDistance(R), wp[ii]); LT[kk][a] = row; } });
@@ -337,6 +338,7 @@ function wetEval(R, f, rem) {
 }
 /* safety car: bandingkan "kekal" dengan "pit murah sekarang" */
 function scEval(R, f, rem) {
+  if (typeof aipReach === 'function' && !aipReach(R, f)) return null;   /* 2.9.2: the SC / VSC ends before the pit entry */
   var fac = R.sc === 'SC' ? 0.5 : 0.7, pf = pitLossOf(f, R), mand = mandOf(f), pitC = pf + P2.stopTraffic;
   var stay = planFrom(f, R, f.comp, f.eff, rem, mand, pitC).cost, best = null, bc = 1e9;
   KS.forEach(function (k) {
@@ -344,7 +346,7 @@ function scEval(R, f, rem) {
     var m2 = mand && k === f.comp, c = pf * fac + planFrom(f, R, k, 0, rem, m2, pitC).cost;
     if (c < bc) { bc = c; best = k; }
   });
-  return (stay - bc > P2.scMargin) ? best : null;
+  return (stay - bc > (!f.isP && !f.aipOld && typeof aipOn === 'function' && aipOn() ? AIP.scMargin : P2.scMargin)) ? best : null;
 }
 function brainSC(R, f, rem) {
   if (R.wet > 0.28 || !SLICK[f.comp]) { var wk = wetEval(R, f, rem); if (wk) { f.pitReq = wk; f.plan = []; f.why = 'sc+cuaca'; } return; }

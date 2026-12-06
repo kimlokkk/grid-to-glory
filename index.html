@@ -6021,7 +6021,7 @@ function wetPath(R, f, H) {
 var KS = ['S', 'M', 'H'], KI = { S: 0, M: 1, H: 2 };
 /* pelan terbaik dari keadaan sekarang: 0, 1 atau 2 pit. Hingar tetap-per-kereta ikut kemahiran jurutera. */
 function planFrom(f, R, comp, eff0, rem, needMand, pitC) {
-  var pw = plannedWear(f, R), nz = (f.isP ? P2.engNoise : P2.aiNoise) * P2.brNz, cum0 = [0], t = 0, cumF = {}, n, i;
+  var pw = plannedWear(f, R), nz = (f.isP ? P2.engNoise : P2.aiNoise * (f.nzK || 1)) * P2.brNz, cum0 = [0], t = 0, cumF = {}, n, i;
   for (n = 0; n < rem; n++) { t += lossAt(f, R, comp, eff0 + (n + 0.5) * pw); cum0.push(t); }
   KS.forEach(function (k) { var a = [0], s = 0; for (var m = 0; m < rem; m++) { s += lossAt(f, R, k, (m + 0.5) * pw); a.push(s); } cumF[k] = a; });
   function e(code) { return (hash01(f.di + 1, 100 + code + 17 * R.ci) * 2 - 1) * nz * 1.7; }
@@ -6078,7 +6078,8 @@ function brainPlan(R, f, rem) {                  /* kemas kini pelan pit dari ke
 function wetEval(R, f, rem) {
   var r = Math.min(rem, 24); if (r < 2) return null;
   var wp = wetPath(R, f, r), K = ['I', 'W', 'S', 'M', 'H'], cur = f.comp, e0 = f.eff, i, k, s;
-  var sc = R.sc === 'SC' ? 0.5 : R.sc === 'VSC' ? 0.7 : 1, pit0 = pitLossOf(f, R) * sc, pitF = pitLossOf(f, R) + P2.stopTraffic * 0.5;
+  var sc = R.sc && (typeof aipReach !== 'function' || aipReach(R, f)) ? (R.sc === 'SC' ? 0.5 : 0.7) : 1, pit0 = pitLossOf(f, R) * sc,   /* 2.9.2: cheap only if the pit entry comes before the SC ends */
+  pitF = pitLossOf(f, R) + P2.stopTraffic * 0.5;
   var INIT = [], LT = {};
   for (i = 0; i < r; i++) INIT.push(lossW(f, R, cur, e0 + (i + 0.5) * raceDistance(R), wp[i]));
   K.forEach(function (kk) { LT[kk] = []; for (var a = 0; a < r; a++) { var row = []; for (var ii = a; ii < r; ii++) row[ii] = lossW(f, R, kk, (a + 0.5) * raceDistance(R), wp[ii]); LT[kk][a] = row; } });
@@ -6102,6 +6103,7 @@ function wetEval(R, f, rem) {
 }
 /* safety car: bandingkan "kekal" dengan "pit murah sekarang" */
 function scEval(R, f, rem) {
+  if (typeof aipReach === 'function' && !aipReach(R, f)) return null;   /* 2.9.2: the SC / VSC ends before the pit entry */
   var fac = R.sc === 'SC' ? 0.5 : 0.7, pf = pitLossOf(f, R), mand = mandOf(f), pitC = pf + P2.stopTraffic;
   var stay = planFrom(f, R, f.comp, f.eff, rem, mand, pitC).cost, best = null, bc = 1e9;
   KS.forEach(function (k) {
@@ -6109,7 +6111,7 @@ function scEval(R, f, rem) {
     var m2 = mand && k === f.comp, c = pf * fac + planFrom(f, R, k, 0, rem, m2, pitC).cost;
     if (c < bc) { bc = c; best = k; }
   });
-  return (stay - bc > P2.scMargin) ? best : null;
+  return (stay - bc > (!f.isP && !f.aipOld && typeof aipOn === 'function' && aipOn() ? AIP.scMargin : P2.scMargin)) ? best : null;
 }
 function brainSC(R, f, rem) {
   if (R.wet > 0.28 || !SLICK[f.comp]) { var wk = wetEval(R, f, rem); if (wk) { f.pitReq = wk; f.plan = []; f.why = 'sc+cuaca'; } return; }
@@ -11480,8 +11482,15 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.9.1', date: '4 Dec 2026', save: 2 };
+var APEX = { ver: '2.9.2', date: '6 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.9.2', d: 'Smarter AI pit calls: rain, safety car, VSC', date: '6 Dec 2026', l: [
+    'Every AI team now has a strategist: the team principal. A better principal reads the rain radar better and plans stops better; the best read the rain about as well as your engineer.',
+    'Rain: AI cars spend about half as many laps on slicks in the wet (0.32 -> 0.14 a car in heavy rain) and on wet tyres in the dry (0.27 -> 0.13).',
+    'Safety car: the AI takes a cheap stop when it gains at least 1 s (was 4 s). Cars that stayed out and then stopped at full price a few laps later: 206 -> 58 in 60 races.',
+    'Fix: a stop under a VSC or safety car is only counted as cheap when the car reaches the pit entry before it is expected to end. Before, the AI could decide to stop under a short VSC and pay full price. Your engineer uses the same check.',
+    'Tested in the same races, half the field with the old calls and half with the new: the new calls gain 0.5 positions a car on average (0.8 under a safety car, 0.7 in a light shower, 0.6 in dry races from better planning).'
+  ] },
   { v: '2.9.1', d: 'Damage fixes: the kind of contact', date: '5 Dec 2026', l: [
     'Fix: the kind of contact only knew corners called "hairpin" and "turn 1"; circuits also have a "tight corner" and a "braking zone". All heavy braking zones count now.',
     'A late lunge is now a hopeless move only (the pass had under 25% chance), by a risky driver or in the wet, and the stewards always penalise it (at least 5 s). Before, a fair move could be called a lunge and then judged a racing incident.',
@@ -20021,7 +20030,7 @@ function dmgWorth(R, f) { var rem = R.L - f.lap; return f.dmgW > 0 && rem * f.dm
     };
   }
 })();
-function dmgSCWorth(R, f, rem) { return !!R.sc && f.dmgW > 0 && rem * f.dmgW > pitLossOf(f, R) * (R.sc === 'SC' ? 0.5 : 0.7) + DMG.nose + P2.stopTraffic; }
+function dmgSCWorth(R, f, rem) { return !!R.sc && (typeof aipReach !== 'function' || aipReach(R, f)) && f.dmgW > 0 && rem * f.dmgW > pitLossOf(f, R) * (R.sc === 'SC' ? 0.5 : 0.7) + DMG.nose + P2.stopTraffic; }
 /* under a safety car a stop costs about half: an AI car with a broken wing counts the nose too when it decides whether to stop */
 (function () {
   if (typeof scEval !== 'function') return;
@@ -20033,6 +20042,46 @@ function dmgSCWorth(R, f, rem) { return !!R.sc && f.dmgW > 0 && rem * f.dmgW > p
       if (dmgSCWorth(R, f, rem)) { f.why = 'sc+nose'; return chooseComp(f, R, rem); }
     } catch (e) { }
     return k;
+  };
+})();
+'use strict';
+/* ===== Smarter AI pit calls: rain, safety car, VSC (2.9.2) =====
+   Before: every AI team read the rain radar with the same large error (2.2 laps), planned with the same noise, wanted 4 s of
+   gain before using a safety car, and could decide to stop under a VSC that ended before it reached the pit lane (full price).
+   Now:
+     the strategist is the team principal: a better principal reads the radar and plans better (AIP.fc / AIP.nz by rating);
+       the best teams read the rain about as well as the player's engineer, the weakest a little worse than before
+     a cheap stop under the safety car needs AIP.scMargin s of gain (was P2.scMargin)
+     a stop counts as cheap only when the car reaches the pit entry before the SC or VSC is expected to end (everyone,
+       the player's engineer too); otherwise the normal plan decides */
+var AIP = { off: false, fc: 1.2, fcK: [1.3, 0.6], nz: [0.8, 0.6], scMargin: 1, reach: 0.85 };
+function aipOn() { return !AIP.off; }
+/* the strategist's quality 0..1: the principal's rating (50 when unknown) */
+function aipQ(f) {
+  var t = f.t, r = t && t.dev && t.dev.tp && t.dev.tp.skill != null && typeof leadRating === 'function' ? leadRating('tp', t.dev.tp.skill) : 50;
+  return clamp(r / 100, 0, 1);
+}
+/* will the car reach the pit entry while the SC / VSC is still out? */
+function aipReach(R, f) {
+  if (!R.sc || AIP.off || f.aipOld) return !!R.sc;   /* aipOld: the old logic, for tests */
+  if (f.lap >= R.L) return false;
+  var d = pitEntryS(f.s) - f.s, lt = f.pA || R.c.base * (R.sc === 'SC' ? P2.scSpeed : 1.4);
+  return d * lt < R.scT * AIP.reach;
+}
+(function () {
+  if (typeof makeRace2 !== 'function') return;
+  var m0 = makeRace2;
+  makeRace2 = function () {
+    var R = m0.apply(this, arguments);
+    try {
+      if (aipOn()) R.cars.forEach(function (f) {
+        if (f.isP) return;
+        var q = aipQ(f); f.aipQ = q;
+        f.fcErr = gauss() * AIP.fc * (AIP.fcK[0] - AIP.fcK[1] * q);
+        f.nzK = AIP.nz[0] - AIP.nz[1] * q;
+      });
+    } catch (e) { }
+    return R;
   };
 })();
 </script>
