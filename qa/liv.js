@@ -22,6 +22,14 @@ const path = require('node:path');
       ck('a takeover team shows the owner livery', L.p === TKO_LIV.KES.p && L.b === o.c && L.s === TKO_LIV.KES.s, L);
       ck('it is worked out, not stored', !T.liv);
       ck('the car draws', /<svg/.test(carSVG(T, 200)) && /<svg/.test(carSVG(T, 200, true)));
+      const B = S.teams[0], seen = new Set(); let news = 0;
+      for (let s = 1; s <= 15; s++) { S.season = s; const x = carLivery(B); seen.add(JSON.stringify(x)); if (x.b !== B.color) ck('colour kept season ' + s, false, x); }
+      S.season = 1; ck('season 1 is the classic look', carLivery(B) === LIVDEF[0]);
+      ck('an original team changes design over 15 seasons', seen.size >= 3, seen.size);
+      S.season = 7; ck('the same livery all season', JSON.stringify(carLivery(B)) === JSON.stringify(carLivery(B)));
+      seedRnd(52); S = newProCareer('Liv2', 'pace', 7, 'f1');
+      for (let k = 0; k < 4; k++) { const n0 = (S.news || []).length; S.round = seasonRounds(S); endSeason(S); startNewSeason(S, S.drivers[S.pi].team, 1, null, {}); news += (S.news || []).filter(x => x.kick === 'LIVERY').length; }
+      ck('livery launches are in the news', news > 0, news);
       return rows;
     });
     for (const r of rows) console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d)));
