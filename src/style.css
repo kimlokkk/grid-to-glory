@@ -4213,3 +4213,4 @@ svg.lp-av { display: block; }
 .team-hq.u86 { display: block !important; } .team-hq.u86 > .tg-hero { margin-bottom: 14px; }
 @media (min-width: 900px) { .u86-sub { max-width: 640px; } }
 .u86-body .tg-history-body { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 12px; }
+.u85-row { width: 100%; } details.u85-list > .u85-row + .u85-row { margin-top: 4px; }
