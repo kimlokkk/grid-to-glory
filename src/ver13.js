@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.10.2', date: '6 Dec 2026', save: 2 };
+var APEX = { ver: '2.10.3', date: '6 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.10.3', d: 'Teams refresh their liveries', date: '6 Dec 2026', l: [
+    'The original teams launch a new livery every 3 seasons, each in a different winter. Their colours stay the same.',
+    'Now and then a team brings back its classic design. Every launch is in the news.',
+    'Cosmetic only: nothing about racing changes.'
+  ] },
   { v: '2.10.2', d: 'Liveries 2.0: new patterns, owner liveries', date: '6 Dec 2026', l: [
     '9 new car livery patterns: split, fade, pinstripe, sponsor block, spear, hoops, ribbon, two-tone side, shard.',
     'Each of the 10 takeover owners has its own hand-made livery instead of a plain made-up one.',
