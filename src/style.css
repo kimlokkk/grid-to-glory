@@ -4124,3 +4124,14 @@ svg.lp-av { display: block; }
 .dg-fo small { display: block; margin-top: 6px; font-weight: 600; }
 
 .tw-dmg { font-size: 9px; font-weight: 700; letter-spacing: .04em; padding: 1px 4px; border-radius: 4px; background: #f0b429; color: #1b2340; } .tw-dmg.fl { background: #e2342b; color: #fff; }
+/* helmet redesign (2.10.1) */
+.hx{max-width:720px}
+.hx-top{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.hx-prev{flex:0 0 auto;line-height:0}
+.hx-top h2{margin:0 0 4px}
+.hx-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.hx h3{margin:14px 0 8px}
+.hx-pats{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
+.hx-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;position:sticky;bottom:-18px;background:var(--bg);padding:10px 0;box-shadow:0 -8px 12px -8px rgba(0,0,0,.15)}
+.hx-cta{margin-right:6px}
+@media (max-width:560px){.hx-top{flex-direction:column;text-align:center}.hx-prev svg{width:120px;height:120px}}

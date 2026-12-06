@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.10.0', date: '6 Dec 2026', save: 2 };
+var APEX = { ver: '2.10.1', date: '6 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.10.1', d: 'Helmets 2.0: more designs, a look that evolves', date: '6 Dec 2026', l: [
+    '12 new helmet designs (21 in all), 5 new details (8 in all), 2 new visors (Iridium, Silver) and 4 finishes: gloss, matte, chrome, pearl.',
+    'Rival drivers keep their colours but refresh details, finish and visor every season, and redraw their main design every few years.',
+    'Redesign your own helmet in pre-season: open Career and tap Redesign helmet before round 1.',
+    'Cosmetic only: nothing about racing changes.'
+  ] },
   { v: '2.10.0', d: 'Takeovers: new owners for teams stuck at the back', date: '6 Dec 2026', l: [
     'A team in the bottom two of the constructors for six seasons in a row, with the least money or the weakest facilities, is sold at the end of the season (from season 8, at most one takeover every 10 seasons in the whole grid). Any team can be sold, yours included; contracts stay.',
     'The new owners, a car maker or an investment group, rename the team (new name, code and colour), raise its prestige, hire a stronger technical director and team principal if the old ones are weaker, add engineers, and put money into the R&D fund for five seasons with faster facility growth. Car pace is not touched: it comes from the upgrades.',
