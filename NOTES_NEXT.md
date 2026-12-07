@@ -48,6 +48,14 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - 48 careers: different champions 5.7 -> 5.4 (fresh seeds 5.5 vs 5.4: noise), stuck 10+ in 1 career (3), longest stuck 11 (14), title streak max 9 both. A small team carried by a star reaches Midfield in 6-8 seasons (6/8), Established 1/8 in 10 seasons. "Momentum" (teams beating their prestige invest ahead) rejected: Established 2/8 but champions 5.0. The slow climb is prestige, not facilities: look at it if the player wants.
 - For 3.0.0: the facility spend becomes the principal's decision.
 
+## Built in 2.14.0 (7 Dec 2026): Qualifying v3 and tyre sets (src/qual92.js)
+- Track evolution inside each session: 0.45 s (street +0.35). Runs at 30% and 92% of the session; mid-session single run at 60%.
+- Plans: two runs / one mid-session run (retry at the end if the lap went wrong: mistake, or traffic 0.3 s+) / one late run. A spoiled end (12%, street 20%) aborts every final-minute lap.
+- Tow: 0.06 + 0.25 x pw, traffic chance +10%.
+- Sets: 8S/3M/2H; practice uses 2S 1M; each dry run takes a new soft (else used, +0.3 s). Race: f.sets, qlTakeSet at the start and every stop; a used set starts at 6% of race distance.
+- AI: mid-session single run in Q1/Q2 when 5+ places clear of the cut by pace and enough softs, else two runs; tow by hash on pw >= 0.5.
+- Sim 8 careers x 4 seasons: pole by fastest 58% (old 71%), top-5 pace out in Q1 8.5% (old 2%), winning teams 3.6 (3.2), top team's share 68% (69%). The Q1 shocks come partly from steward lap deletions on single-run cars: accepted as drama, watch it.
+
 ## Built in 2.13.0 (7 Dec 2026): Practice and setup, one pit crew per team (src/set91.js, engine2.js)
 - 3 sliders (wing, balance, suspension, 1-20). One ideal per car/track/season from hashes (qualifying and race ideals were merged: the run-type choice was confusing and the trade-off small). Parc fermé; rain in the race moves the ideal for every team (AI: setWetLoss).
 - FP timesheet from hashes: car + driver as in qualifying, setup, track evolution 1.0/0.55/0.2 s, AI fuel programme up to 0.9/0.8/0.45 s, the player on low fuel.

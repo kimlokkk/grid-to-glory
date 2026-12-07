@@ -1,6 +1,16 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.13.0', date: '7 Dec 2026', save: 2 };
+var APEX = { ver: '2.14.0', date: '7 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.14.0', d: 'Qualifying with a track that gets faster, and 13 sets of tyres', date: '7 Dec 2026', l: [
+    'Qualifying: the early / normal / late choice is gone. The track gets faster through every session, 0.45 s from the first minute to the last (0.8 s on a street circuit).',
+    'Plan each session: two runs (a banker lap, then the final run), one run mid-session (saves a soft set, safe from the end, slower track; if it goes wrong the team sends you out again), or one late run (fastest track, saves a set, but if a yellow flag spoils the last minute you have no time and start from the back of that session). Then clean air or a tow from the car ahead: worth up to 0.2 s on long straights, with more traffic.',
+    'Tyres: 13 sets a weekend, 8 soft, 3 medium, 2 hard. Practice uses 2 soft and 1 medium. Every dry qualifying run takes a new soft set; the softs you save start the race new, a used set starts the stint with some wear. The strategy page shows what you have left.',
+    'Every AI team plays by the same rules: one run mid-session only when its pace puts it well clear of the cut, two runs otherwise and in Q3.',
+    'Mini game: optional, on your final run only. Press Run to simulate the session, or Drive the final lap.',
+    'Simulated over 32 seasons against the old qualifying: the fastest car takes pole 58% of the time (71% before), a top-five car goes out in Q1 on about 1 weekend in 12 (1 in 50), and race winners are a little more varied (3.6 teams a season, 3.2 before).',
+    'The story pack notes each car\'s session: one run, tow, no time, final lap aborted.',
+    'A career already under way gets it from its next season.'
+  ] },
   { v: '2.13.0', d: 'Practice and setup, one pit crew per team', date: '7 Dec 2026', l: [
     'Every weekend now starts with practice. Set the car with three sliders: rear wing, balance and suspension. Each car has one ideal setup for the weekend, built from the track, the car\'s own character and the season, so it changes every year and last season\'s numbers will not work.',
     'FP1, FP2 and FP3: one run each. You tell the engineer how the car feels and each slider gets a grade on a five-step meter, Bad, Okay, Good, Great or Optimal, with the way to move it when you can tell. No click counts: you work out how far to go. You read the car better session by session, and better with good feedback, a better simulator and a better technical director, but a grade can be one out, and near the ideal you may not know which way. Played well, all three sliders end up Optimal on about 4 weekends in 10 (about 6 with a top feedback driver).',

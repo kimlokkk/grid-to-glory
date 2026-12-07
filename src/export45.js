@@ -26,7 +26,7 @@ function storyRecord(S, wk) {
   /* the starting tyre lives on the real race car (oldShape does not copy it), so read it from there */
   rec.x = wk.old.cls.map(function (x) { var di = x.car.di, fin = x.car.comp || '', rc = live[di]; return [fin, x.car.stops || 0, +(x.gap || 0).toFixed(1), x.dnf ? (typeof x.car.dnf === 'string' ? x.car.dnf : 'DNF') : '', (rc && rc.c0) || fin, pits[di] || []]; });
   rec.tv = 1; /* starting tyre read from the real car */
-  if (wk.qr && wk.qr.length) rec.qs = wk.qr.map(function (rows) { return rows.map(function (r) { return [code(r[0]), +r[1].toFixed(3)]; }); });
+  if (wk.qr && wk.qr.length) rec.qs = wk.qr.map(function (rows) { return rows.map(function (r) { return r[2] ? [code(r[0]), +r[1].toFixed(3), r[2]] : [code(r[0]), +r[1].toFixed(3)]; }); });
   rec.q = (wk.q || []).map(function (r) { return [code(r.di), S.drivers[r.di] ? S.drivers[r.di].team : -1, +(r.lap || 0).toFixed(3), r.sess]; });
   rec.m = { w: R.w ? R.w.type : '', sc: R.nSC || 0, vsc: R.nVSC || 0, ot: R.nClean || 0, flt: R.fl && R.fl.t ? +R.fl.t.toFixed(3) : 0, L: R.L };
   var keep = { pass: 1, contact: 1, spin: 1, dnf: 1, pit: 1, sc: 1, vsc: 1, restart: 1, wx: 1, pen: 1, penserve: 1, pendefer: 1, dmg: 1, nose: 1, jump: 1, teamorder: 1 };
@@ -187,7 +187,7 @@ function spRaces(S, scope) {
       rec.qs.forEach(function (rows, si) {
         if (!rows.length) return;
         L.push('Qualifying Q' + (si + 1) + ' (' + rows.length + ' cars' + (si < 2 && rows.length > (si ? 10 : 15) ? ', slowest ' + (rows.length - (si ? 10 : 15)) + ' eliminated' : '') + '):');
-        rows.forEach(function (r, i) { L.push('  P' + (i + 1) + ' ' + r[0] + (teamOf[r[0]] ? ' (' + teamOf[r[0]] + ')' : '') + ' ' + (i === 0 ? fmtT(r[1]) : '+' + (r[1] - rows[0][1]).toFixed(3)) + (si < 2 && i >= (si ? 10 : 15) ? ' [' + cuts[si] + ']' : '')); });
+        rows.forEach(function (r, i) { L.push('  P' + (i + 1) + ' ' + r[0] + (teamOf[r[0]] ? ' (' + teamOf[r[0]] + ')' : '') + ' ' + (r[2] && /no time/.test(r[2]) ? 'no time' : i === 0 ? fmtT(r[1]) : '+' + (r[1] - rows[0][1]).toFixed(3)) + (r[2] ? ' (' + r[2] + ')' : '') + (si < 2 && i >= (si ? 10 : 15) ? ' [' + cuts[si] + ']' : '')); });
       });
       if (rec.q && rec.q.length) L.push('Final grid: ' + rec.q.map(function (q, i) { return (i + 1) + ' ' + q[0]; }).join(', '));
     } else if (rec.q && rec.q.length) {

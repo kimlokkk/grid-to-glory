@@ -91,7 +91,7 @@ var TIPS = {
   'hub:kej': ['Standings', 'Points go to the top 10: 25, 18, 15, 12, 10, 8, 6, 4, 2, 1. Tap any driver or team to see their profile.'],
   'hub:team': ['Your car', 'Aero = cornering grip, Engine = straight-line speed, Chassis = tyre care, Reliability = fewer breakdowns. Upgrades arrive during the season. Finance shows what your team can afford to develop.'],
   'hub:aku': ['Your driver', 'Spend XP here to improve your driver. You earn XP every race: beating what your car should do earns the most. Find assistance and save controls on the Settings page.'],
-  'wk:quali': ['Qualifying', 'Qualifying decides your starting grid. A better grid makes the race easier. The mini-game rewards a clean, well-timed lap. If you prefer to skip it, turn Mini game off in Settings.'],
+  'wk:quali': ['Qualifying', 'Qualifying decides your starting grid. The track gets faster every minute: two runs give you a banker lap, one run saves a soft set for the race. With the mini game on you can drive the final lap yourself, or just press Run.'],
   'wk:strat': ['Strategy: tyres and pace', 'Soft = fast but wears quickly. Medium = balanced. Hard = slow but lasts. Most races need a pit stop, and your engineer recommends a plan you can follow or change. Tyres, Fuel and Energy have separate controls. Each can stay on Auto or follow your manual choice. Pushing costs resources; hot or worn tyres increase spin risk. Boost spends the same battery as Deploy.'],
   'wk:result': ['After the race', 'Points go to the standings and XP to your driver. The press conference answer changes morale, fame and your relationship with the team.']
 };

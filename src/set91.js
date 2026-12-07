@@ -205,7 +205,8 @@ function vPrac() {
 }
 function setNoteHTML(wk) {
   var st = wk && wk.set; if (!st || st.pq == null) return '';
-  return '<p class="set-note"><b>Setup</b> ' + (st.mine === true ? 'yours' : 'engineer\'s') + (st.pr == null || st.pr === st.pq ? ' · ' + st.pq + '%' : ' · qualifying ' + st.pq + '% · race ' + st.pr + '% (wet)') + '</p>';
+  var tyr = wk.step === 'strat' && wk.R && wk.R.ty && wk.R.p && wk.R.p.sets && typeof qlSetsText === 'function' ? '<br><b>Tyres left</b> ' + qlSetsText(wk.R.p.sets) : '';
+  return '<p class="set-note"><b>Setup</b> ' + (st.mine === true ? 'yours' : 'engineer\'s') + (st.pr == null || st.pr === st.pq ? ' · ' + st.pq + '%' : ' · qualifying ' + st.pq + '% · race ' + st.pr + '% (wet)') + tyr + '</p>';
 }
 
 (function () {

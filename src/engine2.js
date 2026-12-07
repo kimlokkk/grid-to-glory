@@ -587,7 +587,7 @@ function tick2(R) {
       var bx = R.box || (R.box = {}), lane = (R.c.pit * P2.pitS - 2.4) * (R.sc === 'SC' ? 0.5 : R.sc === 'VSC' ? 0.7 : 1), stackW = Math.max(0, (bx[f.team] || -1e9) - entryT);
       if (stackW > 0.05) { f.hold += stackW; f.stackW = (f.stackW || 0) + stackW; }
       bx[f.team] = entryT + stackW + Math.max(1.8, f.hold - stackW - lane);
-      f.crewT = null; if (f.c0 == null) f.c0 = f.comp; f.comp = k; f.eff = 0; f.tyreTemp = 0.3; f.stops++; f.used[k] = 1; f.pitFresh = 1; f.lastPit = f.lap;
+      f.crewT = null; if (f.c0 == null) f.c0 = f.comp; f.comp = k; f.eff = R.ty && typeof qlTakeSet === 'function' ? qlTakeSet(R, f, k) : 0; f.tyreTemp = 0.3; f.stops++; f.used[k] = 1; f.pitFresh = 1; f.lastPit = f.lap;
       var pitE = { t: entryT, lap: f.lap, k: 'pit', b: f.di, comp: k, loss: f.hold, p0: raceOrderPos(R, f), tags: ['pit'].concat(f.why ? [f.why] : [], stackW > 0.3 ? ['stack'] : []), stack: stackW > 0.3 ? +stackW.toFixed(1) : 0 }; R.log.push(pitE); (R.pend = R.pend || []).push({ f: f, e: pitE }); f.why = null;
       var pitWait = Math.min(f.hold, tm); f.hold -= pitWait; tm -= pitWait; f.waitT += pitWait;
       if (tm > 0) drive(tm / f.pA);

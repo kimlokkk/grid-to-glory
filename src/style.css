@@ -4295,3 +4295,9 @@ details.set-run > .stack { margin-top: 10px; }
 .set-bar s { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 9px; text-decoration: none; width: 14px; height: 14px; line-height: 14px; text-align: center; border-radius: 50%; background: #8883; color: inherit; opacity: .8; }
 .set-trail { margin: 0; font-size: 12.5px; }
 .set-go { gap: 8px; flex-wrap: wrap; } .set-go .btn.pri { flex: 1 1 auto; }
+
+/* 2.13 qualifying: run plan */
+.qv-opts.ql-opts { display: grid; gap: 8px; }
+.qv-opts.ql3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .qv-opts.ql2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.qv-opts.ql-opts .qv-opt b { font-size: 14px; line-height: 1.15; overflow-wrap: anywhere; } .qv-opts.ql-opts .qv-opt small { font-size: 11.5px; }
+.ql-evo { margin: 0; font-size: 13px; } .ql-tyres { margin: 0; font-size: 13.5px; }

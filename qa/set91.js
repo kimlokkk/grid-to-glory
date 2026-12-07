@@ -19,7 +19,7 @@ const path = require('node:path');
       S.season++; const i3 = setIdeal(S, t, ci, 'q', 0); S.season--;
       ck('and different next season', JSON.stringify(i1) !== JSON.stringify(i3), [i1, i3]);
       const ir = setIdeal(S, t, ci, 'r', 0), iw = setIdeal(S, t, ci, 'r', 0.8);
-      ck('the race wants more wing, softer suspension; rain wants more wing again', ir.w >= i1.w && ir.s <= i1.s && iw.w > ir.w, [i1, ir, iw]);
+      ck('one ideal for qualifying and the race; rain wants more wing', JSON.stringify(ir) === JSON.stringify(i1) && iw.w > ir.w, [i1, ir, iw]);
       const c = circuitFor(S, ci), sl = { w: Math.round(i1.w), b: Math.round(i1.b), s: Math.round(i1.s) };
       ck('on the ideal the setup is about 100%', setPctOf(c, i1, sl) >= 95 && Math.abs(setTime(100) + 0.132) < 0.001);
       const engs = S.drivers.map(d => setEng(S, S.teams[d.team], d, 'q')), avg = engs.reduce((a, b) => a + b, 0) / engs.length;
