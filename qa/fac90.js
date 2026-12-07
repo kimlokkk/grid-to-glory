@@ -27,7 +27,10 @@ const path = require('node:path');
       ck('the prestige-1 team does not invest above Basic', S.teams[1].fac.inv.spend === 0 || lvE[1] - S.teams[1].fac.inv.dep < 1);
       ck('spend comes off the fund and is kept in the breakdown', S.teams.every(t => Math.abs((t.fin.bd.fac || 0) - t.fac.inv.spend) < 0.11));
       ck('the balance sheet adds up with a Facilities line', S.teams.every(t => { const x = sum(finHTML(t)); return Math.abs(x.s - x.tot) <= 5 && Math.abs(x.tot - t.fin.fund) < 0.6 && x.fac === (t.fin.bd.fac > 0.05); }), S.teams.map(t => [sum(finHTML(t)), t.fin.fund, t.fin.bd.fac]));
-      ck('the factory panel says what happened this winter', S.teams.every(t => /This winter: ageing/.test(facPanelHTML(t, 'f1'))));
+      ck('the factory panel says what happened this winter', S.teams.every(t => /this winter: ageing −[0-9.]+/.test(facPanelHTML(t, 'f1')) && /age every winter/.test(facPanelHTML(t, 'f1'))), facPanelHTML(S.teams[0], 'f1'));
+      { const sp = storyPackText('season'); ck('the story pack has the facility rule, this winter\'s change and the facility money', /Facility rule: every winter/.test(sp) && /this winter: ageing/.test(sp) && (S.teams.every(t => !(t.fin.bd.fac > 0.5)) || /on facilities this winter \$/.test(sp)), sp.slice(0, 300)); }
+      { const fn = S.news.filter(n => n.k === 'garage' && n.kick === 'FACTORY' && n.s === S.season); ck('facility news uses the new words', fn.every(n => !/paid by a bigger budget|Less money, older tools/.test(n.sub)), fn.map(n => n.head + ' / ' + n.sub)); }
+      ck('the balance sheet history keeps the fund after the facility money', S.teams.every(t => { const h = t.fin.hist[t.fin.hist.length - 1]; return h.s !== S.season || Math.abs(h.fund - t.fin.fund) < 0.11; }));
       ck('the help text explains ageing and cost', /age every winter/.test(tgHelp('What does pushing the board do?', '')));
       const me = S.teams[S.drivers[S.pi].team]; me.fac.push = 0.6; const l1 = me.fac.lvl;
       for (let i = 0; i < seasonRounds(S); i++) race(); endSeason(S); startNewSeason(S, S.drivers[S.pi].team, 2);

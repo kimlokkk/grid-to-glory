@@ -41,6 +41,13 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - Story: news when hired ("former world champion X named team principal of Y"); the principal's dossier shows the driving record (titles, wins); Story pack line.
 - Open questions for the player: the player becoming a principal after retiring is a new game mode, suggested for later; former drivers as technical directors, suggested no (principals only).
 
+## Built in 2.12.0 (7 Dec 2026): Facilities v2 (src/fac90.js)
+- Rules: ageing 0.05 + 0.05 x level each winter (+0.3 before major regs); $30M a level from the R&D fund, the same for every team; each team builds towards 1 + 4 x (prestige - 1) / 9 (+0.5 with an aggressive principal), at most 40% of its fund (the $45M minimum budget included); board push and takeover push add 0.3 x push; R&D x0.955 (level 1) to x1.075 (level 5).
+- Careers under way switch at their next winter (S.fac3.from).
+- Tried and rejected (24 careers x 20 seasons each): paid from spare cash above the soft cap (rich teams pulled away, stuck teams 5 -> 8); a fixed share by team plan with ageing 6% of level (all facilities fell to ~2, stuck 10); the minimum budget kept for the car only (bottom-3 facilities 1.9, facility spread up); a stronger regs reset 0.6 (champions 4.8); a 9% effect (no better).
+- Open: different champions S5-S20 5.9 -> 5.4 (maybe noise, checking with 24 more careers); a small team carried by a star driver reaches Midfield in 6-8 seasons (6/8) but Established only 1/8 in 10 seasons; "momentum" (overperforming teams invest ahead of their prestige) in test.
+- For 3.0.0: the facility spend becomes the principal's decision.
+
 ## Future major: 3.0.0 Manager Career (player's idea, 2 Dec 2026; the player will build it with Claude later, not part of the Focus update)
 - When the player's driver retires, the career can go on as a team principal: run a team instead of driving it (hire and fire drivers and the technical director, the R&D programme and its timing, the budget and the cost cap, sponsors, the board's targets).
 - Builds on what exists: Leadership (principal and director as people, decisions on parts and timing), team finances and sponsors, the driver market, the staff market, prestige, regulations.

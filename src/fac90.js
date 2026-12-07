@@ -43,7 +43,7 @@ function fac3Dep(lvl, major) { return FAC3.dep0 + FAC3.depK * lvl + (major ? FAC
     S.teams.forEach(function (t, i) {
       var l0 = keep[i][0], dep = fac3Dep(l0, major), lv = l0 - dep, f = t.fin, target = fac3Target(t), spend = 0;
       if (f && target > lv) spend = Math.max(0, Math.min((target - lv) * FAC3.cost, FAC3.maxShare * Math.max(0, f.fund)));
-      if (f && spend > 0) { f.fund -= spend; f.cash -= spend; if (f.bd && f.bd.s === S.season + 1) { f.bd.fac = (f.bd.fac || 0) + spend; f.bd.fund = f.fund; } }
+      if (f && spend > 0) { f.fund -= spend; f.cash -= spend; if (f.bd && f.bd.s === S.season + 1) { f.bd.fac = (f.bd.fac || 0) + spend; f.bd.fund = f.fund; } var hr = f && f.hist && f.hist[f.hist.length - 1]; if (hr && hr.s === S.season + 1) { hr.fund = +f.fund.toFixed(1); hr.fac = +spend.toFixed(1); } }
       lv += spend / FAC3.cost + keep[i][1] * FAC3.push;
       var before = Math.round(l0);
       t.fac.lvl = clamp(lv, 1, 5); t.fac.push = 0;
@@ -79,7 +79,7 @@ function fac3Line(t) {
     var fp0 = facPanelHTML;
     facPanelHTML = function (t) {
       var h = fp0.apply(this, arguments);
-      try { if (fac3On(S) && S.teams[t.id] === t) h = h.replace(/Facilities follow the team's income, slowly/, fac3Line(t) || 'Facilities age every winter; a level costs $' + FAC3.cost + 'M to build'); } catch (e) { }
+      try { if (fac3On(S) && S.teams[t.id] === t) h = h.replace(/Facilities follow the team's income, slowly/, 'Facilities age every winter · a level costs $' + FAC3.cost + 'M'); } catch (e) { }
       return h;
     };
   }

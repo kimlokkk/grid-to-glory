@@ -123,8 +123,8 @@ function tkoApply(S) {
   if (typeof newProCareer === 'function') { var n0 = newProCareer; newProCareer = function () { var g = n0.apply(this, arguments); try { tkoMigrate(g); } catch (e) { } return g; }; }
 })();
 
-/* ===== Facilities you can see change (2.10.0): the same rules, now with news, a trend and the story pack =====
-   Facilities already follow a team's money (30% of the way each winter); now a step up or down is reported. */
+/* ===== Facilities you can see change (2.10.0): news, a trend and the story pack =====
+   A step up or down is reported. Since 2.12.0 (fac90.js) facilities age and teams pay to build; the words follow. */
 (function () {
   if (typeof e4Winter !== 'function') return;
   var e0 = e4Winter;
@@ -143,9 +143,9 @@ function tkoApply(S) {
       ch.sort(function (x, y) { return y.d - x.d; }).filter(function (x, i) { return i < 2 || x.t.id === mine; }).forEach(function (x) {
         if (x.t.id === mine) return;   /* the player's own team is already reported in the winter summary */
         if (typeof pushNews !== 'function') return;
-        var nm = facName(x.t), rd = Math.round((facMul(x.t) - 1) * 100);
-        pushNews(S, x.up ? { k: 'garage', kick: 'FACTORY', t: x.t.id, s: S.season + 1, r: 0, head: x.t.name + ' upgrade to ' + nm + ' facilities', sub: 'A new wind tunnel and simulator, paid by a bigger budget. Every upgrade now gains ' + (rd >= 0 ? '+' : '−') + Math.abs(rd) + '% on the R&D scale.' }
-          : { k: 'garage', kick: 'FACTORY', t: x.t.id, s: S.season + 1, r: 0, head: x.t.name + '\'s facilities fall behind', sub: 'Less money, older tools: down to ' + nm + ' (' + (rd >= 0 ? '+' : '−') + Math.abs(rd) + '% on every upgrade).' });
+        var nm = facName(x.t), rd = Math.round((facMul(x.t) - 1) * 100), v2 = typeof fac3On === 'function' && fac3On(S) && x.t.fac.inv, spent = v2 ? Math.round(x.t.fac.inv.spend) : 0;
+        pushNews(S, x.up ? { k: 'garage', kick: 'FACTORY', t: x.t.id, s: S.season + 1, r: 0, head: x.t.name + ' upgrade to ' + nm + ' facilities', sub: (v2 ? 'A new wind tunnel and simulator' + (spent > 0 ? ', $' + spent + 'M from the R&D fund' : '') + '. ' : 'A new wind tunnel and simulator, paid by a bigger budget. ') + 'Every upgrade now gains ' + (rd >= 0 ? '+' : '−') + Math.abs(rd) + '% on the R&D scale.' }
+          : { k: 'garage', kick: 'FACTORY', t: x.t.id, s: S.season + 1, r: 0, head: x.t.name + '\'s facilities fall behind', sub: (v2 ? (x.t.fac.inv.major ? 'Old tools for new rules, and too little money to replace them: down to ' : 'The tools age faster than the team invests: down to ') : 'Less money, older tools: down to ') + '' + nm + ' (' + (rd >= 0 ? '+' : '−') + Math.abs(rd) + '% on every upgrade).' });
       });
     } catch (e) { }
     return r;
@@ -160,7 +160,8 @@ function tkoPanelNote(t) {
   var L = [];
   if (t.tko) L.push('Owned by ' + t.tko.owner + ' since S' + t.tko.s + (t.tko.left > 0 ? ' (owner money for ' + t.tko.left + ' more season' + (t.tko.left === 1 ? '' : 's') + ')' : ''));
   (t.was || []).slice().reverse().forEach(function (w) { L.push('Formerly ' + w.name + ' (' + w.short + ', to S' + w.until + ')'); });
-  var tr = facTrend(t); if (tr) L.push('Facilities ' + tr + ' (' + t.fac.prev.lvl.toFixed(1) + ' → ' + t.fac.lvl.toFixed(1) + ' this winter)');
+  var tr = facTrend(t), iv = tr && typeof fac3On === 'function' && fac3On(S) && t.fac.inv && t.fac.inv.s === S.season ? t.fac.inv : null;
+  if (tr) L.push('Facilities ' + tr + ' (' + t.fac.prev.lvl.toFixed(1) + ' → ' + t.fac.lvl.toFixed(1) + ' this winter' + (iv ? ': ageing −' + iv.dep.toFixed(2) + (iv.major ? ' with the new rules' : '') + (iv.spend >= 0.5 ? ', $' + Math.round(iv.spend) + 'M invested' : ', nothing invested') + (iv.push ? ', the board pushed' : '') : '') + ')');
   return L;
 }
 (function () {
@@ -178,6 +179,7 @@ function tkoPackText(S) {
   var L = [];
   S.teams.forEach(function (t) { var n = tkoPanelNote(t); if (n.length) L.push('- ' + t.name + ' (' + t.short + '): ' + n.join('; ')); });
   if (S.tko && tkoOn(S)) L.push('Takeover rule: a team in the bottom two for ' + TKO.run + ' seasons in a row with the least money or facilities gets new owners (from S' + TKO.from + ', at most one every ' + TKO.gap + ' seasons' + (S.tko.last > 0 ? '; last in S' + (S.tko.last + 1) : '') + ').');
+  if (typeof fac3On === 'function' && fac3On(S)) L.push('Facility rule: every winter facilities age by 0.05 + 0.05 x level (0.3 more before major new rules); a level costs $' + FAC3.cost + 'M from the R&D fund; each team builds towards the level its prestige calls for (higher with an aggressive principal), at most ' + Math.round(FAC3.maxShare * 100) + '% of its fund; R&D effect ' + Math.round((FAC3.mul0 + FAC3.mulK - 1) * 100) + '% (level 1) to +' + Math.round((FAC3.mul0 + 5 * FAC3.mulK - 1) * 100) + '% (level 5).');
   return L.join('\n');
 }
 (function () {

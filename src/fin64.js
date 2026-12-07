@@ -47,7 +47,7 @@ finHTML = function (t) {
     (pk ? 'Bought: ' + (pk.winter ? 'this year\'s car' : 'no winter car') + ' + ' + pk.n + ' upgrade' + (pk.n === 1 ? '' : 's') + (pk.fail ? ' (' + pk.fail + ' failed, the money is still spent)' : '') + '. ' : '') + 'One standard upgrade costs about ' + finM(finPkgCost()) + '; a team short of money waits or brings a smaller one.' + (typeof rd2On === 'function' && S.teams && S.teams[t.id] === t && rd2On(S) ? ' Cost cap: at most ' + finM(RD2.cap) + ' on the car this season, ' + finM(Math.max(0, rd2CapLeft(t))) + ' still allowed; money above it waits for next year.' : '') + '</p></div>';
   var H = f.hist.slice(0, -1).slice(-4).reverse();
   if (H.length) h += '<div class="fb-sec"><small>Past seasons</small><div class="fb-hist"><span class="hd">Season</span><span class="hd">Revenue</span><span class="hd">Payroll</span><span class="hd">R&amp;D fund</span><span class="hd">Spent</span>' + H.map(function (r) { return '<span class="s">S' + r.s + (r.pos ? '<em>P' + r.pos + '</em>' : '') + '</span><span>' + finM(r.rev) + '</span><span>' + finM(r.pay) + '</span><span>' + finM(r.fund) + '</span><span>' + (r.spent != null ? finM(r.spent) : '–') + '</span>'; }).join('') + '</div></div>';
-  return h + '<p class="f1g-foot">Revenue pays the staff and the factory first · what is left builds the car</p></section>';
+  return h + '<p class="f1g-foot">Revenue pays the staff and the factory first · what is left builds the car' + (typeof fac3On === 'function' && fac3On(S) ? ' and the facilities' : '') + '</p></section>';
 };
 
 /* the factory panel of the team dossier */
