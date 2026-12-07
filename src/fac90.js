@@ -116,7 +116,7 @@ function fac3Line(t) {
     if (!x) return fl0.apply(this, arguments);
     t.fin.fund += x;   /* draw the lines against the fund before the facility money, then take it off */
     var h; try { h = fl0.apply(this, arguments); } finally { t.fin.fund -= x; }
-    return h.replace(/<div class="fb-ln tot"><span>R&amp;D fund<\/span><b>[^<]*<\/b><\/div>$/, finLine('neg', 'Facilities', x, 'wind tunnel, simulator, factory') + '<div class="fb-ln tot"><span>R&amp;D fund</span><b>' + finM(t.fin.fund) + '</b></div>');
+    return h.replace(/<div class="fb-ln tot"><span>R&amp;D fund<\/span><b>[^<]*<\/b><\/div>$/, function () { return finLine('neg', 'Facilities', x, 'wind tunnel, simulator, factory') + '<div class="fb-ln tot"><span>R&amp;D fund</span><b>' + finM(t.fin.fund) + '</b></div>'; });
   };
 })();
 

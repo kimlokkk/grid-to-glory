@@ -136,7 +136,7 @@ function mfrWinter(S, log, mean0) {
       var b = t.fin && t.fin.bd, x = b && b.eng > 0.05 && b.s === S.season ? b.eng : 0;
       if (!x) return fl0.apply(this, arguments);
       t.fin.fund += x; var h; try { h = fl0.apply(this, arguments); } finally { t.fin.fund -= x; }
-      return h.replace(/<div class="fb-ln tot"><span>R&amp;D fund<\/span>/, finLine('neg', 'Engine supply', x, (t.eng ? t.eng.sup : '') + ' customer fee') + '<div class="fb-ln tot"><span>R&amp;D fund</span>').replace(/(<div class="fb-ln tot"><span>R&amp;D fund<\/span><b>)[^<]*(<\/b><\/div>)$/, '$1' + finM(t.fin.fund) + '$2');
+      return h.replace(/<div class="fb-ln tot"><span>R&amp;D fund<\/span>/, finLine('neg', 'Engine supply', x, (t.eng ? t.eng.sup : '') + ' customer fee') + '<div class="fb-ln tot"><span>R&amp;D fund</span>').replace(/(<div class="fb-ln tot"><span>R&amp;D fund<\/span><b>)[^<]*(<\/b><\/div>)$/, function (m, a, b) { return a + finM(t.fin.fund) + b; });
     };
   }
 })();
