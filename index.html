@@ -21279,7 +21279,7 @@ function conPlayerTerms(g, o) {
      Parc fermé  the sliders lock before qualifying: the same setup is scored against both ideals, so a qualifying setup
                costs race pace and the other way round, and rain after qualifying makes a dry setup wrong.
    A career already under way starts at its next season. */
-var SET = { mid: 78, k: 0.6, K: 4.5, hw: 8, bw: 20, runs: 3, acc: [0.5, 0.68, 0.85], nz: 10, gz: 0.05 };
+var SET = { mid: 78, k: 0.6, K: 4.5, hw: 8, bw: 20, runs: 3, acc: [0.5, 0.68, 0.85], nz: 10, gz: 0.05, tdK: 6, facK: 2.5, fbK: 3 };
 var SETN = { w: ['Rear wing', 'Low drag', 'High downforce'], b: ['Balance', 'Pointy', 'Stable'], s: ['Suspension', 'Soft', 'Stiff'] };
 var SETK = ['w', 'b', 's'];
 
@@ -21303,8 +21303,8 @@ function setTDR(t) { return t.dev && typeof leadRating === 'function' && typeof 
 /* what the team's engineers get on their own (AI teams, the player's teammate, and "Engineer decides") */
 function setEng(S, t, d, kind) {
   var fb = Number.isFinite(d.fb) ? d.fb : 75, lv = t.fac ? t.fac.lvl : 3;
-  var p = SET.mid + (setTDR(t) - 50) / 50 * 6 + (lv - 3) * 2.5 + (fb - 80) / 15 * 3 + (setU('eng|' + S.season + '|' + S.round + '|' + d.id + '|' + kind) * 2 - 1) * SET.nz;
-  return clamp(p, 45, 96);
+  var p = SET.mid + (setTDR(t) - 50) / 50 * SET.tdK + (lv - 3) * SET.facK + (fb - 80) / 15 * SET.fbK + (setU('eng|' + S.season + '|' + S.round + '|' + d.id + '|' + kind) * 2 - 1) * SET.nz;
+  return clamp(p, 40, 98);
 }
 /* how sure the driver's feedback is after run i (0-based) */
 function setAcc(S, t, d, i) {
