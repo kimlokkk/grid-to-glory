@@ -11,9 +11,11 @@
               the poorest teams' facilities rotting, bottom-3 average 1.9, and more teams stuck). Your team's board follows the same
               rule (at most 40% of the R&D fund); pushing the board adds to it. A takeover's push still lands here.
      Effect   R&D x0.955 (Basic) to x1.075 (Elite): 12% from bottom to top.
-   Simulated before building (24 careers x 20 seasons each, against the game as it was): no team stuck in the bottom two
-   for 10+ seasons (3 careers before, longest 14 seasons -> 9), longest title streak max 9 -> 6, facility spread a bit
-   smaller (sd 1.12 -> 1.00). Two earlier designs (paid from spare cash, or a fixed share by plan) both made the grid worse. */
+   Simulated (48 careers x 20 seasons each, against the game as it was): a team stuck in the bottom two for 10+ seasons
+   in 1 career (3 before), longest such run 11 (14), different champions S5-S20 5.4 (5.7, within noise: 5.4 vs 5.5 on
+   fresh seeds), facility spread sd 1.00 (1.13). Rejected: paid from spare cash, a fixed share by plan, the minimum budget
+   kept for the car, a stronger regs reset, a 9% effect, and "momentum" (teams beating their prestige invest ahead:
+   a small team carried by a star reached Established 2/8 vs 1/8, but different champions fell to 5.0). */
 var FAC3 = { cost: 30, dep0: 0.05, depK: 0.05, depMajor: 0.3, maxShare: 0.4, amb: 0.5, push: 0.3, mul0: 0.925, mulK: 0.03 };
 /* a career already under way switches at its next winter, not in the middle of a season */
 function fac3On(S, yr) { return !!(S && S.mode === 'pro' && S.fac3 && (yr != null ? yr : S.season) >= S.fac3.from && S.teams && S.teams[0] && !S.teams[0].spec); }
