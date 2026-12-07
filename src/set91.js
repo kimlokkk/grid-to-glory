@@ -14,18 +14,23 @@
                which way to move each slider and by how many clicks, as a range that narrows run by run (about 50% sure
                after run 1, 68% after run 2, 85% after run 3), a bit sharper with a driver good at feedback, a better simulator
                and a better technical director. Guessing without practice is allowed.
-     Engineer  "Engineer decides" sets the sliders to the team's own setup: 78% on average, more with a good director,
-               simulator and driver feedback, and it changes from weekend to weekend. AI teams get exactly this.
+     Engineer  "Engineer decides" sets the sliders to the team's own setup: 78% on average, a little more with a good
+               director, simulator and driver feedback, and it swings a lot from weekend to weekend (hash of the weekend,
+               not dice), plus the old day-to-day noise. AI teams get exactly this.
+     Balance   simulated over 48 seasons against the old hidden setup: different winning teams a season 3.50 (3.52), the
+               top team's share of wins 65% (62%); the player on auto finishes where he did (12.9 for a back-half team),
+               with three practice runs followed about half a place better on average, guessing without practice 1-2 worse.
      Parc fermé  the sliders lock before qualifying: the same setup is scored against both ideals, so a qualifying setup
                costs race pace and the other way round, and rain after qualifying makes a dry setup wrong.
    A career already under way starts at its next season. */
-var SET = { mid: 78, k: 0.6, K: 4.5, hw: 8, bw: 20, runs: 3, acc: [0.5, 0.68, 0.85], nz: 10, gz: 0.05, tdK: 6, facK: 2.5, fbK: 3 };
+var SET = { mid: 78, k: 0.6, K: 4.5, hw: 8, bw: 20, runs: 3, acc: [0.5, 0.68, 0.85], nz: 30, gz: 0.13, tdK: 2, facK: 1, fbK: 1.5 };
 var SETN = { w: ['Rear wing', 'Low drag', 'High downforce'], b: ['Balance', 'Pointy', 'Stable'], s: ['Suspension', 'Soft', 'Stiff'] };
 var SETK = ['w', 'b', 's'];
 
 function setOn(S, yr) { return !!(S && S.mode === 'pro' && S.set91 && (yr != null ? yr : S.season) >= S.set91.from && S.teams && S.teams[0] && !S.teams[0].spec); }
 function setMigrate(g) { if (g && g.mode === 'pro' && !g.set91) g.set91 = { from: (g.round || 0) === 0 ? (g.season || 1) : (g.season || 1) + 1 }; return g; }
-function setU(key) { return (h32(key) % 100000) / 100000; }
+/* FNV alone gives near keys near values (every team high in the same weekend): mix the bits (murmur3 finaliser) */
+function setU(key) { var h = h32(key); h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
 function setWeights(c) { return { w: 1 + Math.abs(c.pw - 0.5) * 2.5, b: 1.1, s: 0.9 + (c.ot >= 0.8 ? 0.3 : 0) }; }
 /* the ideal sliders of a team's car this weekend: kind 'q' qualifying, 'r' race; wet 0..1 */
 function setIdeal(S, t, ci, kind, wet) {

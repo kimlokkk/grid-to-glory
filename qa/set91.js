@@ -23,7 +23,7 @@ const path = require('node:path');
       const c = circuitFor(S, ci), sl = { w: Math.round(i1.w), b: Math.round(i1.b), s: Math.round(i1.s) };
       ck('on the ideal the setup is about 100%', setPctOf(c, i1, sl) >= 95 && Math.abs(setTime(100) + 0.132) < 0.001);
       const engs = S.drivers.map(d => setEng(S, S.teams[d.team], d, 'q')), avg = engs.reduce((a, b) => a + b, 0) / engs.length;
-      ck('the engineers average close to 78%', Math.abs(avg - 78) < 6 && Math.min(...engs) >= 45 && Math.max(...engs) <= 96, engs.map(Math.round));
+      ck('the engineers average close to 78%', Math.abs(avg - 78) < 8 && Math.min(...engs) >= 40 && Math.max(...engs) <= 98, engs.map(Math.round));
       /* the weekend: practice first */
       UI.screen = 'hub'; A['wk-start']();
       ck('a weekend starts with practice', UI.wk.step === 'prac' && !!document.querySelector('[data-act="set-run"]'));
