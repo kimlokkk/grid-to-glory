@@ -111,32 +111,43 @@ function setFeel(k, mid) {
   if (Math.abs(mid) < 1) return 'Feels about right';
   return ({ w: mid > 0 ? 'Sliding in the fast corners' : 'Slow on the straights', b: mid > 0 ? 'The rear steps out on corner entry' : 'Understeer in the slow corners', s: mid > 0 ? 'Lazy through quick direction changes' : 'Bouncing over the kerbs and bumps' })[k];
 }
-function setClicks(lo, hi) {
+function setClicks(lo, hi) {   /* old saves: a run recorded before the grades */
   if (lo > 0) return 'up ' + lo + (hi > lo ? '–' + hi : '') + ' click' + (hi === 1 ? '' : 's');
   if (hi < 0) return 'down ' + (-hi) + (lo < hi ? '–' + (-lo) : '') + ' click' + (lo === -1 ? '' : 's');
   return 'close: ' + (lo < 0 ? lo : '0') + ' to +' + Math.max(0, hi);
 }
-/* one practice run: what the driver tells the engineer */
+/* 2.13: the driver grades each slider instead of counting clicks. Grade from how far it feels it is (|d| <= 1 Optimal, 2.5 Great,
+   4.5 Good, 7 Okay, more Bad), and which way, if the driver can tell. What the driver feels is the truth plus an error that shrinks session by session
+   and with feedback, simulator and technical director (setAcc); near the ideal the driver may not know which way to go. */
+var SETG = { cut: [1, 2.5, 4.5, 7], name: ['Optimal', 'Great', 'Good', 'Okay', 'Bad'], move: [0, 2, 3.5, 5.5, 9], sd: 5, fp: ['FP1', 'FP2', 'FP3'] };
+function setGrade(a) { for (var i = 0; i < SETG.cut.length; i++) if (a <= SETG.cut[i]) return i; return SETG.cut.length; }
+function setZ(key) { var u1 = Math.max(1e-6, setU(key + '|z1')), u2 = setU(key + '|z2'); return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2); }
+/* one practice session: what the driver tells the engineer */
 function setRun(S, wk) {
   var st = wk.set, i = st.runs.length, me = S.drivers[S.pi], t = S.teams[me.team], c = wk.c, W = setWetOf(wk.w), kind = st.prog || 'q';
-  var ideal = setIdeal(S, t, wk.ci, kind, W[kind]), acc = setAcc(S, t, me, i), wt = setWeights(c), key = 'hint|' + S.season + '|' + S.round + '|' + i + '|' + kind + '|';
+  var ideal = setIdeal(S, t, wk.ci, kind, W[kind]), acc = setAcc(S, t, me, i), wt = setWeights(c), key = 'hint|' + S.season + '|' + S.round + '|' + i + '|' + kind + '|', sd = (1 - acc) * SETG.sd;
   var lines = SETK.map(function (k) {
-    var d = ideal[k] - st.sl[k], Wd = Math.max(1, Math.round((1 - acc) * SET.hw)), sh = setU(key + k) * Wd, lo = Math.floor(d - sh), hi = Math.ceil(d + Wd - sh);
-    lo = clamp(lo, 1 - st.sl[k], 20 - st.sl[k]); hi = clamp(hi, 1 - st.sl[k], 20 - st.sl[k]); if (hi < lo) hi = lo;
-    var mid = (lo + hi) / 2, opt = Math.abs(d) <= 1 && lo >= -1 && hi <= 1;
-    return { k: k, lo: lo, hi: hi, mid: mid, opt: opt, gain: wt[k] * Math.abs(mid), feel: lo < 0 && hi > 0 ? null : setFeel(k, mid) };
+    var d = ideal[k] - st.sl[k], pd = d + setZ(key + k) * sd, g = setGrade(Math.abs(pd)), dir = g === 0 || Math.abs(pd) < sd ? 0 : pd > 0 ? 1 : -1;
+    if (dir > 0 && st.sl[k] >= 20 || dir < 0 && st.sl[k] <= 1) dir = 0;
+    var mid = dir * SETG.move[g];
+    return { k: k, g: g, dir: dir, mid: mid, opt: g === 0, gain: wt[k] * SETG.move[g], feel: g === 0 ? 'Feels about right' : dir ? setFeel(k, pd) : null };
   });
   var top = lines.slice().sort(function (a, b) { return b.gain - a.gain; })[0];
   var p = setPctOf(c, ideal, st.sl), bw = Math.round((1 - acc) * SET.bw), sh2 = setU(key + 'pct') * bw;
-  var run = { perfect: lines.every(function (l) { return l.opt; }), i: i, kind: kind, sl: Object.assign({}, st.sl), acc: Math.round(acc * 100), lines: lines, top: top.gain >= 1.5 ? top.k : null, lo: Math.max(15, Math.round(p - sh2)), hi: Math.min(100, Math.round(p - sh2 + bw)) };
+  var run = { perfect: lines.every(function (l) { return l.opt; }), i: i, kind: kind, sl: Object.assign({}, st.sl), acc: Math.round(acc * 100), lines: lines, top: top.gain >= 3 ? top.k : null, lo: Math.max(15, Math.round(p - sh2)), hi: Math.min(100, Math.round(p - sh2 + bw)) };
   st.runs.push(run); st.mine = true;
   return run;
 }
+function setHintText(l) {
+  if (l.g == null) return l.opt ? 'Optimal ✓' : setClicks(l.lo, l.hi);
+  if (l.g === 0) return 'Optimal ✓';
+  return SETG.name[l.g] + ' · ' + (l.dir ? (l.dir > 0 ? '↑ ' + SETN[l.k][2].toLowerCase() : '↓ ' + SETN[l.k][1].toLowerCase()) : 'not sure which way');
+}
 function setRunHTML(r, me) {
-  return '<div class="card stack set-run"><div class="row sp"><h3>Run ' + (r.i + 1) + ' · ' + (r.kind === 'q' ? 'qualifying run' : 'race run') + '</h3><span class="dim mono">' + r.acc + '% sure</span></div>' +
+  return '<div class="card stack set-run"><div class="row sp"><h3>' + (SETG.fp[r.i] || 'Run ' + (r.i + 1)) + ' · ' + (r.kind === 'q' ? 'qualifying run' : 'race run') + '</h3><span class="dim mono">' + r.acc + '% sure</span></div>' +
     '<p class="set-say">' + esc(lastName(me)) + ': “' + esc((r.lines.filter(function (l) { return l.feel && l.feel !== 'Feels about right'; }).map(function (l) { return l.feel; }).join('. ') || (r.lines.every(function (l) { return l.feel === 'Feels about right'; }) ? 'The car feels good everywhere' : 'Hard to say yet. Nothing big stands out'))) + '.”</p>' +
-    '<div class="set-hints">' + r.lines.map(function (l) { return '<div class="set-h' + (r.top === l.k && !l.opt ? ' top' : '') + (l.opt ? ' opt' : '') + '"><span>' + SETN[l.k][0] + (r.top === l.k && !l.opt ? '<em>biggest gain</em>' : '') + '</span><b>' + (l.opt ? 'Optimal ✓' : setClicks(l.lo, l.hi)) + '</b></div>'; }).join('') + '</div>' +
-    (r.perfect ? '<p class="set-perfect">Engineer: “That\'s it. Perfect setup for ' + (r.kind === 'q' ? 'qualifying' : 'the race') + '. Don\'t touch it.”</p>' : '') + '<p class="dim set-est">Setup on that run: about ' + r.lo + '–' + r.hi + '% for ' + (r.kind === 'q' ? 'qualifying' : 'the race') + ' (wing ' + r.sl.w + ', balance ' + r.sl.b + ', suspension ' + r.sl.s + ')</p></div>';
+    '<div class="set-hints">' + r.lines.map(function (l) { return '<div class="set-h' + (r.top === l.k && !l.opt ? ' top' : '') + (l.opt ? ' opt' : '') + (l.g != null ? ' g' + l.g : '') + '"><span>' + SETN[l.k][0] + (r.top === l.k && !l.opt ? '<em>biggest gain</em>' : '') + '</span><b>' + setHintText(l) + '</b></div>'; }).join('') + '</div>' +
+    (r.perfect ? '<p class="set-perfect">Engineer: “' + esc(lastName(me)) + ' is happy with everything. ' + (r.kind === 'q' ? 'Qualifying' : 'Race') + ' setup looks spot on. Don\'t touch it.”</p>' : '') + '<p class="dim set-est">Setup on that run: about ' + r.lo + '–' + r.hi + '% for ' + (r.kind === 'q' ? 'qualifying' : 'the race') + ' (wing ' + r.sl.w + ', balance ' + r.sl.b + ', suspension ' + r.sl.s + ')</p></div>';
 }
 function vPrac() {
   var wk = UI.wk, st = wk.set, me = S.drivers[S.pi], left = SET.runs - st.runs.length, h = wkHead(true);
@@ -149,13 +160,13 @@ function vPrac() {
         '<button class="btn sm" data-act="set-mv" data-k="' + k + '" data-v="1" aria-label="' + SETN[k][0] + ' up"' + (v >= 20 ? ' disabled' : '') + '>+</button></div></div>';
     }).join('') +
     '<button class="btn sm" data-act="set-eng">Engineer decides</button></div>';
-  if (left > 0) h += '<div class="card stack"><h3>Practice run ' + (st.runs.length + 1) + ' of ' + SET.runs + '</h3><div class="pick">' +
+  if (left > 0) h += '<div class="card stack"><h3>' + SETG.fp[st.runs.length] + ' · run ' + (st.runs.length + 1) + ' of ' + SET.runs + '</h3><div class="pick">' +
     [['q', 'Qualifying run', 'Low fuel, one fast lap: feedback for the qualifying setup.'], ['r', 'Race run', 'Full tanks, long stint: feedback for the race setup' + (setWetOf(wk.w).r > 0.1 ? ' (in the wet the forecast expects)' : '') + '.']].map(function (x) {
       return '<button class="opt ' + ((st.prog || 'q') === x[0] ? 'on' : '') + '" data-act="set-prog" data-v="' + x[0] + '"><div class="t">' + x[1] + '</div><div class="s">' + x[2] + '</div></button>';
     }).join('') + '</div><button class="btn pri" data-act="set-run">Send ' + esc(lastName(me)) + ' out</button></div>';
   h += st.runs.slice().reverse().map(function (r) { return setRunHTML(r, me); }).join('');
   h += '<div class="card stack"><p class="dim" style="margin:0">Parc fermé: the setup locks when qualifying starts and is the same for the race. A qualifying setup costs some race pace, and the other way round.</p>' +
-    '<details class="driver-help dg-help"><summary>How setup works</summary><p>Every car has an ideal setup for each track, and it changes every season and with the car. Each practice run tells you which way to move each slider and by roughly how much; the ranges get narrower run by run, and sharper with a driver good at feedback, a better simulator and a better technical director.</p><p>A perfect setup is worth about 0.13 s a lap over an average one; a bad one costs more. If you skip practice or press Engineer decides, you race with the team\'s own setup, the same as the other teams get.</p></details>' +
+    '<details class="driver-help dg-help"><summary>How setup works</summary><p>Every car has an ideal setup for each track, and it changes every season and with the car. FP1, FP2 and FP3 give one run each. After every run the driver grades each slider, Bad, Okay, Good, Great or Optimal, and says which way to move it when the driver can tell. Drivers read the car better session by session, and better still with good feedback, a better simulator and a better technical director, but can be one grade out, and close to the ideal may not know which way to go.</p><p>A perfect setup is worth about 0.13 s a lap over an average one; a bad one costs more. If you skip practice or press Engineer decides, you race with the team\'s own setup, the same as the other teams get.</p></details>' +
     '<button class="btn pri wide" data-act="set-go">Go to qualifying →</button></div>';
   return h + '</div>';
 }
@@ -204,7 +215,7 @@ function setNoteHTML(wk) {
 })();
 
 /* ---------- tip, the setup record and the story pack ---------- */
-if (typeof TIPS !== 'undefined') TIPS['wk:prac'] = ['Practice and setup', 'Three sliders: rear wing, balance, suspension. Send your driver out up to three times: he tells you which way to move each slider and roughly by how many clicks, more precisely every run. Or press Engineer decides and go straight to qualifying.'];
+if (typeof TIPS !== 'undefined') TIPS['wk:prac'] = ['Practice and setup', 'Three sliders: rear wing, balance, suspension. FP1, FP2, FP3: one run each. Your driver grades each slider from Bad to Optimal and says which way to move it, more surely every session. Or press Engineer decides and go straight to qualifying.'];
 function setRecord(S, wk) {
   var st = wk && wk.set; if (!st || st.pq == null || !setOn(S)) return;
   var L = S.setLog = (S.setLog || []).filter(function (x) { return x.s >= S.season - 1; });

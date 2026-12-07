@@ -48,6 +48,13 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - 48 careers: different champions 5.7 -> 5.4 (fresh seeds 5.5 vs 5.4: noise), stuck 10+ in 1 career (3), longest stuck 11 (14), title streak max 9 both. A small team carried by a star reaches Midfield in 6-8 seasons (6/8), Established 1/8 in 10 seasons. "Momentum" (teams beating their prestige invest ahead) rejected: Established 2/8 but champions 5.0. The slow climb is prestige, not facilities: look at it if the player wants.
 - For 3.0.0: the facility spend becomes the principal's decision.
 
+## Built in 2.13.0 (7 Dec 2026): Practice and setup, one pit crew per team (src/set91.js, engine2.js)
+- 3 sliders (wing, balance, suspension, 1-20). Ideal per car/track/season from hashes, so it changes every year. Parc fermé: one setup scored against the qualifying and race ideals.
+- FP1/FP2/FP3, one run each. Feedback is 5 grades (Optimal <=1, Great <=2.5, Good <=4.5, Okay <=7, Bad) plus a direction, from the true distance plus a deterministic error, sd = (1 - acc) x 5; direction "not sure" when the felt distance is under the error. Click counts were dropped: following them gave a perfect setup on 100% of weekends.
+- Measured (4 seasons, starting from the engineer's setup, moving by the grade's typical distance): all three Optimal 28% / 44% / 63% for feedback 60 / 75 / 90; average setup 87-91% (engineer about 78%). Worth about one place a race against Engineer decides.
+- Kept at 3 sliders on purpose: 5 sliders with 3 runs is luck, and a chore on a phone. Possible later: feedback by feeling where one slider moves two feelings (F1 Manager style), only if 3 sliders turn out too easy.
+- Pit: one crew per team; the second car waits only for what is left of the first car's stop, so a real gap means no wait.
+
 ## Future major: 3.0.0 Manager Career (player's idea, 2 Dec 2026; the player will build it with Claude later, not part of the Focus update)
 - When the player's driver retires, the career can go on as a team principal: run a team instead of driving it (hire and fire drivers and the technical director, the R&D programme and its timing, the budget and the cost cap, sponsors, the board's targets).
 - Builds on what exists: Leadership (principal and director as people, decisions on parts and timing), team finances and sponsors, the driver market, the staff market, prestige, regulations.
