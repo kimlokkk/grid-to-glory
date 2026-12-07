@@ -1,7 +1,7 @@
 /* App version and release notes; save format version is independent. */
 var APEX = { ver: '2.14.0', date: '7 Dec 2026', save: 2 };
 var CHANGELOG = [
-  { v: '2.14.0', d: 'Qualifying with a track that gets faster, 13 sets of tyres, facilities in three parts', date: '7 Dec 2026', l: [
+  { v: '2.14.0', d: 'Live qualifying, 13 tyre sets, facilities in three parts, engine manufacturers', date: '7 Dec 2026', l: [
     'Qualifying: the early / normal / late choice is gone. The track gets faster through every session, 0.45 s from the first minute to the last (0.8 s on a street circuit).',
     'Plan each session: two runs (a banker lap, then the final run), one run mid-session (saves a soft set, safe from the end, slower track; if it goes wrong the team sends you out again), or one late run (fastest track, saves a set, but if a yellow flag spoils the last minute you have no time and start from the back of that session). Then clean air or a tow from the car ahead: worth up to 0.2 s on long straights, with more traffic.',
     'Tyres: 13 sets a weekend, 8 soft, 3 medium, 2 hard. Practice uses 2 soft and 1 medium. Every dry qualifying run takes a new soft set; the softs you save start the race new, a used set starts the stint with some wear. The strategy page shows what you have left.',
@@ -12,7 +12,11 @@ var CHANGELOG = [
     'Facilities in three parts. Wind tunnel: aero upgrades. Simulator: your practice feedback, the engineers\' setup and your XP. Factory: chassis, reliability and engine upgrades, and how fast a package is built.',
     'Each part ages every winter and costs $10M a level, the team building the part furthest behind first. Teams lean on their philosophy: an aero team aims its wind tunnel half a level higher, a chassis team its factory. Pushing the board now lets you pick the part: about half a level more on it.',
     'Simulated over 112 seasons against facilities as one block: the same number of different champions (4.3 vs 4.4 a career) and the same share of wins for the top team.',
-    'A career already under way gets the new qualifying and the three parts from its next season.'
+    'Engine manufacturers: power units are now built by manufacturers with their own money, not by a team. No team develops the engine any more; every team\'s R&D goes into aero, chassis and reliability. The works team runs the power unit as it is, a customer 2 points down (before: 6.5 on average, up to 15 after new rules).',
+    'Customers pay $15M a season from the R&D fund, shown on the balance sheet. At most 3 customers per manufacturer; a customer of a weak engine may switch to a better one with room.',
+    'A manufacturer\'s budget comes from its works team\'s standing, its board\'s commitment and its customers. A board that loses patience (a works team at the back, few customers) announces it leaves after one more season, and its teams find new engines. With fewer than four manufacturers a new one may arrive: it announces its works team a season ahead, spends big and starts behind. This runs in driver careers too: the world moves on around you.',
+    'Simulated over 112 seasons against the old engines: different champions 4.6 vs 4.4 a career, the top team\'s share of wins 53% (57%); works teams win more often (55% of races, 38% before) as they no longer split their R&D four ways. The small manufacturers tend to leave within 15 seasons and new ones come in.',
+    'A career already under way gets the new qualifying, the three facility parts and the manufacturers from its next season.'
   ] },
   { v: '2.13.0', d: 'Practice and setup, one pit crew per team', date: '7 Dec 2026', l: [
     'Every weekend now starts with practice. Set the car with three sliders: rear wing, balance and suspension. Each car has one ideal setup for the weekend, built from the track, the car\'s own character and the season, so it changes every year and last season\'s numbers will not work.',

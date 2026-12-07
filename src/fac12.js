@@ -88,8 +88,8 @@ function facSectionHTML(t, mineView) {
   facInit(S);
   var f = t.fac, e = t.eng, w = engWorks(S, e.sup), fin = t.fin || {}, h = '<h4>Facilities & engine</h4>';
   h += pfTiles([['Facilities', facName(t)], ['R&D', (facMul(t) >= 1 ? '+' : '') + Math.round((facMul(t) - 1) * 100) + '%'], ['Engine', e.sup], ['Deal', e.works ? 'Works' : 'Customer']]);
-  var rk = SUPS.slice().sort(function (a, b) { return engWorks(S, b).car.engine - engWorks(S, a).car.engine; }).indexOf(e.sup) + 1;
-  h += '<p class="dim" style="margin:6px 0 0;font-size:12.5px">' + (e.works ? 'Builds its own power unit; ' + S.teams.filter(function (x) { return x.eng && !x.eng.works && x.eng.sup === e.sup; }).length + ' customer team(s) share the gains. ' : 'Buys ' + esc(e.sup) + ' power from ' + esc(w.name) + ' and shares its engine progress. ') + esc(e.sup) + ' ranks #' + rk + ' of 4 for engine strength.' + (fin.loan > 0.5 ? ' <b>Loan:</b> $' + Math.round(fin.loan) + 'M outstanding, $' + Math.round(fin.lrep || 0) + 'M repaid this winter.' : '') + '</p>';
+  var rk = SUPS.slice().sort(function (a, b) { return engWorks(S, b).car.engine - engWorks(S, a).car.engine; }).indexOf(e.sup) + 1, ml = typeof mfrLine === 'function' ? mfrLine(S, t) : '';
+  h += '<p class="dim" style="margin:6px 0 0;font-size:12.5px">' + (ml ? esc(ml) : (e.works ? 'Builds its own power unit; ' + S.teams.filter(function (x) { return x.eng && !x.eng.works && x.eng.sup === e.sup; }).length + ' customer team(s) share the gains. ' : 'Buys ' + esc(e.sup) + ' power from ' + esc(w.name) + ' and shares its engine progress. ') + esc(e.sup) + ' ranks #' + rk + ' of 4 for engine strength.') + (fin.loan > 0.5 ? ' <b>Loan:</b> $' + Math.round(fin.loan) + 'M outstanding, $' + Math.round(fin.lrep || 0) + 'M repaid this winter.' : '') + '</p>';
   return h;
 }
 function facCardHTML(t) {

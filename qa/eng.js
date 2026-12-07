@@ -10,7 +10,7 @@ const path = require('node:path');
     await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForFunction(() => STORE.ready);
     const rows = await pg.evaluate(() => {
       const rows = [], ck = (n, p, d) => rows.push({ n, p: !!p, d });
-      seedRnd(6); S = newProCareer('Eng', 'pace', 7, 'f1');
+      seedRnd(6); S = newProCareer('Eng', 'pace', 7, 'f1'); delete S.eng93;   /* the 2.7.8 rule, as a career still has it until its 2.14 winter (qa/eng93.js covers manufacturers) */
       const cust = S.teams.filter(t => engCustomer(t)), works = S.teams.filter(t => !engCustomer(t));
       ck('a new career already knows which teams are customers (before the first winter)', cust.length === 6 && works.length === 4, [cust.map(t => t.short), works.map(t => t.short)]);
       const tops = engTops(S), c = cust[0]; let eng = 0; for (let i = 0; i < 300; i++) { c.car.engine = 50; if (pickPart(S, c, tops) === 'engine') eng++; }
