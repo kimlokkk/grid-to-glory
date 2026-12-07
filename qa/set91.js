@@ -50,6 +50,8 @@ const path = require('node:path');
       A['q-fin'](); A['q-next']();
       const R = UI.wk.R, f = R.cars.find(x => x.isP);
       ck('the race uses the race setup', Math.abs(f.setup - (wk.Q.setupD[me.id] + (typeof teamCharWet === 'function' ? teamCharWet(t, R) : 0))) < 0.2 && !!document.querySelector('.set-note'), [f.setup, wk.Q.setupD[me.id], !!document.querySelector('.set-note'), UI.wk.step, (document.querySelector('.app')||{}).innerHTML.slice(0,300)]);
+      setRecord(S, UI.wk); setRecord(S, UI.wk); ck('the weekend\'s setup is kept and in the story pack', S.setLog && S.setLog.length === 1 && commitRace.toString().indexOf('setRecord') >= 0 && /Setup this season: 1 weekends, own setup in 1/.test(storyPackText('season')), S.setLog);
+      ck('practice has its own tip', !!TIPS['wk:prac']);
       /* engineer decides */
       UI.wk = null; UI.screen = 'hub'; S.round++; A['wk-start']();
       A['set-eng'](); const e1 = JSON.stringify(UI.wk.set.sl); A['set-go']();

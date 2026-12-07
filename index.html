@@ -21447,4 +21447,33 @@ function setNoteHTML(wk) {
     window[nm] = function () { var h = v0.apply(this, arguments); try { var n = setNoteHTML(UI.wk); if (n && h.indexOf('set-note') < 0) h = h.replace(/^(<div class="top">[\s\S]*?<\/div><\/div>)/, '$1' + n); } catch (e) { } return h; };
   });
 })();
+
+/* ---------- tip, the setup record and the story pack ---------- */
+if (typeof TIPS !== 'undefined') TIPS['wk:prac'] = ['Practice and setup', 'Three sliders: rear wing, balance, suspension. Send your driver out up to three times: he tells you which way to move each slider and roughly by how many clicks, more precisely every run. Or press Engineer decides and go straight to qualifying.'];
+function setRecord(S, wk) {
+  var st = wk && wk.set; if (!st || st.pq == null || !setOn(S)) return;
+  var L = S.setLog = (S.setLog || []).filter(function (x) { return x.s >= S.season - 1; });
+  if (!L.some(function (x) { return x.s === S.season && x.ci === wk.ci; })) L.push({ s: S.season, ci: wk.ci, mine: st.mine === true, runs: st.runs.length, q: st.pq, r: st.pr });
+}
+(function () {
+  if (typeof commitRace === 'function') {
+    var c0 = commitRace;
+    commitRace = function (wk) {
+      var r = c0.apply(this, arguments);
+      try { setRecord(S, wk); } catch (e) { }
+      return r;
+    };
+  }
+  if (typeof spPlayer === 'function') {
+    var sp0 = spPlayer;
+    spPlayer = function (S) {
+      var t = sp0.apply(this, arguments);
+      try {
+        var L = (S.setLog || []).filter(function (x) { return x.s === S.season; }); if (!L.length) return t;
+        var av = function (k) { return Math.round(L.reduce(function (a, x) { return a + x[k]; }, 0) / L.length); }, own = L.filter(function (x) { return x.mine; }).length, last = L[L.length - 1];
+        return t + '\nSetup this season: ' + L.length + ' weekends, own setup in ' + own + ', average ' + av('q') + '% for qualifying and ' + av('r') + '% for the race (an average engineer setup is ' + SET.mid + '%). Last weekend (' + circuitFor(S, last.ci).name + '): ' + (last.mine ? 'own setup after ' + last.runs + ' practice run' + (last.runs === 1 ? '' : 's') : 'engineer\'s setup') + ', qualifying ' + last.q + '%, race ' + last.r + '%.';
+      } catch (e) { return t; }
+    };
+  }
+})();
 </script>
