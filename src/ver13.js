@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.11.1', date: '6 Dec 2026', save: 2 };
+var APEX = { ver: '2.12.0', date: '7 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.12.0', d: 'Facilities age, and teams pay to keep them', date: '7 Dec 2026', l: [
+    'Wind tunnel, simulator and factory now age every winter: the better the facility, the faster it dates (Basic -0.10 a level, Elite -0.30), and 0.3 more before major new regulations.',
+    'Teams pay to build: $30M a level, the same for everyone, taken from the R&D fund, so less money for car upgrades that season. Each team aims for the level its standing calls for and spends at most 40% of its fund. Your board follows the same rule, and pushing the board adds a step.',
+    'Facilities matter more: from -4.5% (Basic) to +7.5% (Elite) on every upgrade, was -4.5% to +1.5%.',
+    'The balance sheet shows the facility money as its own line, and the factory panel says what happened this winter (ageing, money invested).',
+    'Tested over 24 careers of 20 seasons against the old rules: no team stuck in the bottom two for 10 seasons or more (it happened in 3 careers), and the longest run of titles fell from 9 to 6.'
+  ] },
   { v: '2.11.1', d: 'Helmet redesign colours', date: '6 Dec 2026', l: [
     'The pre-season helmet redesign showed every colour as a grey circle. The colours are back.'
   ] },

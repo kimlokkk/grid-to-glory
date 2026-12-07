@@ -11614,8 +11614,15 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.11.1', date: '6 Dec 2026', save: 2 };
+var APEX = { ver: '2.12.0', date: '7 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.12.0', d: 'Facilities age, and teams pay to keep them', date: '7 Dec 2026', l: [
+    'Wind tunnel, simulator and factory now age every winter: the better the facility, the faster it dates (Basic -0.10 a level, Elite -0.30), and 0.3 more before major new regulations.',
+    'Teams pay to build: $30M a level, the same for everyone, taken from the R&D fund, so less money for car upgrades that season. Each team aims for the level its standing calls for and spends at most 40% of its fund. Your board follows the same rule, and pushing the board adds a step.',
+    'Facilities matter more: from -4.5% (Basic) to +7.5% (Elite) on every upgrade, was -4.5% to +1.5%.',
+    'The balance sheet shows the facility money as its own line, and the factory panel says what happened this winter (ageing, money invested).',
+    'Tested over 24 careers of 20 seasons against the old rules: no team stuck in the bottom two for 10 seasons or more (it happened in 3 careers), and the longest run of titles fell from 9 to 6.'
+  ] },
   { v: '2.11.1', d: 'Helmet redesign colours', date: '6 Dec 2026', l: [
     'The pre-season helmet redesign showed every colour as a grey circle. The colours are back.'
   ] },
@@ -20340,6 +20347,97 @@ function pusPlan(S, d, ci) {
     try { if (!PUS.off && !(d && d.pusOld)) { var r = pusPlan(S, d, ci); if (r) return r; } } catch (e) { }   /* pusOld: the old rule, for tests */
     return p0.apply(this, arguments);
   };
+})();
+'use strict';
+/* ===== Facilities v2 (2.12.0): they age, and teams pay to keep them =====
+   Before: a facility level drifted 30% each winter towards where the team's income ranked it. Nobody paid, nothing aged,
+   and the effect on R&D was 6% from Basic to Elite.
+   Now (Pro career, F1):
+     Ageing   every winter a facility loses 0.05 + 0.05 x level (Basic 0.10, Elite 0.30: the best kit dates fastest),
+              and 0.3 more before major new regulations (old tools fit the new rules less well).
+     Building +1 level costs $30M for every team, paid from the R&D fund (less money for car upgrades that season).
+     Who      each team aims for a level that matches its standing (prestige 1 -> Basic, 10 -> Elite), half a level higher
+              with an aggressive principal, and spends at most 40% of its R&D fund. Your team's board follows the same
+              rule (at most 40% of the R&D fund); pushing the board adds to it. A takeover's push still lands here.
+     Effect   R&D x0.955 (Basic) to x1.075 (Elite): 12% from bottom to top.
+   Simulated before building (24 careers x 20 seasons each, against the game as it was): no team stuck in the bottom two
+   for 10+ seasons (3 careers before, longest 14 seasons -> 9), longest title streak max 9 -> 6, facility spread a bit
+   smaller (sd 1.12 -> 1.00). Two earlier designs (paid from spare cash, or a fixed share by plan) both made the grid worse. */
+var FAC3 = { cost: 30, dep0: 0.05, depK: 0.05, depMajor: 0.3, maxShare: 0.4, amb: 0.5, push: 0.3, mul0: 0.925, mulK: 0.03 };
+function fac3On(S) { return !!(S && S.mode === 'pro' && S.teams && S.teams[0] && !S.teams[0].spec); }
+function fac3Target(t) { return 1 + 4 * ((t.prestige || 5) - 1) / 9 + (t.dev && t.dev.tp && t.dev.tp.amb >= 2 ? FAC3.amb : 0); }
+function fac3Dep(lvl, major) { return FAC3.dep0 + FAC3.depK * lvl + (major ? FAC3.depMajor : 0); }
+
+(function () {
+  if (typeof facMul === 'function') {
+    var fm0 = facMul;
+    facMul = function (t) { return t && t.fac && typeof S !== 'undefined' && fac3On(S) && S.teams[t.id] === t ? FAC3.mul0 + FAC3.mulK * t.fac.lvl : fm0.apply(this, arguments); };
+  }
+  if (typeof devWinter === 'function') {
+    var d0 = devWinter;
+    devWinter = function (S) { try { S._facMajor = S.season + 1 >= (S.regYear || 999); } catch (e) { } return d0.apply(this, arguments); };
+  }
+  if (typeof e4Winter !== 'function') return;
+  var e0 = e4Winter;
+  e4Winter = function (S, log) {
+    if (!fac3On(S)) return e0.apply(this, arguments);
+    facInit(S);
+    var keep = S.teams.map(function (t) { return [t.fac.lvl, t.fac.push || 0]; }), major = !!S._facMajor;
+    var r = e0.apply(this, arguments);   /* engines and the old drift; the level is set again below */
+    var mine = S.drivers[S.pi] ? S.drivers[S.pi].team : -1;
+    S.teams.forEach(function (t, i) {
+      var l0 = keep[i][0], dep = fac3Dep(l0, major), lv = l0 - dep, f = t.fin, target = fac3Target(t), spend = 0;
+      if (f && target > lv) spend = Math.max(0, Math.min((target - lv) * FAC3.cost, FAC3.maxShare * Math.max(0, f.fund)));
+      if (f && spend > 0) { f.fund -= spend; f.cash -= spend; if (f.bd && f.bd.s === S.season + 1) f.bd.fac = (f.bd.fac || 0) + spend; }
+      lv += spend / FAC3.cost + keep[i][1] * FAC3.push;
+      var before = Math.round(l0);
+      t.fac.lvl = clamp(lv, 1, 5); t.fac.push = 0;
+      t.fac.inv = { s: S.season + 1, spend: +spend.toFixed(1), dep: +dep.toFixed(2), major: major, push: keep[i][1] > 0 };
+      if (t.id === mine && log) { for (var j = log.length - 1; j >= 0; j--) if (log[j].fac && log[j].t === t.id) log.splice(j, 1); if (Math.round(t.fac.lvl) !== before) log.push({ fac: true, t: t.id, up: Math.round(t.fac.lvl) > before, lv: Math.round(t.fac.lvl) }); }
+    });
+    return r;
+  };
+})();
+
+/* what happened to a team's facilities this winter, in words */
+function fac3Line(t) {
+  var v = t.fac && t.fac.inv; if (!v || typeof S === 'undefined' || v.s !== S.season) return '';
+  return 'This winter: ageing −' + v.dep.toFixed(2) + (v.major ? ' (new regulations)' : '') + (v.spend >= 0.5 ? ', the team invested $' + Math.round(v.spend) + 'M (+' + (v.spend / FAC3.cost).toFixed(2) + ')' : ', no investment') + (v.push ? ', plus the board\'s push' : '') + '.';
+}
+
+/* balance sheet: the facility money is its own line, not part of the cost cap */
+(function () {
+  if (typeof finFundLines !== 'function') return;
+  var fl0 = finFundLines;
+  finFundLines = function (t) {
+    var b = t.fin && t.fin.bd, x = b && b.fac > 0.05 && b.s === S.season ? b.fac : 0;
+    if (!x) return fl0.apply(this, arguments);
+    t.fin.fund += x;   /* draw the lines against the fund before the facility money, then take it off */
+    var h; try { h = fl0.apply(this, arguments); } finally { t.fin.fund -= x; }
+    return h.replace(/<div class="fb-ln tot"><span>R&amp;D fund<\/span><b>[^<]*<\/b><\/div>$/, finLine('neg', 'Facilities', x, 'wind tunnel, simulator, factory') + '<div class="fb-ln tot"><span>R&amp;D fund</span><b>' + finM(t.fin.fund) + '</b></div>');
+  };
+})();
+
+/* the factory panel and the help text */
+(function () {
+  if (typeof facPanelHTML === 'function') {
+    var fp0 = facPanelHTML;
+    facPanelHTML = function (t) {
+      var h = fp0.apply(this, arguments);
+      try { if (fac3On(S) && S.teams[t.id] === t) h = h.replace(/Facilities follow the team's income, slowly/, fac3Line(t) || 'Facilities age every winter; a level costs $' + FAC3.cost + 'M to build'); } catch (e) { }
+      return h;
+    };
+  }
+  if (typeof tgHelp === 'function') {
+    var th0 = tgHelp;
+    tgHelp = function (q, body) {
+      if (q === 'What does pushing the board do?' && typeof S !== 'undefined' && fac3On(S)) {
+        var t = S.teams[S.drivers[S.pi].team], l = t ? fac3Line(t) : '';
+        body = (l ? '<p><b>' + l + '</b></p>' : '') + '<p>Wind tunnel, simulator and factory make every upgrade package better (Basic ' + Math.round((FAC3.mul0 + FAC3.mulK - 1) * 100) + '%, Elite +' + Math.round((FAC3.mul0 + 5 * FAC3.mulK - 1) * 100) + '%). They age every winter, the best ones fastest, and more before new regulations.</p><p>Each winter the board spends up to 40% of the R&amp;D fund, $' + FAC3.cost + 'M a level, to reach the level the team\'s standing calls for. Pushing the board costs some goodwill and adds a step on top. Once per season.</p>';
+      }
+      return th0.call(this, q, body);
+    };
+  }
 })();
 'use strict';
 /* ===== Takeovers: a team stuck at the back gets new owners and a new name (2.10.0) =====
