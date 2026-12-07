@@ -7,7 +7,8 @@
               and 0.3 more before major new regulations (old tools fit the new rules less well).
      Building +1 level costs $30M for every team, paid from the R&D fund (less money for car upgrades that season).
      Who      each team aims for a level that matches its standing (prestige 1 -> Basic, 10 -> Elite), half a level higher
-              with an aggressive principal, and spends at most 40% of its R&D fund, never below the $45M minimum budget for the car. Your team's board follows the same
+              with an aggressive principal, and spends at most 40% of its R&D fund (the $45M minimum budget included: keeping the car money untouched left
+              the poorest teams' facilities rotting, bottom-3 average 1.9, and more teams stuck). Your team's board follows the same
               rule (at most 40% of the R&D fund); pushing the board adds to it. A takeover's push still lands here.
      Effect   R&D x0.955 (Basic) to x1.075 (Elite): 12% from bottom to top.
    Simulated before building (24 careers x 20 seasons each, against the game as it was): no team stuck in the bottom two
@@ -37,7 +38,7 @@ function fac3Dep(lvl, major) { return FAC3.dep0 + FAC3.depK * lvl + (major ? FAC
     var mine = S.drivers[S.pi] ? S.drivers[S.pi].team : -1;
     S.teams.forEach(function (t, i) {
       var l0 = keep[i][0], dep = fac3Dep(l0, major), lv = l0 - dep, f = t.fin, target = fac3Target(t), spend = 0;
-      if (f && target > lv) spend = Math.max(0, Math.min((target - lv) * FAC3.cost, FAC3.maxShare * Math.max(0, f.fund), f.fund - (typeof RD2 !== 'undefined' && rd2On(S, S.season + 1) ? RD2.floor : 0)));
+      if (f && target > lv) spend = Math.max(0, Math.min((target - lv) * FAC3.cost, FAC3.maxShare * Math.max(0, f.fund)));
       if (f && spend > 0) { f.fund -= spend; f.cash -= spend; if (f.bd && f.bd.s === S.season + 1) { f.bd.fac = (f.bd.fac || 0) + spend; f.bd.fund = f.fund; } }
       lv += spend / FAC3.cost + keep[i][1] * FAC3.push;
       var before = Math.round(l0);

@@ -19,7 +19,7 @@ const path = require('node:path');
       let over = [];
       for (let y = 0; y < 2; y++) { for (let i = 0; i < seasonRounds(S); i++) { race(); S.teams.forEach(t => { if (t.fin.spent > RD2.cap + 0.01) over.push([S.season, t.short, t.fin.spent]); }); } endSeason(S); startNewSeason(S, S.drivers[S.pi].team, 2); S.teams.forEach(t => { if (t.fin.spent > RD2.cap + 0.01) over.push([S.season, t.short, 'winter', t.fin.spent]); }); }
       ck('no team ever spends more than the cap in a season (winter car and in-season income included)', !over.length, over.slice(0, 4));
-      ck('after a winter every fund is at least the minimum', S.teams.every(t => t.fin.fund >= RD2.floor - 0.01));
+      ck('after a winter every fund is at least the minimum (before the facility money, 2.12.0)', S.teams.every(t => t.fin.fund + ((t.fin.bd && t.fin.bd.fac) || 0) >= RD2.floor - 0.01));
       const t = S.teams[3], run = p => { const k = t.prestige, car = Object.assign({}, t.car); t.prestige = p; seedRnd(99); const r = devPackage(S, t, 1, devRank(S), { aero: 99, engine: 99, chassis: 99, rel: 99 }, null, { k: 'aero' }); t.car = car; t.prestige = k; return r.g; };
       ck('prestige no longer changes the gain of an upgrade', Math.abs(run(2) - run(9)) < 1e-9, [run(2), run(9)]);
       const old = JSON.parse(JSON.stringify(S)); delete old.rd2; old.round = 3; const M = migrate(old);
