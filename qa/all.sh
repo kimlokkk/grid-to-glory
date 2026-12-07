@@ -56,7 +56,7 @@ run "Form for everyone, DOTD, former drivers as principals, staff 50-99" focus 4
 run "Race objectives after qualifying" objq 120 'ERRS \[\]'
 run "Team orders with a reason" teamorder 300 'ERRS \[\]'
 run "Customer teams do not develop the engine" eng 120 'ERRS \[\]'
-run "Free agents and real retirement" fa 300 'ERRS \[\]'
+run "Free agents and real retirement" fa 500 'ERRS \[\]'
 run "Retirement by reason, life after F1" ret 300 'ERRS \[\]'
 run "Champions inspire the next generation" gen 200 'ERRS \[\]'
 run "Story pack: off the grid" og 300 'ERRS \[\]'
