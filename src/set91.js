@@ -185,6 +185,15 @@ function setNoteHTML(wk) {
     if (st.mine === 'eng') { var me = S.drivers[S.pi]; var e = setEngSliders(S, S.teams[me.team], me, wk.ci, setWetOf(wk.w)); if (SETK.every(function (k) { return e[k] === st.sl[k]; })) st.mine = false; else st.mine = true; }
     wk.step = 'quali'; render(); window.scrollTo(0, 0);
   };
+  /* a qualifying action while practice is open (a shortcut, an old flow): practice ends with the setup as it stands */
+  ['q-ch', 'q-play', 'q-auto', 'q-fin'].forEach(function (k) {
+    var q0 = A[k]; if (!q0) return;
+    A[k] = function () {
+      var wk = UI.wk;
+      if (wk && wk.step === 'prac') { wk.step = 'quali'; if (wk.set && wk.set.mine === 'eng') wk.set.mine = false; if (!wk.Q) wk.Q = qkInit(S, wk.ci, qualiWet(wk.w)); }
+      return q0.apply(this, arguments);
+    };
+  });
   /* the locked setup on the qualifying and strategy pages */
   ['vQuali', 'vStrat'].forEach(function (nm) {
     if (typeof window[nm] !== 'function') return;
