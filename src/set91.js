@@ -33,13 +33,13 @@ function setMigrate(g) { if (g && g.mode === 'pro' && !g.set91) g.set91 = { from
 /* FNV alone gives near keys near values (every team high in the same weekend): mix the bits (murmur3 finaliser) */
 function setU(key) { var h = h32(key); h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
 function setWeights(c) { return { w: 1 + Math.abs(c.pw - 0.5) * 2.5, b: 1.1, s: 0.9 + (c.ot >= 0.8 ? 0.3 : 0) }; }
-/* the ideal sliders of a team's car this weekend: kind 'q' qualifying, 'r' race; wet 0..1 */
+/* the ideal sliders of a team's car this weekend; wet 0..1. One setup for qualifying and the race (kind is kept for old callers):
+   only rain moves the ideal, so a dry setup is wrong in a wet race. */
 function setIdeal(S, t, ci, kind, wet) {
   var c = circuitFor(S, ci), car = t.car, base = 'set|' + S.season + '|' + ci + '|', u = function (k) { return setU(base + k) - 0.5; }, ut = function (k) { return setU(base + t.id + '|' + k) - 0.5; };
   var w = 4 + (1 - c.pw) / 0.7 * 12 + clamp((car.engine - car.aero) / 6, -2, 2) + u('w') * 9 + ut('w') * 2;
   var b = 10 + (c.wear - 1.1) * 4 + clamp((car.chassis - car.aero) / 5, -2.5, 2.5) + u('b') * 11 + ut('b') * 3;
   var s = 13 - (c.ot - 0.5) * 10 - (c.wear - 1.1) * 3 + clamp((car.aero - car.chassis) / 6, -1.5, 1.5) + u('s') * 9 + ut('s') * 2;
-  if (kind === 'r') { w += 1; b += 1; s -= 1.5; }
   if (wet > 0.1) { w += 3.5 * Math.min(1, wet * 2); s -= 2 * Math.min(1, wet * 2); }
   return { w: clamp(w, 1, 20), b: clamp(b, 1, 20), s: clamp(s, 1, 20) };
 }
@@ -60,10 +60,12 @@ function setAcc(S, t, d, i) {
 /* the sliders the engineers would pick: as far from the ideal as their score says, in directions fixed by the weekend */
 function setEngSliders(S, t, d, ci, w) {
   var c = circuitFor(S, ci), q = setIdeal(S, t, ci, 'q', w.q), r = setIdeal(S, t, ci, 'r', w.r), W = setWeights(c), sw = W.w + W.b + W.s;
-  var pct = (setEng(S, t, d, 'q') + setEng(S, t, d, 'r')) / 2, dist = (100 - pct) / SET.K, out = {};
-  SETK.forEach(function (k) { var sg = setU('engdir|' + S.season + '|' + S.round + '|' + d.id + '|' + k) < 0.5 ? -1 : 1; out[k] = clamp(Math.round((q[k] + r[k]) / 2 + sg * dist / sw), 1, 20); });
+  var pct = setEng(S, t, d, 'q'), dist = (100 - pct) / SET.K, out = {};
+  SETK.forEach(function (k) { var sg = setU('engdir|' + S.season + '|' + S.round + '|' + d.id + '|' + k) < 0.5 ? -1 : 1; out[k] = clamp(Math.round(q[k] + sg * dist / sw), 1, 20); });
   return out;
 }
+/* what rain in the race costs a car set for the conditions of qualifying: the same for every team's engineers */
+function setWetLoss(S, t, ci, W) { if (Math.abs((W.r || 0) - (W.q || 0)) < 0.05) return 0; var c = circuitFor(S, ci); return 100 - setPctOf(c, setIdeal(S, t, ci, 'r', W.r), setIdeal(S, t, ci, 'q', W.q)); }
 function setWetOf(w) { return { q: typeof qualiWet === 'function' ? qualiWet(w) : 0, r: !w ? 0 : w.type === 'basah' ? w.int : w.type === 'hujan' ? w.int * 0.6 : 0 }; }
 
 /* ---------- the model inside qualifying and the race ---------- */
@@ -80,7 +82,7 @@ function setWetOf(w) { return { q: typeof qualiWet === 'function' ? qualiWet(w) 
         S.drivers.forEach(function (d) {
           var t = S.teams[d.team], pq, pr;
           if (wk && d === me && wk.set.mine) { var W = setWetOf(wk.w), c = circuitFor(S, ci); pq = setPctOf(c, setIdeal(S, t, ci, 'q', W.q), wk.set.sl); pr = setPctOf(c, setIdeal(S, t, ci, 'r', W.r), wk.set.sl); }
-          else { pq = setEng(S, t, d, 'q'); pr = setEng(S, t, d, 'r'); }
+          else { pq = setEng(S, t, d, 'q'); pr = pq - (wk ? setWetLoss(S, t, ci, setWetOf(wk.w)) : 0); }
           var g = gauss() * SET.gz, tq = setTime(pq) + g, tr = setTime(pr) + g;
           if (Q.base[d.id]) Q.base[d.id].t += tq - (old[d.team] || 0);
           setD[d.id] = tr; pct[d.id] = { q: Math.round(pq), r: Math.round(pr) };
@@ -122,10 +124,10 @@ function setClicks(lo, hi) {   /* old saves: a run recorded before the grades */
 var SETG = { cut: [1, 2.5, 4.5, 7], name: ['Optimal', 'Great', 'Good', 'Okay', 'Bad'], move: [0, 2, 3.5, 5.5, 9], sd: 5, fp: ['FP1', 'FP2', 'FP3'] };
 function setGrade(a) { for (var i = 0; i < SETG.cut.length; i++) if (a <= SETG.cut[i]) return i; return SETG.cut.length; }
 function setZ(key) { var u1 = Math.max(1e-6, setU(key + '|z1')), u2 = setU(key + '|z2'); return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2); }
-/* one practice session: what the driver tells the engineer */
+/* one practice session: what the driver tells the engineer, and the timesheet */
 function setRun(S, wk) {
-  var st = wk.set, i = st.runs.length, me = S.drivers[S.pi], t = S.teams[me.team], c = wk.c, W = setWetOf(wk.w), kind = st.prog || 'q';
-  var ideal = setIdeal(S, t, wk.ci, kind, W[kind]), acc = setAcc(S, t, me, i), wt = setWeights(c), key = 'hint|' + S.season + '|' + S.round + '|' + i + '|' + kind + '|', sd = (1 - acc) * SETG.sd;
+  var st = wk.set, i = st.runs.length, me = S.drivers[S.pi], t = S.teams[me.team], c = wk.c, W = setWetOf(wk.w), kind = 'q';
+  var ideal = setIdeal(S, t, wk.ci, kind, W.q), acc = setAcc(S, t, me, i), wt = setWeights(c), key = 'hint|' + S.season + '|' + S.round + '|' + i + '|' + kind + '|', sd = (1 - acc) * SETG.sd;
   var lines = SETK.map(function (k) {
     var d = ideal[k] - st.sl[k], pd = d + setZ(key + k) * sd, g = setGrade(Math.abs(pd)), dir = g === 0 || Math.abs(pd) < sd ? 0 : pd > 0 ? 1 : -1;
     if (dir > 0 && st.sl[k] >= 20 || dir < 0 && st.sl[k] <= 1) dir = 0;
@@ -135,44 +137,75 @@ function setRun(S, wk) {
   var top = lines.slice().sort(function (a, b) { return b.gain - a.gain; })[0];
   var p = setPctOf(c, ideal, st.sl), bw = Math.round((1 - acc) * SET.bw), sh2 = setU(key + 'pct') * bw;
   var run = { perfect: lines.every(function (l) { return l.opt; }), i: i, kind: kind, sl: Object.assign({}, st.sl), acc: Math.round(acc * 100), lines: lines, top: top.gain >= 3 ? top.k : null, lo: Math.max(15, Math.round(p - sh2)), hi: Math.min(100, Math.round(p - sh2 + bw)) };
+  try { run.ts = setTimes(S, wk, i, p); } catch (e) { }
   st.runs.push(run); st.mine = true;
   return run;
+}
+/* FP timesheet: car, driver and setup as in qualifying, plus the track getting faster session by session and each team's programme
+   (fuel load). Your own run is a low-fuel lap, so your time shows your setup; other teams' times hide theirs. From hashes: no dice. */
+var SETFP = { evo: [1.0, 0.55, 0.2], fuel: [0.35, 0.25, 0.1], ai: [0.9, 0.8, 0.45] };
+function setTimes(S, wk, i, pMe) {
+  var c = wk.c, me = S.drivers[S.pi], cp = {}, rows = [];
+  S.drivers.forEach(function (d, di) {
+    if (d.team == null || !S.teams[d.team]) return;
+    var t = S.teams[d.team]; if (!cp[t.id]) cp[t.id] = carPerf3(t, c, P2.v3);
+    var a = typeof worldAttributes === 'function' ? worldAttributes(S, d) : drvAttrs(d, P2.v3), u = setU('fp|' + S.season + '|' + S.round + '|' + i + '|' + d.id);
+    var x = (100 - cp[t.id].q) * P2.carK + (100 - a.qpace) * P2.drvK + SETFP.evo[i] + (setU('fpn|' + S.season + '|' + S.round + '|' + i + '|' + d.id) - 0.5) * 0.12;
+    x += d === me ? setTime(pMe) + SETFP.fuel[i] : setTime(setEng(S, t, d, 'q')) + u * SETFP.ai[i];
+    rows.push({ di: di, lap: +(c.base - 1.6 + x).toFixed(3) });
+  });
+  rows.sort(function (a, b) { return a.lap - b.lap; });
+  return rows;
 }
 function setHintText(l) {
   if (l.g == null) return l.opt ? 'Optimal ✓' : setClicks(l.lo, l.hi);
   if (l.g === 0) return 'Optimal ✓';
   return SETG.name[l.g] + ' · ' + (l.dir ? (l.dir > 0 ? '↑ ' + SETN[l.k][2].toLowerCase() : '↓ ' + SETN[l.k][1].toLowerCase()) : 'not sure which way');
 }
-function setRunHTML(r, me) {
-  return '<div class="card stack set-run"><div class="row sp"><h3>' + (SETG.fp[r.i] || 'Run ' + (r.i + 1)) + ' · ' + (r.kind === 'q' ? 'qualifying run' : 'race run') + '</h3><span class="dim mono">' + r.acc + '% sure</span></div>' +
-    '<p class="set-say">' + esc(lastName(me)) + ': “' + esc((r.lines.filter(function (l) { return l.feel && l.feel !== 'Feels about right'; }).map(function (l) { return l.feel; }).join('. ') || (r.lines.every(function (l) { return l.feel === 'Feels about right'; }) ? 'The car feels good everywhere' : 'Hard to say yet. Nothing big stands out'))) + '.”</p>' +
-    '<div class="set-hints">' + r.lines.map(function (l) { return '<div class="set-h' + (r.top === l.k && !l.opt ? ' top' : '') + (l.opt ? ' opt' : '') + (l.g != null ? ' g' + l.g : '') + '"><span>' + SETN[l.k][0] + (r.top === l.k && !l.opt ? '<em>biggest gain</em>' : '') + '</span><b>' + setHintText(l) + '</b></div>'; }).join('') + '</div>' +
-    (r.perfect ? '<p class="set-perfect">Engineer: “' + esc(lastName(me)) + ' is happy with everything. ' + (r.kind === 'q' ? 'Qualifying' : 'Race') + ' setup looks spot on. Don\'t touch it.”</p>' : '') + '<p class="dim set-est">Setup on that run: about ' + r.lo + '–' + r.hi + '% for ' + (r.kind === 'q' ? 'qualifying' : 'the race') + ' (wing ' + r.sl.w + ', balance ' + r.sl.b + ', suspension ' + r.sl.s + ')</p></div>';
+function setMeter(g) { var n = 5 - g, h = '<span class="set-m g' + g + '" aria-hidden="true">'; for (var j = 0; j < 5; j++) h += '<i' + (j < n ? ' class="on"' : '') + '></i>'; return h + '</span>'; }
+function setTsHTML(r) {
+  if (!r.ts || !r.ts.length) return '';
+  var me = S.pi, ix = r.ts.findIndex(function (x) { return x.di === me; }), top = r.ts[0].lap, show = {};
+  [0, 1, 2, ix - 1, ix, ix + 1].forEach(function (j) { if (j >= 0 && j < r.ts.length) show[j] = 1; });
+  var h = '<table class="set-ts"><tbody>', last = -1;
+  Object.keys(show).map(Number).sort(function (a, b) { return a - b; }).forEach(function (j) {
+    if (last >= 0 && j > last + 1) h += '<tr class="gap"><td colspan="4">···</td></tr>';
+    var x = r.ts[j], d = S.drivers[x.di]; last = j;
+    h += '<tr class="' + (x.di === me ? 'me' : '') + '"><td class="mono dim">' + (j + 1) + '</td><td>' + (typeof tagD === 'function' ? tagD(d) + ' ' : '') + esc(lastName(d)) + '</td><td class="r mono">' + fmtT(x.lap) + '</td><td class="r mono dim">' + (j ? '+' + (x.lap - top).toFixed(3) : '') + '</td></tr>';
+  });
+  return h + '</tbody></table>';
+}
+function setRunHTML(r, me, open) {
+  var fp = SETG.fp[r.i] || 'Run ' + (r.i + 1), ix = r.ts ? r.ts.findIndex(function (x) { return x.di === S.pi; }) : -1, mine = ix >= 0 ? r.ts[ix] : null;
+  var head = '<span>' + fp + (mine ? ' · <b>P' + (ix + 1) + '</b> <span class="mono">' + fmtT(mine.lap) + '</span>' : r.kind === 'r' ? ' · race run' : '') + '</span><span class="dim mono">' + (r.perfect ? '<b class="good">Spot on</b>' : r.acc + '% sure') + '</span>';
+  var say = r.lines.filter(function (l) { return l.feel && l.feel !== 'Feels about right'; }).map(function (l) { return l.feel; }).join('. ') || (r.lines.every(function (l) { return l.feel === 'Feels about right'; }) ? 'The car feels good everywhere' : 'Hard to say yet. Nothing big stands out');
+  var body = '<p class="set-say"><b>You:</b> “' + esc(say) + '.”</p>' +
+    '<div class="set-hints">' + r.lines.map(function (l) { return '<div class="set-h' + (r.top === l.k && !l.opt ? ' top' : '') + (l.opt ? ' opt' : '') + (l.g != null ? ' g' + l.g : '') + '"><span>' + SETN[l.k][0] + (r.top === l.k && !l.opt ? '<em>biggest gain</em>' : '') + '</span>' + (l.g != null ? setMeter(l.g) : '') + '<b>' + setHintText(l) + '</b></div>'; }).join('') + '</div>' +
+    (r.perfect ? '<p class="set-perfect">Engineer: “You\'re happy with everything and the data agrees. The setup is spot on. Don\'t touch it.”</p>' : '') +
+    setTsHTML(r) + '<p class="dim set-est">Setup on that run: about ' + r.lo + '–' + r.hi + '% (wing ' + r.sl.w + ', balance ' + r.sl.b + ', suspension ' + r.sl.s + ')' + (r.ts ? '. Other teams run their own fuel loads, so their times say little.' : '') + '</p>';
+  return '<details class="card set-run"' + (open ? ' open' : '') + '><summary class="row sp">' + head + '</summary><div class="stack">' + body + '</div></details>';
 }
 function vPrac() {
-  var wk = UI.wk, st = wk.set, me = S.drivers[S.pi], left = SET.runs - st.runs.length, h = wkHead(true);
+  var wk = UI.wk, st = wk.set, me = S.drivers[S.pi], n = st.runs.length, left = SET.runs - n, h = wkHead(true);
   h += '<div class="stack"><div class="card stack"><h3>Round ' + (S.round + 1) + ' · Practice</h3><h2>' + wk.c.name + ' · ' + wk.L + ' laps</h2><div class="row">' + circuitChips(wk.c) + '</div><p>' + esc(wk.fc) + '</p></div>';
   h += '<div class="card stack set-card"><div class="row sp"><h3>Setup</h3><span class="dim">' + (st.mine === 'eng' ? 'Engineer\'s setup' : st.mine ? 'Your setup' : 'Not set: the engineer will choose') + '</span></div>' +
     SETK.map(function (k) {
-      var v = st.sl[k];
+      var v = st.sl[k], tr = st.runs.map(function (r, j) { return r.sl && r.sl[k] !== v ? '<s style="left:' + ((r.sl[k] - 1) / 19 * 100) + '%" title="' + (SETG.fp[j] || '') + '">' + (j + 1) + '</s>' : ''; }).join('');
       return '<div class="set-sl"><div class="set-lab"><b>' + SETN[k][0] + '</b><small>' + SETN[k][1] + ' ↔ ' + SETN[k][2] + '</small></div><div class="set-ctl"><button class="btn sm" data-act="set-mv" data-k="' + k + '" data-v="-1" aria-label="' + SETN[k][0] + ' down"' + (v <= 1 ? ' disabled' : '') + '>−</button>' +
-        '<span class="set-bar" role="meter" aria-label="' + SETN[k][0] + '" aria-valuemin="1" aria-valuemax="20" aria-valuenow="' + v + '"><i style="left:' + ((v - 1) / 19 * 100) + '%"></i></span><b class="mono">' + v + '</b>' +
+        '<span class="set-bar" role="meter" aria-label="' + SETN[k][0] + '" aria-valuemin="1" aria-valuemax="20" aria-valuenow="' + v + '">' + tr + '<i style="left:' + ((v - 1) / 19 * 100) + '%"></i></span><b class="mono">' + v + '</b>' +
         '<button class="btn sm" data-act="set-mv" data-k="' + k + '" data-v="1" aria-label="' + SETN[k][0] + ' up"' + (v >= 20 ? ' disabled' : '') + '>+</button></div></div>';
     }).join('') +
-    '<button class="btn sm" data-act="set-eng">Engineer decides</button></div>';
-  if (left > 0) h += '<div class="card stack"><h3>' + SETG.fp[st.runs.length] + ' · run ' + (st.runs.length + 1) + ' of ' + SET.runs + '</h3><div class="pick">' +
-    [['q', 'Qualifying run', 'Low fuel, one fast lap: feedback for the qualifying setup.'], ['r', 'Race run', 'Full tanks, long stint: feedback for the race setup' + (setWetOf(wk.w).r > 0.1 ? ' (in the wet the forecast expects)' : '') + '.']].map(function (x) {
-      return '<button class="opt ' + ((st.prog || 'q') === x[0] ? 'on' : '') + '" data-act="set-prog" data-v="' + x[0] + '"><div class="t">' + x[1] + '</div><div class="s">' + x[2] + '</div></button>';
-    }).join('') + '</div><button class="btn pri" data-act="set-run">Send ' + esc(lastName(me)) + ' out</button></div>';
-  h += st.runs.slice().reverse().map(function (r) { return setRunHTML(r, me); }).join('');
-  h += '<div class="card stack"><p class="dim" style="margin:0">Parc fermé: the setup locks when qualifying starts and is the same for the race. A qualifying setup costs some race pace, and the other way round.</p>' +
-    '<details class="driver-help dg-help"><summary>How setup works</summary><p>Every car has an ideal setup for each track, and it changes every season and with the car. FP1, FP2 and FP3 give one run each. After every run the driver grades each slider, Bad, Okay, Good, Great or Optimal, and says which way to move it when the driver can tell. Drivers read the car better session by session, and better still with good feedback, a better simulator and a better technical director, but can be one grade out, and close to the ideal may not know which way to go.</p><p>A perfect setup is worth about 0.13 s a lap over an average one; a bad one costs more. If you skip practice or press Engineer decides, you race with the team\'s own setup, the same as the other teams get.</p></details>' +
+    (n ? '<p class="dim set-trail">Numbers on the bars: where each slider was in FP1, FP2, FP3.</p>' : '') +
+    (left > 0 ? '<div class="row set-go"><button class="btn pri" data-act="set-run">Go out · ' + SETG.fp[n] + '</button><button class="btn sm" data-act="set-eng">Engineer decides</button></div><p class="dim set-trail">' + ['FP1: green track, the car is hard to read.', 'FP2: the track is rubbering in.', 'FP3: last run before parc fermé, your clearest read.'][n] + '</p>' : '<p class="dim set-trail">Practice is over. Make your last changes: they are locked when qualifying starts.</p><button class="btn sm" data-act="set-eng">Engineer decides</button>') + '</div>';
+  h += st.runs.slice().reverse().map(function (r, j) { return setRunHTML(r, me, j === 0); }).join('');
+  h += '<div class="card stack"><p class="dim" style="margin:0">Parc fermé: the setup locks when qualifying starts and is the same for the race. If it rains in the race, a dry setup is wrong for every team.</p>' +
+    '<details class="driver-help dg-help"><summary>How setup works</summary><p>Every car has an ideal setup for each track, and it changes every season and with the car. FP1, FP2 and FP3 give one run each. After every run you tell the engineer how the car feels, and each slider gets a grade, Bad, Okay, Good, Great or Optimal, with the way to move it when you can tell. You read the car better session by session, and better still with good feedback, a better simulator and a better technical director, but a grade can be one out, and close to the ideal you may not know which way to go.</p><p>The timesheet shows your low-fuel lap against everyone. Other teams run their own programmes, so a car near the bottom may just be heavy with fuel.</p><p>A perfect setup is worth about 0.13 s a lap over an average one; a bad one costs more. If you skip practice or press Engineer decides, you race with the team\'s own setup, the same as the other teams get.</p></details>' +
     '<button class="btn pri wide" data-act="set-go">Go to qualifying →</button></div>';
   return h + '</div>';
 }
 function setNoteHTML(wk) {
   var st = wk && wk.set; if (!st || st.pq == null) return '';
-  return '<p class="set-note"><b>Setup</b> ' + (st.mine === true ? 'yours' : 'engineer\'s') + ' · qualifying ' + st.pq + '% · race ' + st.pr + '%</p>';
+  return '<p class="set-note"><b>Setup</b> ' + (st.mine === true ? 'yours' : 'engineer\'s') + (st.pr == null || st.pr === st.pq ? ' · ' + st.pq + '%' : ' · qualifying ' + st.pq + '% · race ' + st.pr + '% (wet)') + '</p>';
 }
 
 (function () {

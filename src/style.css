@@ -4266,7 +4266,7 @@ svg.lp-av { display: block; }
 .set-ctl .btn { min-height: 44px; min-width: 44px; padding: 0; font-size: 20px; }
 .set-ctl > b { text-align: center; }
 .set-bar { position: relative; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #4aa3ff55, #ffffff22 50%, #ff7a4a55); }
-.set-bar i { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--acc, #e10600); border: 2px solid #fff; }
+.set-bar i { position: absolute; z-index: 1; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--acc, #e10600); border: 2px solid #fff; }
 .set-say { font-style: italic; margin: 0; }
 .set-hints { display: grid; gap: 4px; }
 .set-h { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #ffffff08; flex-wrap: wrap; }
@@ -4277,3 +4277,21 @@ svg.lp-av { display: block; }
 .set-perfect { margin: 0; padding: 8px 10px; border-radius: 8px; background: #1db95422; outline: 1px solid #1db95466; font-weight: 600; }
 .set-h.g1 b { color: var(--good, #1db954); } .set-h.g3 b { color: #e08a00; } .set-h.g4 b { color: var(--bad, #e10600); }
 .set-h.opt { background: #1db9541a; } .set-h.opt b { color: var(--good, #1db954); }
+
+/* 2.13 practice: grade meters, FP timesheet, slider trail */
+.set-h { align-items: center; }
+.set-h > span:first-child { flex: 1 1 auto; }
+.set-m { display: inline-flex; gap: 2px; margin-right: 8px; }
+.set-m i { width: 10px; height: 8px; border-radius: 2px; background: #8881; outline: 1px solid #8884; }
+.set-m.g4 i.on { background: var(--bad, #e10600); } .set-m.g3 i.on { background: #e08a00; } .set-m.g2 i.on { background: #c9b200; }
+.set-m.g1 i.on, .set-m.g0 i.on { background: var(--good, #1db954); }
+.set-h > b { text-align: right; font-size: 13px; }
+details.set-run > summary { cursor: pointer; list-style: none; font-weight: 600; gap: 8px; }
+details.set-run > summary::-webkit-details-marker { display: none; }
+details.set-run > summary > span:first-child::before { content: '▸ '; } details.set-run[open] > summary > span:first-child::before { content: '▾ '; }
+details.set-run > .stack { margin-top: 10px; }
+.set-ts { width: 100%; border-collapse: collapse; font-size: 13px; }
+.set-ts td { padding: 3px 4px; } .set-ts tr.me { background: #8b5cf622; font-weight: 600; } .set-ts tr.gap td { text-align: center; opacity: .5; padding: 0; }
+.set-bar s { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 9px; text-decoration: none; width: 14px; height: 14px; line-height: 14px; text-align: center; border-radius: 50%; background: #8883; color: inherit; opacity: .8; }
+.set-trail { margin: 0; font-size: 12.5px; }
+.set-go { gap: 8px; flex-wrap: wrap; } .set-go .btn.pri { flex: 1 1 auto; }

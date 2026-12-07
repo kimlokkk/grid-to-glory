@@ -31,7 +31,7 @@ const path = require('node:path');
       const wk = UI.wk, Wt = setWetOf(wk.w), id = setIdeal(S, t, wk.ci, 'q', Wt.q), d0 = Math.abs(id.w - 10) + Math.abs(id.b - 10) + Math.abs(id.s - 10);
       A['set-prog']({ v: 'q' }); A['set-run']();
       const r1 = wk.set.runs[0], within = r1.lines.every(l => l.g >= 0 && l.g <= 4 && Math.abs(l.g - setGrade(Math.abs(id[l.k] - r1.sl[l.k]))) <= 2);
-      ck('FP1: every slider gets a grade close to the truth, no click counts', within && !/click/.test(document.querySelector('.set-run').textContent) && /FP1/.test(document.querySelector('.set-run h3').textContent), r1.lines);
+      ck('FP1: every slider gets a grade close to the truth, no click counts', within && !/click/.test(document.querySelector('.set-run').textContent) && /FP1/.test(document.querySelector('.set-run summary').textContent) && !!document.querySelector('.set-ts tr.me'), r1.lines);
       for (const l of r1.lines) wk.set.sl[l.k] = clamp(Math.round(wk.set.sl[l.k] + l.mid), 1, 20);
       A['set-run'](); const r2 = wk.set.runs[1];
       for (const l of r2.lines) wk.set.sl[l.k] = clamp(Math.round(wk.set.sl[l.k] + l.mid), 1, 20);

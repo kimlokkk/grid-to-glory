@@ -49,10 +49,12 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - For 3.0.0: the facility spend becomes the principal's decision.
 
 ## Built in 2.13.0 (7 Dec 2026): Practice and setup, one pit crew per team (src/set91.js, engine2.js)
-- 3 sliders (wing, balance, suspension, 1-20). Ideal per car/track/season from hashes, so it changes every year. Parc fermé: one setup scored against the qualifying and race ideals.
+- 3 sliders (wing, balance, suspension, 1-20). One ideal per car/track/season from hashes (qualifying and race ideals were merged: the run-type choice was confusing and the trade-off small). Parc fermé; rain in the race moves the ideal for every team (AI: setWetLoss).
+- FP timesheet from hashes: car + driver as in qualifying, setup, track evolution 1.0/0.55/0.2 s, AI fuel programme up to 0.9/0.8/0.45 s, the player on low fuel.
 - FP1/FP2/FP3, one run each. Feedback is 5 grades (Optimal <=1, Great <=2.5, Good <=4.5, Okay <=7, Bad) plus a direction, from the true distance plus a deterministic error, sd = (1 - acc) x 5; direction "not sure" when the felt distance is under the error. Click counts were dropped: following them gave a perfect setup on 100% of weekends.
 - Measured (4 seasons, starting from the engineer's setup, moving by the grade's typical distance): all three Optimal 28% / 44% / 63% for feedback 60 / 75 / 90; average setup 87-91% (engineer about 78%). Worth about one place a race against Engineer decides.
 - Kept at 3 sliders on purpose: 5 sliders with 3 runs is luck, and a chore on a phone. Possible later: feedback by feeling where one slider moves two feelings (F1 Manager style), only if 3 sliders turn out too easy.
+- Parked: setup ideal by driver style (invisible to the player, ideal is already reshuffled every season). Engine makers as funded manufacturers separate from teams (customer gap is 6.5 on average, 11-15 after regulation re-rolls; customers pay no fee; works teams split R&D 4 ways): design with 3.0.
 - Pit: one crew per team; the second car waits only for what is left of the first car's stop, so a real gap means no wait.
 
 ## Future major: 3.0.0 Manager Career (player's idea, 2 Dec 2026; the player will build it with Claude later, not part of the Focus update)

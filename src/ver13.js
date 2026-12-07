@@ -2,11 +2,12 @@
 var APEX = { ver: '2.13.0', date: '7 Dec 2026', save: 2 };
 var CHANGELOG = [
   { v: '2.13.0', d: 'Practice and setup, one pit crew per team', date: '7 Dec 2026', l: [
-    'Every weekend now starts with practice. Set the car with three sliders: rear wing, balance and suspension. Each car has an ideal setup for qualifying and one for the race, built from the track, the car\'s own character and the season, so it changes every year and last season\'s numbers will not work.',
-    'FP1, FP2 and FP3: one run each, a qualifying run or a race run. The driver grades each slider, Bad, Okay, Good, Great or Optimal, and says which way to move it when they can tell. No click counts: you work out how far to go. Drivers read the car better session by session, and better with good feedback, a better simulator and a better technical director, but can be a grade out, and near the ideal may not know which way. Playing it well, all three sliders end up Optimal on about 4 weekends in 10 (about 6 with a top feedback driver).',
-    'Parc fermé: the setup locks before qualifying and is scored against both ideals, so a qualifying setup costs race pace and the other way round. Rain after qualifying makes a dry setup wrong.',
+    'Every weekend now starts with practice. Set the car with three sliders: rear wing, balance and suspension. Each car has one ideal setup for the weekend, built from the track, the car\'s own character and the season, so it changes every year and last season\'s numbers will not work.',
+    'FP1, FP2 and FP3: one run each. You tell the engineer how the car feels and each slider gets a grade on a five-step meter, Bad, Okay, Good, Great or Optimal, with the way to move it when you can tell. No click counts: you work out how far to go. You read the car better session by session, and better with good feedback, a better simulator and a better technical director, but a grade can be one out, and near the ideal you may not know which way. Played well, all three sliders end up Optimal on about 4 weekends in 10 (about 6 with a top feedback driver).',
+    'Each session has a timesheet: your low-fuel lap against the field, with the track getting faster from FP1 to FP3. Other teams run their own fuel loads, so a slow car may just be heavy. The sliders show where you had them in each session.',
+    'Parc fermé: the setup locks when qualifying starts and is the same for the race. Rain in the race makes a dry setup wrong, for every team.',
     'A perfect setup is worth about 0.13 s a lap over an average one. Engineer decides gives you the team\'s own setup, the same as every AI team gets. The old hidden random setup is gone.',
-    'One pit crew per team: a car that arrives while its teammate is still in the box waits for him. With a gap between them, nobody waits.',
+    'One pit crew per team: a car that arrives while its teammate is still in the box waits for what is left of that stop. With a real gap between them, nobody waits.',
     'A career already under way gets practice from its next season.'
   ] },
   { v: '2.12.0', d: 'Facilities age, and teams pay to keep them', date: '7 Dec 2026', l: [
