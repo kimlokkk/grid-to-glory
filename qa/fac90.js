@@ -32,6 +32,11 @@ const path = require('node:path');
       const me = S.teams[S.drivers[S.pi].team]; me.fac.push = 0.6; const l1 = me.fac.lvl;
       for (let i = 0; i < seasonRounds(S); i++) race(); endSeason(S); startNewSeason(S, S.drivers[S.pi].team, 2);
       ck('the board push adds on top', me.fac.inv.push === true, me.fac.inv);
+      /* a save from before 2.12.0, in the middle of a season: old rules until the winter */
+      seedRnd(22); S = newProCareer('Old', 'pace', 7, 'f1'); facInit(S); for (let i = 0; i < 3; i++) race(); delete S.fac3; S = migrate(S);
+      ck('a career under way keeps the old facility effect this season', S.fac3 && S.fac3.from === S.season + 1 && Math.abs(facMul(S.teams[0]) - (FAC.mul0 + FAC.mulK * S.teams[0].fac.lvl)) < 1e-9, S.fac3);
+      for (let i = 3; i < seasonRounds(S); i++) race(); endSeason(S); startNewSeason(S, S.drivers[S.pi].team, 2);
+      ck('and switches at the next winter', S.teams.every(t => t.fac.inv && t.fac.inv.s === S.season) && Math.abs(facMul(S.teams[0]) - (FAC3.mul0 + FAC3.mulK * S.teams[0].fac.lvl)) < 1e-9);
       return rows;
     });
     rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d).slice(0, 600))));

@@ -6,6 +6,7 @@ var CHANGELOG = [
     'Teams pay to build: $30M a level, the same for everyone, taken from the R&D fund, so less money for car upgrades that season. Each team aims for the level its standing calls for and spends at most 40% of its fund. Your board follows the same rule, and pushing the board adds a step.',
     'Facilities matter more: from -4.5% (Basic) to +7.5% (Elite) on every upgrade, was -4.5% to +1.5%.',
     'The balance sheet shows the facility money as its own line, and the factory panel says what happened this winter (ageing, money invested).',
+    'A career already under way keeps the old rules until the end of this season; the new ones start at the next winter.',
     'Tested over 24 careers of 20 seasons against the old rules: no team stuck in the bottom two for 10 seasons or more (it happened in 3 careers), and the longest run of titles fell from 9 to 6.'
   ] },
   { v: '2.11.1', d: 'Helmet redesign colours', date: '6 Dec 2026', l: [
