@@ -15,7 +15,9 @@
    for 10+ seasons (3 careers before, longest 14 seasons -> 9), longest title streak max 9 -> 6, facility spread a bit
    smaller (sd 1.12 -> 1.00). Two earlier designs (paid from spare cash, or a fixed share by plan) both made the grid worse. */
 var FAC3 = { cost: 30, dep0: 0.05, depK: 0.05, depMajor: 0.3, maxShare: 0.4, amb: 0.5, push: 0.3, mul0: 0.925, mulK: 0.03 };
-function fac3On(S) { return !!(S && S.mode === 'pro' && S.teams && S.teams[0] && !S.teams[0].spec); }
+/* a career already under way switches at its next winter, not in the middle of a season */
+function fac3On(S, yr) { return !!(S && S.mode === 'pro' && S.fac3 && (yr != null ? yr : S.season) >= S.fac3.from && S.teams && S.teams[0] && !S.teams[0].spec); }
+function fac3Migrate(g) { if (g && g.mode === 'pro' && !g.fac3) g.fac3 = { from: (g.round || 0) === 0 ? (g.season || 1) : (g.season || 1) + 1 }; return g; }
 function fac3Target(t) { return 1 + 4 * ((t.prestige || 5) - 1) / 9 + (t.dev && t.dev.tp && t.dev.tp.amb >= 2 ? FAC3.amb : 0); }
 function fac3Dep(lvl, major) { return FAC3.dep0 + FAC3.depK * lvl + (major ? FAC3.depMajor : 0); }
 
@@ -28,10 +30,12 @@ function fac3Dep(lvl, major) { return FAC3.dep0 + FAC3.depK * lvl + (major ? FAC
     var d0 = devWinter;
     devWinter = function (S) { try { S._facMajor = S.season + 1 >= (S.regYear || 999); } catch (e) { } return d0.apply(this, arguments); };
   }
+  if (typeof newProCareer === 'function') { var n0 = newProCareer; newProCareer = function () { var g = n0.apply(this, arguments); try { if (g && g.mode === 'pro' && !g.fac3) g.fac3 = { from: g.season || 1 }; } catch (e) { } return g; }; }
+  if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { fac3Migrate(g); } catch (e) { } return g; }; }
   if (typeof e4Winter !== 'function') return;
   var e0 = e4Winter;
   e4Winter = function (S, log) {
-    if (!fac3On(S)) return e0.apply(this, arguments);
+    if (!fac3On(S, S.season + 1)) return e0.apply(this, arguments);
     facInit(S);
     var keep = S.teams.map(function (t) { return [t.fac.lvl, t.fac.push || 0]; }), major = !!S._facMajor;
     var r = e0.apply(this, arguments);   /* engines and the old drift; the level is set again below */
