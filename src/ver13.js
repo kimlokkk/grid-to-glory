@@ -3,7 +3,7 @@ var APEX = { ver: '2.13.0', date: '7 Dec 2026', save: 2 };
 var CHANGELOG = [
   { v: '2.13.0', d: 'Practice and setup, one pit crew per team', date: '7 Dec 2026', l: [
     'Every weekend now starts with practice. Set the car with three sliders: rear wing, balance and suspension. Each car has an ideal setup for qualifying and one for the race, built from the track, the car\'s own character and the season, so it changes every year and last season\'s numbers will not work.',
-    'Up to three practice runs, each a qualifying run or a race run. The driver tells you what the car does and which way to move each slider, by how many clicks. The range narrows run by run, and is sharper with a driver good at feedback, a better simulator and a better technical director.',
+    'Up to three practice runs, each a qualifying run or a race run. The driver tells you what the car does and which way to move each slider, by how many clicks. The range narrows run by run, and is sharper with a driver good at feedback, a better simulator and a better technical director. Follow the hints and run 3 usually gets you there: a slider in the ideal window shows Optimal, all three show Perfect setup.',
     'Parc fermé: the setup locks before qualifying and is scored against both ideals, so a qualifying setup costs race pace and the other way round. Rain after qualifying makes a dry setup wrong.',
     'A perfect setup is worth about 0.13 s a lap over an average one. Engineer decides gives you the team\'s own setup, the same as every AI team gets. The old hidden random setup is gone.',
     'One pit crew per team: a car that arrives while its teammate is still in the box waits for him. With a gap between them, nobody waits.',
