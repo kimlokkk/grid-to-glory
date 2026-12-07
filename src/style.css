@@ -4301,3 +4301,9 @@ details.set-run > .stack { margin-top: 10px; }
 .qv-opts.ql3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .qv-opts.ql2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .qv-opts.ql-opts .qv-opt b { font-size: 14px; line-height: 1.15; overflow-wrap: anywhere; } .qv-opts.ql-opts .qv-opt small { font-size: 11.5px; }
 .ql-evo { margin: 0; font-size: 13px; } .ql-tyres { margin: 0; font-size: 13.5px; }
+
+/* 2.14 facilities: three parts */
+.fac-parts { display: grid; gap: 8px; margin: 6px 0; }
+.fac-part small { font-size: 11.5px; }
+.fac-bar { display: block; height: 6px; border-radius: 3px; background: #8883; margin: 3px 0; } .fac-bar u { display: block; height: 100%; border-radius: 3px; background: var(--acc, #e10600); }
+.fac-lobby { display: grid; gap: 6px; } .fac-lobby .row { gap: 6px; flex-wrap: wrap; }

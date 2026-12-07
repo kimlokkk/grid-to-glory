@@ -48,13 +48,13 @@ function setTime(pct) { return (SET.mid - pct) / 100 * SET.k; }
 function setTDR(t) { return t.dev && typeof leadRating === 'function' && typeof leadOn === 'function' && leadOn(S) ? leadRating('td', t.dev.td) : 60; }
 /* what the team's engineers get on their own (AI teams, the player's teammate, and "Engineer decides") */
 function setEng(S, t, d, kind) {
-  var fb = Number.isFinite(d.fb) ? d.fb : 75, lv = t.fac ? t.fac.lvl : 3;
+  var fb = Number.isFinite(d.fb) ? d.fb : 75, lv = t.fac ? (typeof facPart === 'function' ? facPart(t, 'sim') : t.fac.lvl) : 3;
   var p = SET.mid + (setTDR(t) - 50) / 50 * SET.tdK + (lv - 3) * SET.facK + (fb - 80) / 15 * SET.fbK + (setU('eng|' + S.season + '|' + S.round + '|' + d.id + '|' + kind) * 2 - 1) * SET.nz;
   return clamp(p, 40, 98);
 }
 /* how sure the driver's feedback is after run i (0-based) */
 function setAcc(S, t, d, i) {
-  var fb = Number.isFinite(d.fb) ? d.fb : 75, lv = t.fac ? t.fac.lvl : 3;
+  var fb = Number.isFinite(d.fb) ? d.fb : 75, lv = t.fac ? (typeof facPart === 'function' ? facPart(t, 'sim') : t.fac.lvl) : 3;
   return clamp(SET.acc[Math.min(i, 2)] + (fb - 80) / 15 * 0.05 + (lv - 3) * 0.025 + (setTDR(t) - 60) / 40 * 0.03, 0.35, 0.95);
 }
 /* the sliders the engineers would pick: as far from the ideal as their score says, in directions fixed by the weekend */

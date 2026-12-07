@@ -56,6 +56,9 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - AI: mid-session single run in Q1/Q2 when 5+ places clear of the cut by pace and enough softs, else two runs; tow by hash on pw >= 0.5.
 - Sim 8 careers x 4 seasons: pole by fastest 58% (old 71%), top-5 pace out in Q1 8.5% (old 2%), winning teams 3.6 (3.2), top team's share 68% (69%). The Q1 shocks come partly from steward lap deletions on single-run cars: accepted as drama, watch it.
 
+- Facilities in three parts (src/fac90.js, fac4On): t.fac.p {wt, sim, fab}, t.fac.lvl = their average (old displays keep working). facMul(t, k): aero -> wt, chassis/rel/engine -> fab. Simulator -> setAcc/setEng and the XP bonus. Factory -> in-season build rate x (1 + 0.03 x (fab - 3)). Ageing per part; $10M a part-level, greedy to the part furthest below its target; targets tilted by t.dev.phil (+/-0.5). Board push: pick a part, 0.9 x push on it (takeover push: all three).
+- Sim 8 careers x 14 seasons vs one block: different champions 4.25 vs 4.38, winning teams 4.17 vs 4.18, top share 0.556 vs 0.561, spread 6.36 vs 6.44: neutral.
+
 ## Built in 2.13.0 (7 Dec 2026): Practice and setup, one pit crew per team (src/set91.js, engine2.js)
 - 3 sliders (wing, balance, suspension, 1-20). One ideal per car/track/season from hashes (qualifying and race ideals were merged: the run-type choice was confusing and the trade-off small). Parc fermé; rain in the race moves the ideal for every team (AI: setWetLoss).
 - FP timesheet from hashes: car + driver as in qualifying, setup, track evolution 1.0/0.55/0.2 s, AI fuel programme up to 0.9/0.8/0.45 s, the player on low fuel.
