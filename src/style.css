@@ -4274,3 +4274,5 @@ svg.lp-av { display: block; }
 .set-h em { margin-left: 6px; font-style: normal; font-size: 11px; color: var(--acc, #e10600); text-transform: uppercase; letter-spacing: .5px; }
 .set-est { font-size: 12.5px; margin: 0; }
 .set-note { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: #ffffff0a; font-size: 13px; }
+.set-perfect { margin: 0; padding: 8px 10px; border-radius: 8px; background: #1db95422; outline: 1px solid #1db95466; font-weight: 600; }
+.set-h.opt { background: #1db9541a; } .set-h.opt b { color: var(--good, #1db954); }

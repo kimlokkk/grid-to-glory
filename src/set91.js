@@ -12,7 +12,8 @@
                Lap time: (78 - setup %) x 0.006 s, so 100% is 0.13 s faster than an average setup, 60% is 0.11 s slower.
      Practice  up to 3 runs. Each run is a qualifying run or a race run and gives the driver's feedback: what the car does,
                which way to move each slider and by how many clicks, as a range that narrows run by run (about 50% sure
-               after run 1, 68% after run 2, 85% after run 3), a bit sharper with a driver good at feedback, a better simulator
+               after run 1, 70% after run 2, 92% after run 3; a slider within one click of the ideal shows Optimal, all
+               three: a perfect setup), a bit sharper with a driver good at feedback, a better simulator
                and a better technical director. Guessing without practice is allowed.
      Engineer  "Engineer decides" sets the sliders to the team's own setup: 78% on average, a little more with a good
                director, simulator and driver feedback, and it swings a lot from weekend to weekend (hash of the weekend,
@@ -23,7 +24,7 @@
      Parc fermé  the sliders lock before qualifying: the same setup is scored against both ideals, so a qualifying setup
                costs race pace and the other way round, and rain after qualifying makes a dry setup wrong.
    A career already under way starts at its next season. */
-var SET = { mid: 78, k: 0.6, K: 4.5, hw: 8, bw: 20, runs: 3, acc: [0.5, 0.68, 0.85], nz: 30, gz: 0.13, tdK: 2, facK: 1, fbK: 1.5 };
+var SET = { mid: 78, k: 0.6, K: 4.5, hw: 8, bw: 20, runs: 3, acc: [0.5, 0.7, 0.92], nz: 30, gz: 0.13, tdK: 2, facK: 1, fbK: 1.5 };
 var SETN = { w: ['Rear wing', 'Low drag', 'High downforce'], b: ['Balance', 'Pointy', 'Stable'], s: ['Suspension', 'Soft', 'Stiff'] };
 var SETK = ['w', 'b', 's'];
 
@@ -122,20 +123,20 @@ function setRun(S, wk) {
   var lines = SETK.map(function (k) {
     var d = ideal[k] - st.sl[k], Wd = Math.max(1, Math.round((1 - acc) * SET.hw)), sh = setU(key + k) * Wd, lo = Math.floor(d - sh), hi = Math.ceil(d + Wd - sh);
     lo = clamp(lo, 1 - st.sl[k], 20 - st.sl[k]); hi = clamp(hi, 1 - st.sl[k], 20 - st.sl[k]); if (hi < lo) hi = lo;
-    var mid = (lo + hi) / 2;
-    return { k: k, lo: lo, hi: hi, mid: mid, gain: wt[k] * Math.abs(mid), feel: lo < 0 && hi > 0 ? null : setFeel(k, mid) };
+    var mid = (lo + hi) / 2, opt = Math.abs(d) <= 1 && lo >= -1 && hi <= 1;
+    return { k: k, lo: lo, hi: hi, mid: mid, opt: opt, gain: wt[k] * Math.abs(mid), feel: lo < 0 && hi > 0 ? null : setFeel(k, mid) };
   });
   var top = lines.slice().sort(function (a, b) { return b.gain - a.gain; })[0];
   var p = setPctOf(c, ideal, st.sl), bw = Math.round((1 - acc) * SET.bw), sh2 = setU(key + 'pct') * bw;
-  var run = { i: i, kind: kind, sl: Object.assign({}, st.sl), acc: Math.round(acc * 100), lines: lines, top: top.gain >= 1.5 ? top.k : null, lo: Math.max(15, Math.round(p - sh2)), hi: Math.min(100, Math.round(p - sh2 + bw)) };
+  var run = { perfect: lines.every(function (l) { return l.opt; }), i: i, kind: kind, sl: Object.assign({}, st.sl), acc: Math.round(acc * 100), lines: lines, top: top.gain >= 1.5 ? top.k : null, lo: Math.max(15, Math.round(p - sh2)), hi: Math.min(100, Math.round(p - sh2 + bw)) };
   st.runs.push(run); st.mine = true;
   return run;
 }
 function setRunHTML(r, me) {
   return '<div class="card stack set-run"><div class="row sp"><h3>Run ' + (r.i + 1) + ' · ' + (r.kind === 'q' ? 'qualifying run' : 'race run') + '</h3><span class="dim mono">' + r.acc + '% sure</span></div>' +
     '<p class="set-say">' + esc(lastName(me)) + ': “' + esc((r.lines.filter(function (l) { return l.feel && l.feel !== 'Feels about right'; }).map(function (l) { return l.feel; }).join('. ') || (r.lines.every(function (l) { return l.feel === 'Feels about right'; }) ? 'The car feels good everywhere' : 'Hard to say yet. Nothing big stands out'))) + '.”</p>' +
-    '<div class="set-hints">' + r.lines.map(function (l) { return '<div class="set-h' + (r.top === l.k ? ' top' : '') + '"><span>' + SETN[l.k][0] + (r.top === l.k ? '<em>biggest gain</em>' : '') + '</span><b>' + setClicks(l.lo, l.hi) + '</b></div>'; }).join('') + '</div>' +
-    '<p class="dim set-est">Setup on that run: about ' + r.lo + '–' + r.hi + '% for ' + (r.kind === 'q' ? 'qualifying' : 'the race') + ' (wing ' + r.sl.w + ', balance ' + r.sl.b + ', suspension ' + r.sl.s + ')</p></div>';
+    '<div class="set-hints">' + r.lines.map(function (l) { return '<div class="set-h' + (r.top === l.k && !l.opt ? ' top' : '') + (l.opt ? ' opt' : '') + '"><span>' + SETN[l.k][0] + (r.top === l.k && !l.opt ? '<em>biggest gain</em>' : '') + '</span><b>' + (l.opt ? 'Optimal ✓' : setClicks(l.lo, l.hi)) + '</b></div>'; }).join('') + '</div>' +
+    (r.perfect ? '<p class="set-perfect">Engineer: “That\'s it. Perfect setup for ' + (r.kind === 'q' ? 'qualifying' : 'the race') + '. Don\'t touch it.”</p>' : '') + '<p class="dim set-est">Setup on that run: about ' + r.lo + '–' + r.hi + '% for ' + (r.kind === 'q' ? 'qualifying' : 'the race') + ' (wing ' + r.sl.w + ', balance ' + r.sl.b + ', suspension ' + r.sl.s + ')</p></div>';
 }
 function vPrac() {
   var wk = UI.wk, st = wk.set, me = S.drivers[S.pi], left = SET.runs - st.runs.length, h = wkHead(true);
