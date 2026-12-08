@@ -4346,3 +4346,7 @@ details.set-run > .stack { margin-top: 10px; }
 .tpf-h .tlg, .pd-team-hero h2 .tlg, .w8-th .tlg { background: #fff; border-radius: 9px; padding: 2px; box-shadow: 0 2px 8px -3px #0006; }
 
 .rx-pit-tyres .btn.none { opacity: .38; filter: grayscale(1); cursor: not-allowed; }
+.ql-lab { display: block; margin: 10px 0 4px; font-size: 11px; letter-spacing: .6px; text-transform: uppercase; opacity: .7; }
+.ql-opts.ql5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.ql-opts.ql5 .qv-opt small { font-size: 10px; line-height: 1.25; }
+@media (max-width: 420px) { .ql-opts.ql5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

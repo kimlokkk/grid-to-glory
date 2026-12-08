@@ -48,6 +48,11 @@ const path = require('node:path');
         ck('wet tyres are not in the allocation, so always there', qlHas(R, p, 'I') && qlHas(R, p, 'W'));
         R.p = p; UI.pitOpen = true; const sheet = racePitSheet(R); UI.pitOpen = false;
         ck('the pit wall greys out a compound with no set left and shows what is left', /data-v="S"[^>]*disabled/.test(sheet) && /None left/.test(sheet) && /1 new/.test(sheet), (sheet.match(/data-v="S"[^>]*>/) || [''])[0]); }
+      /* 2.15.2: the player picks the minute and the tyre */
+      { const Qx = qkInit(S, ci, 0), me = S.pi, m0 = Qx.ty[me].M.n, s0 = Qx.ty[me].S.n; const rows = qkSession(Qx, { di: me, runs: 1, at: 0.45, comp: 'M' }), r = rows.find(x => x.di === me);
+        ck('one run at minute 8 on mediums: a medium set used, the softs saved', Qx.ty[me].M.n === m0 - (r.r2 && !r.r2.none ? 2 : 1) && Qx.ty[me].S.n === s0 && Math.abs(r.at - (r.r2 && !r.r2.none ? QL.tRun[1] : 0.45)) < 1e-9, { M: Qx.ty[me].M, S: Qx.ty[me].S, at: r.at });
+        let late = 0, early = 0; for (let i = 0; i < 400; i++) { seedRnd(700 + i); const Qy = qkInit(S, ci, 0), a = qkSession(Qy, { di: me, runs: 1, at: 0.92 }).find(x => x.di === me); seedRnd(700 + i); const Qz = qkInit(S, ci, 0), b = qkSession(Qz, { di: me, runs: 1, at: 0.45 }).find(x => x.di === me); if (a.ev === 'trafik') late++; if (b.ev === 'trafik' || (b.r1 && b.r1.ev === 'trafik')) early++; }
+        ck('later in the session, more traffic', late > early, { late, early }); }
       /* the page */
       UI.screen = 'hub'; A['wk-start'](); if (UI.wk.step === 'prac') A['set-go']();
       const html = document.body.innerHTML;
