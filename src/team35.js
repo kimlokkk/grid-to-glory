@@ -106,9 +106,9 @@ function tgFactory(t) {
   if (t.fac) {
     var lvl = clamp(Math.round(t.fac.lvl), 1, 5), mul = Math.round((facMul(t) - 1) * 100), used = S.facLobby === S.season;
     h += '<div class="tg-fac"><div class="tg-fac-top"><div><small>Facilities</small><b>' + facName(t) + '</b></div><div class="tg-pips" aria-label="Facility level ' + lvl + ' of 5">' + [1, 2, 3, 4, 5].map(function (n) { return '<i class="' + (n <= lvl ? 'on' : '') + '"></i>'; }).join('') + '</div><span class="tg-mul ' + (mul >= 0 ? 'ok' : 'no') + '">R&amp;D ' + (mul >= 0 ? '+' : '') + mul + '%</span></div>' +
-      '<div class="tg-fac-list"><span>Wind tunnel</span><span>Simulator</span><span>Factory</span></div>' +
-      '<p class="tg-note">Engine: <b>' + esc(engLabel(S, t)) + '</b>.' + (f.loan > 0.5 ? ' Team loan: $' + Math.round(f.loan) + 'M.' : '') + (t.fac.lvl >= 3.5 ? (S.mode === 'pro' ? ' The simulator earns you up to 6 XP per season.' : ' The simulator earns you +1 XP every race.') : '') + '</p>' +
-      (used ? '<button class="btn sm" disabled>You already pushed the board this season</button>' : '<button class="btn sm" data-act="fac-lobby">Push the board for investment</button>') +
+      ((typeof facPartsHTML === 'function' && facPartsHTML(t)) || '<div class="tg-fac-list"><span>Wind tunnel</span><span>Simulator</span><span>Factory</span></div>') +
+      '<p class="tg-note">Engine: ' + (typeof mfrLogoN === 'function' && t.eng && t.eng.sup ? mfrLogoN(t.eng && t.eng.sup, 15) : '') + '<b>' + esc(engLabel(S, t)) + '</b>.' + (f.loan > 0.5 ? ' Team loan: $' + Math.round(f.loan) + 'M.' : '') + ((typeof facPart === 'function' ? facPart(t, 'sim') : t.fac.lvl) >= 3.5 ? (S.mode === 'pro' ? ' The simulator earns you up to 6 XP per season.' : ' The simulator earns you +1 XP every race.') : '') + '</p>' +
+      (used ? '<button class="btn sm" disabled>You already pushed the board this season</button>' : (typeof facLobbyHTML === 'function' && facLobbyHTML(t)) || '<button class="btn sm" data-act="fac-lobby">Push the board for investment</button>') +
       tgHelp('What does pushing the board do?', '<p>Wind tunnel, simulator and factory grow with the team\'s income and make every upgrade package a bit better. Pushing the board costs some goodwill with the team; facilities get a nudge up next winter. Once per season.</p>') + '</div>';
   }
   return h + '</section>';

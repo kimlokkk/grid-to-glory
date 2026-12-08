@@ -145,8 +145,8 @@ function newsStory(n, game) {
     case 'eng': return { kick: 'TECHNICAL', kc: 'k-tech', col: t.color, team: t,
       head: t.name + ' switch to ' + n.to + ' power', sub: 'For Season ' + n.s + ', ' + n.to + ' replaces ' + n.f + '. ' + t.short + ' hope the new engine closes the gap.' };
     case 'fac': return { kick: 'TECHNICAL', kc: 'k-tech', col: t.color, team: t,
-      head: n.up ? t.name + ' open upgraded factory facilities' : t.name + ' scale back factory spending',
-      sub: n.up ? 'New simulator and wind-tunnel time lift the team to level ' + n.lv + ' of 5.' : 'Money is tight and the facilities slip to level ' + n.lv + ' of 5.' };
+      head: n.up ? t.name + ' open upgraded factory facilities' : (typeof fac3On === 'function' && fac3On(S) ? t.name + '\'s facilities age' : t.name + ' scale back factory spending'),
+      sub: n.up ? 'New simulator and wind-tunnel time lift the team to level ' + n.lv + ' of 5.' : (typeof fac3On === 'function' && fac3On(S) ? 'The tools date faster than the board invests: down to level ' + n.lv + ' of 5. Push the board to build.' : 'Money is tight and the facilities slip to level ' + n.lv + ' of 5.') };
     case 'loan': return { kick: 'ANALYSIS', kc: 'k-ana', col: t.color, team: t,
       head: t.name + ' take out a $' + n.a + 'M loan', sub: 'Overspending left a hole in the budget. The team will repay it over the next few seasons, so development will feel the squeeze.' };
     case 'test': return { kick: 'JUNIORS', kc: 'k-int', col: t.color, team: t,

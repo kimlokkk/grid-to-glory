@@ -12,7 +12,7 @@ function teamProfileHTML(id) {
   var titles = (m.titles || 0) + (t.sh || []).filter(function (r) { return r.pos === 1; }).length, wins = (m.wins0 || 0) + (t.sh || []).reduce(function (a, r) { return a + r.wins; }, 0) + t.wins;
   var parts = [['aero', 'Aero'], ['engine', 'Engine'], ['chassis', 'Chassis'], ['rel', 'Reliability']];
   var prk = {}; parts.forEach(function (p) { prk[p[0]] = S.teams.filter(function (x) { return x.car[p[0]] > t.car[p[0]]; }).length + 1; });
-  var h = '<div class="pf tpf" style="--tc:' + t.color + '"><div class="pf-h tpf-h"><div class="pf-id"><small>' + (m.base ? esc(m.base) + ' · Est. ' + m.founded : t.short) + '</small><b>' + esc(t.name) + '</b><span>' + (typeof engLabel === 'function' ? esc(engLabel(S, t)) + ' power' : m.engine ? esc(m.engine) + ' power' : '') + '</span></div>' +
+  var h = '<div class="pf tpf" style="--tc:' + t.color + '"><div class="pf-h tpf-h"><div class="pf-id"><small>' + (m.base ? esc(m.base) + ' · Est. ' + m.founded : t.short) + '</small><b>' + (typeof teamLogoT === 'function' ? teamLogoT(t, 26) : '') + esc(t.name) + '</b><span>' + (typeof engLabel === 'function' ? esc(engLabel(S, t)) + ' power' : m.engine ? esc(m.engine) + ' power' : '') + '</span></div>' +
     '<div class="pf-ovr"><b>#' + rk + '</b><small>CAR</small></div></div>' +
     '<div class="tpf-car">' + carSVG(t, 420) + '</div>';
   if (m.blurb) h += '<p class="pf-bio">' + esc(m.blurb) + '</p>';

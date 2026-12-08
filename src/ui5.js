@@ -128,7 +128,7 @@ function raceControlsHTML(R, prefix, only) {
   return [['push', 'Tyres', PUSHN], ['fuelMode', 'Fuel', PUSHN], ['energyMode', 'Energy', ['Harvest', 'Balanced', 'Deploy']]].filter(function (x) { return !only || x[0] === only; }).map(function (x) {
     var manual = p.bot && p.bot[x[0]] != null, mode = raceMode(p, x[0]), heat = tyreHeat(p);
     var margin = fuelMargin(R, p);
-    var detail = x[0] === 'push' ? ' · ' + Math.round(tyreHealth(p, R) * 100) + '% · ' + (heat < 0.35 ? 'Cold' : heat > 0.78 ? 'Hot' : 'Optimal') : x[0] === 'fuelMode' ? ' · ' + (margin < 0 ? '' : '+') + margin.toFixed(1) + 'L' : ' · ' + Math.round(p.en * 100) + '%';
+    var detail = x[0] === 'push' ? ' · ' + Math.round(tyreHealth(p, R) * 100) + '% · ' + (heat < 0.35 ? 'Cold' : heat > 0.78 ? 'Hot' : 'Optimal') : x[0] === 'fuelMode' ? ' · ' + (margin < 0 ? '' : '+') + margin.toFixed(1) + 'L' + (R.heat && typeof heatC === 'function' ? ' · Engine ' + heatC(p) + '°C ' + heatTxt(p) : '') : ' · ' + Math.round(p.en * 100) + '%';
     return '<div class="race-control"><div class="row sp"><b>' + x[1] + detail + '</b><small>' + (manual ? 'Manual' : 'Auto') + ' · ' + x[2][mode] + '</small></div><div class="seg">' + [-1, 0, 1, 2].map(function (v) {
       return '<button class="' + ((manual ? mode : -1) === v ? 'on' : '') + '" data-act="' + prefix + '-mode" data-k="' + x[0] + '" data-v="' + v + '" aria-pressed="' + ((manual ? mode : -1) === v) + '" aria-label="' + x[1] + ': ' + (v < 0 ? 'Auto' : x[2][v]) + '">' + (v < 0 ? 'Auto' : x[2][v]) + '</button>';
     }).join('') + '</div></div>';
@@ -222,7 +222,7 @@ function readLog(R) {
       else if (posOfDi(R, e.b) === 1) radio(R, b.code + ' takes the lead from ' + a.code + '.', 'i');
     } else if (e.k === 'contact' && (e.b === p.di || e.a === p.di)) { cap('Contact!', 'lost'); radio(R, 'Contact with ' + (e.b === p.di ? a : b).code + '. Front wing okay? Okay. Probably.', 'x', 1); }
     else if (e.k === 'pit') {
-      if (e.b === p.di) radio(R, 'Pit: ' + TYN[e.comp] + ', lost ' + e.loss.toFixed(1) + 's.' + (e.loss < R.c.pit * 0.4 ? ' ' + pick(RADIO.fastpit) : ''), 'e', 1);
+      if (e.b === p.di) radio(R, 'Pit: ' + TYN[e.comp] + ', lost ' + e.loss.toFixed(1) + 's.' + (e.stack ? ' Double stack: you waited ' + e.stack.toFixed(1) + 's for your teammate.' : e.loss < R.c.pit * 0.4 ? ' ' + pick(RADIO.fastpit) : ''), 'e', 1);
       else if (posOfDi(R, e.b) <= 5 || e.tags.indexOf('undercut') >= 0 && Math.abs(posOfDi(R, e.b) - posOf(R, p)) <= 2) radio(R, b.code + ' pits (' + TYN[e.comp] + (e.tags[1] ? ', ' + (WHYS[e.tags[1]] || e.tags[1]) : '') + ').', 'i');
     } else if (e.k === 'dnf') {
       if (e.b === p.di) { cap('DNF', 'lost'); radio(R, e.tags[0] + '. ' + pick(RADIO.dnf), 'x', 1); }
@@ -243,7 +243,7 @@ var capT = 0;
 function cap(t, cls) { var el = document.getElementById('cap'); if (!el || (RUN.fast && t)) return; el.textContent = t; el.className = t ? 'cap show ' + (cls || '') : 'cap'; clearTimeout(capT); if (t) capT = setTimeout(function () { var e = document.getElementById('cap'); if (e) e.className = 'cap'; }, 2000); }
 
 /* ---------- kad radio Ya/Tak ---------- */
-var WHYS = { sc: 'safety car', 'sc+cuaca': 'safety car + weather', cuaca: 'weather', pelan: 'planned', undercut: 'undercut' };
+var WHYS = { sc: 'safety car', 'sc+cuaca': 'safety car + weather', cuaca: 'weather', pelan: 'planned', undercut: 'undercut', stack: 'double stack' };
 var WHYT = {
   pelan: ['Pit window is open', 'Per the plan, time for fresh tyres.'],
   sc: ['Safety car! Cheap stop', 'Pitting under the safety car saves half the time. Others might stay out.'],
@@ -431,7 +431,7 @@ function towerHTML(R) {
     if (!keep) { if (!gapShown) { h += '<div class="tr gap">···</div>'; gapShown = true; } return; }
     gapShown = false;
     var v = i === 0 ? (f.fin ? 'Wins' : 'Leader') : gapTxt(R, f, UI.tw === 'int' ? o[i - 1] : lead), pit = f.hold > 0 && !f.fin && !f.dnf && f.lastPit === f.lap;
-    h += '<div class="tr ' + (f.isP ? 'me' : '') + (S.rival && f.di === S.rival.di ? ' rv' : '') + (f.dnf ? ' out' : '') + '"><span>' + (f.dnf ? '–' : i + 1) + '</span><span class="c" style="--tc:' + f.t.color + '">' + f.d.code + '</span><span class="dim nm">' + esc(lastName(f.d)) + (f.penQ > 0 && !f.dnf ? ' <span class="tw-pen" title="Penalty to serve">+' + f.penQ + 's</span>' : f.penServed && !f.dnf ? ' <span class="tw-pen ok" title="Penalty served">' + f.penServed + 's ✓</span>' : '') + (!f.dnf && f.dmgW ? ' <span class="tw-dmg" title="Front wing damage">WING</span>' : '') + (!f.dnf && f.dmgF ? ' <span class="tw-dmg fl" title="Floor damage">FLOOR</span>' : '') + (pit ? ' <span class="pit">PIT</span>' : '') + (f.pen ? ' <span class="warn">+' + f.pen + 's</span>' : '') + '</span><span class="g">' + v + '</span><span class="ty2">' + tyc(f.comp) + '<i>' + Math.floor(f.eff) + '</i></span><span class="dim">' + f.stops + '</span><span><i class="md m' + f.push + '" title="' + PUSHN[f.push] + '"></i></span></div>';
+    h += '<div class="tr ' + (f.isP ? 'me' : '') + (S.rival && f.di === S.rival.di ? ' rv' : '') + (f.dnf ? ' out' : '') + '"><span>' + (f.dnf ? '–' : i + 1) + '</span><span class="c" style="--tc:' + f.t.color + '">' + f.d.code + '</span><span class="dim nm">' + (typeof teamLogoT === 'function' ? teamLogoT(f.t, 12) : '') + esc(lastName(f.d)) + (f.penQ > 0 && !f.dnf ? ' <span class="tw-pen" title="Penalty to serve">+' + f.penQ + 's</span>' : f.penServed && !f.dnf ? ' <span class="tw-pen ok" title="Penalty served">' + f.penServed + 's ✓</span>' : '') + (!f.dnf && f.dmgW ? ' <span class="tw-dmg" title="Front wing damage">WING</span>' : '') + (!f.dnf && f.dmgF ? ' <span class="tw-dmg fl" title="Floor damage">FLOOR</span>' : '') + (pit ? ' <span class="pit">PIT</span>' : '') + (f.pen ? ' <span class="warn">+' + f.pen + 's</span>' : '') + '</span><span class="g">' + v + '</span><span class="ty2">' + tyc(f.comp) + '<i>' + Math.floor(f.eff) + '</i></span><span class="dim">' + f.stops + '</span><span><i class="md m' + f.push + '" title="' + PUSHN[f.push] + '"></i></span></div>';
   });
   return h + '</div>';
 }

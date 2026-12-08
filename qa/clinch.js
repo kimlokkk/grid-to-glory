@@ -11,7 +11,7 @@ const path = require('node:path');
     await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForTimeout(500);
     const rows = await pg.evaluate(() => {
       const rows = [], ck = (n, p, d) => rows.push({ n, p: !!p, d });
-      seedRnd(3); S = newProCareer('Champ', 'pace', 7, 'f1'); S.settings.tips = false; S.settings.mini = false; if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal();
+      seedRnd(3); S = newProCareer('Champ', 'pace', 7, 'f1'); S.settings.tips = false; S.settings.mini = false; if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal(); delete S.ql92; delete S.eng93; delete S.fac4;
       /* live race: a penalty for the player reaches the radio, the caption and the tower */
       UI.screen = 'hub'; render(); A['wk-start'](); A['q-fin'](); A['q-next'](); const wk = UI.wk; A['s-start']({ v: wk.R.p.comp }); A['s-go'](); stopRace();
       const R = wk.R, p = R.p, a = R.cars.find(f => !f.isP); p.penQ = 5; R.log.push({ t: R.t, lap: 2, k: 'pen', b: p.di, a: a.di, sec: 5, out: 0, places: 0, txt: 't', tags: ['stewards'] }); readLog(R);

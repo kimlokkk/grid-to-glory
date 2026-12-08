@@ -21,7 +21,7 @@ const path = require('node:path');
         const j = JSON.stringify(f); spxFinSync(S); ck('syncing twice changes nothing', JSON.stringify(f) === j); }
       for (let s = 0; s < 2; s++) { for (let i = 0; i < seasonRounds(S); i++) race(); endSeason(S); startNewSeason(S, S.drivers[S.pi].team, 2); }
       ck('the winter keeps the breakdown of the new fund', S.teams.every(t => t.fin.bd && t.fin.bd.s === S.season && Math.abs(t.fin.bd.fund - t.fin.fund) < 0.01));
-      ck('season 3: the lines add up to the fund, no "Other" line', S.teams.every(t => { const x = sum(finHTML(t)); return Math.abs(x.s - x.tot) <= 5 && !x.other; }), S.teams.map(t => [sum(finHTML(t)), t.fin.bd]));
+      ck('season 3: the lines add up to the fund, no "Other" line', S.teams.every(t => { const x = sum(finHTML(t)); return Math.abs(x.s - x.tot) <= 5 && !x.other; }), S.teams.map(t => [sum(finHTML(t)), t.fin.bd]).filter(r => Math.abs(r[0].s - r[0].tot) > 5 || r[0].other));
       for (let i = 0; i < 6; i++) race();
       ck('fund + earned - spent (+ other) = left', S.teams.every(t => { const d = document.createElement('div'); d.innerHTML = finHTML(t); const b = [...d.querySelectorAll('.fb-flow b')].map(e => +e.textContent.replace(/[^0-9.]/g, '') * (/−/.test(e.textContent) ? -1 : 1)); const f = t.fin, o = f.cash - (f.fund + (f.paidPz || 0) + (f.paidSp || 0) - f.spent); return Math.abs(b[0] + b[1] + b[2] + (Math.abs(o) >= 1 ? o : 0) - b[3]) <= 3 && Math.abs(b[3] - f.cash) < 0.6; }));
       ck('the packages bought are this team\'s own log', S.teams.every(t => { const L = upgList(S, S.season).filter(x => x[1] === t.id && x[0]); return new RegExp('\\+ ' + L.length + ' upgrade').test(finHTML(t)); }));

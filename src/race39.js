@@ -145,7 +145,7 @@ function wheelHTML(R) {
     '<div class="wh-lap" title="' + boost.detail + '"><span>OT · ' + (boost.readout || boost.label) + '</span><i class="wh-ers"><u style="width:' + Math.round(p.en * 100) + '%"></u></i></div></div>' +
     '<div class="wh-dials">' +
     dial('push', 'Tyres', Math.round(hp * 100) + '%', hp, hp > 0.5 ? '#39d98a' : hp > 0.2 ? '#ffd24a' : '#ff5a4f', PUSHN, '<i class="wh-tc" style="background:' + tc + '"></i>' + p.comp + ' ' + Math.floor(p.eff) + 'L') +
-    dial('fuelMode', 'Fuel', (spare < 0 ? '' : '+') + spare.toFixed(1) + 'L', tank, spare < 0 ? '#ff5a4f' : spare < 0.3 ? '#ffd24a' : '#5aa9ff', PUSHN, Math.round(tank * 100) + '% tank') +
+    dial('fuelMode', 'Fuel', (spare < 0 ? '' : '+') + spare.toFixed(1) + 'L', tank, spare < 0 ? '#ff5a4f' : spare < 0.3 ? '#ffd24a' : '#5aa9ff', PUSHN, R.heat && typeof heatC === 'function' ? '<span class="wh-eng' + (p.engT > 0.95 ? ' over' : p.engT > P2.heat.hot ? ' hot' : '') + '">ENG ' + heatC(p) + '°</span>' : Math.round(tank * 100) + '% tank') +
     dial('energyMode', 'Energy', Math.round(p.en * 100) + '%', p.en, '#a78bfa', ['Harvest', 'Balanced', 'Deploy'], 'ERS') +
     '</div>' + (p.pitReq && p.pitOk ? '<button class="wh-boxnote" data-act="r-pitm" aria-label="Review pit call">BOX ' + p.pitReq + ' · THIS LAP</button>' : '') + '</div>';
 }

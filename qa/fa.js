@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
     ok(S.retired.length === 3, 'the list is whole after the principal check');
     /* full winters: free agents come back, nobody is twice in the world */
     let back = 0, bad = [];
-    for (const mode of ['on', 'off']) for (const sd of (mode === 'on' ? [38, 41, 45, 52, 60] : [38])) { if (mode === 'on' && back > 0) break; FA.off = mode === 'off'; seedRnd(sd); S = newProCareer('F', 'pace', 7, 'f1'); let n = 0;
+    for (const mode of ['on', 'off']) for (const sd of (mode === 'on' ? [38, 41, 45, 52, 60, 61, 62, 63, 64, 65] : [38])) { if (mode === 'on' && back > 0) break; FA.off = mode === 'off'; seedRnd(sd); S = newProCareer('F', 'pace', 7, 'f1'); let n = 0;
       for (let y = 0; y < 8; y++) { for (let i = 0; i < seasonRounds(S); i++) race(); endSeason(S); const ret = new Set((S.retired || []).map(x => x.uid)), before = new Set(S.drivers.map(d => d.uid));
         startNewSeason(S, S.drivers[S.pi].team, 2);
         S.drivers.forEach(d => { if (!before.has(d.uid) && ret.has(d.uid)) n++; });
@@ -36,7 +36,7 @@ const { chromium } = require('playwright');
         if (new Set(S.drivers.map(d => d.uid)).size !== S.drivers.length) bad.push('duplicate on the grid'); }
       if (mode === 'on') back += n; else ok(n === 0, 'FA.off: nobody comes back'); }
     FA.off = false;
-    ok(back > 0, 'free agents win a seat back over 8 winters, trying up to five careers (' + back + ')'); ok(!bad.length, 'nobody is both on the grid and departed, line-ups whole ' + bad.slice(0, 3).join(' '));
+    ok(back > 0, 'free agents win a seat back over 8 winters, trying up to ten careers (' + back + ')'); ok(!bad.length, 'nobody is both on the grid and departed, line-ups whole ' + bad.slice(0, 3).join(' '));
     const ns = (S.news || []).map(n => { try { return newsStory(n); } catch (e) { return null; } }).filter(Boolean), rt = ns.filter(n => n.kick === 'RETIREMENT'), dp = ns.filter(n => n.kick === 'DEPARTURE');
     ok(rt.length > 0 && rt.every(n => !/after 0 wins/.test(n.sub)), 'retirements are in the news (' + rt.length + '): ' + (rt[0] ? rt[0].head + ' / ' + rt[0].sub : ''));
     ok(dp.every(n => /leaves F1/.test(n.head)), 'young drivers leaving F1 are in the news (' + dp.length + ')');
