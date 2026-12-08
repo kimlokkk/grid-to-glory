@@ -52,7 +52,8 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - P2.heat: target by fuel mode [0.40, 0.58, 0.93] + 0.12 dirty air + 0.14 (track temp − 0.5) + 0.08 boost − 0.004 (rel − 75) − 0.10 wet; SC 0.30; approach rate 0.9/lap. Hot 0.85 (shown as 80 + 40·engT °C = 114°): pace + (engT − 0.85)·0.9, mech hazard × (1 + 6·excess).
 - AI: engT > 0.95 → fuel Save; > 0.86 and Push → Balanced.
 - UI: wheel fuel dial sub-label ENG xx° (hot/over colours), controls "Engine xx°C", raceAlert card (warning/danger), radio heat_hot/over/cool (heatRadio).
-- Chassis: tyreLife and wear rate use (chassis − 75)/P2.chasT (200, was 400) when R.heat.
+- Tyres: tyreCar = 0.7 chassis + 0.3 aero; life and rate use (car − 75)/130 (P2.chasT) and driver tk /320 life, /380 rate when R.heat (was chassis /400, tk /170 and /200). 4 careers × 10 seasons: 3.5 champions, top share 56%.
+- AI (heat95 aiSmartModes, refinements over aiRaceModes; f.dumbAI skips): stuck (dirty > 0.5, gap > 0.5) with engT > 0.82 → no fuel push; last 1.5 laps deploy. 240 races, player car on Auto smart vs old: +1.5s a race mean, DNFs 6 vs 7. Tried and dropped (lost time): save tyres / harvest when alone, warm cold tyres, hold push when tyres warm.
 - Sims: 60 races, AI mech DNFs 0.53 vs 0.62 a race (noise); a player pushing fuel all race is hot 82% of the time. 4 careers × 10 seasons, chasT 200 vs 400: 3.25 vs 2.25 champions, top share 56% vs 57%.
 - Gate S.heat95 {from}; R.heat per race (o.noHeat for tests).
 - Story pack lore (src/lore96.js): LORE per team id (owner, ident, era, rival, nick) + History/Identity/Engine story lines inserted after each team header in spTeams; heat/tyre rule appended to tkoPackText.

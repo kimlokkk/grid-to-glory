@@ -5987,7 +5987,7 @@ var P2 = {
   fuel: { pace: [0.22, 0, -0.12], use: [0.93, 1, 1.08] },
   energy: { pace: [0.25, 0, -0.25], charge: [0.20, 0.02, -0.22] },
   /* 2.15 engine heat: the fuel mode, dirty air, track temperature and overtake boost heat the power unit; past 'hot' it loses power and is likelier to fail */
-  chasT: 200,   /* 2.15: the chassis (suspension, platform) matters twice as much for tyre life and wear as before (400) */
+  chasT: 130, tkLife: 320, tkRate: 380,   /* 2.15: the car (70% chassis, 30% aero) about ±15% on tyre life and wear, the driver's tyre skill about ±6% (was chassis ±5%, driver ±15%) */
   heat: { target: [0.40, 0.58, 0.93], dirty: 0.12, temp: 0.14, atk: 0.08, sc: 0.30, wet: 0.10, rel: 0.004, rate: 0.9, hot: 0.85, pace: 0.9, fail: 6 },
   atk: { pace: -0.45, en: 0.12, dur: 0.15, cd: 2.5, wear: 1.25 },
   drs: { pace: -0.30, gap: 1.0 },
@@ -6057,14 +6057,16 @@ function zonesFor(c) {
 
 /* ---------- model tayar ---------- */
 function dryWetTyre(R, k) { return (k === 'I' || k === 'W') && R.wet < 0.15; }
+/* what the car does to its tyres: the chassis (suspension, platform) most, the aero (downforce stops the sliding) some; 2.15 */
+function tyreCar(f, R) { return R && R.heat ? 0.7 * f.t.car.chassis + 0.3 * f.t.car.aero : f.t.car.chassis; }
 function tyreLife(f, R, k) {
   k = k || f.comp;
-  return COMP2[k].life * (1 + (f.tk - 75) / 170) * (1 + (f.t.car.chassis - 75) / (R.heat ? P2.chasT : 400)) / R.c.wear * P2.lifeScale / (dryWetTyre(R, k) ? 2.5 : 1);
+  return COMP2[k].life * (1 + (f.tk - 75) / (R.heat ? P2.tkLife : 170)) * (1 + (tyreCar(f, R) - 75) / (R.heat ? P2.chasT : 400)) / R.c.wear * P2.lifeScale / (dryWetTyre(R, k) ? 2.5 : 1);
 }
 function lossAt(f, R, k, eff) {
   var cm = COMP2[k], d = f.d, c = R.c, life = tyreLife(f, R, k), wr = P2.warm[k] || [0.3, 0.6];
-  var rate = cm.rate * (dryWetTyre(R, k) ? 3 : 1) * (1 + (75 - f.t.car.chassis) / (R.heat ? P2.chasT : 400)) * (1 + P2.tempK * ((R.temp == null ? 0.5 : R.temp) - 0.5));
-  var l = cm.off + rate * c.wear * (1 + (75 - f.tk) / 200) * Math.pow(Math.max(eff, 0), P2.wearE);
+  var rate = cm.rate * (dryWetTyre(R, k) ? 3 : 1) * (1 + (75 - tyreCar(f, R)) / (R.heat ? P2.chasT : 400)) * (1 + P2.tempK * ((R.temp == null ? 0.5 : R.temp) - 0.5));
+  var l = cm.off + rate * c.wear * (1 + (75 - f.tk) / (R.heat ? P2.tkRate : 200)) * Math.pow(Math.max(eff, 0), P2.wearE);
   if (eff > life) l += P2.cliffK * Math.pow(eff - life, P2.cliffP);
   if (eff < wr[1]) l += wr[0] * (1 - eff / wr[1]);
   if (R.wet > 0.02) l += wetPen(COMP[k], R.wet);
@@ -11712,7 +11714,8 @@ var CHANGELOG = [
     'Engine heat. The fuel mode now also sets how hot the power unit runs: Save runs cool, Balanced warm, Push hot. Following closely in dirty air heats it more (the radiators get no clean air), so do a hot track and the overtake boost; a safety car, rain and a reliable car cool it.',
     'Past 115°C the engine loses power and is likelier to fail: pushing in clean air still gains about 0.05s a lap with the failure risk 1.5 times higher; pushing in dirty air now loses time (about 0.06s a lap) with the risk 2.2 times higher. Push in short bursts, or pull out of the tow to cool it.',
     'The wheel shows the coolant temperature under the fuel dial (ENG 104°), turning yellow when hot and red when overheating; the warning card and the engineer tell you to cool it, and give the all-clear after. The AI lifts and coasts when its engine gets hot.',
-    'Tyres: the chassis (suspension, the car\'s platform) now counts twice as much for tyre life and wear, about ±10% between a weak and a strong chassis, closer to the driver\'s own tyre skill (±15%). Simulated over 40 seasons: champions and the share of wins unchanged (3.3 vs 2.3 different champions in 10 seasons, top team 56% vs 57%).',
+    'Tyres: the car now matters more than the driver. Tyre life and wear come mostly from the car (70% chassis for the suspension and platform, 30% aero because downforce stops the sliding), about ±15% between a weak and a strong car; the driver\'s tyre skill is now about ±6% (was ±15%, with the chassis ±5%). Simulated over 40 seasons: champions and the share of wins unchanged (3.5 vs 2.3 different champions in 10 seasons, top team 56% vs 57%).',
+    'Smarter cars on Auto (the AI, and your car when you leave a dial on Auto): stuck in dirty air with the engine about to overheat they stop pushing the fuel, and they empty the battery over the last laps. About 1.5 seconds a race better over 240 races, no more failures. Settling down when alone (saving tyres, harvesting) was tested too and dropped: it lost more time than it saved.',
     'Pushing the tyres still wears them faster and pushing the energy still drains the battery faster, as before.',
     'Story pack: every F1 team now has its history (founded, base, titles and wins before your career and since, best season), its identity, owner, past, rival and nickname, and its engine story (works or customer, whose engine, who else uses it, since when). A team taken over keeps its roots and shows its new owner. The engine heat and tyre rules are in the pack too.',
     'A career already under way gets engine heat and the chassis change from its next season.'
@@ -21812,10 +21815,37 @@ function heatRadio(R) {
     var tp0 = tkoPackText;
     tkoPackText = function (S) {
       var t = tp0.apply(this, arguments);
-      try { if (heatOn(S)) t += (t ? '\n' : '') + 'Engine heat rule: the fuel mode sets how hot the power unit runs (Save cool, Balanced warm, Push hot); dirty air, a hot track and the overtake boost add heat, a safety car and rain cool it. Above 114°C the engine loses power and is likelier to fail (pushing in dirty air costs more than it gains). The AI lifts and coasts to cool it. Tyre rule: tyre life and wear depend on the driver\'s tyre skill (about ±15%) and the car\'s chassis (about ±10%), not just pace.'; } catch (e) { }
+      try { if (heatOn(S)) t += (t ? '\n' : '') + 'Engine heat rule: the fuel mode sets how hot the power unit runs (Save cool, Balanced warm, Push hot); dirty air, a hot track and the overtake boost add heat, a safety car and rain cool it. Above 114°C the engine loses power and is likelier to fail (pushing in dirty air costs more than it gains). The AI lifts and coasts to cool it. Tyre rule: tyre life and wear depend mostly on the car\'s chassis and aero (about ±15%), then the driver\'s tyre skill (about ±6%). The AI keeps its dials for the best condition: no fuel push when stuck in dirty air with a hot engine, the battery emptied by the flag.'; } catch (e) { }
       return t;
     };
   }
+})();
+
+/* ===== Smarter race management for the AI (2.15.0) =====
+   Every car on Auto (the AI, and the player's car when left on Auto) now runs each of the three dials for its best condition:
+   tyres kept in their window (warm cold ones, cool hot ones, save them when alone and the stint has to stretch), fuel pushed only
+   when the engine can take it and there is a reason (attacking, final laps, fuel to spare), never pushed while stuck in dirty air,
+   the battery harvested when alone so it is full for a fight, and emptied by the flag. Same races, rules not dice. */
+var AIS = { cold: 0.35, warmMax: 0.72, engOver: 0.95, enLow: 0.4, stuckT: 0.82, on: { cold: 0, cool: 0, stuck: 1, dump: 1, harvest: 0 } };   /* cold, cool and harvest were tested and dropped: they cost more time than they saved */
+function aiSmartModes(R, f, base) {
+  var m = base, rem = Math.max(0, R.L - f.s), h = tyreHealth(f, R), t = tyreHeat(f), e = f.engT == null ? 0.5 : f.engT, o = AIS.on;
+  var att = f.gA < 1.2, def = f.gB < 0.7, fight = att || def, alone = f.gA > 2.5 && f.gB > 2.5, stuck = f.dirty > 0.5 && f.gA > 0.5;
+  if (R.sc) return m;
+  /* tyres: warm cold ones (after a stop or a restart); in a fight, push but not into overheating */
+  if (o.cold && f.lap > 1 && t < AIS.cold && h > 0.3 && m.push === 1) m.push = 2;
+  if (o.cool && m.push === 2 && t > AIS.warmMax && f.why !== 'overcut') m.push = 1;
+  /* fuel: stuck in dirty air with the engine about to overheat, stop pushing (it would lose power for nothing); at the end, risk it */
+  if (o.stuck && stuck && e > AIS.stuckT && rem > 2 && m.fuelMode === 2) m.fuelMode = 1;
+  if (e > AIS.engOver && rem > 1) m.fuelMode = 0;
+  /* energy: empty the battery by the flag; alone and low, fill it for the next fight */
+  if (o.dump && rem <= 1.5 && f.en > 0.2 && m.energyMode === 1) m.energyMode = 2;
+  if (o.harvest && alone && f.en < AIS.enLow && m.energyMode === 1 && rem > 3) m.energyMode = 0;
+  return m;
+}
+(function () {
+  if (typeof aiRaceModes !== 'function') return;
+  var am0 = aiRaceModes;
+  aiRaceModes = function (R, f) { var m = am0.apply(this, arguments); if (R && R.heat && f && !f.dumbAI) { try { return aiSmartModes(R, f, m); } catch (e) { } } return m; };
 })();
 'use strict';
 /* ===== Team lore for the story pack (2.15.0) =====

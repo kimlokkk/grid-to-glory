@@ -11,7 +11,7 @@ var P2 = {
   fuel: { pace: [0.22, 0, -0.12], use: [0.93, 1, 1.08] },
   energy: { pace: [0.25, 0, -0.25], charge: [0.20, 0.02, -0.22] },
   /* 2.15 engine heat: the fuel mode, dirty air, track temperature and overtake boost heat the power unit; past 'hot' it loses power and is likelier to fail */
-  chasT: 200,   /* 2.15: the chassis (suspension, platform) matters twice as much for tyre life and wear as before (400) */
+  chasT: 130, tkLife: 320, tkRate: 380,   /* 2.15: the car (70% chassis, 30% aero) about ±15% on tyre life and wear, the driver's tyre skill about ±6% (was chassis ±5%, driver ±15%) */
   heat: { target: [0.40, 0.58, 0.93], dirty: 0.12, temp: 0.14, atk: 0.08, sc: 0.30, wet: 0.10, rel: 0.004, rate: 0.9, hot: 0.85, pace: 0.9, fail: 6 },
   atk: { pace: -0.45, en: 0.12, dur: 0.15, cd: 2.5, wear: 1.25 },
   drs: { pace: -0.30, gap: 1.0 },
@@ -81,14 +81,16 @@ function zonesFor(c) {
 
 /* ---------- model tayar ---------- */
 function dryWetTyre(R, k) { return (k === 'I' || k === 'W') && R.wet < 0.15; }
+/* what the car does to its tyres: the chassis (suspension, platform) most, the aero (downforce stops the sliding) some; 2.15 */
+function tyreCar(f, R) { return R && R.heat ? 0.7 * f.t.car.chassis + 0.3 * f.t.car.aero : f.t.car.chassis; }
 function tyreLife(f, R, k) {
   k = k || f.comp;
-  return COMP2[k].life * (1 + (f.tk - 75) / 170) * (1 + (f.t.car.chassis - 75) / (R.heat ? P2.chasT : 400)) / R.c.wear * P2.lifeScale / (dryWetTyre(R, k) ? 2.5 : 1);
+  return COMP2[k].life * (1 + (f.tk - 75) / (R.heat ? P2.tkLife : 170)) * (1 + (tyreCar(f, R) - 75) / (R.heat ? P2.chasT : 400)) / R.c.wear * P2.lifeScale / (dryWetTyre(R, k) ? 2.5 : 1);
 }
 function lossAt(f, R, k, eff) {
   var cm = COMP2[k], d = f.d, c = R.c, life = tyreLife(f, R, k), wr = P2.warm[k] || [0.3, 0.6];
-  var rate = cm.rate * (dryWetTyre(R, k) ? 3 : 1) * (1 + (75 - f.t.car.chassis) / (R.heat ? P2.chasT : 400)) * (1 + P2.tempK * ((R.temp == null ? 0.5 : R.temp) - 0.5));
-  var l = cm.off + rate * c.wear * (1 + (75 - f.tk) / 200) * Math.pow(Math.max(eff, 0), P2.wearE);
+  var rate = cm.rate * (dryWetTyre(R, k) ? 3 : 1) * (1 + (75 - tyreCar(f, R)) / (R.heat ? P2.chasT : 400)) * (1 + P2.tempK * ((R.temp == null ? 0.5 : R.temp) - 0.5));
+  var l = cm.off + rate * c.wear * (1 + (75 - f.tk) / (R.heat ? P2.tkRate : 200)) * Math.pow(Math.max(eff, 0), P2.wearE);
   if (eff > life) l += P2.cliffK * Math.pow(eff - life, P2.cliffP);
   if (eff < wr[1]) l += wr[0] * (1 - eff / wr[1]);
   if (R.wet > 0.02) l += wetPen(COMP[k], R.wet);

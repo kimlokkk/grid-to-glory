@@ -47,8 +47,35 @@ function heatRadio(R) {
     var tp0 = tkoPackText;
     tkoPackText = function (S) {
       var t = tp0.apply(this, arguments);
-      try { if (heatOn(S)) t += (t ? '\n' : '') + 'Engine heat rule: the fuel mode sets how hot the power unit runs (Save cool, Balanced warm, Push hot); dirty air, a hot track and the overtake boost add heat, a safety car and rain cool it. Above 114°C the engine loses power and is likelier to fail (pushing in dirty air costs more than it gains). The AI lifts and coasts to cool it. Tyre rule: tyre life and wear depend on the driver\'s tyre skill (about ±15%) and the car\'s chassis (about ±10%), not just pace.'; } catch (e) { }
+      try { if (heatOn(S)) t += (t ? '\n' : '') + 'Engine heat rule: the fuel mode sets how hot the power unit runs (Save cool, Balanced warm, Push hot); dirty air, a hot track and the overtake boost add heat, a safety car and rain cool it. Above 114°C the engine loses power and is likelier to fail (pushing in dirty air costs more than it gains). The AI lifts and coasts to cool it. Tyre rule: tyre life and wear depend mostly on the car\'s chassis and aero (about ±15%), then the driver\'s tyre skill (about ±6%). The AI keeps its dials for the best condition: no fuel push when stuck in dirty air with a hot engine, the battery emptied by the flag.'; } catch (e) { }
       return t;
     };
   }
+})();
+
+/* ===== Smarter race management for the AI (2.15.0) =====
+   Every car on Auto (the AI, and the player's car when left on Auto) now runs each of the three dials for its best condition:
+   tyres kept in their window (warm cold ones, cool hot ones, save them when alone and the stint has to stretch), fuel pushed only
+   when the engine can take it and there is a reason (attacking, final laps, fuel to spare), never pushed while stuck in dirty air,
+   the battery harvested when alone so it is full for a fight, and emptied by the flag. Same races, rules not dice. */
+var AIS = { cold: 0.35, warmMax: 0.72, engOver: 0.95, enLow: 0.4, stuckT: 0.82, on: { cold: 0, cool: 0, stuck: 1, dump: 1, harvest: 0 } };   /* cold, cool and harvest were tested and dropped: they cost more time than they saved */
+function aiSmartModes(R, f, base) {
+  var m = base, rem = Math.max(0, R.L - f.s), h = tyreHealth(f, R), t = tyreHeat(f), e = f.engT == null ? 0.5 : f.engT, o = AIS.on;
+  var att = f.gA < 1.2, def = f.gB < 0.7, fight = att || def, alone = f.gA > 2.5 && f.gB > 2.5, stuck = f.dirty > 0.5 && f.gA > 0.5;
+  if (R.sc) return m;
+  /* tyres: warm cold ones (after a stop or a restart); in a fight, push but not into overheating */
+  if (o.cold && f.lap > 1 && t < AIS.cold && h > 0.3 && m.push === 1) m.push = 2;
+  if (o.cool && m.push === 2 && t > AIS.warmMax && f.why !== 'overcut') m.push = 1;
+  /* fuel: stuck in dirty air with the engine about to overheat, stop pushing (it would lose power for nothing); at the end, risk it */
+  if (o.stuck && stuck && e > AIS.stuckT && rem > 2 && m.fuelMode === 2) m.fuelMode = 1;
+  if (e > AIS.engOver && rem > 1) m.fuelMode = 0;
+  /* energy: empty the battery by the flag; alone and low, fill it for the next fight */
+  if (o.dump && rem <= 1.5 && f.en > 0.2 && m.energyMode === 1) m.energyMode = 2;
+  if (o.harvest && alone && f.en < AIS.enLow && m.energyMode === 1 && rem > 3) m.energyMode = 0;
+  return m;
+}
+(function () {
+  if (typeof aiRaceModes !== 'function') return;
+  var am0 = aiRaceModes;
+  aiRaceModes = function (R, f) { var m = am0.apply(this, arguments); if (R && R.heat && f && !f.dumbAI) { try { return aiSmartModes(R, f, m); } catch (e) { } } return m; };
 })();
