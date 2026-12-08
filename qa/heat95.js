@@ -57,6 +57,17 @@ const path = require('node:path');
       ck('every engine maker, the newcomers too, has a roundel', MFR.pool.concat(['Brennhart', 'Valerio', 'Kaze', 'Lumière']).every(n => /<svg class="mlogo"/.test(mfrLogo(n, 16))));
       const R9 = mk(); ck('the timing tower shows each team\'s badge', (towerHTML(R9).match(/class="tlogo"/g) || []).length >= 5);
       ck('the factory card shows the engine maker\'s roundel', /class="mlogo"/.test(facCardHTML(S.teams[S.drivers[S.pi].team])));
+      /* race craft: charge, then attack with everything, then charge again */
+      { const R = mk(), cars = R.cars.filter(x => !x.isP), b = cars[1], a = cars[0]; b.lap = 8; b.s = 7.5; b.aheadDi = a.di; b.gA = 1.0; b.gB = 5; b.en = 0.3; b.engT = 0.8; b.tyreTemp = 0.6; b.fuel = 99; b.craft = null;
+        const base = { push: 1, fuelMode: 1, energyMode: 1 }, c1 = aiCraft(R, b, Object.assign({}, base));
+        ck('within reach but not ready, the AI charges: lift, harvest, stay close', b.craft.ph === 'charge' && c1.energyMode === 0 && c1.fuelMode === 0, c1);
+        b.en = 0.8; b.engT = 0.5; const c2 = aiCraft(R, b, Object.assign({}, base));
+        ck('ready and close, it attacks with everything at once', b.craft.ph === 'attack' && c2.push === 2 && c2.fuelMode === 2 && c2.energyMode === 2, c2);
+        b.lap += 3; const c3 = aiCraft(R, b, Object.assign({}, base));
+        ck('if the move does not stick in three laps it charges again', b.craft.ph === 'charge' && b.craft.tries === 1, b.craft);
+        b.gA = 4; aiCraft(R, b, Object.assign({}, base)); ck('out of reach, no plan', b.craft === null);
+        R.p.aheadDi = null; const bh = cars[2]; bh.aheadDi = R.p.di; bh.craft = { ph: 'attack', tgt: R.p.di, since: 5 }; R.radio = []; heatRadio(R);
+        ck('the engineer warns when the car behind launches its attack', (R.radio || []).some(x => /attack|going for it|Hold him|coming/i.test(x.t)), R.radio); }
       return rows;
     });
     rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + String(JSON.stringify(r.d)).slice(0, 700))));

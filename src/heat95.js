@@ -11,7 +11,11 @@ function heatTxt(f) { var t = f && f.engT != null ? f.engT : 0.5; return t > 0.9
 var RV_HEAT = {
   hot: ['Engine temps are climbing. Back off the fuel mode or get out of the dirty air.', 'We\'re running hot. Lift and coast into the braking zones for a few laps.', 'Water temp is high. Pull out of the tow when you can, the engine needs air.', 'Engine is hot, we\'re losing power. Give it a couple of easy laps.'],
   over: ['Engine is overheating! Lift and coast now, we\'re risking the power unit.', 'Temps are critical. Save mode, back off immediately.', 'We\'ll lose this engine if you keep pushing. Cool it down, now.'],
-  cool: ['Engine temps are back to normal. You\'re free to push again.', 'Temps look good now. Push when you need to.']
+  cool: ['Engine temps are back to normal. You\'re free to push again.', 'Temps look good now. Push when you need to.'],
+  charge: ['{a} is sitting back and charging up behind you. Expect an attack in a lap or two.', '{a} has backed off half a second. He\'s cooling the car and filling the battery: he\'s coming.', '{a} is lifting and harvesting behind. Keep some battery for when he goes.'],
+  attack: ['{a} is going for it now! Deploy, defend!', 'Here comes {a}, full attack. Cover the inside.', '{a} is on the push, everything turned up. Hold him off!'],
+  ours: ['You\'re within reach of {a}. Let the car cool and charge the battery, then we go.', 'Sit behind {a} for a moment, get the battery up. Then attack.'],
+  go: ['Battery\'s full, engine\'s cool. Go now, attack {a}!', 'Everything is ready. Attack mode, go get {a}!']
 };
 function heatRadio(R) {
   try {
@@ -20,6 +24,12 @@ function heatRadio(R) {
     if (p.engT > 0.95 && p.heatSaid !== 2) { p.heatSaid = 2; say('over'); }
     else if (p.engT > P2.heat.hot + 0.02 && !p.heatSaid) { p.heatSaid = 1; say('hot'); }
     else if (p.heatSaid && p.engT < 0.75) { p.heatSaid = 0; say('cool'); }
+    /* race craft: the engineer reads the car behind, and calls your own attack when you are on Auto */
+    var say2 = function (k, nm) { radio(R, typeof rvSay === 'function' ? rvSay('heat_' + k, { a: nm }) : RV_HEAT[k][0].replace('{a}', nm), 'e', k === 'attack' || k === 'go' ? 1 : 0); };
+    var bh = R.cars.filter(function (x) { return !x.fin && x.aheadDi === p.di && x.craft && x.craft.tgt === p.di; })[0];
+    if (bh) { var key = bh.di + ':' + bh.craft.ph + ':' + bh.craft.since; if (p.craftSaid !== key) { p.craftSaid = key; if (bh.craft.ph === 'attack') say2('attack', lastName(bh.d)); else if (!bh.craft.tries) say2('charge', lastName(bh.d)); } }
+    var my = p.craft, a = my && R.cars.filter(function (x) { return x.di === my.tgt; })[0];
+    if (my && a && !(p.bot && (p.bot.push != null || p.bot.fuelMode != null || p.bot.energyMode != null))) { var k2 = my.ph + ':' + my.since; if (p.myCraftSaid !== k2) { p.myCraftSaid = k2; if (my.ph === 'attack') say2('go', lastName(a.d)); else if (!my.tries) say2('ours', lastName(a.d)); } }
   } catch (e) { }
 }
 (function () {
@@ -74,8 +84,29 @@ function aiSmartModes(R, f, base) {
   if (o.harvest && alone && f.en < AIS.enLow && m.energyMode === 1 && rem > 3) m.energyMode = 0;
   return m;
 }
+/* Race craft: a car that wants to pass plans the attack. Within reach of the car ahead it first charges (lift and coast to cool the
+   engine, harvest to fill the battery, ease the tyres back into their window) while staying close, then attacks with everything at
+   once (push tyres, push fuel, deploy, overtake boost). If the move does not stick within a few laps, or the engine, battery or tyres
+   run out, it drops back into charge and tries again. Defending, the last laps and the safety car are left to the rules above. */
+var AIC = { reach: 1.8, go: 1.2, keep: 1.3, ready: { en: 0.55, eng: 0.78, tyre: 0.72, health: 0.25 }, stop: { en: 0.2, eng: 0.93, tyre: 0.85, laps: 3, gap: 1.6 } };
+function aiCraft(R, f, m) {
+  var rem = Math.max(0, R.L - f.s), h = tyreHealth(f, R), t = tyreHeat(f), e = f.engT == null ? 0.5 : f.engT, c = f.craft;
+  if (R.sc || rem <= 1.5 || f.lap <= 1 || (f.pitReq && f.pitOk)) { f.craft = null; return m; }
+  var ahead = f.aheadDi, near = f.gA < AIC.reach && ahead != null;
+  if (!near) { f.craft = null; return m; }
+  if (f.gB < 0.7 && f.gA > AIC.go) return m;                                        /* under attack and not close to the car ahead: defend */
+  if (!c || c.tgt !== ahead) c = f.craft = { ph: 'charge', tgt: ahead, since: f.lap };
+  var spare = f.fuel / raceDistance(R) - rem, A = AIC.ready, Z = AIC.stop;
+  if (c.ph === 'attack' && (f.en < Z.en || e > Z.eng || t > Z.tyre || f.lap - c.since >= Z.laps || f.gA > Z.gap)) { c.ph = 'charge'; c.since = f.lap; c.tries = (c.tries || 0) + 1; }
+  if (c.ph === 'charge' && (!c.tries || f.lap - c.since >= 1) && f.en >= A.en && e < A.eng && t < A.tyre && h > A.health && f.gA < AIC.go) {   /* after a failed attack, at least a lap of charging */
+    c.ph = 'attack'; c.since = f.lap; }
+  if (c.ph === 'attack') return { push: h > 0.2 ? 2 : 1, fuelMode: spare > 0.15 ? 2 : 1, energyMode: 2 };
+  /* charge: recover, but do not fall out of reach */
+  var close = f.gA < AIC.keep;
+  return { push: t > 0.68 && close ? 0 : 1, fuelMode: e > 0.62 && close ? 0 : m.fuelMode === 0 ? 0 : 1, energyMode: f.en < A.en ? 0 : 1 };
+}
 (function () {
   if (typeof aiRaceModes !== 'function') return;
   var am0 = aiRaceModes;
-  aiRaceModes = function (R, f) { var m = am0.apply(this, arguments); if (R && R.heat && f && !f.dumbAI) { try { return aiSmartModes(R, f, m); } catch (e) { } } return m; };
+  aiRaceModes = function (R, f) { var m = am0.apply(this, arguments); if (R && R.heat && f && !f.dumbAI) { try { m = aiSmartModes(R, f, m); if (AIC.on !== false && !f.noCraft) m = aiCraft(R, f, m); } catch (e) { } } return m; };
 })();

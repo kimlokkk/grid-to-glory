@@ -530,7 +530,7 @@ function tick2(R) {
   var trk = act.filter(function (x) { return x.hold <= 0; });
   trk.forEach(function (b, i) {
     var a = i > 0 ? trk[i - 1] : null, n = i < trk.length - 1 ? trk[i + 1] : null;
-    b.gA = a ? Math.max(0, a.s - b.s) * a.pA : 99;
+    b.gA = a ? Math.max(0, a.s - b.s) * a.pA : 99; b.aheadDi = a ? a.di : null;
     b.gB = n ? Math.max(0, b.s - n.s) * b.pA : 99;
   });
   /* cuaca ikut posisi pendahulu */
