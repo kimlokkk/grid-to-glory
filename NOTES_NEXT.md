@@ -112,3 +112,7 @@ Agreed with the player; not built yet. Build it when the player says the season 
   - What exists to build on: driver market and contracts, staff market and pool, staff ratings, R&D projects and package timing, ATR, fund / cost cap / sponsors, the race engine.
   - What is new: negotiating from the team's side, the player choosing staff and parts and timing, staff upgrades (budget, facilities), the pit-wall race view for two cars.
   - Plan: a design document first (each race weekend, each winter, how the manager is judged), then stages: 3.0 alpha office (hiring, R&D, money, races simulated); 3.1 pit wall (strategy, team orders, pit calls for two cars); 3.2 polish, balance and story. A balance simulation at every stage.
+
+
+## 2.15.3 target vs car
+- engStart(S) in eng93.js: round 0, engOn, no S.mfr -> mfrInit+mfrSync, objFor for every driver with an open target. Runs from newProCareer and migrate (every load). Repro: own engine 99 -> Valerio customer 84, rank 1 -> 3, target P2 -> P5. QA: eng93 18/18.

@@ -117,9 +117,17 @@ function mfrWinter(S, log, mean0) {
   if (mean0 != null) { var mean1 = S.teams.reduce(function (a, t) { return a + t.car.engine; }, 0) / n, d = mean0 - mean1; mfrLive(S).forEach(function (m) { m.pu += d; }); mfrSync(S); }
 }
 
+/* a save that switches to these rules before its first race: the cars take their supplier's engine now, and the season's targets are
+   set again on those cars (they were set on the team's own engine, which can be far off: Ridgeline 99 -> Valerio customer 84) */
+function engStart(S) {
+  if (!S || (S.round || 0) !== 0 || S.mfr || !engOn(S)) return false;
+  mfrInit(S); mfrSync(S);
+  if (typeof objAssign === 'function') S.drivers.forEach(function (d) { if (d.team >= 0 && d.obj && !d.obj.res) objFor(S, d, S.season); });
+  return true;
+}
 (function () {
-  if (typeof newProCareer === 'function') { var n0 = newProCareer; newProCareer = function () { var g = n0.apply(this, arguments); try { if (g && g.mode === 'pro' && !g.eng93) g.eng93 = { from: g.season || 1 }; } catch (e) { } return g; }; }
-  if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { if (g && g.mode === 'pro' && !g.eng93) g.eng93 = { from: (g.round || 0) === 0 ? (g.season || 1) : (g.season || 1) + 1 }; } catch (e) { } return g; }; }
+  if (typeof newProCareer === 'function') { var n0 = newProCareer; newProCareer = function () { var g = n0.apply(this, arguments); try { if (g && g.mode === 'pro' && !g.eng93) g.eng93 = { from: g.season || 1 }; engStart(g); } catch (e) { } return g; }; }
+  if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { if (g && g.mode === 'pro' && !g.eng93) g.eng93 = { from: (g.round || 0) === 0 ? (g.season || 1) : (g.season || 1) + 1 }; if (g && g.mode === 'pro') engStart(g); } catch (e) { } return g; }; }
   /* no team develops the engine */
   if (typeof engCustomer === 'function') { var ec0 = engCustomer; engCustomer = function (t) { if (typeof S !== 'undefined' && S.teams && S.teams[t && t.id] === t && engOn(S)) return true; return ec0.apply(this, arguments); }; }
   /* the teams know the engine is not theirs: it drops out of their thinking, so the director never pitches an engine package

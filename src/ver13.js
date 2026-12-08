@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.15.2', date: '8 Dec 2026', save: 2 };
+var APEX = { ver: '2.15.3', date: '8 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.15.3', d: 'Season targets follow the car you actually race', date: '8 Dec 2026', l: [
+    "A career that switched to the engine manufacturer rules before its first race set its targets on the team's own engine (Ridgeline built a 99), then took the supplier's engine (a Valerio customer runs it 2 points down) only after round one. The car dropped several places and the target stayed: P3 in what was now the seventh car. The supplier engine now comes in on load, before any race, and every target is set again on that car. A save already past round one keeps its target; the rules start for it next season."
+  ] },
   { v: '2.15.2', d: 'Clearer practice, more choice in qualifying, tyre sets in the race, team badges', date: '8 Dec 2026', l: [
     'Practice: after each run the slider bars show a shaded band, where the ideal probably is. It narrows session by session: about 7 clicks wide after FP1, 5 after FP2, 3 after FP3, and the ideal is inside it about 8 or 9 times in 10.',
     'The hints speak in buttons: "press + (towards stiff)" instead of an arrow, with the likely ideal ("ideal likely 12-16"). A line under the sliders says what − and + do.',

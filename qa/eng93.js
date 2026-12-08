@@ -45,6 +45,14 @@ const path = require('node:path');
       /* the teams know the engine is not theirs */
       { const tops = engTops(S), seen = {}; S.teams.forEach(t => { for (let i = 0; i < 60; i++) seen[pickPart(S, t, tops)] = 1; }); ck("no team ever picks the engine for its R&D", !seen.engine && seen.aero && seen.chassis, Object.keys(seen));
         const me = S.teams[S.drivers[S.pi].team]; ck("the R&D page shows the engine as supplied, not as a choice", !/data-v="engine"/.test(tgWorkshop(me)) && /From [A-Z]/.test(tgWorkshop(me)) && !/data-v="engine"/.test(tKereta())); }
+      /* a save switching before its first race: targets follow the supplier engine (2.15.3) */
+      { seedRnd(7); let g = newProCareer('T', 'pace', 9, 'f1'); const p = g.drivers[g.pi], t = g.teams[p.team];
+        const o = JSON.parse(JSON.stringify(g)); delete o.eng93; delete o.mfr; o.round = 0; const ot = o.teams[p.team]; ot.car.engine = 99; ot.eng = { sup: Object.keys(g.mfr.m).find(k => !(g.teams.some(x => x.eng && x.eng.sup === k && x.id === t.id && x.eng.works))), works: false, since: 1 };
+        const op = o.drivers[o.pi]; op.obj.tgt = 1;
+        const n = migrate(o), np = n.drivers[n.pi], exp = clamp(Math.round(evaluationExpected(n, n.cal[0], np).expected + OBJ.slack + (np.obj.role === 'young' ? OBJ.young : 0)), 1, 19);
+        ck('round-0 switch: car takes the supplier engine and the target is set again on it', n.teams[np.team].car.engine < 99 && (np.obj.ty !== 'pos' || np.obj.tgt === exp), { eng: n.teams[np.team].car.engine, tgt: np.obj.tgt, exp });
+        const o2 = JSON.parse(JSON.stringify(g)); delete o2.eng93; delete o2.mfr; o2.round = 3; o2.drivers[o2.pi].obj.tgt = 1; const n2 = migrate(o2);
+        ck('a save mid-season keeps its target (rules start next season)', n2.drivers[n2.pi].obj.tgt === 1 && !n2.mfr, n2.drivers[n2.pi].obj.tgt); }
       return rows;
     });
     rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + String(JSON.stringify(r.d)).slice(0, 700))));
