@@ -141,3 +141,8 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - `rdSoon(S)` in regdyn100.js: a save whose `S.rdyn.from` is next season. `rdLine` now has a line for it (old timetable until the end of this season, dates below `from + 2` only, first decision at the end of season `from` for `from + 2`).
 - The rgPackText wrapper replaces the old "Majors every 5 to 6 seasons" line (`RD_OLD`) instead of putting the new line above it; a new wrapper on `rgHeroHTML` replaces the quiet panel's paragraph the same way.
 - QA: qa/regdyn.js 21 checks (switching save, story pack, regulations screen).
+
+## 2.16.4 (8 Dec 2026): pit cards, rating scale
+- race39.js racePitSheet: sets left (`qlLeft`) in their own `small.rx-pit-left`; CSS `.rx-pit-tyres .btn` has `grid-template-columns: minmax(0,1fr)` and the small text wraps (it was `nowrap`, so the grid track took the text's width and the content overflowed into the next card).
+- garage46.js `rgShow(v)` (staffShow when on): rgPackText leadership list and Reg Report people use the screen scale. Technical staff stays on its own 0-100 scale everywhere (team screen too); it is not a person.
+- QA: qa/pitcards.js (5): no overflow at 360 and 412 px, sets line, story pack director = staffShow.
