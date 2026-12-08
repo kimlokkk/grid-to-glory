@@ -64,6 +64,7 @@ function mfrWinter(S, log, mean0) {
   S.teams.forEach(function (t) {
     if (!t.eng || t.eng.works || !t.fin) return; var f = t.fin, fee = Math.min(MFR.fee, Math.max(0, f.fund));
     f.fund -= fee; f.cash -= fee; if (f.bd && f.bd.s === S.season + 1) { f.bd.eng = fee; f.bd.fund = f.fund; }
+    var fh = f.hist && f.hist[f.hist.length - 1]; if (fh && fh.s === S.season + 1 && fh.fund != null) fh.fund = f.fund;   /* the balance sheet history shows the fund after the fee */
     t.eng.fee = { s: S.season + 1, a: +fee.toFixed(1) };
   });
   /* commitment */

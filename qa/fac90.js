@@ -23,7 +23,7 @@ const path = require('node:path');
       const inv = S.teams.map(t => t.fac.inv);
       ck('every team has this winter\'s record', inv.every(v => v && v.s === S.season), inv);
       ck('level = old - ageing + spend/30 (+ push); with three parts, $10M a part-level and the level their average', S.teams.every((t, i) => { const v = t.fac.inv; if (v.parts) { const a = v.parts.add, p = t.fac.p; return Math.abs((p.wt + p.sim + p.fab) / 3 - t.fac.lvl) < 1e-6 && (v.push || Math.abs((a.wt + a.sim + a.fab) * FAC3.partCost - v.spend) < 0.2); } return v.push || Math.abs(clamp(lvE[i] - v.dep + v.spend / FAC3.cost, 1, 5) - t.fac.lvl) < 0.02; }), S.teams.map((t, i) => [lvE[i], t.fac.inv, t.fac.lvl]));
-      ck('a team below its target invests, at most 40% of the fund', S.teams.some(t => t.fac.inv.spend > 0) && S.teams.every(t => t.fac.inv.spend <= 0.4 * (t.fin.fund + t.fac.inv.spend) + 0.1));
+      ck('a team below its target invests, at most 40% of the fund', S.teams.some(t => t.fac.inv.spend > 0) && S.teams.every(t => t.fac.inv.spend <= 0.4 * (t.fin.fund + t.fac.inv.spend + (t.fin.bd.eng || 0)) + 0.1));
       ck('the prestige-1 team does not invest above Basic', S.teams[1].fac.inv.spend === 0 || lvE[1] - S.teams[1].fac.inv.dep < 1);
       ck('spend comes off the fund and is kept in the breakdown', S.teams.every(t => Math.abs((t.fin.bd.fac || 0) - t.fac.inv.spend) < 0.11));
       ck('the balance sheet adds up with a Facilities line', S.teams.every(t => { const x = sum(finHTML(t)); return Math.abs(x.s - x.tot) <= 5 && Math.abs(x.tot - t.fin.fund) < 0.6 && x.fac === (t.fin.bd.fac > 0.05); }), S.teams.map(t => [sum(finHTML(t)), t.fin.fund, t.fin.bd.fac]));
