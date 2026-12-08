@@ -558,11 +558,13 @@ A['r-mode'] = function (d) { var R = RUN.R; if (setRaceMode(R, R.p, d.k, +d.v)) 
 A['r-atk'] = function () { var R = RUN.R; if (!activateBoost(R, R.p)) return; cap('Boost!', 'pass'); paintPanels(true); };
 A['r-pit'] = function (d) {
   if (!RUN || !UI.pitOpen || !UI.pitDraft || UI.pitDraft.run !== RUN || RUN.wait || RUN.R.p.pitOk || !TYN[d.v]) return;
+  if (typeof qlHas === 'function' && !qlHas(RUN.R, RUN.R.p, d.v)) { toast('No ' + TYN[d.v] + ' sets left.'); return; }
   UI.pitDraft.comp = d.v; paintPanels(true);
 };
 A['r-pit-confirm'] = function () {
   var draft = UI.pitDraft;
   if (!RUN || !UI.pitOpen || !draft || draft.run !== RUN || RUN.wait || !TYN[draft.comp] || RUN.R.done || RUN.R.p.fin || RUN.R.p.dnf || RUN.R.p.hold > 0 || RUN.R.p.pitOk) return;
+  if (typeof qlHas === 'function' && !qlHas(RUN.R, RUN.R.p, draft.comp)) return;
   RUN.wait = true; RUN.R.p.why = 'manual';
   // Remove the sheet before the pit challenge can open its modal.
   raceClosePitMenu(); pitResolve(draft.comp);

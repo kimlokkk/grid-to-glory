@@ -85,6 +85,21 @@ function qlTakeSet(R, f, k) {
   if (s.u > 0) s.u--;
   return QL.usedEff * (R.L || 20) * raceDistance(R);
 }
+/* 2.15.2: a compound is only there if a set of it is left (new or used). Intermediates and wets are not in the allocation. */
+function qlHas(R, f, k) { if (!R || !R.ty || !f || !f.sets || !f.sets[k]) return true; return f.sets[k].n + f.sets[k].u > 0; }
+function qlLeft(f, k) { var s = f && f.sets && f.sets[k]; return s ? s.n + ' new' + (s.u ? ' + ' + s.u + ' used' : '') : ''; }
+/* the best compound that is still there for the rest of the race (the two-compound rule first, if it can still be met) */
+function qlAlt(R, f, rem) {
+  var mand = mandOf(f), best = null, bt = 1e9, ok = ['S', 'M', 'H'].filter(function (k) { return qlHas(R, f, k); });
+  var pool = mand ? ok.filter(function (k) { return !f.used[k]; }) : ok; if (!pool.length) pool = ok;
+  pool.forEach(function (k) { var t = stintCost(f, R, k, 0, Math.max(rem || 1, 1)); if (t < bt) { bt = t; best = k; } });
+  return best;
+}
+(function () {
+  if (typeof chooseComp !== 'function') return;
+  var cc0 = chooseComp;
+  chooseComp = function (f, R, rem) { var k = cc0.apply(this, arguments); try { if (R && R.ty && f && f.sets && !qlHas(R, f, k)) k = qlAlt(R, f, rem) || k; } catch (e) { } return k; };
+})();
 /* one line for the story pack: how a car's session went */
 function qlNote(r) {
   var n = [];

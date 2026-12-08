@@ -4344,3 +4344,5 @@ details.set-run > .stack { margin-top: 10px; }
 .pd-team-hero h2 .tlg, .tpf-h .tlg, .w8-th .tlg { vertical-align: -0.2em; margin-right: 0.35em; }
 .fc-t b .tlg { vertical-align: -0.12em; }
 .tpf-h .tlg, .pd-team-hero h2 .tlg, .w8-th .tlg { background: #fff; border-radius: 9px; padding: 2px; box-shadow: 0 2px 8px -3px #0006; }
+
+.rx-pit-tyres .btn.none { opacity: .38; filter: grayscale(1); cursor: not-allowed; }
