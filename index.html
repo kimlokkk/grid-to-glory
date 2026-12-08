@@ -2504,9 +2504,10 @@ button.hp-stat { cursor: pointer; } button.hp-stat:focus-visible { outline: 2px 
 .rx-pit-pick span { color: #ffd24a; font: 700 10px var(--disp); text-transform: uppercase; letter-spacing: .06em; }
 .rx-pit-pick small { color: #9caac3; font-size: 10px; }
 .rx-pit-tyres { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin-bottom: 12px; }
-.rx-pit-tyres .btn { position: relative; display: grid; justify-items: center; gap: 5px; padding: 16px 2px 10px; border-radius: 12px; min-width: 0; }
+.rx-pit-tyres .btn { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 5px; padding: 16px 2px 10px; border-radius: 12px; min-width: 0; }
 .rx-pit-tyres .btn b { font: italic 700 12px var(--disp); text-transform: uppercase; }
-.rx-pit-tyres .btn small { color: #b8c4da; font: 600 9px var(--mono); white-space: nowrap; }
+.rx-pit-tyres .btn small { color: #b8c4da; font: 600 9px var(--mono); max-width: 100%; text-align: center; line-height: 1.25; overflow-wrap: anywhere; }
+.rx-pit-tyres .btn small.rx-pit-left { margin-top: -3px; color: #8d99b0; }
 .rx-pit-tyres .recommended { background: #ffd24a14; border: 1.5px solid #ffd24a; box-shadow: 0 0 22px #ffd24a10; }
 .rx-pit-tyres em { position: absolute; top: -5px; background: #ffd24a; color: #0d1120; border-radius: 3px; padding: 1px 7px; font: 800 9px var(--disp); text-transform: uppercase; }
 .rx-pit-sheet .rx-pit-note { font-size: 10px; line-height: 1.5; color: #9caac3; }
@@ -11747,8 +11748,15 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.16.2', date: '8 Dec 2026', save: 2 };
+var APEX = { ver: '2.16.4', date: '8 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.16.4', d: 'Pit wall tyre cards fit on a phone, and one scale for directors', date: '8 Dec 2026', l: [
+    "Pit wall: with tyre allocation the cards read \"≈ 5L life · 4 new + 4 used\" on one line, too wide for a phone, so each card's text and icon spilled into the next one and the PICK and selected marks sat on the wrong tyre. The sets left are now on their own line and every card keeps its text inside it.",
+    "Story pack: the regulation section gave directors and principals on the hidden 0-100 scale (a director shown as 75 on the team screen read 51 there). It now uses the team screen's scale."
+  ] },
+  { v: '2.16.3', d: 'The regulations text tells the new rules', date: '8 Dec 2026', l: [
+    "Regulations: the story pack, the season preview and the Regulation Watch screen still said majors come every 5 to 6 seasons and minors every 2 to 3, even after 2.16.0 moved the rules to the gap between the fastest car and the field. Saves on the new rules now read only the new line. A save that switches next season is told the old timetable runs until the end of this season (with the date still in reach), that a change it announces this winter still goes ahead, and when the first decision under the new rules comes and for which season."
+  ] },
   { v: '2.16.2', d: 'A quicker race weekend', date: '8 Dec 2026', l: [
     "The race weekend was slow to respond because every screen refresh in practice, qualifying and strategy copied the whole weekend (the prepared race included), converted it to text twice and wrote the save: about 40 ms a click on a computer, three to four times that on a phone. Now what must not be lost saves at once (a qualifying result, the grid, a practice run, the locked setup), so a reload still cannot re-roll anything; a slider or a plan choice saves once you pause, and when you leave the page. The weekend's own work per click dropped from about 190 ms to 15 ms in a profile.",
     "The race view: the battle strip measured its width every frame, which made the browser lay out the whole page each frame, and it rewrote every car's position and every gap label even when nothing had changed. It now measures once (and on a resize) and writes only what changed: about half the work per frame (1.3 ms to 0.6 ms on a computer)."
@@ -15372,7 +15380,7 @@ function racePitSheet(R) {
     '<div class="rx-pit-stats"><span><small>To the flag</small><b>' + rem + ' laps</b></span><span><small>Est. pit loss</small><b>≈ ' + loss.toFixed(1) + 's</b></span><span><small>Current tyres</small><b>' + p.comp + ' · ' + Math.round(tyreHealth(p, R) * 100) + '%</b></span></div>' +
     (queued ? '<button class="btn wide" data-act="r-pitx">Cancel pit call · stay out</button>' : '<div class="rx-pit-pick"><span>Engineer\'s pick</span><b>' + TYN[pick] + '</b><small>For the remaining distance</small></div><div class="tyrow rx-pit-tyres">' + ['S', 'M', 'H', 'I', 'W'].map(function (k) {
       var has = typeof qlHas !== 'function' || qlHas(R, p, k), left = R.ty && p.sets && p.sets[k] ? (has ? qlLeft(p, k) : 'none left') : '';
-      return '<button class="btn' + (k === pick ? ' recommended' : '') + (k === selected ? ' selected' : '') + (has ? '' : ' none') + '" data-act="r-pit" data-v="' + k + '" aria-pressed="' + (k === selected) + '" aria-label="Select ' + TYN[k] + ' tyres' + (has ? '' : ', none left') + '"' + (has ? '' : ' disabled') + '>' + (k === selected ? '<em>✓</em>' : k === pick ? '<em>Pick</em>' : '') + sgTyre(k, 40) + '<b>' + TYN[k] + '</b><small>' + (!has ? 'None left' : (SLICK[k] ? '≈ ' + Math.round(tyreLife(p, R, k) / raceDistance(R)) + 'L life' : k === 'I' ? 'Damp / wet' : 'Heavy rain') + (left ? ' · ' + left : '')) + '</small></button>';
+      return '<button class="btn' + (k === pick ? ' recommended' : '') + (k === selected ? ' selected' : '') + (has ? '' : ' none') + '" data-act="r-pit" data-v="' + k + '" aria-pressed="' + (k === selected) + '" aria-label="Select ' + TYN[k] + ' tyres' + (has ? '' : ', none left') + '"' + (has ? '' : ' disabled') + '>' + (k === selected ? '<em>✓</em>' : k === pick ? '<em>Pick</em>' : '') + sgTyre(k, 40) + '<b>' + TYN[k] + '</b><small>' + (!has ? 'None left' : (SLICK[k] ? '≈ ' + Math.round(tyreLife(p, R, k) / raceDistance(R)) + 'L life' : k === 'I' ? 'Damp / wet' : 'Heavy rain') + '</small>' + (left && has ? '<small class="rx-pit-left">' + left + '</small>' : '')) + '</button>';
     }).join('') + '</div><div class="rx-pit-selection" role="status"><b>' + (selected ? TYN[selected] + ' selected' : 'No tyres selected') + '</b><span>' + (selected ? 'Confirm below to box this lap.' : 'No pit call is sent until you confirm.') + '</span></div>') +
     '<p class="rx-pit-note">' + (R.sc ? R.sc + ' · reduced pit loss. ' : '') + 'Estimate assumes a 2.4s service; crew and traffic can change it.' + (mandOf(p) ? ' Two dry compounds still required.' : '') + (!queued && S.settings.mini && !RUN.fast ? ' The pit-stop challenge starts when you enter the pit lane, and you can cancel until then.' : '') + '</p></div><div class="rx-pit-foot"><span><i class="paused"></i>Race paused</span><div class="rx-pit-actions"><button class="btn" data-act="r-pitm">Back to race →</button>' + (!queued ? '<button class="btn rx-pit-confirm" data-act="r-pit-confirm"' + (!selected ? ' disabled' : '') + '>' + (selected ? 'Confirm pit · ' + TYN[selected] : 'Confirm pit') + '</button>' : '') + '</div></div></section></div>';
 }
@@ -16835,6 +16843,8 @@ if (typeof hMusim === 'function') {
 }
 
 /* ---------- story pack ---------- */
+/* people's ratings on the same scale as the team screen (2.7.0 shows principals and directors from 50 to 99) */
+function rgShow(v) { return typeof staffShow === 'function' ? staffShow(v) : Math.round(v); }
 function rgPackText(S) {
   var w = rgWatch(S), L = [];
   if (w.state === 'none') return 'Regulation changes apply to the F1 grid.';
@@ -16847,7 +16857,7 @@ function rgPackText(S) {
       L.push('Leadership going into the change (expected head start, best first):');
       S.teams.map(function (t) { var r = regRatings(t), eo = regConcept(S, t, false), d = t.dev || {}; return { t: t, r: r, e: PARTS.reduce(function (a, k) { return a + regPartMix(S, w.kind, k) * regOffPart(eo, k) * (w.kind === 'minor' ? REGB.minorK : 1); }, 0) / 4, d: d }; })
         .sort(function (a, b) { return b.e - a.e; })
-        .forEach(function (x) { L.push('  ' + x.t.name + ': director ' + (x.d.tdp ? x.d.tdp.name : '?') + ' ' + Math.round(x.r.td) + '/100, principal ' + (x.d.tp ? x.d.tp.name : '?') + ' ' + Math.round(x.r.tp) + '/100, ' + (x.r.ready ? 'started the new car in time' : 'not yet committed to the new car') + ', staff ' + Math.round(x.r.st) + '/100, R&D fund ' + (x.t.fin ? Math.round((x.t.fin.fund / fm - 1) * 100) + '% vs average' : 'n/a') + ' | expected head start ' + rgSgn(Math.round(x.e * 10) / 10) + (S.drivers[S.pi] && S.drivers[S.pi].team === x.t.id ? ' (PLAYER TEAM)' : '')); });
+        .forEach(function (x) { L.push('  ' + x.t.name + ': director ' + (x.d.tdp ? x.d.tdp.name : '?') + ' ' + rgShow(x.r.td) + '/100, principal ' + (x.d.tp ? x.d.tp.name : '?') + ' ' + rgShow(x.r.tp) + '/100, ' + (x.r.ready ? 'started the new car in time' : 'not yet committed to the new car') + ', staff ' + Math.round(x.r.st) + '/100, R&D fund ' + (x.t.fin ? Math.round((x.t.fin.fund / fm - 1) * 100) + '% vs average' : 'n/a') + ' | expected head start ' + rgSgn(Math.round(x.e * 10) / 10) + (S.drivers[S.pi] && S.drivers[S.pi].team === x.t.id ? ' (PLAYER TEAM)' : '')); });
     }
     L.push('Exposure (rough, most exposed first):');
     w.rows.forEach(function (r) { L.push('  ' + r.n + ': ' + RG_BANDS[r.band].l + ' (' + RG_BANDS[r.band].t + ')' + (r.champ ? ', title leader' : '') + (r.last ? ', slowest car' : '') + (r.ready ? ', well prepared' : '') + (r.stretched ? ', stretched' : '') + (r.mine ? ', PLAYER TEAM' : '')); });
@@ -16855,7 +16865,7 @@ function rgPackText(S) {
   (S.regReports || []).slice(-2).forEach(function (rp) {
     L.push('', 'Reg Report, Season ' + rp.season + ' (' + rp.kind + ', ' + (rp.parts ? regPartsText(rp.parts) + ' rules, about 75% of those areas redesigned' : Math.round(rp.mix * 100) + '% of every car redesigned') + '). Change in car power = old-rules exposure + ' + (rp.merit ? 'catch-up for the slowest + new-car concept (director, principal, preparation, staff, money and luck)' : 'title/catch-up rules + concept luck') + ' + winter development:');
     if (rp.era && rp.era.to) L.push('  New era weights: ' + rgProfileLines(rp.era.to).map(function (x) { return x.n + ' ' + x.v.s; }).join(', ') + '; driver skill: ' + rgAttr(rp.era.to.driver));
-    rp.teams.slice().sort(function (a, b) { return a.r1 - b.r1; }).forEach(function (e) { L.push('  ' + e.n + ': P' + e.r0 + ' -> P' + e.r1 + ' | exposure ' + rgSgn(e.c.st) + (e.c.pe != null ? ', leadership ' + rgSgn(e.c.pe) + ', catch-up ' + rgSgn(e.c.ru) : ', rules ' + rgSgn(e.c.ru)) + ', luck ' + rgSgn(e.c.lu) + ', development ' + rgSgn(e.c.pk) + (e.pp ? ' | director ' + e.pp.td + ' ' + e.pp.tdr + (e.pp.tdo ? ' (new this winter; half the concept came from ' + e.pp.tdo + ' ' + e.pp.tdor + ', who led it during the season)' : '') + ', principal ' + e.pp.tp + ' ' + e.pp.tpr + (e.pp.ready ? ', prepared' : ', not prepared') : '') + ' | ' + rgWhy(e, rp).map(function (x) { return x.t; }).join('; ')); });
+    rp.teams.slice().sort(function (a, b) { return a.r1 - b.r1; }).forEach(function (e) { L.push('  ' + e.n + ': P' + e.r0 + ' -> P' + e.r1 + ' | exposure ' + rgSgn(e.c.st) + (e.c.pe != null ? ', leadership ' + rgSgn(e.c.pe) + ', catch-up ' + rgSgn(e.c.ru) : ', rules ' + rgSgn(e.c.ru)) + ', luck ' + rgSgn(e.c.lu) + ', development ' + rgSgn(e.c.pk) + (e.pp ? ' | director ' + e.pp.td + ' ' + rgShow(e.pp.tdr) + (e.pp.tdo ? ' (new this winter; half the concept came from ' + e.pp.tdo + ' ' + rgShow(e.pp.tdor) + ', who led it during the season)' : '') + ', principal ' + e.pp.tp + ' ' + rgShow(e.pp.tpr) + (e.pp.ready ? ', prepared' : ', not prepared') : '') + ' | ' + rgWhy(e, rp).map(function (x) { return x.t; }).join('; ')); });
   });
   return L.join('\n');
 }
@@ -22566,6 +22576,7 @@ function brkStory(S) {
    No change comes within 3 seasons of the last one, and never more than 5 seasons pass without one: a quiet field then gets a minor
    change, or a major one when the last major is 8 seasons old. Thresholds from 6 careers x 10 seasons (spread at season end: median
    7.8, p75 9.1, p90 10.1). Pro F1 careers; older saves from their next winter. No random numbers. */
+var RD_OLD = 'No regulation change announced. Majors every 5 to 6 seasons, minors every 2 to 3, always announced one season ahead.';
 var RD = { v: 1, major: 9.5, minor: 8.5, minGap: 3, maxGap: 5, majAge: 8 };
 function rdOn(S) { return !!(S && S.mode === 'pro' && S.rdyn && S.season >= S.rdyn.from && S.world && S.world.era && S.teams && S.teams[0] && !S.teams[0].spec && (typeof leagueOf !== 'function' || leagueOf(S) === 'f1')); }
 function rdSpread(S) { var p = S.teams.map(function (t) { return teamPace(t); }), m = p.reduce(function (a, b) { return a + b; }, 0) / p.length; return Math.max.apply(null, p) - m; }
@@ -22609,8 +22620,14 @@ function rdAfter(S) {
   S.regYear = e.next;
   S.regMinor = n && n.k === 'minor' && n.s > S.season ? n.s : null;
 }
+/* an older save that switches next season (the old timer still runs this one) */
+function rdSoon(S) { return !!(S && S.mode === 'pro' && S.rdyn && S.season < S.rdyn.from && S.world && S.world.era && S.teams && S.teams[0] && !S.teams[0].spec && (typeof leagueOf !== 'function' || leagueOf(S) === 'f1')); }
 /* what the player and the story pack are told */
 function rdLine(S) {
+  if (rdSoon(S)) {
+    var f = S.rdyn.from, old = S.regYear && S.regYear < f + 2 ? 'next major: season ' + S.regYear : '', mn = S.regMinor && S.regMinor < f + 2 ? 'next minor: season ' + S.regMinor : '';
+    return 'The old timetable runs until the end of season ' + (f - 1) + (old || mn ? ' (' + [old, mn].filter(Boolean).join(', ') + ')' : '') + ': a change it announces this winter still goes ahead. From season ' + f + ' the rules change when the fastest car gets too far ahead of the field (minor from ' + RD.minor + ' points of car pace over the average, major from ' + RD.major + '), and at least every ' + RD.maxGap + ' seasons. The first decision comes at the end of season ' + f + ', for season ' + (f + 2) + '. Spread now: ' + (Math.round(rdSpread(S) * 10) / 10) + '.';
+  }
   if (!rdOn(S)) return null;
   var pend = rdPending(S), n = S.rdyn.next, lastY = S.rdyn.last, due = lastY != null ? lastY + RD.maxGap : null;
   if (pend) return (pend === 'major' ? 'Major' : 'Minor') + ' regulation change confirmed for season ' + (S.season + 1) + '.';
@@ -22626,7 +22643,9 @@ function rdInit(S, fresh) {
 (function () {
   if (typeof newProCareer === 'function') { var n0 = newProCareer; newProCareer = function () { var g = n0.apply(this, arguments); try { rdInit(g, true); } catch (e) { } return g; }; }
   if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { rdInit(g, false); if (typeof ruleNews === 'function') ruleNews(g); } catch (e) { } return g; }; }
-  if (typeof rgPackText === 'function') { var rp0 = rgPackText; rgPackText = function (S) { var t = rp0.apply(this, arguments); try { var l = rdLine(S); if (l && !(rgWatch(S).state === 'warn')) t = l + '\n' + t; } catch (e) { } return t; }; }
+  if (typeof rgPackText === 'function') { var rp0 = rgPackText; rgPackText = function (S) { var t = rp0.apply(this, arguments); try { var l = rdLine(S); if (l && rgWatch(S).state !== 'warn') { var k = t.indexOf(RD_OLD); t = k >= 0 ? t.slice(0, k) + l + t.slice(k + RD_OLD.length) : l + '\n' + t; } } catch (e) { } return t; }; }
+  /* the Regulation Watch screen: the quiet panel told the old timetable */
+  if (typeof rgHeroHTML === 'function') { var rh0 = rgHeroHTML; rgHeroHTML = function (w) { var h = rh0.apply(this, arguments); try { var l = w && w.state !== 'warn' ? rdLine(S) : null; if (l) h = h.replace(/<p>No change has been announced\.[^<]*<\/p>/, '<p>' + l + '</p>'); } catch (e) { } return h; }; }
   /* decide before the winter runs: the era announcement and the minor announcement then go out as they always did */
   if (typeof startNewSeason === 'function') { var s0 = startNewSeason; startNewSeason = function (S) {
     var d = null; try { if (S && !S.playerRetired) d = rdDecide(S); } catch (e) { }

@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.16.2', date: '8 Dec 2026', save: 2 };
+var APEX = { ver: '2.16.4', date: '8 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.16.4', d: 'Pit wall tyre cards fit on a phone, and one scale for directors', date: '8 Dec 2026', l: [
+    "Pit wall: with tyre allocation the cards read \"≈ 5L life · 4 new + 4 used\" on one line, too wide for a phone, so each card's text and icon spilled into the next one and the PICK and selected marks sat on the wrong tyre. The sets left are now on their own line and every card keeps its text inside it.",
+    "Story pack: the regulation section gave directors and principals on the hidden 0-100 scale (a director shown as 75 on the team screen read 51 there). It now uses the team screen's scale."
+  ] },
+  { v: '2.16.3', d: 'The regulations text tells the new rules', date: '8 Dec 2026', l: [
+    "Regulations: the story pack, the season preview and the Regulation Watch screen still said majors come every 5 to 6 seasons and minors every 2 to 3, even after 2.16.0 moved the rules to the gap between the fastest car and the field. Saves on the new rules now read only the new line. A save that switches next season is told the old timetable runs until the end of this season (with the date still in reach), that a change it announces this winter still goes ahead, and when the first decision under the new rules comes and for which season."
+  ] },
   { v: '2.16.2', d: 'A quicker race weekend', date: '8 Dec 2026', l: [
     "The race weekend was slow to respond because every screen refresh in practice, qualifying and strategy copied the whole weekend (the prepared race included), converted it to text twice and wrote the save: about 40 ms a click on a computer, three to four times that on a phone. Now what must not be lost saves at once (a qualifying result, the grid, a practice run, the locked setup), so a reload still cannot re-roll anything; a slider or a plan choice saves once you pause, and when you leave the page. The weekend's own work per click dropped from about 190 ms to 15 ms in a profile.",
     "The race view: the battle strip measured its width every frame, which made the browser lay out the whole page each frame, and it rewrote every car's position and every gap label even when nothing had changed. It now measures once (and on a resize) and writes only what changed: about half the work per frame (1.3 ms to 0.6 ms on a computer)."

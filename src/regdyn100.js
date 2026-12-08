@@ -8,6 +8,7 @@
    No change comes within 3 seasons of the last one, and never more than 5 seasons pass without one: a quiet field then gets a minor
    change, or a major one when the last major is 8 seasons old. Thresholds from 6 careers x 10 seasons (spread at season end: median
    7.8, p75 9.1, p90 10.1). Pro F1 careers; older saves from their next winter. No random numbers. */
+var RD_OLD = 'No regulation change announced. Majors every 5 to 6 seasons, minors every 2 to 3, always announced one season ahead.';
 var RD = { v: 1, major: 9.5, minor: 8.5, minGap: 3, maxGap: 5, majAge: 8 };
 function rdOn(S) { return !!(S && S.mode === 'pro' && S.rdyn && S.season >= S.rdyn.from && S.world && S.world.era && S.teams && S.teams[0] && !S.teams[0].spec && (typeof leagueOf !== 'function' || leagueOf(S) === 'f1')); }
 function rdSpread(S) { var p = S.teams.map(function (t) { return teamPace(t); }), m = p.reduce(function (a, b) { return a + b; }, 0) / p.length; return Math.max.apply(null, p) - m; }
@@ -51,8 +52,14 @@ function rdAfter(S) {
   S.regYear = e.next;
   S.regMinor = n && n.k === 'minor' && n.s > S.season ? n.s : null;
 }
+/* an older save that switches next season (the old timer still runs this one) */
+function rdSoon(S) { return !!(S && S.mode === 'pro' && S.rdyn && S.season < S.rdyn.from && S.world && S.world.era && S.teams && S.teams[0] && !S.teams[0].spec && (typeof leagueOf !== 'function' || leagueOf(S) === 'f1')); }
 /* what the player and the story pack are told */
 function rdLine(S) {
+  if (rdSoon(S)) {
+    var f = S.rdyn.from, old = S.regYear && S.regYear < f + 2 ? 'next major: season ' + S.regYear : '', mn = S.regMinor && S.regMinor < f + 2 ? 'next minor: season ' + S.regMinor : '';
+    return 'The old timetable runs until the end of season ' + (f - 1) + (old || mn ? ' (' + [old, mn].filter(Boolean).join(', ') + ')' : '') + ': a change it announces this winter still goes ahead. From season ' + f + ' the rules change when the fastest car gets too far ahead of the field (minor from ' + RD.minor + ' points of car pace over the average, major from ' + RD.major + '), and at least every ' + RD.maxGap + ' seasons. The first decision comes at the end of season ' + f + ', for season ' + (f + 2) + '. Spread now: ' + (Math.round(rdSpread(S) * 10) / 10) + '.';
+  }
   if (!rdOn(S)) return null;
   var pend = rdPending(S), n = S.rdyn.next, lastY = S.rdyn.last, due = lastY != null ? lastY + RD.maxGap : null;
   if (pend) return (pend === 'major' ? 'Major' : 'Minor') + ' regulation change confirmed for season ' + (S.season + 1) + '.';
@@ -68,7 +75,9 @@ function rdInit(S, fresh) {
 (function () {
   if (typeof newProCareer === 'function') { var n0 = newProCareer; newProCareer = function () { var g = n0.apply(this, arguments); try { rdInit(g, true); } catch (e) { } return g; }; }
   if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { rdInit(g, false); if (typeof ruleNews === 'function') ruleNews(g); } catch (e) { } return g; }; }
-  if (typeof rgPackText === 'function') { var rp0 = rgPackText; rgPackText = function (S) { var t = rp0.apply(this, arguments); try { var l = rdLine(S); if (l && !(rgWatch(S).state === 'warn')) t = l + '\n' + t; } catch (e) { } return t; }; }
+  if (typeof rgPackText === 'function') { var rp0 = rgPackText; rgPackText = function (S) { var t = rp0.apply(this, arguments); try { var l = rdLine(S); if (l && rgWatch(S).state !== 'warn') { var k = t.indexOf(RD_OLD); t = k >= 0 ? t.slice(0, k) + l + t.slice(k + RD_OLD.length) : l + '\n' + t; } } catch (e) { } return t; }; }
+  /* the Regulation Watch screen: the quiet panel told the old timetable */
+  if (typeof rgHeroHTML === 'function') { var rh0 = rgHeroHTML; rgHeroHTML = function (w) { var h = rh0.apply(this, arguments); try { var l = w && w.state !== 'warn' ? rdLine(S) : null; if (l) h = h.replace(/<p>No change has been announced\.[^<]*<\/p>/, '<p>' + l + '</p>'); } catch (e) { } return h; }; }
   /* decide before the winter runs: the era announcement and the minor announcement then go out as they always did */
   if (typeof startNewSeason === 'function') { var s0 = startNewSeason; startNewSeason = function (S) {
     var d = null; try { if (S && !S.playerRetired) d = rdDecide(S); } catch (e) { }

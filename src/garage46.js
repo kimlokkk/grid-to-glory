@@ -353,6 +353,8 @@ if (typeof hMusim === 'function') {
 }
 
 /* ---------- story pack ---------- */
+/* people's ratings on the same scale as the team screen (2.7.0 shows principals and directors from 50 to 99) */
+function rgShow(v) { return typeof staffShow === 'function' ? staffShow(v) : Math.round(v); }
 function rgPackText(S) {
   var w = rgWatch(S), L = [];
   if (w.state === 'none') return 'Regulation changes apply to the F1 grid.';
@@ -365,7 +367,7 @@ function rgPackText(S) {
       L.push('Leadership going into the change (expected head start, best first):');
       S.teams.map(function (t) { var r = regRatings(t), eo = regConcept(S, t, false), d = t.dev || {}; return { t: t, r: r, e: PARTS.reduce(function (a, k) { return a + regPartMix(S, w.kind, k) * regOffPart(eo, k) * (w.kind === 'minor' ? REGB.minorK : 1); }, 0) / 4, d: d }; })
         .sort(function (a, b) { return b.e - a.e; })
-        .forEach(function (x) { L.push('  ' + x.t.name + ': director ' + (x.d.tdp ? x.d.tdp.name : '?') + ' ' + Math.round(x.r.td) + '/100, principal ' + (x.d.tp ? x.d.tp.name : '?') + ' ' + Math.round(x.r.tp) + '/100, ' + (x.r.ready ? 'started the new car in time' : 'not yet committed to the new car') + ', staff ' + Math.round(x.r.st) + '/100, R&D fund ' + (x.t.fin ? Math.round((x.t.fin.fund / fm - 1) * 100) + '% vs average' : 'n/a') + ' | expected head start ' + rgSgn(Math.round(x.e * 10) / 10) + (S.drivers[S.pi] && S.drivers[S.pi].team === x.t.id ? ' (PLAYER TEAM)' : '')); });
+        .forEach(function (x) { L.push('  ' + x.t.name + ': director ' + (x.d.tdp ? x.d.tdp.name : '?') + ' ' + rgShow(x.r.td) + '/100, principal ' + (x.d.tp ? x.d.tp.name : '?') + ' ' + rgShow(x.r.tp) + '/100, ' + (x.r.ready ? 'started the new car in time' : 'not yet committed to the new car') + ', staff ' + Math.round(x.r.st) + '/100, R&D fund ' + (x.t.fin ? Math.round((x.t.fin.fund / fm - 1) * 100) + '% vs average' : 'n/a') + ' | expected head start ' + rgSgn(Math.round(x.e * 10) / 10) + (S.drivers[S.pi] && S.drivers[S.pi].team === x.t.id ? ' (PLAYER TEAM)' : '')); });
     }
     L.push('Exposure (rough, most exposed first):');
     w.rows.forEach(function (r) { L.push('  ' + r.n + ': ' + RG_BANDS[r.band].l + ' (' + RG_BANDS[r.band].t + ')' + (r.champ ? ', title leader' : '') + (r.last ? ', slowest car' : '') + (r.ready ? ', well prepared' : '') + (r.stretched ? ', stretched' : '') + (r.mine ? ', PLAYER TEAM' : '')); });
@@ -373,7 +375,7 @@ function rgPackText(S) {
   (S.regReports || []).slice(-2).forEach(function (rp) {
     L.push('', 'Reg Report, Season ' + rp.season + ' (' + rp.kind + ', ' + (rp.parts ? regPartsText(rp.parts) + ' rules, about 75% of those areas redesigned' : Math.round(rp.mix * 100) + '% of every car redesigned') + '). Change in car power = old-rules exposure + ' + (rp.merit ? 'catch-up for the slowest + new-car concept (director, principal, preparation, staff, money and luck)' : 'title/catch-up rules + concept luck') + ' + winter development:');
     if (rp.era && rp.era.to) L.push('  New era weights: ' + rgProfileLines(rp.era.to).map(function (x) { return x.n + ' ' + x.v.s; }).join(', ') + '; driver skill: ' + rgAttr(rp.era.to.driver));
-    rp.teams.slice().sort(function (a, b) { return a.r1 - b.r1; }).forEach(function (e) { L.push('  ' + e.n + ': P' + e.r0 + ' -> P' + e.r1 + ' | exposure ' + rgSgn(e.c.st) + (e.c.pe != null ? ', leadership ' + rgSgn(e.c.pe) + ', catch-up ' + rgSgn(e.c.ru) : ', rules ' + rgSgn(e.c.ru)) + ', luck ' + rgSgn(e.c.lu) + ', development ' + rgSgn(e.c.pk) + (e.pp ? ' | director ' + e.pp.td + ' ' + e.pp.tdr + (e.pp.tdo ? ' (new this winter; half the concept came from ' + e.pp.tdo + ' ' + e.pp.tdor + ', who led it during the season)' : '') + ', principal ' + e.pp.tp + ' ' + e.pp.tpr + (e.pp.ready ? ', prepared' : ', not prepared') : '') + ' | ' + rgWhy(e, rp).map(function (x) { return x.t; }).join('; ')); });
+    rp.teams.slice().sort(function (a, b) { return a.r1 - b.r1; }).forEach(function (e) { L.push('  ' + e.n + ': P' + e.r0 + ' -> P' + e.r1 + ' | exposure ' + rgSgn(e.c.st) + (e.c.pe != null ? ', leadership ' + rgSgn(e.c.pe) + ', catch-up ' + rgSgn(e.c.ru) : ', rules ' + rgSgn(e.c.ru)) + ', luck ' + rgSgn(e.c.lu) + ', development ' + rgSgn(e.c.pk) + (e.pp ? ' | director ' + e.pp.td + ' ' + rgShow(e.pp.tdr) + (e.pp.tdo ? ' (new this winter; half the concept came from ' + e.pp.tdo + ' ' + rgShow(e.pp.tdor) + ', who led it during the season)' : '') + ', principal ' + e.pp.tp + ' ' + rgShow(e.pp.tpr) + (e.pp.ready ? ', prepared' : ', not prepared') : '') + ' | ' + rgWhy(e, rp).map(function (x) { return x.t; }).join('; ')); });
   });
   return L.join('\n');
 }
