@@ -136,3 +136,8 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - mgr7.js drawTrain: width cached per R (tr._w), resize marks dirty; transform/opacity/gap writes only on change. Race frame avg 1.32 -> 0.63 ms.
 - Still there: a full re-render costs a full layout (~65 ms at 4x CPU throttle) on quali->strategy and strategy->grid. content-visibility did not help. Next step if it still feels slow: patch only the changed parts instead of innerHTML of #app.
 - QA wkperf 5/5.
+
+## 2.16.3 (8 Dec 2026): regulations wording
+- `rdSoon(S)` in regdyn100.js: a save whose `S.rdyn.from` is next season. `rdLine` now has a line for it (old timetable until the end of this season, dates below `from + 2` only, first decision at the end of season `from` for `from + 2`).
+- The rgPackText wrapper replaces the old "Majors every 5 to 6 seasons" line (`RD_OLD`) instead of putting the new line above it; a new wrapper on `rgHeroHTML` replaces the quiet panel's paragraph the same way.
+- QA: qa/regdyn.js 21 checks (switching save, story pack, regulations screen).

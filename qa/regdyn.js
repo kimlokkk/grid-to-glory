@@ -47,6 +47,12 @@ const path = require('node:path');
       /* older save mid-season: from its next winter, and an announced change stays */
       const o = JSON.parse(JSON.stringify(S)); delete o.rdyn; o.round = 4; const g = migrate(o);
       ck('an older save mid-season decides from its next season', g.rdyn.from === g.season + 1 && !rdOn(g), g.rdyn);
+      const sv = S; S = g; g.world.era.announced = null; g.regYear = g.season + 6; g.regMinor = g.season + 1; g.regLast = null;
+      const tl = rdLine(g), pk = rgPackText(g), hero = rgHeroHTML(rgWatch(g));
+      ck('the switching save is told the old timetable ends and when the new rules start', /old timetable runs until the end of season/.test(tl) && new RegExp('From season ' + (g.season + 1) + ' ').test(tl) && /next minor: season/.test(tl) && !/next major/.test(tl), tl);
+      ck('the story pack and the regulations screen no longer say every 5 to 6 seasons', !/every 5 to 6/.test(pk) && /old timetable/.test(pk) && !/every 5 to 6/.test(hero) && /old timetable/.test(hero), pk.slice(0, 300));
+      S = sv;
+      ck('a save on the new rules: the old line is replaced, not repeated', !/every 5 to 6/.test(rgPackText(S)) && !/every 5 to 6/.test(rgHeroHTML(rgWatch(S))), rgPackText(S).slice(0, 300));
       return rows;
     });
     rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + String(JSON.stringify(r.d)).slice(0, 700))));
