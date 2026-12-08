@@ -4266,6 +4266,7 @@ svg.lp-av { display: block; }
 .set-ctl .btn { min-height: 44px; min-width: 44px; padding: 0; font-size: 20px; }
 .set-ctl > b { text-align: center; }
 .set-bar { position: relative; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #4aa3ff55, #ffffff22 50%, #ff7a4a55); }
+.set-bar .set-band { position: absolute; top: -3px; bottom: -3px; border-radius: 6px; background: #2ecc7140; border: 1px solid #2ecc71aa; text-decoration: none; }
 .set-bar i { position: absolute; z-index: 1; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--acc, #e10600); border: 2px solid #fff; }
 .set-say { font-style: italic; margin: 0; }
 .set-hints { display: grid; gap: 4px; }

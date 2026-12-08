@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.15.1', date: '8 Dec 2026', save: 2 };
+var APEX = { ver: '2.15.2', date: '8 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.15.2', d: 'Clearer practice, team badges in the news and results', date: '8 Dec 2026', l: [
+    'Practice: after each run the slider bars show a shaded band, where the ideal probably is. It narrows session by session: about 7 clicks wide after FP1, 5 after FP2, 3 after FP3, and the ideal is inside it about 8 or 9 times in 10.',
+    'The hints speak in buttons: "press + (towards stiff)" instead of an arrow, with the likely ideal ("ideal likely 12-16"). A line under the sliders says what − and + do.',
+    'Each run shows its setup estimate at the top ("Setup 62-74%"). The exact figure still shows once the setup is locked, on the strategy page: an exact live number would turn practice into pressing buttons until it reads 100%.',
+    'Team badges on news stories about a team and in the race classification.'
+  ] },
   { v: '2.15.1', d: 'New rules in the news', date: '8 Dec 2026', l: [
     'A career that switches to new rules now hears about them: the first season they apply opens with one REGULATIONS story for each change (facilities that age, practice and setup, live qualifying and tyre sets, the three facility parts, engine manufacturers, engine heat and tyres, racecraft). Once per rule, in the news and in that season\'s story pack. A new career starts under all of them and gets none.',
     'The engine heat and tyre rule now sits in the story pack only for the season it arrives; after that the news has told the story.',

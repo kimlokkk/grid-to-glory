@@ -24,7 +24,7 @@
      Parc fermé  the sliders lock before qualifying: the same setup is scored against both ideals, so a qualifying setup
                costs race pace and the other way round, and rain after qualifying makes a dry setup wrong.
    A career already under way starts at its next season. */
-var SET = { mid: 78, k: 0.6, K: 4.5, hw: 8, bw: 20, runs: 3, acc: [0.5, 0.7, 0.92], nz: 30, gz: 0.13, tdK: 2, facK: 1, fbK: 1.5 };
+var SET = { bandK: 1.0, mid: 78, k: 0.6, K: 4.5, hw: 8, bw: 20, runs: 3, acc: [0.5, 0.7, 0.92], nz: 30, gz: 0.13, tdK: 2, facK: 1, fbK: 1.5 };
 var SETN = { w: ['Rear wing', 'Low drag', 'High downforce'], b: ['Balance', 'Pointy', 'Stable'], s: ['Suspension', 'Soft', 'Stiff'] };
 var SETK = ['w', 'b', 's'];
 
@@ -132,7 +132,9 @@ function setRun(S, wk) {
     var d = ideal[k] - st.sl[k], pd = d + setZ(key + k) * sd, g = setGrade(Math.abs(pd)), dir = g === 0 || Math.abs(pd) < sd ? 0 : pd > 0 ? 1 : -1;
     if (dir > 0 && st.sl[k] >= 20 || dir < 0 && st.sl[k] <= 1) dir = 0;
     var mid = dir * SETG.move[g];
-    return { k: k, g: g, dir: dir, mid: mid, opt: g === 0, gain: wt[k] * SETG.move[g], feel: g === 0 ? 'Feels about right' : dir ? setFeel(k, pd) : null };
+    /* 2.15.2: where the ideal probably is, from what the driver felt; narrows FP1 to FP3 (the truth is inside about 85% of the time) */
+    var hw = Math.max(1, Math.round(SET.bandK * sd + 0.5)), cen = g === 0 ? st.sl[k] : st.sl[k] + pd, blo = clamp(Math.round(cen - hw), 1, 20), bhi = clamp(Math.round(cen + hw), 1, 20);
+    return { k: k, g: g, dir: dir, mid: mid, opt: g === 0, gain: wt[k] * SETG.move[g], feel: g === 0 ? 'Feels about right' : dir ? setFeel(k, pd) : null, blo: blo, bhi: bhi };
   });
   var top = lines.slice().sort(function (a, b) { return b.gain - a.gain; })[0];
   var p = setPctOf(c, ideal, st.sl), bw = Math.round((1 - acc) * SET.bw), sh2 = setU(key + 'pct') * bw;
@@ -160,7 +162,8 @@ function setTimes(S, wk, i, pMe) {
 function setHintText(l) {
   if (l.g == null) return l.opt ? 'Optimal ✓' : setClicks(l.lo, l.hi);
   if (l.g === 0) return 'Optimal ✓';
-  return SETG.name[l.g] + ' · ' + (l.dir ? (l.dir > 0 ? '↑ ' + SETN[l.k][2].toLowerCase() : '↓ ' + SETN[l.k][1].toLowerCase()) : 'not sure which way');
+  var band = l.blo != null ? ' · ideal likely ' + (l.blo === l.bhi ? l.blo : l.blo + '–' + l.bhi) : '';
+  return SETG.name[l.g] + ' · ' + (l.dir ? (l.dir > 0 ? 'press + (towards ' + SETN[l.k][2].toLowerCase() + ')' : 'press − (towards ' + SETN[l.k][1].toLowerCase() + ')') : 'not sure which way') + band;
 }
 function setMeter(g) { var n = 5 - g, h = '<span class="set-m g' + g + '" aria-hidden="true">'; for (var j = 0; j < 5; j++) h += '<i' + (j < n ? ' class="on"' : '') + '></i>'; return h + '</span>'; }
 function setTsHTML(r) {
@@ -177,7 +180,7 @@ function setTsHTML(r) {
 }
 function setRunHTML(r, me, open) {
   var fp = SETG.fp[r.i] || 'Run ' + (r.i + 1), ix = r.ts ? r.ts.findIndex(function (x) { return x.di === S.pi; }) : -1, mine = ix >= 0 ? r.ts[ix] : null;
-  var head = '<span>' + fp + (mine ? ' · <b>P' + (ix + 1) + '</b> <span class="mono">' + fmtT(mine.lap) + '</span>' : r.kind === 'r' ? ' · race run' : '') + '</span><span class="dim mono">' + (r.perfect ? '<b class="good">Spot on</b>' : r.acc + '% sure') + '</span>';
+  var head = '<span>' + fp + (mine ? ' · <b>P' + (ix + 1) + '</b> <span class="mono">' + fmtT(mine.lap) + '</span>' : r.kind === 'r' ? ' · race run' : '') + '</span><span class="dim mono">' + (r.perfect ? '<b class="good">Spot on</b>' : 'Setup ' + r.lo + '–' + r.hi + '% · ' + r.acc + '% sure') + '</span>';
   var say = r.lines.filter(function (l) { return l.feel && l.feel !== 'Feels about right'; }).map(function (l) { return l.feel; }).join('. ') || (r.lines.every(function (l) { return l.feel === 'Feels about right'; }) ? 'The car feels good everywhere' : 'Hard to say yet. Nothing big stands out');
   var body = '<p class="set-say"><b>You:</b> “' + esc(say) + '.”</p>' +
     '<div class="set-hints">' + r.lines.map(function (l) { return '<div class="set-h' + (r.top === l.k && !l.opt ? ' top' : '') + (l.opt ? ' opt' : '') + (l.g != null ? ' g' + l.g : '') + '"><span>' + SETN[l.k][0] + (r.top === l.k && !l.opt ? '<em>biggest gain</em>' : '') + '</span>' + (l.g != null ? setMeter(l.g) : '') + '<b>' + setHintText(l) + '</b></div>'; }).join('') + '</div>' +
@@ -191,11 +194,13 @@ function vPrac() {
   h += '<div class="card stack set-card"><div class="row sp"><h3>Setup</h3><span class="dim">' + (st.mine === 'eng' ? 'Engineer\'s setup' : st.mine ? 'Your setup' : 'Not set: the engineer will choose') + '</span></div>' +
     SETK.map(function (k) {
       var v = st.sl[k], tr = st.runs.map(function (r, j) { return r.sl && r.sl[k] !== v ? '<s style="left:' + ((r.sl[k] - 1) / 19 * 100) + '%" title="' + (SETG.fp[j] || '') + '">' + (j + 1) + '</s>' : ''; }).join('');
+      var lr = st.runs.length ? st.runs[st.runs.length - 1].lines.filter(function (l) { return l.k === k; })[0] : null;
+      if (lr && lr.blo != null) tr = '<u class="set-band" title="Ideal likely ' + lr.blo + '–' + lr.bhi + '" style="left:' + ((lr.blo - 1.5) / 19 * 100) + '%;width:' + ((lr.bhi - lr.blo + 1) / 19 * 100) + '%"></u>' + tr;
       return '<div class="set-sl"><div class="set-lab"><b>' + SETN[k][0] + '</b><small>' + SETN[k][1] + ' ↔ ' + SETN[k][2] + '</small></div><div class="set-ctl"><button class="btn sm" data-act="set-mv" data-k="' + k + '" data-v="-1" aria-label="' + SETN[k][0] + ' down"' + (v <= 1 ? ' disabled' : '') + '>−</button>' +
         '<span class="set-bar" role="meter" aria-label="' + SETN[k][0] + '" aria-valuemin="1" aria-valuemax="20" aria-valuenow="' + v + '">' + tr + '<i style="left:' + ((v - 1) / 19 * 100) + '%"></i></span><b class="mono">' + v + '</b>' +
         '<button class="btn sm" data-act="set-mv" data-k="' + k + '" data-v="1" aria-label="' + SETN[k][0] + ' up"' + (v >= 20 ? ' disabled' : '') + '>+</button></div></div>';
     }).join('') +
-    (n ? '<p class="dim set-trail">Numbers on the bars: where each slider was in FP1, FP2, FP3.</p>' : '') +
+    '<p class="dim set-trail">− moves a slider left (towards the first word), + moves it right.' + (n ? ' The shaded band: where the ideal probably is after your last run (it narrows each session). Numbers on the bars: where each slider was in FP1, FP2, FP3.' : '') + '</p>' +
     (left > 0 ? '<div class="row set-go"><button class="btn pri" data-act="set-run">Go out · ' + SETG.fp[n] + '</button><button class="btn sm" data-act="set-eng">Engineer decides</button></div><p class="dim set-trail">' + ['FP1: green track, the car is hard to read.', 'FP2: the track is rubbering in.', 'FP3: last run before parc fermé, your clearest read.'][n] + '</p>' : '<p class="dim set-trail">Practice is over. Make your last changes: they are locked when qualifying starts.</p><button class="btn sm" data-act="set-eng">Engineer decides</button>') + '</div>';
   h += st.runs.slice().reverse().map(function (r, j) { return setRunHTML(r, me, j === 0); }).join('');
   h += '<div class="card stack"><p class="dim" style="margin:0">Parc fermé: the setup locks when qualifying starts and is the same for the race. If it rains in the race, a dry setup is wrong for every team.</p>' +

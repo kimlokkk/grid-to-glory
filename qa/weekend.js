@@ -29,9 +29,10 @@ const path=require('node:path'),fs=require('node:fs');
  }
  async function grid(pg,manual=false){
   await click(pg,'[data-act=wk-start]');
-  for(let n=0;n<35&&!await pg.locator('[data-act=q-next]').count();n++){
+  for(let n=0;n<60&&!await pg.locator('[data-act=q-next]').count();n++){
    if(await mini(pg))continue;
-   await click(pg,await pg.locator('[data-act=q-play]').count()?'[data-act=q-play]':'[data-act=q-fin]');
+   const b=await pg.locator('[data-act=q-play]').count()?'[data-act=q-play]':await pg.locator('[data-act=q-fin]').count()?'[data-act=q-fin]':null;
+   if(b)await click(pg,b);await pg.clock.runFor(1500);   /* sessions animate: give each step time */
   }
   assert.ok(await pg.locator('[data-act=q-next]').count()>=1,'qualifying reaches grid');await click(pg,'[data-act=q-next]');
  }
