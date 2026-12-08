@@ -4303,7 +4303,27 @@ details.set-run > .stack { margin-top: 10px; }
 .ql-evo { margin: 0; font-size: 13px; } .ql-tyres { margin: 0; font-size: 13.5px; }
 
 /* 2.14 facilities: three parts */
-.fac-parts { display: grid; gap: 8px; margin: 6px 0; }
-.fac-part small { font-size: 11.5px; }
-.fac-bar { display: block; height: 6px; border-radius: 3px; background: #8883; margin: 3px 0; } .fac-bar u { display: block; height: 100%; border-radius: 3px; background: var(--acc, #e10600); }
-.fac-lobby { display: grid; gap: 6px; } .fac-lobby .row { gap: 6px; flex-wrap: wrap; }
+.fac-bays { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0 2px; }
+.fac-bay { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 9px 8px 8px; border-radius: 11px; overflow: hidden;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--pc) 16%, transparent), color-mix(in srgb, var(--pc) 4%, transparent) 60%); border: 1px solid color-mix(in srgb, var(--pc) 32%, transparent); }
+.fac-bay::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--pc); }
+.fac-bay.low { border-style: dashed; }
+.fac-bay-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.fac-ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--pc); color: #fff; box-shadow: 0 3px 10px -3px var(--pc); }
+.fac-ico svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fac-rk { font: 700 12px var(--mono); padding: 2px 6px; border-radius: 99px; background: #8882; } .fac-rk small { font-size: 9px; opacity: .6; }
+.fac-rk.up { background: #16c78a26; color: #0f9e6c; } .fac-rk.dn { background: #ff52521f; color: #e04848; }
+.fac-nm { font: italic 800 13px/1.1 var(--disp, inherit); text-transform: uppercase; letter-spacing: .3px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fac-lv { display: flex; align-items: baseline; gap: 2px; flex-wrap: wrap; } .fac-lv b { font: italic 800 26px/1 var(--disp, inherit); color: var(--pc); } .fac-lv small { font: 600 11px var(--mono); opacity: .6; }
+.fac-lv em { font: 700 10px var(--mono); font-style: normal; margin-left: 3px; } .fac-lv em.up, .fac-fx .up { color: #10a874; } .fac-lv em.dn, .fac-fx .dn, .fac-tier .dn { color: #e04848; }
+.fac-tier { font: 600 9px var(--mono); letter-spacing: 1px; text-transform: uppercase; opacity: .75; }
+.fac-gauge { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin: 3px 0 2px; }
+.fac-gauge i { display: block; height: 7px; border-radius: 2px; background: #8883; overflow: hidden; } .fac-gauge u { display: block; height: 100%; background: var(--pc); }
+.fac-gauge s, .fac-key s { position: absolute; top: -3px; width: 2px; height: 13px; margin-left: -1px; border-radius: 1px; background: currentColor; opacity: .55; }
+.fac-fx { margin: 2px 0 6px; display: grid; gap: 1px; } .fac-fx div { display: flex; justify-content: space-between; gap: 4px; font-size: 10.5px; } .fac-fx dt { opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fac-fx dd { margin: 0; font: 700 10.5px var(--mono); white-space: nowrap; }
+.fac-push { margin-top: auto; width: 100%; background: transparent; padding: 5px 4px; border-color: var(--pc); color: var(--pc); font-size: 11px; }
+.fac-push:hover { background: var(--pc); color: #fff; }
+.fac-key { display: flex; align-items: center; gap: 6px; font-size: 10.5px; opacity: .7; } .fac-key s { position: relative; top: 0; height: 10px; display: inline-block; }
+.fac-hint { font-size: 12px; opacity: .8; }
+.f1g .fac-rk.up { color: #2fe0a3; } .f1g .fac-rk.dn { color: #ff8a80; } .f1g .fac-lv em.up, .f1g .fac-fx .up { color: #2fe0a3; } .f1g .fac-lv em.dn, .f1g .fac-fx .dn, .f1g .fac-tier .dn { color: #ff8a80; }
+.f1g .fac-bays { margin-top: 10px; }

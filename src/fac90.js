@@ -27,7 +27,7 @@ function fac3Target(t) { return 1 + 4 * ((t.prestige || 5) - 1) / 9 + (t.dev && 
 function fac4On(S, yr) { return !!(S && S.fac4 && (yr != null ? yr : S.season) >= S.fac4.from && fac3On(S, yr)); }
 function facParts(t) { if (!t || !t.fac) return { wt: 3, sim: 3, fab: 3 }; if (!t.fac.p) t.fac.p = { wt: t.fac.lvl, sim: t.fac.lvl, fab: t.fac.lvl }; return t.fac.p; }
 function facPart(t, k) { if (!t || !t.fac) return 3; if (typeof S === 'undefined' || !fac4On(S) || S.teams[t.id] !== t) return t.fac.lvl; return facParts(t)[k]; }
-var FACP = { wt: ['Wind tunnel', 'aero upgrades'], sim: ['Simulator', 'practice feedback, the engineers\' setup, your XP'], fab: ['Factory', 'chassis, reliability and engine upgrades, build speed'] };
+var FACP = { wt: ['Wind tunnel', 'aero upgrades'], sim: ['Simulator', 'practice feedback, the engineers\' setup, your XP'], fab: ['Factory', 'chassis and reliability upgrades, build speed'] };
 function facBuild(S, t) { return fac4On(S) && S.teams[t.id] === t ? 1 + FAC3.build * (facParts(t).fab - 3) : 1; }
 function fac3Dep(lvl, major) { return FAC3.dep0 + FAC3.depK * lvl + (major ? FAC3.depMajor : 0); }
 
@@ -92,13 +92,40 @@ function facPartTargets(t, target) {
   var b = function (w) { return clamp((w - m) * 2.5, -0.5, 0.5); };
   return { wt: target + b(a), sim: target + b(1), fab: target + b(c) };
 }
+var FACI = {
+  wt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg>',
+  sim: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="12" cy="10" r="3"/></svg>',
+  fab: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V11l6 4v-4l6 4V5h4v16zM7 18h2M12 18h2"/></svg>'
+};
+var FACC = { wt: '#1fa8e0', sim: '#8b5cf6', fab: '#e8930c' };
+/* what a part does for the team right now, in numbers */
+function facPartFx(t, k, lv) {
+  var pc = function (x) { x = Math.round(x); return (x >= 0 ? '+' : '−') + Math.abs(x) + '%'; };
+  if (k === 'wt') return [['Aero', pc((FAC3.mul0 + FAC3.mulK * lv - 1) * 100)]];
+  if (k === 'sim') return [['Feedback', pc((lv - 3) * 2.5)], ['Setup', ((lv - 3) * SET.facK >= 0 ? '+' : '−') + Math.abs((lv - 3) * SET.facK).toFixed(1)]];
+  return [['Chassis', pc((FAC3.mul0 + FAC3.mulK * lv - 1) * 100)], ['Build', pc(FAC3.build * (lv - 3) * 100)]];
+}
 function facPartsHTML(t) {
   if (!t || !t.fac || typeof S === 'undefined' || !fac4On(S) || S.teams[t.id] !== t) return '';
   var p = facParts(t), v = t.fac.inv && t.fac.inv.parts && t.fac.inv.s === S.season ? t.fac.inv.parts : null;
-  return '<div class="fac-parts">' + ['wt', 'sim', 'fab'].map(function (k) {
-    var lv = p[k], d = v ? v.add[k] - v.dep[k] : 0;
-    return '<div class="fac-part"><div class="row sp"><b>' + FACP[k][0] + '</b><span class="mono">' + lv.toFixed(1) + '/5' + (v && Math.abs(d) >= 0.05 ? ' <small class="' + (d > 0 ? 'good' : 'bad') + '">' + (d > 0 ? '+' : '−') + Math.abs(d).toFixed(2) + '</small>' : '') + '</span></div><i class="fac-bar"><u style="width:' + ((lv - 1) / 4 * 100) + '%"></u></i><small class="dim">' + FACP[k][1] + '</small></div>';
-  }).join('') + '</div>';
+  var all = S.teams.filter(function (x) { return x.fac; }), me = S.drivers[S.pi], mine = me && S.teams[me.team] === t;
+  var push = mine && fac4On(S, S.season + 1) && S.facLobby !== S.season && typeof A !== 'undefined' && A['fac-lobby'];
+  var low = ['wt', 'sim', 'fab'].sort(function (a, b) { return p[a] - p[b]; })[0];
+  return '<div class="fac-bays">' + ['wt', 'sim', 'fab'].map(function (k) {
+    var lv = p[k], d = v ? v.add[k] - v.dep[k] : 0, n = all.length;
+    var rk = 1 + all.filter(function (x) { return x !== t && facParts(x)[k] > lv; }).length, avg = all.reduce(function (s, x) { return s + facParts(x)[k]; }, 0) / Math.max(n, 1);
+    var rc = rk <= Math.ceil(n / 3) ? 'up' : rk > n - Math.ceil(n / 3) ? 'dn' : '';
+    var seg = [0, 1, 2, 3, 4].map(function (i) { return '<i><u style="width:' + Math.round(clamp(lv - i, 0, 1) * 100) + '%"></u></i>'; }).join('');
+    return '<div class="fac-bay' + (k === low && p[k] < 4.95 ? ' low' : '') + '" style="--pc:' + FACC[k] + '">' +
+      '<div class="fac-bay-top"><span class="fac-ico">' + FACI[k] + '</span><span class="fac-rk ' + rc + '" title="Grid rank">P' + rk + '<small>/' + n + '</small></span></div>' +
+      '<b class="fac-nm">' + FACP[k][0] + '</b>' +
+      '<div class="fac-lv"><b>' + lv.toFixed(1) + '</b><small>/5</small>' + (v && Math.abs(d) >= 0.05 ? '<em class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '▲' : '▼') + Math.abs(d).toFixed(2) + '</em>' : '') + '</div>' +
+      '<small class="fac-tier">' + FACN[clamp(Math.round(lv) - 1, 0, 4)] + (k === low && p[k] < 4.95 ? ' · <span class="dn">weakest</span>' : '') + '</small>' +
+      '<div class="fac-gauge" role="meter" aria-label="' + FACP[k][0] + ' level" aria-valuemin="1" aria-valuemax="5" aria-valuenow="' + lv.toFixed(1) + '">' + seg + '<s style="left:' + (avg / 5 * 100).toFixed(1) + '%" title="Grid average"></s></div>' +
+      '<dl class="fac-fx">' + facPartFx(t, k, lv).map(function (f) { return '<div><dt>' + f[0] + '</dt><dd class="' + (f[1].charAt(0) === '+' && f[1] !== '+0%' && f[1] !== '+0.0' ? 'up' : f[1].charAt(0) === '−' ? 'dn' : '') + '">' + f[1] + '</dd></div>'; }).join('') + '</dl>' +
+      (push ? '<button class="btn sm fac-push" data-act="fac-lobby" data-k="' + k + '">Push</button>' : '') +
+      '</div>';
+  }).join('') + '</div><small class="fac-key"><s></s> grid average · P = rank on the grid</small>';
 }
 /* what happened to a team's facilities this winter, in words */
 function fac3Line(t) {
@@ -123,7 +150,7 @@ function fac3Line(t) {
 /* the board's push: you pick the part */
 function facLobbyHTML(t) {
   if (!t || typeof S === 'undefined' || !fac4On(S, S.season + 1) || S.teams[t.id] !== t) return '';
-  return '<div class="fac-lobby"><small>Push the board to build:</small><div class="row">' + ['wt', 'sim', 'fab'].map(function (k) { return '<button class="btn sm" data-act="fac-lobby" data-k="' + k + '">' + FACP[k][0] + '</button>'; }).join('') + '</div></div>';
+  return '<small class="fac-hint">Tap <b>Push</b> on the part you want the board to build.</small>';
 }
 (function () {
   if (typeof A === 'undefined' || !A['fac-lobby']) return;
@@ -150,7 +177,7 @@ function facLobbyHTML(t) {
     tgHelp = function (q, body) {
       if (q === 'What does pushing the board do?' && typeof S !== 'undefined' && fac3On(S)) {
         var t = S.teams[S.drivers[S.pi].team], l = t ? fac3Line(t) : '';
-        if (fac4On(S, S.season + 1)) body = (l ? '<p><b>' + l + '</b></p>' : '') + '<p>Three parts, each from Basic to Elite. <b>Wind tunnel</b>: aero upgrades. <b>Simulator</b>: your practice feedback, the engineers\' setup and your XP. <b>Factory</b>: chassis, reliability and engine upgrades, and how fast a package is built. Each makes its upgrades ' + Math.round((FAC3.mul0 + FAC3.mulK - 1) * 100) + '% (Basic) to +' + Math.round((FAC3.mul0 + 5 * FAC3.mulK - 1) * 100) + '% (Elite) better.</p><p>Facilities age every winter, every part on its own, the best fastest. The board spends up to 40% of the R&amp;D fund, $' + FAC3.partCost + 'M a level, on the part furthest behind first. Pushing the board costs some goodwill: you pick the part, and it gets about half a level more. Once per season.</p>';
+        if (fac4On(S, S.season + 1)) body = (l ? '<p><b>' + l + '</b></p>' : '') + '<p>Three parts, each from Basic to Elite. <b>Wind tunnel</b>: aero upgrades. <b>Simulator</b>: your practice feedback, the engineers\' setup and your XP. <b>Factory</b>: chassis and reliability upgrades, and how fast a package is built. Each makes its upgrades ' + Math.round((FAC3.mul0 + FAC3.mulK - 1) * 100) + '% (Basic) to +' + Math.round((FAC3.mul0 + 5 * FAC3.mulK - 1) * 100) + '% (Elite) better.</p><p>Facilities age every winter, every part on its own, the best fastest. The board spends up to 40% of the R&amp;D fund, $' + FAC3.partCost + 'M a level, on the part furthest behind first. Pushing the board costs some goodwill: you pick the part, and it gets about half a level more. Once per season.</p>';
         else body = (l ? '<p><b>' + l + '</b></p>' : '') + '<p>Wind tunnel, simulator and factory make every upgrade package better (Basic ' + Math.round((FAC3.mul0 + FAC3.mulK - 1) * 100) + '%, Elite +' + Math.round((FAC3.mul0 + 5 * FAC3.mulK - 1) * 100) + '%). They age every winter, the best ones fastest, and more before new regulations.</p><p>Each winter the board spends up to 40% of the R&amp;D fund, $' + FAC3.cost + 'M a level, to reach the level the team\'s standing calls for. Pushing the board costs some goodwill and adds a step on top. Once per season.</p>';
       }
       return th0.call(this, q, body);
