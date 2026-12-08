@@ -1,6 +1,6 @@
 /* FAST HUD vs committed classification, including controlled finish edge cases. */
 const { chromium } = require('playwright');
-const { assert, chooseStyle, clickUI } = require('./flow');
+const { assert, chooseStyle, clickUI, throughQuali } = require('./flow');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
 
@@ -19,10 +19,7 @@ const path = require('node:path');
     await pg.evaluate(seed => { seedRnd(seed); A.new(); A['career-mode']({v:'classic'}); A['new-go'](); }, seed);
     await chooseStyle(pg, true);
     await clickUI(pg, '[data-act=wk-start]', true);
-    for (let i = 0; i < 8; i++) {
-      if (await pg.locator('[data-act=q-next]').count()) break;
-      await clickUI(pg, await pg.locator('[data-act=q-fin]').count() ? '[data-act=q-fin]' : '[data-act=q-play]', true);
-    }
+    await throughQuali(pg, true);
     await clickUI(pg, '[data-act=q-next]', true);
     await clickUI(pg, '[data-act=s-go]', true);
     await pg.clock.runFor(500);
