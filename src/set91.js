@@ -78,34 +78,47 @@ function setWetOf(w) { return { q: typeof qualiWet === 'function' ? qualiWet(w) 
       var Q = qi0.apply(this, arguments);
       try {
         if (!setOn(S)) return Q;
-        var wk = typeof UI !== 'undefined' && UI.wk && UI.wk.ci === ci && UI.wk.set ? UI.wk : null, me = S.drivers[S.pi], old = Q.setup, setT = {}, setD = {}, pct = {};
+        var wk = typeof UI !== 'undefined' && UI.wk && UI.wk.ci === ci && UI.wk.set ? UI.wk : null, me = S.drivers[S.pi], old = Q.setup, setT = {}, setD = {}, setW = {}, pct = {};
         S.drivers.forEach(function (d) {
           var t = S.teams[d.team], pq, pr;
-          if (wk && d === me && wk.set.mine) { var W = setWetOf(wk.w), c = circuitFor(S, ci); pq = setPctOf(c, setIdeal(S, t, ci, 'q', W.q), wk.set.sl); pr = setPctOf(c, setIdeal(S, t, ci, 'r', W.r), wk.set.sl); }
-          else { pq = setEng(S, t, d, 'q'); pr = pq - (wk ? setWetLoss(S, t, ci, setWetOf(wk.w)) : 0); }
-          var g = gauss() * SET.gz, tq = setTime(pq) + g, tr = setTime(pr) + g;
+          /* 2.16.1: the race has two figures, the setup on a dry track and on a fully wet one; the race blends them lap by lap with how wet
+             the track is (setWetM). Before, any rain in the forecast judged the whole race against the wet ideal, even a 6-lap shower. */
+          var pd, pw, W = wk ? setWetOf(wk.w) : null, c = circuitFor(S, ci);
+          if (wk && d === me && wk.set.mine) { pq = setPctOf(c, setIdeal(S, t, ci, 'q', W.q), wk.set.sl); pd = setPctOf(c, setIdeal(S, t, ci, 'r', 0), wk.set.sl); pw = setPctOf(c, setIdeal(S, t, ci, 'r', 1), wk.set.sl); }
+          else { pq = setEng(S, t, d, 'q'); var iq = W ? setIdeal(S, t, ci, 'q', W.q) : null; pd = W ? pq - (100 - setPctOf(c, setIdeal(S, t, ci, 'r', 0), iq)) : pq; pw = W ? pq - (100 - setPctOf(c, setIdeal(S, t, ci, 'r', 1), iq)) : pq; }
+          pd = clamp(pd, 15, 100); pw = clamp(pw, 15, 100);
+          var wet0 = W && wk.w && wk.w.type === 'basah' ? 1 : 0;   /* a race that starts wet: the figure it starts on */
+          pr = wet0 ? pw : pd;
+          var g = gauss() * SET.gz, tq = setTime(pq) + g, tr = setTime(pd) + g;
           if (Q.base[d.id]) Q.base[d.id].t += tq - (old[d.team] || 0);
-          setD[d.id] = tr; pct[d.id] = { q: Math.round(pq), r: Math.round(pr) };
+          setD[d.id] = tr; setW[d.id] = setTime(pw) - setTime(pd); pct[d.id] = { q: Math.round(pq), r: Math.round(pr), d: Math.round(pd), w: Math.round(pw) };
           setT[d.team] = (setT[d.team] || 0) + tr / 2;
         });
-        Q.setup = setT; Q.setupD = setD; Q.setPct = pct;
-        if (wk) { wk.set.pq = pct[me.id].q; wk.set.pr = pct[me.id].r; wk.set.lock = true; }
+        Q.setup = setT; Q.setupD = setD; Q.setupW = setW; Q.setPct = pct;
+        if (wk) { wk.set.pq = pct[me.id].q; wk.set.pr = pct[me.id].r; wk.set.pd = pct[me.id].d; wk.set.pw = pct[me.id].w; wk.set.lock = true; }
       } catch (e) { }
       return Q;
     };
   }
   if (typeof qkGrid === 'function') {
     var qg0 = qkGrid;
-    qkGrid = function (Q) { var r = qg0.apply(this, arguments); try { if (Q.setupD && P2._q) { P2._q.setupD = Q.setupD; P2._q.setPct = Q.setPct; } } catch (e) { } return r; };
+    qkGrid = function (Q) { var r = qg0.apply(this, arguments); try { if (Q.setupD && P2._q) { P2._q.setupD = Q.setupD; P2._q.setupW = Q.setupW; P2._q.setPct = Q.setPct; } } catch (e) { } return r; };
   }
   if (typeof makeRace2 === 'function') {
     var mr0 = makeRace2;
     makeRace2 = function () {
       var qq = P2._q, R = mr0.apply(this, arguments);
-      try { if (qq && qq.setupD) { R.setPct = qq.setPct; R.cars.forEach(function (f) { var v = qq.setupD[f.di]; if (v != null) f.setup += v - (R.setup[f.team] || 0); }); } } catch (e) { }
+      try { if (qq && qq.setupD) { R.setPct = qq.setPct; R.cars.forEach(function (f) { var v = qq.setupD[f.di]; if (v != null) f.setup += v - (R.setup[f.team] || 0); if (qq.setupW && qq.setupW[f.di]) f.setWx = qq.setupW[f.di]; }); } } catch (e) { }
       return R;
     };
   }
+})();
+
+/* how far a wet track has moved the ideal: none below 0.1, full from 0.5 (as setIdeal) */
+function setWetM(x) { return x > 0.1 ? Math.min(1, x * 2) : 0; }
+(function () {
+  /* the race: a car pays its wet figure only while the track is wet */
+  if (typeof paceFree === 'function') { var pf0 = paceFree; paceFree = function (R, f) { var p = pf0.apply(this, arguments); if (f && f.setWx && R) p += setWetM(R.wet || 0) * f.setWx; return p; }; }
 })();
 
 /* ---------- practice ---------- */
@@ -203,15 +216,18 @@ function vPrac() {
     '<p class="dim set-trail">− moves a slider left (towards the first word), + moves it right.' + (n ? ' The shaded band: where the ideal probably is after your last run (it narrows each session). Numbers on the bars: where each slider was in FP1, FP2, FP3.' : '') + '</p>' +
     (left > 0 ? '<div class="row set-go"><button class="btn pri" data-act="set-run">Go out · ' + SETG.fp[n] + '</button><button class="btn sm" data-act="set-eng">Engineer decides</button></div><p class="dim set-trail">' + ['FP1: green track, the car is hard to read.', 'FP2: the track is rubbering in.', 'FP3: last run before parc fermé, your clearest read.'][n] + '</p>' : '<p class="dim set-trail">Practice is over. Make your last changes: they are locked when qualifying starts.</p><button class="btn sm" data-act="set-eng">Engineer decides</button>') + '</div>';
   h += st.runs.slice().reverse().map(function (r, j) { return setRunHTML(r, me, j === 0); }).join('');
-  h += '<div class="card stack"><p class="dim" style="margin:0">Parc fermé: the setup locks when qualifying starts and is the same for the race. If it rains in the race, a dry setup is wrong for every team.</p>' +
+  h += '<div class="card stack"><p class="dim" style="margin:0">Parc fermé: the setup locks when qualifying starts and is the same for the race. Rain moves the ideal (about 3–4 more wing, 2 softer suspension) for every team, but a car only loses for it while the track is wet: a short shower costs a few laps, not the race. Check the forecast at the top.</p>' +
     '<details class="driver-help dg-help"><summary>How setup works</summary><p>Every car has an ideal setup for each track, and it changes every season and with the car. FP1, FP2 and FP3 give one run each. After every run you tell the engineer how the car feels, and each slider gets a grade, Bad, Okay, Good, Great or Optimal, with the way to move it when you can tell. You read the car better session by session, and better still with good feedback, a better simulator and a better technical director, but a grade can be one out, and close to the ideal you may not know which way to go.</p><p>The timesheet shows your low-fuel lap against everyone. Other teams run their own programmes, so a car near the bottom may just be heavy with fuel.</p><p>A perfect setup is worth about 0.13 s a lap over an average one; a bad one costs more. If you skip practice or press Engineer decides, you race with the team\'s own setup, the same as the other teams get.</p></details>' +
     '<button class="btn pri wide" data-act="set-go">Go to qualifying →</button></div>';
   return h + '</div>';
 }
 function setNoteHTML(wk) {
   var st = wk && wk.set; if (!st || st.pq == null) return '';
-  var tyr = wk.step === 'strat' && wk.R && wk.R.ty && wk.R.p && wk.R.p.sets && typeof qlSetsText === 'function' ? '<br><b>Tyres left</b> ' + qlSetsText(wk.R.p.sets) : '';
-  return '<p class="set-note"><b>Setup</b> ' + (st.mine === true ? 'yours' : 'engineer\'s') + (st.pr == null || st.pr === st.pq ? ' · ' + st.pq + '%' : ' · qualifying ' + st.pq + '% · race ' + st.pr + '% (wet)') + tyr + '</p>';
+  var tyr = wk.step === 'strat' && wk.R && wk.R.ty && wk.R.p && wk.R.p.sets && typeof qlSetsText === 'function' ? '<p class="sn-tyres"><b>Tyres left</b> ' + qlSetsText(wk.R.p.sets) + '</p>' : '';
+  var row = function (lab, v, sub) { var c = v >= 90 ? 'g0' : v >= 78 ? 'g1' : v >= 65 ? 'g2' : 'g3'; return '<div class="sn-row ' + c + '"><span>' + lab + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="sn-bar"><i style="width:' + v + '%"></i></span><b class="mono">' + v + '%</b></div>'; };
+  var dry = st.pd != null ? st.pd : st.pr != null ? st.pr : st.pq, wet = st.pw;
+  var rows = (dry !== st.pq ? row('Qualifying', st.pq) + row('Race, dry', dry) : row('Qualifying & dry race', st.pq)) + (wet != null && wet !== dry ? row('Race, wet', wet, 'only while the track is wet') : '');
+  return '<div class="set-note sn"><div class="sn-head"><b>Setup</b><span>' + (st.mine === true ? 'yours' : 'engineer\'s') + '</span></div>' + rows + tyr + '</div>';
 }
 
 (function () {
