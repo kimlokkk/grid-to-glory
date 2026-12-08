@@ -125,3 +125,8 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - QA: retired 7 runner entries (e4c, th, career_ui, team_ui, season, junior, weekend) with reasons in qa/all.sh; they test redesigned screens. If wanted, rewrite against current UI. content + press_news + mechanics updated and passing.
 - Not done (user worried it makes the AI paranoid): AI reliability priority after mechanical DNFs.
 - LESSON: 2.15.3 was merged after related tests only; full QA later caught keys + sts failing (both test bugs, RNG-stream shift from mfrInit in newProCareer). Always full QA before merge.
+
+## 2.16.1 setup in the rain
+- set91.js qkInit wrapper: per driver pct {q, r, d (dry), w (wet)}; Q.setupD = dry time, Q.setupW = wet-dry time; makeRace2 sets f.setWx; paceFree wrapper adds setWetM(R.wet)*f.setWx. AI: pq - loss(ideal(W.q) vs ideal(0/1)). r = d, or w for a 'basah' race.
+- setNoteHTML is now a bar card (.set-note.sn). QA setwet 8/8. Dry-ideal setup: 96 dry / 70 wet = ~0.16 s/lap on wet laps.
+- Answered: SC gap 0.8 s is within real F1 (10 car lengths ~1 s at SC speed); proposed tightening to ~0.4 on the last SC lap, waiting for the user's go.
