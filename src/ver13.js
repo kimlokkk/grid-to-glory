@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.15.0', date: '8 Dec 2026', save: 2 };
+var APEX = { ver: '2.15.1', date: '8 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.15.1', d: 'New rules in the news', date: '8 Dec 2026', l: [
+    'A career that switches to new rules now hears about them: the first season they apply opens with one REGULATIONS story for each change (facilities that age, practice and setup, live qualifying and tyre sets, the three facility parts, engine manufacturers, engine heat and tyres, racecraft). Once per rule, in the news and in that season\'s story pack. A new career starts under all of them and gets none.',
+    'The engine heat and tyre rule now sits in the story pack only for the season it arrives; after that the news has told the story.',
+    'Fix: a customer team\'s balance sheet history showed its fund before the $15M engine fee.'
+  ] },
   { v: '2.15.0', d: 'Engine heat, the car matters more for the tyres, smarter AI, team logos and lore', date: '8 Dec 2026', l: [
     'Engine heat. The fuel mode now also sets how hot the power unit runs: Save runs cool, Balanced warm, Push hot. Following closely in dirty air heats it more (the radiators get no clean air), so do a hot track and the overtake boost; a safety car, rain and a reliable car cool it.',
     'Past 115°C the engine loses power and is likelier to fail: pushing in clean air still gains about 0.05s a lap with the failure risk 1.5 times higher; pushing in dirty air now loses time (about 0.06s a lap) with the risk 2.2 times higher. Push in short bursts, or pull out of the tow to cool it.',
