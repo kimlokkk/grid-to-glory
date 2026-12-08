@@ -42,7 +42,7 @@ const path = require('node:path');
         W.dev.tp.skill = leadMul('tp', 0); W.dev.td = leadMul('td', 0); S.drivers.filter(x => x.team === W.id).forEach(x => x.fb = 55);
         const tops = { aero: 99, engine: 92, chassis: 90, rel: 90 }, cnt = { aero: 0, engine: 0, chassis: 0, rel: 0 }; for (let i = 0; i < 3000; i++) { S.lead.ev = {}; cnt[leadPickPart(S, W, tops)]++; }
         pushNews = pn; W.car = JSON.parse(keep);
-        ck('even the weakest principal and director almost never pick a part that is already maxed', cnt.aero / 3000 < 0.01 && (cnt.engine + cnt.chassis) / 3000 > 0.85, cnt); }
+        ck('even the weakest principal and director almost never pick a part that is already maxed', cnt.aero / 3000 < 0.01 && (engOn(S) ? cnt.engine === 0 && (cnt.chassis + cnt.rel) / 3000 > 0.95 : (cnt.engine + cnt.chassis) / 3000 > 0.85), cnt); }   /* 2.15: no team develops its engine */
       /* 4c. director: probability, not certainty */
       { const W = S.teams[4], draw = (r) => { W.dev.td = leadMul('td', r); let q = 0, f = 0, hit = 0, N = 6000; for (let i = 0; i < N; i++) { const p = leadPackage(S, W); q += p.q; f += p.fail; if (p.q > 1) hit++; } return { q: q / N, fail: f / N, hit: hit / N }; };
         const lo = draw(0), hi = draw(100), mid = draw(50);
