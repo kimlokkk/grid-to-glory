@@ -29,11 +29,12 @@ const path=require('node:path'),fs=require('node:fs');
  }
  async function grid(pg,manual=false){
   await click(pg,'[data-act=wk-start]');
-  for(let n=0;n<35&&!await pg.locator('[data-act=q-next]').count();n++){
+  for(let n=0;n<60&&!await pg.locator('[data-act=q-next]').count();n++){
    if(await mini(pg))continue;
-   await click(pg,await pg.locator('[data-act=q-play]').count()?'[data-act=q-play]':'[data-act=q-fin]');
+   const b=await pg.locator('[data-act=q-play]').count()?'[data-act=q-play]':await pg.locator('[data-act=q-fin]').count()?'[data-act=q-fin]':null;
+   if(b)await click(pg,b);await pg.clock.runFor(1500);   /* sessions animate: give each step time */
   }
-  assert.equal(await pg.locator('[data-act=q-next]').count(),1,'qualifying reaches grid');await click(pg,'[data-act=q-next]');
+  assert.ok(await pg.locator('[data-act=q-next]').count()>=1,'qualifying reaches grid');await click(pg,'[data-act=q-next]');
  }
  try{
   for(const config of (process.env.QA_WEEKEND_RELOAD_ONLY ? [] : [{name:'Manual + mini',mini:true,ask:true,fast:false,width:390},{name:'Auto normal',mini:false,ask:false,fast:false,width:1280},{name:'Manual FAST',mini:true,ask:true,fast:true,width:320},{name:'Engineer Auto FAST',mini:false,ask:false,fast:true,width:390}])){

@@ -22,7 +22,7 @@ function fac3On(S, yr) { return !!(S && S.mode === 'pro' && S.fac3 && (yr != nul
 function fac3Migrate(g) { if (g && g.mode === 'pro' && !g.fac3) g.fac3 = { from: (g.round || 0) === 0 ? (g.season || 1) : (g.season || 1) + 1 }; return g; }
 function fac3Target(t) { return 1 + 4 * ((t.prestige || 5) - 1) / 9 + (t.dev && t.dev.tp && t.dev.tp.amb >= 2 ? FAC3.amb : 0); }
 /* 2.14: three parts. Wind tunnel: aero upgrades. Simulator: practice feedback, the engineers' setup and the driver's XP. Factory: chassis,
-   reliability and engine upgrades, and how fast packages are built. Each part ages and is built on its own, $10M a level, the money going
+   reliability upgrades (the engine comes from its manufacturer), and how fast packages are built. Each part ages and is built on its own, $10M a level, the money going
    first to the part furthest behind. A career under way switches at its next winter, its three parts starting at its old level. */
 function fac4On(S, yr) { return !!(S && S.fac4 && (yr != null ? yr : S.season) >= S.fac4.from && fac3On(S, yr)); }
 function facParts(t) { if (!t || !t.fac) return { wt: 3, sim: 3, fab: 3 }; if (!t.fac.p) t.fac.p = { wt: t.fac.lvl, sim: t.fac.lvl, fab: t.fac.lvl }; return t.fac.p; }

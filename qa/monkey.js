@@ -9,7 +9,7 @@ const { chooseStyle } = require('./flow');
   pg.on('pageerror', e => errs.add(e.message + ' @ ' + trail.slice(-3).join(' > ')));
   pg.on('console', m => { if (m.type() === 'error') errs.add('console: ' + m.text().slice(0, 160)); });
   await pg.goto(require('url').pathToFileURL(require('path').resolve(__dirname, '../index.html')).href); await pg.waitForTimeout(300);
-  await pg.click('[data-act=new]'); await pg.evaluate("seedRnd(" + seed + "); UI.draft.arch=['pace','cons','wet','race'][" + (seed % 4) + "]; UI.draft.team=" + [9, 8, 7, 6, 3][seed % 5] + "; A['new-go']()"); await pg.waitForTimeout(300);
+  await pg.click('[data-act=new]'); await pg.evaluate("seedRnd(" + seed + "); UI.draft.arch=['pace','cons','wet','race'][" + (seed % 4) + "]; UI.draft.team=" + [9, 8, 7, 6, 3][seed % 5] + "; A['career-mode']({v:'classic'}); A['new-go']()"); await pg.waitForTimeout(300);
   await chooseStyle(pg);
   await pg.evaluate("S.settings.mini=false; S.settings.ask=false; save()");
   const ff = "(function(){ try { var n=0; while(S.round<10 && !S.sit && n++<12){ var ci=S.cal[S.round]; var Rr=runRace2(S,ci,qualiGrid2(S,ci),{}); var fl=null; Rr.cars.forEach(function(f){ if(!f.dnf&&f.best<900&&(!fl||f.best<fl.best)) fl=f;}); Rr.fl={di:fl?fl.di:-1,t:fl?fl.best:0}; finishRace(S,{ci:Rr.ci,c:Rr.c,fl:Rr.fl,cls:Rr.cls.map(function(f){return {car:{d:f.d,di:f.di,isP:f.isP,grid:f.grid,dnf:f.dnf},pos:f.pos,dnf:!!f.dnf};})},4);} UI.wk=null; UI.screen='hub'; UI.tab='utama'; render(); return 'ok'; } catch(e){ return 'ERR '+e.message } })()";

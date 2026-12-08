@@ -1,6 +1,6 @@
 /* Forecast, strategy UI and engineer consistency; weather fixtures are controlled. */
 const { chromium } = require('playwright');
-const { assert, chooseStyle, clickUI } = require('./flow');
+const { assert, chooseStyle, clickUI, throughQuali } = require('./flow');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
 
@@ -43,10 +43,7 @@ const path = require('node:path');
       } else if (weather.type === 'hujan') {
         check(name + ': rain forecast remains visible', /rain expected around lap/i.test(forecast), true);
       }
-      for (let i = 0; i < 8; i++) {
-        if (await pg.locator('[data-act=q-next]').count()) break;
-        await clickUI(pg, await pg.locator('[data-act=q-fin]').count() ? '[data-act=q-fin]' : '[data-act=q-play]', true);
-      }
+      await throughQuali(pg, true);
       await clickUI(pg, '[data-act=q-next]', true);
       check(name + ': same weather reaches race', await pg.evaluate(() => UI.wk.R.w), weather);
       check(name + ': forecast does not reroll after qualifying', await pg.evaluate(() => UI.wk.fc), forecast);

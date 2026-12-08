@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');
-const { assert, chooseStyle, clickUI } = require('./flow');
+const { assert, chooseStyle, clickUI, throughQuali } = require('./flow');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
   const errs = []; pg.on('pageerror', e => errs.push(e.stack.split('\n').slice(0, 4).join('|')));
@@ -8,7 +8,7 @@ const { assert, chooseStyle, clickUI } = require('./flow');
   await click('[data-act=new]'); await tick(300); await pg.evaluate("A['career-mode']({v:'classic'}); A['new-go']()"); await tick(300); await chooseStyle(pg, true); await pg.evaluate("S.settings.mini=false; S.settings.ask=false; save()");
   async function toRace() {
     await click('[data-act=wk-start]'); await tick(300);
-    for (let z = 0; z < 8; z++) { if (await has('[data-act=q-next]')) break; if (!(await click('[data-act=q-fin]'))) await click('[data-act=q-play]'); await tick(300); }
+    await throughQuali(pg, true);
     await click('[data-act=q-next]'); await tick(300); await click('[data-act=s-go]'); await tick(1500);
     assert.equal(await pg.evaluate('!!S.live'), true, 'race must actually start');
   }

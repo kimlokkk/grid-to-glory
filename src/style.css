@@ -4266,6 +4266,7 @@ svg.lp-av { display: block; }
 .set-ctl .btn { min-height: 44px; min-width: 44px; padding: 0; font-size: 20px; }
 .set-ctl > b { text-align: center; }
 .set-bar { position: relative; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #4aa3ff55, #ffffff22 50%, #ff7a4a55); }
+.set-bar .set-band { position: absolute; top: -3px; bottom: -3px; border-radius: 6px; background: #2ecc7140; border: 1px solid #2ecc71aa; text-decoration: none; }
 .set-bar i { position: absolute; z-index: 1; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--acc, #e10600); border: 2px solid #fff; }
 .set-say { font-style: italic; margin: 0; }
 .set-hints { display: grid; gap: 4px; }
@@ -4343,3 +4344,9 @@ details.set-run > .stack { margin-top: 10px; }
 .pd-team-hero h2 .tlg, .tpf-h .tlg, .w8-th .tlg { vertical-align: -0.2em; margin-right: 0.35em; }
 .fc-t b .tlg { vertical-align: -0.12em; }
 .tpf-h .tlg, .pd-team-hero h2 .tlg, .w8-th .tlg { background: #fff; border-radius: 9px; padding: 2px; box-shadow: 0 2px 8px -3px #0006; }
+
+.rx-pit-tyres .btn.none { opacity: .38; filter: grayscale(1); cursor: not-allowed; }
+.ql-lab { display: block; margin: 10px 0 4px; font-size: 11px; letter-spacing: .6px; text-transform: uppercase; opacity: .7; }
+.ql-opts.ql5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.ql-opts.ql5 .qv-opt small { font-size: 10px; line-height: 1.25; }
+@media (max-width: 420px) { .ql-opts.ql5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

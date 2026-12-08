@@ -7,7 +7,7 @@ async function waitUI(pg, clock = false) {
 }
 
 async function clickUI(pg, selector, clock = false) {
-  const button = pg.locator(selector);
+  const button = pg.locator(selector).first();   // some screens repeat an action (the grid has Next at the top and the bottom)
   if (!(await button.count())) return false;
   // Virtual time must advance for transient notices to disappear.
   if (await pg.locator('.toast').count()) {
@@ -16,7 +16,12 @@ async function clickUI(pg, selector, clock = false) {
   }
   // Keep mobile controls clear of the fixed bottom navigation.
   await button.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'center' }));
-  await button.click({ timeout: 5000 });
+  try { await button.click({ timeout: 5000 }); }
+  catch (e) {
+    // A live screen (the race) re-renders every tick, so the button never looks "stable" to Playwright: press it in the page instead.
+    if (!/not stable|detached|intercepts pointer/.test(String(e && e.message))) throw e;
+    if (!(await pg.evaluate(sel => { const el = document.querySelector(sel); if (!el) return false; el.click(); return true; }, selector))) return false;
+  }
   return true;
 }
 
@@ -51,4 +56,15 @@ async function signOffer(pg, reserve = false, clock = false) {
   assert.equal(await pg.locator('#modal > *').count(), 0, 'season is ready to play');
 }
 
-module.exports = { assert, chooseStyle, seasonIntro, signOffer, waitUI, clickUI };
+/* Qualifying to the grid: play each session, or finish it, until "Next: strategy" shows. Sessions animate, so give each step time. */
+async function throughQuali(pg, clock = false) {
+  for (let i = 0; i < 40; i++) {
+    if (await pg.locator('[data-act=q-next]').count()) return true;
+    const fin = await pg.locator('[data-act=q-fin]').count(), play = await pg.locator('[data-act=q-play]').count();
+    if (fin || play) await clickUI(pg, fin ? '[data-act=q-fin]' : '[data-act=q-play]', clock);
+    if (clock) await pg.clock.runFor(1500); else await pg.waitForTimeout(1500);
+  }
+  return !!(await pg.locator('[data-act=q-next]').count());
+}
+
+module.exports = { assert, chooseStyle, seasonIntro, signOffer, waitUI, clickUI, throughQuali };

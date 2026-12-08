@@ -558,11 +558,13 @@ A['r-mode'] = function (d) { var R = RUN.R; if (setRaceMode(R, R.p, d.k, +d.v)) 
 A['r-atk'] = function () { var R = RUN.R; if (!activateBoost(R, R.p)) return; cap('Boost!', 'pass'); paintPanels(true); };
 A['r-pit'] = function (d) {
   if (!RUN || !UI.pitOpen || !UI.pitDraft || UI.pitDraft.run !== RUN || RUN.wait || RUN.R.p.pitOk || !TYN[d.v]) return;
+  if (typeof qlHas === 'function' && !qlHas(RUN.R, RUN.R.p, d.v)) { toast('No ' + TYN[d.v] + ' sets left.'); return; }
   UI.pitDraft.comp = d.v; paintPanels(true);
 };
 A['r-pit-confirm'] = function () {
   var draft = UI.pitDraft;
   if (!RUN || !UI.pitOpen || !draft || draft.run !== RUN || RUN.wait || !TYN[draft.comp] || RUN.R.done || RUN.R.p.fin || RUN.R.p.dnf || RUN.R.p.hold > 0 || RUN.R.p.pitOk) return;
+  if (typeof qlHas === 'function' && !qlHas(RUN.R, RUN.R.p, draft.comp)) return;
   RUN.wait = true; RUN.R.p.why = 'manual';
   // Remove the sheet before the pit challenge can open its modal.
   raceClosePitMenu(); pitResolve(draft.comp);
@@ -623,7 +625,7 @@ function vResult() {
   R.cls.forEach(function (x) {
     var d = x.car.d; if (!UI.clsAll && x.pos > 10 && !x.car.isP) return;
     var tm = x.dnf ? '<span class="bad">DNF</span>' : x.pos === 1 ? fmtT(x.car.fin + x.car.pen) : '+' + x.gap.toFixed(1);
-    h += '<tr class="' + (x.car.isP ? 'me' : '') + ' clk" data-act="prof" data-v="d:' + x.car.di + '"><td class="mono dim">' + (x.dnf ? '–' : x.pos) + '</td><td>' + tagD(d) + ' ' + esc(d.name) + (R.fl.di === x.car.di ? ' <span class="pur" title="Fastest lap">●</span>' : '') + (x.car.pen ? ' <span class="warn mono" style="font-size:12px">+' + x.car.pen + 's</span>' : '') + '</td><td>' + tyc(x.car.comp) + ' <span class="dim mono">' + x.car.stops + '</span></td><td class="r mono">' + tm + '</td><td class="r mono">' + (x.pts || '') + '</td></tr>';
+    h += '<tr class="' + (x.car.isP ? 'me' : '') + ' clk" data-act="prof" data-v="d:' + x.car.di + '"><td class="mono dim">' + (x.dnf ? '–' : x.pos) + '</td><td>' + (typeof teamLogoT === 'function' ? teamLogoT(S.teams[d.team], 14) + ' ' : '') + tagD(d) + ' ' + esc(d.name) + (R.fl.di === x.car.di ? ' <span class="pur" title="Fastest lap">●</span>' : '') + (x.car.pen ? ' <span class="warn mono" style="font-size:12px">+' + x.car.pen + 's</span>' : '') + '</td><td>' + tyc(x.car.comp) + ' <span class="dim mono">' + x.car.stops + '</span></td><td class="r mono">' + tm + '</td><td class="r mono">' + (x.pts || '') + '</td></tr>';
   });
   h += '</tbody></table></div><p class="dim" style="margin-top:8px;font-size:13px">' + (R.fl.di >= 0 ? '● fastest lap ' + S.drivers[R.fl.di].code + ' ' + fmtT(R.fl.t) + ' · ' : '') + R.overtakes + ' clean overtakes · ' + R.scCount + ' safety car</p></div>';
   h += '<div class="card stack"><div class="row sp"><h3>Team objectives</h3><span class="good mono">XP +' + wk.jr.xp + '</span></div><div>' + objHTML(wk.obj) + '</div><p class="dim" style="font-size:13px">' + moraleTxt(S.morale) + ' (' + (wk.jr.mor >= 0 ? '+' : '') + wk.jr.mor + ')' + (wk.jr.rmsg ? ' · ' + esc(wk.jr.rmsg) : '') + '</p></div>';

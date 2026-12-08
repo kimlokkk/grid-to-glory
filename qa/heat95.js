@@ -56,6 +56,7 @@ const path = require('node:path');
       ck('a team without a hand-made badge gets one from its initials', /<text[^>]*>NJ<\/text>/.test(teamLogo('Novak Junior Team', '#c0392b', 20)));
       ck('every engine maker, the newcomers too, has a roundel', MFR.pool.concat(['Brennhart', 'Valerio', 'Kaze', 'Lumière']).every(n => /<svg class="mlogo"/.test(mfrLogo(n, 16))));
       const R9 = mk(); ck('the timing tower shows each team\'s badge', (towerHTML(R9).match(/class="tlogo"/g) || []).length >= 5);
+      { const t = S.teams[2]; ck('a news story about a team shows its badge beside the kicker', /pn-kicker"><i class="tlg"><svg class="tlogo"/.test(pnCard({ n: { id: 1, k: 'world', t: t.id, s: S.season, r: 0 }, st: { kick: 'TECHNICAL', head: 'x', sub: 'y', team: t, col: t.color }, items: [] }, false))); }
       ck('the factory card shows the engine maker\'s roundel', /class="mlogo"/.test(facCardHTML(S.teams[S.drivers[S.pi].team])));
       /* race craft: charge, then attack with everything, then charge again */
       { const R = mk(), cars = R.cars.filter(x => !x.isP), b = cars[1], a = cars[0]; b.lap = 8; b.s = 7.5; b.aheadDi = a.di; b.gA = 1.0; b.gB = 5; b.en = 0.3; b.engT = 0.8; b.tyreTemp = 0.6; b.fuel = 99; b.craft = null;
