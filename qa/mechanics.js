@@ -32,7 +32,7 @@ const fs = require('node:fs');
       }
       try {
         S.drivers.forEach(d => { d.cons = 70; });
-        Object.assign(P2, { mechK: 0, mistK: 0, lapNz: 0, errK: 0 });
+        Object.assign(P2, { mechK: 0, mistK: 0, mistK2: 0, lapNz: 0, errK: 0 });   /* spin model v2 (mistV 2) reads mistK2 */
         for (const di of [S.pi, 0]) {
           const modes = [0, 1, 2].map(push => { const R = race(push, di); for (let i = 0; i < TICKS_PER_LAP; i++) tick2(R); return state(R); });
           check((di === S.pi ? 'player' : 'AI') + ': tyre push changes pace and wear', modes[2].distance > modes[1].distance && modes[1].distance > modes[0].distance && modes[2].wear > modes[1].wear && modes[1].wear > modes[0].wear, modes);
@@ -43,8 +43,9 @@ const fs = require('node:fs');
         check('Tyre Push still works when battery is empty', paceFree(flatAttack, flatAttack.p) < paceFree(flatBalanced, flatBalanced.p));
         const fuelHUD = race(2); fuelHUD.p.fuelMode = fuelHUD.p.bot.fuelMode = 2; bind(fuelHUD);
         const box = document.createElement('div'); box.innerHTML = cockpitHTML(fuelHUD);
-        const ring = [...box.querySelectorAll('.rings > div')].find(el => el.querySelector('small').textContent.includes('Fuel'));
-        check('fuel HUD warns about deficit at current Fuel Push mode', ring.querySelector('b').textContent === '-0.6' && ring.querySelector('small').textContent.includes('Fuel margin') && ring.querySelector('small').textContent.includes('Push'), { margin: ring.querySelector('b').textContent });
+        /* the steering wheel (2.x) shows the fuel margin on the fuel dial and a status line when it is short */
+        const dial = [...box.querySelectorAll('.wh-dial-b')].find(el => /Fuel/.test(el.textContent)), want = fuelMargin(fuelHUD, fuelHUD.p).toFixed(1) + 'L';
+        check('fuel HUD warns about deficit at current Fuel Push mode', dial && dial.textContent.includes(want) && /Push/.test(dial.textContent) && /Fuel (critical|short|low)/i.test(box.querySelector('.wh-status') ? box.querySelector('.wh-status').textContent : ''), { dial: dial && dial.textContent, want, status: box.querySelector('.wh-status') && box.querySelector('.wh-status').textContent });
 
         const normal = race(), boosted = race(); bind(boosted); A['r-atk']();
         for (let i = 0; i < 5; i++) { tick2(normal); tick2(boosted); }
@@ -141,19 +142,19 @@ const fs = require('node:fs');
         tick2(delayed);
         check('finish time includes partial-tick spin/hold', close(delayed.p.tFin, expectedFinish), { actual: delayed.p.tFin, expected: expectedFinish });
         const clean = race(), spun = race();
-        P2.mistK = 20; P2.crashPerSpin = 0; rnd = () => 0.5;
-        incidents(spun, [spun.p]); rnd = random; P2.mistK = 0;
+        P2.mistK = 20; P2.mistK2 = 20; P2.crashPerSpin = 0; rnd = () => 0.5;
+        incidents(spun, [spun.p]); rnd = random; P2.mistK = 0; P2.mistK2 = 0;
         const hold = spun.p.hold;
         while (!clean.done) tick2(clean);
         while (!spun.done) tick2(spun);
         check('spin causes a real finish-time loss', hold > 0 && spun.nSpin === 1 && Math.abs(spun.p.tFin - clean.p.tFin - hold) < 0.05, { hold, clean: clean.p.tFin, spun: spun.p.tFin });
 
-        P2.mistK = saved.mistK; P2.crashPerSpin = 0; P2.vscSpin = 0;
+        P2.mistK = saved.mistK; P2.mistK2 = saved.mistK2 * 10; P2.crashPerSpin = 0; P2.vscSpin = 0;   /* ten times the real rate so 20000 draws separate the cases */
         const risk = (push, wet, consistency) => {
           const R = race(push); R.wet = wet;
           R.p.d = { ...R.p.d, cons: consistency, wet: consistency };
           R.p.a = { ...R.p.a, restart: consistency, adapt: consistency, risk: 50 };
-          for (let seed = 1; seed <= 20000; seed++) { R.p.hold = 0; seedRnd(seed); incidents(R, [R.p]); }
+          seedRnd(4242); for (let i = 0; i < 20000; i++) { R.p.hold = 0; R.p.fin = false; R.p.dnf = null; incidents(R, [R.p]); }   /* one stream: the first draw of consecutive seeds is not uniform */
           return R.nSpin;
         };
         const risks = { save: risk(0, 0, 70), balanced: risk(1, 0, 70), attack: risk(2, 0, 70), wet: risk(1, 0.8, 70), consistent: risk(1, 0, 95), inconsistent: risk(1, 0, 40) };

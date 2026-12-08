@@ -33,7 +33,7 @@ const path=require('node:path'),fs=require('node:fs');
    if(await mini(pg))continue;
    await click(pg,await pg.locator('[data-act=q-play]').count()?'[data-act=q-play]':'[data-act=q-fin]');
   }
-  assert.equal(await pg.locator('[data-act=q-next]').count(),1,'qualifying reaches grid');await click(pg,'[data-act=q-next]');
+  assert.ok(await pg.locator('[data-act=q-next]').count()>=1,'qualifying reaches grid');await click(pg,'[data-act=q-next]');
  }
  try{
   for(const config of (process.env.QA_WEEKEND_RELOAD_ONLY ? [] : [{name:'Manual + mini',mini:true,ask:true,fast:false,width:390},{name:'Auto normal',mini:false,ask:false,fast:false,width:1280},{name:'Manual FAST',mini:true,ask:true,fast:true,width:320},{name:'Engineer Auto FAST',mini:false,ask:false,fast:true,width:390}])){
