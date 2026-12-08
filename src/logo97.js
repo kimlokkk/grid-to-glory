@@ -82,3 +82,15 @@ function mfrLogoN(name, size) { try { return name ? '<i class="tlg">' + mfrLogo(
 (function () {
   if (typeof tagT === 'function') { var tt0 = tagT; tagT = function (t) { var h = tt0.apply(this, arguments); return t ? h.replace('">', '">' + teamLogoT(t, 13)) : h; }; }
 })();
+
+/* news cards: the team's badge beside the kicker when the story is about a team */
+(function () {
+  if (typeof pnCard !== 'function') return;
+  var pc0 = pnCard;
+  pnCard = function (g) {
+    var h = pc0.apply(this, arguments);
+    try { var t = g && g.st && g.st.team ? (typeof g.st.team === 'object' ? g.st.team : S.teams[g.st.team]) : (g && g.n && g.n.t != null ? S.teams[g.n.t] : null);
+      if (t && t.name) h = h.replace('<small class="pn-kicker">', '<small class="pn-kicker">' + teamLogoT(t, 14) + ' '); } catch (e) { }
+    return h;
+  };
+})();

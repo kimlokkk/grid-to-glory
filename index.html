@@ -8899,7 +8899,7 @@ function vResult() {
   R.cls.forEach(function (x) {
     var d = x.car.d; if (!UI.clsAll && x.pos > 10 && !x.car.isP) return;
     var tm = x.dnf ? '<span class="bad">DNF</span>' : x.pos === 1 ? fmtT(x.car.fin + x.car.pen) : '+' + x.gap.toFixed(1);
-    h += '<tr class="' + (x.car.isP ? 'me' : '') + ' clk" data-act="prof" data-v="d:' + x.car.di + '"><td class="mono dim">' + (x.dnf ? '–' : x.pos) + '</td><td>' + tagD(d) + ' ' + esc(d.name) + (R.fl.di === x.car.di ? ' <span class="pur" title="Fastest lap">●</span>' : '') + (x.car.pen ? ' <span class="warn mono" style="font-size:12px">+' + x.car.pen + 's</span>' : '') + '</td><td>' + tyc(x.car.comp) + ' <span class="dim mono">' + x.car.stops + '</span></td><td class="r mono">' + tm + '</td><td class="r mono">' + (x.pts || '') + '</td></tr>';
+    h += '<tr class="' + (x.car.isP ? 'me' : '') + ' clk" data-act="prof" data-v="d:' + x.car.di + '"><td class="mono dim">' + (x.dnf ? '–' : x.pos) + '</td><td>' + (typeof teamLogoT === 'function' ? teamLogoT(S.teams[d.team], 14) + ' ' : '') + tagD(d) + ' ' + esc(d.name) + (R.fl.di === x.car.di ? ' <span class="pur" title="Fastest lap">●</span>' : '') + (x.car.pen ? ' <span class="warn mono" style="font-size:12px">+' + x.car.pen + 's</span>' : '') + '</td><td>' + tyc(x.car.comp) + ' <span class="dim mono">' + x.car.stops + '</span></td><td class="r mono">' + tm + '</td><td class="r mono">' + (x.pts || '') + '</td></tr>';
   });
   h += '</tbody></table></div><p class="dim" style="margin-top:8px;font-size:13px">' + (R.fl.di >= 0 ? '● fastest lap ' + S.drivers[R.fl.di].code + ' ' + fmtT(R.fl.t) + ' · ' : '') + R.overtakes + ' clean overtakes · ' + R.scCount + ' safety car</p></div>';
   h += '<div class="card stack"><div class="row sp"><h3>Team objectives</h3><span class="good mono">XP +' + wk.jr.xp + '</span></div><div>' + objHTML(wk.obj) + '</div><p class="dim" style="font-size:13px">' + moraleTxt(S.morale) + ' (' + (wk.jr.mor >= 0 ? '+' : '') + wk.jr.mor + ')' + (wk.jr.rmsg ? ' · ' + esc(wk.jr.rmsg) : '') + '</p></div>';
@@ -20528,7 +20528,7 @@ function fac3On(S, yr) { return !!(S && S.mode === 'pro' && S.fac3 && (yr != nul
 function fac3Migrate(g) { if (g && g.mode === 'pro' && !g.fac3) g.fac3 = { from: (g.round || 0) === 0 ? (g.season || 1) : (g.season || 1) + 1 }; return g; }
 function fac3Target(t) { return 1 + 4 * ((t.prestige || 5) - 1) / 9 + (t.dev && t.dev.tp && t.dev.tp.amb >= 2 ? FAC3.amb : 0); }
 /* 2.14: three parts. Wind tunnel: aero upgrades. Simulator: practice feedback, the engineers' setup and the driver's XP. Factory: chassis,
-   reliability and engine upgrades, and how fast packages are built. Each part ages and is built on its own, $10M a level, the money going
+   reliability upgrades (the engine comes from its manufacturer), and how fast packages are built. Each part ages and is built on its own, $10M a level, the money going
    first to the part furthest behind. A career under way switches at its next winter, its three parts starting at its old level. */
 function fac4On(S, yr) { return !!(S && S.fac4 && (yr != null ? yr : S.season) >= S.fac4.from && fac3On(S, yr)); }
 function facParts(t) { if (!t || !t.fac) return { wt: 3, sim: 3, fab: 3 }; if (!t.fac.p) t.fac.p = { wt: t.fac.lvl, sim: t.fac.lvl, fab: t.fac.lvl }; return t.fac.p; }
@@ -22032,6 +22032,18 @@ function teamLogoT(t, size) { try { return t ? '<i class="tlg">' + teamLogo(t.na
 function mfrLogoN(name, size) { try { return name ? '<i class="tlg">' + mfrLogo(name, size || 16) + '</i>' : ''; } catch (e) { return ''; } }
 (function () {
   if (typeof tagT === 'function') { var tt0 = tagT; tagT = function (t) { var h = tt0.apply(this, arguments); return t ? h.replace('">', '">' + teamLogoT(t, 13)) : h; }; }
+})();
+
+/* news cards: the team's badge beside the kicker when the story is about a team */
+(function () {
+  if (typeof pnCard !== 'function') return;
+  var pc0 = pnCard;
+  pnCard = function (g) {
+    var h = pc0.apply(this, arguments);
+    try { var t = g && g.st && g.st.team ? (typeof g.st.team === 'object' ? g.st.team : S.teams[g.st.team]) : (g && g.n && g.n.t != null ? S.teams[g.n.t] : null);
+      if (t && t.name) h = h.replace('<small class="pn-kicker">', '<small class="pn-kicker">' + teamLogoT(t, 14) + ' '); } catch (e) { }
+    return h;
+  };
 })();
 'use strict';
 /* ===== Practice and setup (2.13.0) =====
