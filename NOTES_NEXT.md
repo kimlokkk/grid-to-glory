@@ -130,3 +130,9 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - set91.js qkInit wrapper: per driver pct {q, r, d (dry), w (wet)}; Q.setupD = dry time, Q.setupW = wet-dry time; makeRace2 sets f.setWx; paceFree wrapper adds setWetM(R.wet)*f.setWx. AI: pq - loss(ideal(W.q) vs ideal(0/1)). r = d, or w for a 'basah' race.
 - setNoteHTML is now a bar card (.set-note.sn). QA setwet 8/8. Dry-ideal setup: 96 dry / 70 wet = ~0.16 s/lap on wet laps.
 - Answered: SC gap 0.8 s is within real F1 (10 car lengths ~1 s at SC speed); proposed tightening to ~0.4 on the last SC lap, waiting for the user's go.
+
+## 2.16.2 weekend performance
+- wkhold49.js: render wrapper used to wkHoldSave() (deep copy + 2x stringify + save) every render. Now wkHoldQueue: cheap fp (step, q, Q.s/res/log, set runs/lock/mine) -> save at once on change, else debounce WKH.wait=700ms; flush on wk-quit, pagehide, hidden.
+- mgr7.js drawTrain: width cached per R (tr._w), resize marks dirty; transform/opacity/gap writes only on change. Race frame avg 1.32 -> 0.63 ms.
+- Still there: a full re-render costs a full layout (~65 ms at 4x CPU throttle) on quali->strategy and strategy->grid. content-visibility did not help. Next step if it still feels slow: patch only the changed parts instead of innerHTML of #app.
+- QA wkperf 5/5.
