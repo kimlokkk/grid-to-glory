@@ -18,6 +18,11 @@ var RULES_NEWS = [
     sub: 'Pushing the fuel mode heats the power unit, more so in dirty air, on a hot track and with the overtake boost; above 114°C it loses power and is likelier to fail. Tyre life now depends mostly on the car\'s chassis and aero (about ±15%), then on the driver (about ±6%).' },
   { k: 'craft', on: function (S) { return typeof heatOn === 'function' && heatOn(S); }, f: 'heat95', head: 'Racecraft: battery against battery decides the close fights',
     sub: 'An overtake now depends on pace and DRS, then on who is readier: battery against battery, a hot engine, overheated tyres. Teams plan their attacks: sit behind, cool the engine and charge the battery, then go with everything into the overtaking zone. The defender\'s battery fights back.' }
+,
+  { k: 'brk', on: function (S) { return typeof brkOn === 'function' && brkOn(S); }, f: 'brk', head: 'A summer break at mid-season',
+    sub: 'After the halfway race the factories close: the race after the break brings no R&D for anyone. The wind tunnel allowance is set again from the standings then, so the teams behind get more of it for the second half.' },
+  { k: 'rdyn', on: function (S) { return typeof rdOn === 'function' && rdOn(S); }, f: 'rdyn', head: 'Rules now change when one car runs away',
+    sub: 'No more fixed timetable. At the end of every season the governing body looks at how far the fastest car is ahead of the field: far enough brings a minor change, further a major one, each announced a full season ahead. Never within three seasons of the last change, never more than five without one.' }
 ];
 function ruleNews(S) {
   try {

@@ -68,7 +68,7 @@ function storyReviewText(S) {
     sec('THE TITLE FIGHT', safe('title', function () { return sprTitleFight(S); })) + '\n' +
     sec('TEAMS', safe('teams', function () { return sprTeams(S); })) + '\n' +
     sec('HEADLINES', safe('news', function () { return sprHeadlines(S); })) + '\n' +
-    sec('REGULATIONS', safe('regs', function () { return S.regYear ? 'Next major regulation change: season ' + S.regYear + (S.regMinor ? ' · next minor change: season ' + S.regMinor : '') : ''; }));
+    sec('REGULATIONS', safe('regs', function () { if (typeof rdLine === 'function' && rdLine(S)) return rdLine(S); return S.regYear ? 'Next major regulation change: season ' + S.regYear + (S.regMinor ? ' · next minor change: season ' + S.regMinor : '') : ''; }));
 }
 /* the scope button in the Story pack window, and a button on the season review */
 (function () {

@@ -1,0 +1,56 @@
+/* Regulations when the field needs them (2.16.0): spread decides minor/major, 3-season minimum gap, 5-season maximum, one season of notice, the change applies, older saves from the next winter, the lines the player reads. */
+const { chromium } = require('playwright');
+const { pathToFileURL } = require('node:url');
+const path = require('node:path');
+(async () => {
+  const browser = await chromium.launch(), errors = [];
+  try {
+    const pg = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    pg.on('pageerror', e => errors.push(e.message));
+    await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForTimeout(500);
+    const rows = await pg.evaluate(() => {
+      const rows = [], ck = (n, p, d) => rows.push({ n, p: !!p, d });
+      const field = D => { S.teams.forEach(t => { t.car.aero = t.car.chassis = 80; if (t.eng || true) t.car.engine = 80; }); const t = S.teams[3]; t.car.aero = t.car.chassis = t.car.engine = 80 + D / 0.9; };
+      const winter = D => { S.round = seasonRounds(S); field(D); const pt = S.drivers[S.pi].team; endSeason(S); startNewSeason(S, pt, 1, null, {}); };
+      seedRnd(5); S = newProCareer('Rd', 'pace', 7, 'f1'); const s0 = S.season;
+      ck('a new career decides from its first winter', rdOn(S) && S.rdyn.from === s0 && S.rdyn.last === s0 - 1, S.rdyn);
+      ck('no change announced at the start, and the line says how it works', !rdPending(S) && /fastest car gets too far ahead/.test(rdLine(S)), rdLine(S));
+      field(4); ck('spread is the fastest car minus the field average', Math.abs(rdSpread(S) - 4) < 0.01, rdSpread(S));
+      /* a dominant car: major for the season after next */
+      winter(11);
+      const l1 = S.rdyn.log.slice(-1)[0];
+      ck('spread 11 -> major decided for two seasons on', l1.k === 'major' && l1.y === s0 + 2 && l1.why === 'spread', l1);
+      ck('it is announced a full season ahead', rdPending(S) === 'major' && S.news.some(n => n.k === 'regnews' && n.kind === 'major' && n.eff === s0 + 2) && /Major regulation change confirmed for season/.test(rdLine(S)), rdLine(S));
+      const cars0 = S.teams.map(t => t.car.aero);
+      winter(11);
+      const l2 = S.rdyn.log.slice(-1)[0];
+      ck('the winter before it: no new decision (too recent)', l2.k === null && l2.why === 'recent', l2);
+      ck('the major change comes in', S.regLast && S.regLast.kind === 'major' && S.regLast.season === S.season && S.rdyn.last === S.season && S.rdyn.maj === S.season, S.regLast);
+      ck('after it, no change is pending and the old timer has no date in reach', !rdPending(S) && S.regMinor == null && S.world.era.next > S.season + 5, { mn: S.regMinor, nx: S.world.era.next });
+      /* within 3 seasons nothing, whatever the spread */
+      const sMaj = S.season; winter(12); const l3 = S.rdyn.log.slice(-1)[0];
+      ck('a big spread one season after a change waits (minimum gap 3)', l3.k === null && l3.why === 'recent', l3);
+      winter(9); const l4 = S.rdyn.log.slice(-1)[0];
+      ck('two seasons after: spread 9 -> minor for the season after next', l4.k === 'minor' && l4.y === sMaj + 3, l4);
+      ck('the minor change is announced', rdPending(S) === 'minor' && S.news.some(n => n.k === 'regnews' && n.kind === 'minor' && n.eff === sMaj + 3), S.regMinor);
+      winter(5); ck('the minor change comes in', S.regLast.kind === 'minor' && S.regLast.season === sMaj + 3 && S.rdyn.maj === sMaj, S.regLast);
+      /* a quiet field: nothing until five seasons have passed */
+      const sMin = S.season; const ks = []; for (let i = 0; i < 5; i++) { winter(5); ks.push(S.rdyn.log.slice(-1)[0]); }
+      const due = ks.find(x => x.k);
+      ck('a quiet field gets a change five seasons after the last one', due && due.y === sMin + 5 && due.why === 'due' && due.k === 'minor' && ks.filter(x => x.k).length === 1, ks);
+      ck('it came in on time', S.regLast.season === sMin + 5 || (S.season < sMin + 5), { last: S.regLast, s: S.season });
+      /* no change ever more than five seasons apart, none within three (from the log) */
+      const ys = [s0 + 2, sMaj + 3, ...ks.filter(x => x.k).map(x => x.y)], gaps = ys.slice(1).map((y, i) => y - ys[i]);
+      ck('changes 3 to 5 seasons apart', gaps.every(g => g >= 3 && g <= 5), gaps);
+      ck('the story pack says what is coming', /regulation/i.test(rgPackText(S)), rgPackText(S).slice(0, 200));
+      ck('a new rules story exists for a save that switches', RULES_NEWS.some(x => x.k === 'rdyn') && RULES_NEWS.some(x => x.k === 'brk'));
+      /* older save mid-season: from its next winter, and an announced change stays */
+      const o = JSON.parse(JSON.stringify(S)); delete o.rdyn; o.round = 4; const g = migrate(o);
+      ck('an older save mid-season decides from its next season', g.rdyn.from === g.season + 1 && !rdOn(g), g.rdyn);
+      return rows;
+    });
+    rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + String(JSON.stringify(r.d)).slice(0, 700))));
+    console.log('RESULT ' + rows.filter(r => r.p).length + '/' + rows.length);
+  } catch (e) { errors.push(String(e && e.stack || e)); }
+  console.log('ERRS ' + JSON.stringify(errors)); await browser.close();
+})();
