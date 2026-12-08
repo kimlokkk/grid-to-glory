@@ -29,7 +29,7 @@ const path = require('node:path');
       await pg.evaluate(() => { closeModal(); UI.mkey = UI.mkeyDown = UI.mkeyUp = UI.mkeyLR = null; });
     }
     const r = await pg.evaluate(() => { pitGame(function () { }); A['mg-begin'](); const m = kbWheelKeys(), pos = {}; Object.keys(m).forEach(k => { const b = m[k].getBoundingClientRect(); pos[k] = [b.left, b.top]; });
-      const fine = matchMedia('(pointer: fine)').matches; closeModal();
+      const fine = matchMedia('(pointer: fine)').matches; A['mg-auto']();   /* ends the game and its pending light-up timer (closeModal alone let it redraw over the next modal) */
       return { ok: pos.q[0] < pos.w[0] && pos.a[0] < pos.s[0] && pos.q[1] < pos.a[1] && pos.w[1] < pos.s[1], fine }; });
     ck('the wheel keys match the corners on screen (Q top left, W top right, A bottom left, S bottom right)', r.ok, r);
     const quick = await pg.evaluate(() => { let n = 0; showModal('<h2>Done</h2><button class="btn" data-act="mg-ok">Continue</button>'); window.__n = 0; A['mg-ok'] = function () { window.__n++; }; document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true })); return window.__n; });

@@ -95,7 +95,7 @@ const path = require('node:path'), fs = require('node:fs');
     reset();
     S.rr=[{s:1,r:0,ci:0,c:[[S.drivers[0].name,0,1,25,1,0,''],[S.drivers[1].name,0,2,18,2,0,''],[S.drivers[2].name,1,0,0,3,0,'']]}];
     pushNews(S,{k:'race',c:'Short Podium',s:1,r:1,w:[0,1],me:0});A['nw-open']({v:String(S.news[0].id)});
-    check('article modal never puts DNF on podium',document.querySelectorAll('.nwpod > div').length===2);
+    check('article modal never puts DNF on podium',document.querySelectorAll('.pn-podium > div, .nwpod > div').length===2);
    } finally {S=JSON.parse(original);rnd=random;UI.wk=null;closeModal();}
    return rows;
   });

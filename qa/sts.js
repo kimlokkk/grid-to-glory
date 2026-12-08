@@ -16,6 +16,7 @@ const path = require('node:path');
       /* a power-unit penalty */
       seedRnd(3); S = newProCareer('Sts', 'pace', 7, 'f1'); const me = S.drivers[S.pi];
       const P = puPool(S, me); P.units = [0, 1, 2, 3].map(() => ({ w: 1.2, races: 6, f: 1 }));
+      seedRnd(77);   /* qualifying from its own seed: how many random numbers the new career used must not decide whether he qualifies last (then the penalty has no places to take) */
       let ci = S.cal[S.round], R = runRace2(S, ci, qualiGrid2(S, ci), {}), row = fin(R);
       const drop = S.puRun && S.puRun.cars[S.pi] ? S.puRun.cars[S.pi].drop : 0;
       ck('a power-unit penalty records the grid places really lost', drop > 0 && row.puDrop === drop, [drop, row.puDrop]);

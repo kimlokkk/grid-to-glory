@@ -154,11 +154,11 @@ const fs = require('node:fs');
           const R = race(push); R.wet = wet;
           R.p.d = { ...R.p.d, cons: consistency, wet: consistency };
           R.p.a = { ...R.p.a, restart: consistency, adapt: consistency, risk: 50 };
-          seedRnd(4242); for (let i = 0; i < 20000; i++) { R.p.hold = 0; R.p.fin = false; R.p.dnf = null; incidents(R, [R.p]); }   /* one stream: the first draw of consecutive seeds is not uniform */
+          seedRnd(4242); for (let i = 0; i < 20000; i++) { R.p.hold = 0; R.p.fin = false; R.p.dnf = null; R.sc = 0; incidents(R, [R.p]); }   /* a spin's debris VSC would stay on (no ticks clear it) and cut the risk ten times */   /* one stream: the first draw of consecutive seeds is not uniform */
           return R.nSpin;
         };
         const risks = { save: risk(0, 0, 70), balanced: risk(1, 0, 70), attack: risk(2, 0, 70), wet: risk(1, 0.8, 70), consistent: risk(1, 0, 95), inconsistent: risk(1, 0, 40) };
-        check('spin risk responds to push, rain and consistency', risks.attack > risks.balanced && risks.balanced > risks.save && risks.wet > risks.balanced && risks.inconsistent > risks.consistent, risks);
+        check('spin risk responds to push, rain and consistency', risks.attack > risks.balanced && risks.balanced > risks.save && risks.wet > 3 * risks.balanced && risks.inconsistent > risks.consistent, risks);
       } finally { rnd = random; Object.assign(P2, saved); }
       return rows;
     });
