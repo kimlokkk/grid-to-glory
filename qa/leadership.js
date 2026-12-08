@@ -56,7 +56,7 @@ const path = require('node:path');
         ck('a good principal prepares for new rules far more often, and preparation softens the fall', rs > 0.85 && rw < 0.45 && pr1 > pr0, { rw, rs, pr0, pr1 }); }
       /* 4e. the driver no longer steers R&D */
       { UI.screen = 'hub'; UI.tab = 'team'; UI.teamSub = 'car'; render(); const on = document.querySelectorAll('[data-act=rd]').length; const keep = S.lead; S.lead = { v: 1, from: 99 }; render(); const off = document.querySelectorAll('[data-act=rd]').length; S.lead = keep; render();
-        ck('with Leadership the R&D focus buttons are gone; without it they stay', on === 0 && off === 4, { on, off }); }
+        ck('with Leadership the R&D focus buttons are gone; without it they stay', on === 0 && off === (typeof engOn === 'function' && engOn(S) ? 3 : 4), { on, off }); }
       /* 4f. principal and drivers/money */
       { const W = S.teams[6], d0 = S.drivers.find(x => x.team !== W.id); const eye = (r) => { W.dev.tp.skill = leadMul('tp', r); let ss = 0, N = 60; for (let i = 0; i < N; i++) ss += Math.pow(leadEye(S, W, { uid: 'u' + i }), 2); return Math.sqrt(ss / N); };
         const pay = (r) => { W.dev.tp.skill = leadMul('tp', r); return leadPayMul(S, W); };
