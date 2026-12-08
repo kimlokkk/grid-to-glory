@@ -7,6 +7,7 @@ var CHANGELOG = [
     'The wheel shows the coolant temperature under the fuel dial (ENG 104°), turning yellow when hot and red when overheating; the warning card and the engineer tell you to cool it, and give the all-clear after. The AI lifts and coasts when its engine gets hot.',
     'Tyres: the chassis (suspension, the car\'s platform) now counts twice as much for tyre life and wear, about ±10% between a weak and a strong chassis, closer to the driver\'s own tyre skill (±15%). Simulated over 40 seasons: champions and the share of wins unchanged (3.3 vs 2.3 different champions in 10 seasons, top team 56% vs 57%).',
     'Pushing the tyres still wears them faster and pushing the energy still drains the battery faster, as before.',
+    'Story pack: every F1 team now has its history (founded, base, titles and wins before your career and since, best season), its identity, owner, past, rival and nickname, and its engine story (works or customer, whose engine, who else uses it, since when). A team taken over keeps its roots and shows its new owner. The engine heat and tyre rules are in the pack too.',
     'A career already under way gets engine heat and the chassis change from its next season.'
   ] },
   { v: '2.14.0', d: 'Live qualifying, 13 tyre sets, facilities in three parts, engine manufacturers', date: '7 Dec 2026', l: [

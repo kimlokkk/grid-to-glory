@@ -42,4 +42,13 @@ function heatRadio(R) {
       return a;
     };
   }
+  /* the rule in the story pack */
+  if (typeof tkoPackText === 'function') {
+    var tp0 = tkoPackText;
+    tkoPackText = function (S) {
+      var t = tp0.apply(this, arguments);
+      try { if (heatOn(S)) t += (t ? '\n' : '') + 'Engine heat rule: the fuel mode sets how hot the power unit runs (Save cool, Balanced warm, Push hot); dirty air, a hot track and the overtake boost add heat, a safety car and rain cool it. Above 114°C the engine loses power and is likelier to fail (pushing in dirty air costs more than it gains). The AI lifts and coasts to cool it. Tyre rule: tyre life and wear depend on the driver\'s tyre skill (about ±15%) and the car\'s chassis (about ±10%), not just pace.'; } catch (e) { }
+      return t;
+    };
+  }
 })();

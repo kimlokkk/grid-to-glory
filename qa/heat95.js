@@ -37,6 +37,11 @@ const path = require('node:path');
       R5.heat = false; c.t.car.chassis = 95; const O95 = tyreLife(c, R5, 'M'); c.t.car.chassis = 55; const O55 = tyreLife(c, R5, 'M'); c.t.car.chassis = ch0;
       ck('before 2.15 the chassis counted half as much', O95 / O55 < 1.12, O95 / O55);
       const R6 = makeRace2(S, ci, qualiGrid2(S, ci), { noHeat: true }); ck('a race can be run without heat (old saves this season)', !R6.heat);
+      /* story pack: team lore, engine story and the heat rule */
+      mfrInit(S); const pack = storyPackText('season');
+      ck('the story pack has history and identity for all ten teams', (pack.match(/  History: est\. \d{4}/g) || []).length === 10 && (pack.match(/  Identity: /g) || []).length === 10);
+      ck('the story pack tells every team\'s engine story', (pack.match(/  Engine story: (works team|customer) of /g) || []).length === 10 && /customer of Brennhart \(works team Brennhart Motorsport\), pays \$15M/.test(pack));
+      ck('the story pack explains the engine heat and tyre rules', /Engine heat rule: .*114°C/.test(pack) && /chassis \(about ±10%\)/.test(pack));
       return rows;
     });
     rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + String(JSON.stringify(r.d)).slice(0, 700))));

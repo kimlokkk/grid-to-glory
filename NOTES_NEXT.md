@@ -55,6 +55,7 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - Chassis: tyreLife and wear rate use (chassis − 75)/P2.chasT (200, was 400) when R.heat.
 - Sims: 60 races, AI mech DNFs 0.53 vs 0.62 a race (noise); a player pushing fuel all race is hot 82% of the time. 4 careers × 10 seasons, chasT 200 vs 400: 3.25 vs 2.25 champions, top share 56% vs 57%.
 - Gate S.heat95 {from}; R.heat per race (o.noHeat for tests).
+- Story pack lore (src/lore96.js): LORE per team id (owner, ident, era, rival, nick) + History/Identity/Engine story lines inserted after each team header in spTeams; heat/tyre rule appended to tkoPackText.
 
 ## Built in 2.14.0 (7 Dec 2026): Qualifying v3 and tyre sets (src/qual92.js)
 - Facilities UI (src/fac90.js facPartsHTML): three bays with icon, level, 5-segment gauge with grid-average tick, grid rank, effects in numbers, a Push button per part, weakest part marked.
