@@ -58,7 +58,7 @@ function facPanelHTML(t, league) {
   var tiles = '<div class="fc-t"><small>Facilities</small><b>' + facName(t) + '</b><span class="fc-pips">' + pips + '</span></div>' +
     '<div class="fc-t"><small>R&amp;D effect</small><b class="' + (mul >= 1 ? 'up' : 'dn') + '">' + (mul >= 1 ? '+' : '−') + Math.abs(Math.round((mul - 1) * 100)) + '%</b><span>on every upgrade</span></div>';
   if (atr) { var am = atrMul(S, t); tiles += '<div class="fc-t"><small>Tunnel time</small><b>' + atrTxt(S, t) + '</b><span>P' + atrPos(S, t) + ' · upgrades ' + (am >= 1 ? '+' : '−') + Math.abs(Math.round((am - 1) * 100)) + '%</span></div>'; }
-  tiles += '<div class="fc-t"><small>Engine</small><b>' + esc(t.eng ? t.eng.sup : '—') + '</b><span>' + (t.eng && t.eng.works ? 'Works team' : 'Customer') + '</span></div>';
+  tiles += '<div class="fc-t"><small>Engine</small><b>' + (typeof mfrLogoN === 'function' && t.eng && t.eng.sup ? mfrLogoN(t.eng && t.eng.sup, 18) : '') + esc(t.eng ? t.eng.sup : '—') + '</b><span>' + (t.eng && t.eng.works ? 'Works team' : 'Customer') + '</span></div>';
   if (t.fin && t.fin.loan) tiles += '<div class="fc-t"><small>Loan</small><b class="dn">' + payTxt(t.fin.loan) + '</b><span>repaid from the fund</span></div>';
   return '<section class="f1g fc-card" style="--tc:' + t.color + '"><header class="f1g-h"><span class="f1g-chip">FACTORY</span><div><small>Infrastructure</small><h3>Inside the factory</h3></div><span class="f1g-per"><b>' + lv + '/5</b><small>LEVEL</small></span></header><div class="fc-grid">' + tiles + '</div>' +
     '<p class="f1g-foot">Facilities follow the team\'s income, slowly' + (atr ? ' · wind tunnel time follows the constructors\' order' : '') + '</p></section>';

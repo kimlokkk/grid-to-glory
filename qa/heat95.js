@@ -51,6 +51,12 @@ const path = require('node:path');
       ck('the story pack has history and identity for all ten teams', (pack.match(/  History: est\. \d{4}/g) || []).length === 10 && (pack.match(/  Identity: /g) || []).length === 10);
       ck('the story pack tells every team\'s engine story', (pack.match(/  Engine story: (works team|customer) of /g) || []).length === 10 && /customer of Brennhart \(works team Brennhart Motorsport\), pays \$15M/.test(pack));
       ck('the story pack explains the engine heat and tyre rules', /Engine heat rule: .*114°C/.test(pack) && /chassis and aero \(about ±15%\)/.test(pack));
+      /* logos */
+      ck('every F1 team has its own badge in the standings tag', S.teams.every(t => /<svg class="tlogo"/.test(tagT(t)) && /aria-label="/.test(tagT(t))));
+      ck('a team without a hand-made badge gets one from its initials', /<text[^>]*>NJ<\/text>/.test(teamLogo('Novak Junior Team', '#c0392b', 20)));
+      ck('every engine maker, the newcomers too, has a roundel', MFR.pool.concat(['Brennhart', 'Valerio', 'Kaze', 'Lumière']).every(n => /<svg class="mlogo"/.test(mfrLogo(n, 16))));
+      const R9 = mk(); ck('the timing tower shows each team\'s badge', (towerHTML(R9).match(/class="tlogo"/g) || []).length >= 5);
+      ck('the factory card shows the engine maker\'s roundel', /class="mlogo"/.test(facCardHTML(S.teams[S.drivers[S.pi].team])));
       return rows;
     });
     rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + String(JSON.stringify(r.d)).slice(0, 700))));

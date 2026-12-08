@@ -130,7 +130,7 @@ function mfrWinter(S, log, mean0) {
   /* the R&D pages: the engine is shown as supplied, not as something to pick */
   var supTile = function (h) { try { if (typeof S === 'undefined' || !engOn(S)) return h; var t = S.teams[S.drivers[S.pi].team], sup = t && t.eng ? t.eng.sup : '';
       h = h.replace(/<button class="tg-rd-btn[^"]*" data-act="rd" data-v="engine"[^>]*>([\s\S]*?)<em>[^<]*<\/em><\/button>/, function (m, inner) { return '<div class="tg-rd-btn off" style="cursor:default;opacity:.7">' + inner + '<em>From ' + esc(sup) + '</em></div>'; });
-      h = h.replace(/(<b>Engine<\/b><span>[^<]*<\/span><em>)[^<]*(<\/em>)/, function (m, a, b) { return a + 'From ' + esc(sup) + b; });
+      h = h.replace(/(<b>Engine<\/b><span>[^<]*<\/span><em>)[^<]*(<\/em>)/, function (m, a, b) { return a + (typeof mfrLogoN === 'function' ? mfrLogoN(sup, 13) : '') + 'From ' + esc(sup) + b; });
       return h.replace(/<button class="btn sm[^"]*" data-act="rd" data-v="engine">Engine<\/button>/, ''); } catch (e) { return h; } };
   if (typeof tgWorkshop === 'function') { var tw0 = tgWorkshop; tgWorkshop = function () { return supTile(tw0.apply(this, arguments)); }; }
   if (typeof tKereta === 'function') { var tk0 = tKereta; tKereta = function () { return supTile(tk0.apply(this, arguments)); }; }

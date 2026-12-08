@@ -71,7 +71,7 @@ function w8Team(d) {
     var t = TEAMS[i], m = BASE_DRIVERS.filter(function (b) { return b[8] === i; }), mate = m[0][3] >= m[1][3] ? m[0] : m[1], on = d.team === i;
     var bars = [['aero', 'Aero'], ['engine', 'Engine'], ['chassis', 'Chassis'], ['rel', 'Reliability']].map(function (k) { return '<div class="w8-bar"><span>' + k[1] + '</span><i><u style="width:' + Math.round((t.car[k[0]] - 50) / 49 * 100) + '%;background:' + t.color + '"></u></i><b>' + t.car[k[0]] + '</b></div>'; }).join('');
     h += '<button class="w8-team' + (on ? ' on' : '') + '" data-act="d-team" data-v="' + i + '" style="--tc:' + t.color + '">' +
-      '<div class="w8-th"><div><small>' + esc(t.base) + ' · Est. ' + t.founded + '</small><b>' + esc(t.name) + '</b><span>' + esc(t.engine) + ' · Car rank #' + (i + 1) + ' · ' + lv[i] + '</span></div><div class="w8-tcar">' + carSVG(t, 64, true) + '</div></div>' +
+      '<div class="w8-th"><div><small>' + esc(t.base) + ' · Est. ' + t.founded + '</small><b>' + (typeof teamLogoT === 'function' ? teamLogoT(t, 22) : '') + esc(t.name) + '</b><span>' + esc(t.engine) + ' · Car rank #' + (i + 1) + ' · ' + lv[i] + '</span></div><div class="w8-tcar">' + carSVG(t, 64, true) + '</div></div>' +
       '<p class="w8-blurb">' + esc(t.blurb) + '</p><div class="w8-bars">' + bars + '</div>' +
       '<div class="w8-ppl"><div><small>Team principal</small><b>' + esc(t.tp.name) + '</b></div><div class="w8-mate">' + helmetSVG({ name: mate[0], id: 100 + i, num: mate[9], team: null }, 34, false) + '<div><small>Teammate</small><b>' + flagE(mate[1]) + ' ' + esc(mate[0]) + '</b><span>age ' + mate[2] + ' · #' + mate[9] + '</span></div></div></div>' +
       (on ? '<div class="w8-pick">✓ Selected</div>' : '') + '</button>';

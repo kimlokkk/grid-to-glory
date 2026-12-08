@@ -1,7 +1,7 @@
 /* App version and release notes; save format version is independent. */
 var APEX = { ver: '2.15.0', date: '8 Dec 2026', save: 2 };
 var CHANGELOG = [
-  { v: '2.15.0', d: 'Engine heat, and the chassis matters more for the tyres', date: '8 Dec 2026', l: [
+  { v: '2.15.0', d: 'Engine heat, the car matters more for the tyres, smarter AI, team logos and lore', date: '8 Dec 2026', l: [
     'Engine heat. The fuel mode now also sets how hot the power unit runs: Save runs cool, Balanced warm, Push hot. Following closely in dirty air heats it more (the radiators get no clean air), so do a hot track and the overtake boost; a safety car, rain and a reliable car cool it.',
     'Past 115°C the engine loses power and is likelier to fail: pushing in clean air still gains about 0.05s a lap with the failure risk 1.5 times higher; pushing in dirty air now loses time (about 0.06s a lap) with the risk 2.2 times higher. Push in short bursts, or pull out of the tow to cool it.',
     'The wheel shows the coolant temperature under the fuel dial (ENG 104°), turning yellow when hot and red when overheating; the warning card and the engineer tell you to cool it, and give the all-clear after. The AI lifts and coasts when its engine gets hot.',
@@ -9,6 +9,7 @@ var CHANGELOG = [
     'Smarter cars on Auto (the AI, and your car when you leave a dial on Auto): stuck in dirty air with the engine about to overheat they stop pushing the fuel, and they empty the battery over the last laps. About 1.5 seconds a race better over 240 races, no more failures. Settling down when alone (saving tyres, harvesting) was tested too and dropped: it lost more time than it saved.',
     'Pushing the tyres still wears them faster and pushing the energy still drains the battery faster, as before.',
     'Story pack: every F1 team now has its history (founded, base, titles and wins before your career and since, best season), its identity, owner, past, rival and nickname, and its engine story (works or customer, whose engine, who else uses it, since when). A team taken over keeps its roots and shows its new owner. The engine heat and tyre rules are in the pack too.',
+    'Team and engine logos: every F1 team has its own badge built on its story (Brennhart\'s machined B, Whitmore\'s club roundel, Valerio\'s crowned V, Voltra\'s sliced V, Fairbourne\'s family shield, Ashgrove\'s luxury A, Lumière\'s art-deco L, Kaze\'s crest K, Alpenwerk\'s Swiss AW, Ridgeline\'s star and chevrons), and every engine maker a roundel. Shown in the standings, the timing tower, the team pages and next to the engine. Junior and renamed teams get a badge from their initials.',
     'A career already under way gets engine heat and the chassis change from its next season.'
   ] },
   { v: '2.14.0', d: 'Live qualifying, 13 tyre sets, facilities in three parts, engine manufacturers', date: '7 Dec 2026', l: [

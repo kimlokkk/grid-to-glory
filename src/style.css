@@ -4335,3 +4335,11 @@ details.set-run > .stack { margin-top: 10px; }
 .wh-eng { font-variant-numeric: tabular-nums; } .wh-eng.hot { color: #ffd24a; } .wh-eng.over { color: #ff5a4f; animation: whEng 0.8s ease-in-out infinite alternate; }
 @keyframes whEng { to { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .wh-eng.over { animation: none; } }
+
+/* 2.15 team and engine logos */
+.tlg { display: inline-flex; vertical-align: -0.18em; margin-right: 0.3em; font-style: normal; flex: none; } .tlg svg { display: block; }
+.tag .tlg { margin-right: 0.25em; vertical-align: -0.2em; }
+.tower .nm .tlg { margin-right: 0.35em; vertical-align: -0.12em; }
+.pd-team-hero h2 .tlg, .tpf-h .tlg, .w8-th .tlg { vertical-align: -0.2em; margin-right: 0.35em; }
+.fc-t b .tlg { vertical-align: -0.12em; }
+.tpf-h .tlg, .pd-team-hero h2 .tlg, .w8-th .tlg { background: #fff; border-radius: 9px; padding: 2px; box-shadow: 0 2px 8px -3px #0006; }
