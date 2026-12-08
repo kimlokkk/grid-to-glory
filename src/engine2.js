@@ -13,6 +13,7 @@ var P2 = {
   /* 2.15 engine heat: the fuel mode, dirty air, track temperature and overtake boost heat the power unit; past 'hot' it loses power and is likelier to fail */
   chasT: 130, tkLife: 320, tkRate: 380,   /* 2.15: the car (70% chassis, 30% aero) about ±15% on tyre life and wear, the driver's tyre skill about ±6% (was chassis ±5%, driver ±15%) */
   heat: { target: [0.40, 0.58, 0.93], dirty: 0.12, temp: 0.14, atk: 0.08, sc: 0.30, wet: 0.10, rel: 0.004, rate: 0.9, hot: 0.85, pace: 0.9, fail: 6 },
+  ready: { base: 0.08, en: 1.0, eng: 2, ty: 2 },   /* 2.15: battery vs battery at the moment of the move; full vs empty is worth a little more than DRS */
   atk: { pace: -0.45, en: 0.12, dur: 0.15, cd: 2.5, wear: 1.25 },
   drs: { pace: -0.30, gap: 1.0 },
   dirty: { gap: 1.5, pace: 0.22, wear: 0.18 },
@@ -488,10 +489,16 @@ function incidents(R, trk) {
 }
 
 /* ---------- pintasan ---------- */
+/* 2.15: who is readier for the move, not only whether the attacker has some battery. Battery against battery (the defender can deploy
+   too), a hot engine down on straight-line power, overheated tyres sliding out of the corner before the straight. */
+function passReady(b, a) {
+  var k = P2.ready, hot = P2.heat.hot, ov = function (f) { return Math.max(0, tyreHeat(f) - 0.78); }, eh = function (f) { return Math.max(0, (f.engT == null ? 0.5 : f.engT) - hot); };
+  return k.base + k.en * ((b.en || 0) - (a.en || 0)) - k.eng * (eh(b) - eh(a)) - k.ty * (ov(b) - ov(a));
+}
 function attemptPass(R, b, a, z) {
   var c = R.c, adv = a.pF - b.pF;
   var s = adv * P2.advK + (b.a.attack - a.a.defend) / 32 + (b.a.risk - 50) / 55 + (b.lap <= 1 ? (b.a.start - a.a.start) / 25 : 0) + (R.restartT > 0 ? (b.a.restart - a.a.restart) / 22 : 0) + (b.drs ? 0.55 : 0) + (b.atk > 0 ? 0.6 : 0) - (a.atk > 0 ? 0.5 : 0)
-    + (b.en > 0.3 ? 0.15 : 0) - c.ot * (P2.otK - 1.4 * z.q) + ((b.lap <= 1 || R.restartT > 0) ? P2.lap1 : 0) - (a.energyMode === 2 && a.en > 0.2 ? 0.2 : 0)
+    + (R.heat && !P2.ready.off ? passReady(b, a) : (b.en > 0.3 ? 0.15 : 0)) - c.ot * (P2.otK - 1.4 * z.q) + ((b.lap <= 1 || R.restartT > 0) ? P2.lap1 : 0) - (a.energyMode === 2 && a.en > 0.2 ? 0.2 : 0)
     + (b.mgAtk || 0) - (a.mgDef || 0) + (b.lap <= 1 ? (b.l1b || 0) - (a.l1b || 0) : 0) + (R.restartT > 0 ? (b.rsb || 0) - (a.rsb || 0) : 0);
   b.mgAtk = 0; a.mgDef = 0;
   var p = 1 / (1 + Math.exp(-s * P2.passK));

@@ -57,7 +57,7 @@ function heatRadio(R) {
     var tp0 = tkoPackText;
     tkoPackText = function (S) {
       var t = tp0.apply(this, arguments);
-      try { if (heatOn(S)) t += (t ? '\n' : '') + 'Engine heat rule: the fuel mode sets how hot the power unit runs (Save cool, Balanced warm, Push hot); dirty air, a hot track and the overtake boost add heat, a safety car and rain cool it. Above 114°C the engine loses power and is likelier to fail (pushing in dirty air costs more than it gains). The AI lifts and coasts to cool it. Tyre rule: tyre life and wear depend mostly on the car\'s chassis and aero (about ±15%), then the driver\'s tyre skill (about ±6%). The AI keeps its dials for the best condition: no fuel push when stuck in dirty air with a hot engine, the battery emptied by the flag.'; } catch (e) { }
+      try { if (heatOn(S)) t += (t ? '\n' : '') + 'Engine heat rule: the fuel mode sets how hot the power unit runs (Save cool, Balanced warm, Push hot); dirty air, a hot track and the overtake boost add heat, a safety car and rain cool it. Above 114°C the engine loses power and is likelier to fail (pushing in dirty air costs more than it gains). The AI lifts and coasts to cool it. Tyre rule: tyre life and wear depend mostly on the car\'s chassis and aero (about ±15%), then the driver\'s tyre skill (about ±6%). The AI keeps its dials for the best condition: no fuel push when stuck in dirty air with a hot engine, the battery emptied by the flag. Overtaking rule: the move depends on pace and DRS, then on who is readier (battery against battery, a hot engine, overheated tyres); cars plan attacks: cool and charge behind, then go with everything into the overtaking zone.'; } catch (e) { }
       return t;
     };
   }
@@ -88,7 +88,7 @@ function aiSmartModes(R, f, base) {
    engine, harvest to fill the battery, ease the tyres back into their window) while staying close, then attacks with everything at
    once (push tyres, push fuel, deploy, overtake boost). If the move does not stick within a few laps, or the engine, battery or tyres
    run out, it drops back into charge and tries again. Defending, the last laps and the safety car are left to the rules above. */
-var AIC = { reach: 1.8, go: 1.2, keep: 1.3, ready: { en: 0.55, eng: 0.78, tyre: 0.72, health: 0.25 }, stop: { en: 0.2, eng: 0.93, tyre: 0.85, laps: 3, gap: 1.6 } };
+var AIC = { zone: 0.2, reach: 1.8, go: 1.2, keep: 1.3, ready: { en: 0.75, eng: 0.78, tyre: 0.72, health: 0.25 }, stop: { en: 0.2, eng: 0.93, tyre: 0.85, laps: 3, gap: 1.6 } };
 function aiCraft(R, f, m) {
   var rem = Math.max(0, R.L - f.s), h = tyreHealth(f, R), t = tyreHeat(f), e = f.engT == null ? 0.5 : f.engT, c = f.craft;
   if (R.sc || rem <= 1.5 || f.lap <= 1 || (f.pitReq && f.pitOk)) { f.craft = null; return m; }
@@ -100,7 +100,8 @@ function aiCraft(R, f, m) {
   if (c.ph === 'attack' && (f.en < Z.en || e > Z.eng || t > Z.tyre || f.lap - c.since >= Z.laps || f.gA > Z.gap)) { c.ph = 'charge'; c.since = f.lap; c.tries = (c.tries || 0) + 1; }
   if (c.ph === 'charge' && (!c.tries || f.lap - c.since >= 1) && f.en >= A.en && e < A.eng && t < A.tyre && h > A.health && f.gA < AIC.go) {   /* after a failed attack, at least a lap of charging */
     c.ph = 'attack'; c.since = f.lap; }
-  if (c.ph === 'attack') return { push: h > 0.2 ? 2 : 1, fuelMode: spare > 0.15 ? 2 : 1, energyMode: 2 };
+  /* attack: deploy into the overtaking zone, not round the whole lap, so the battery is there when the move is made */
+  if (c.ph === 'attack') return { push: h > 0.2 ? 2 : 1, fuelMode: spare > 0.15 ? 2 : 1, energyMode: AIC.zone == null || nextZoneDist(R, f) < AIC.zone ? 2 : 1 };
   /* charge: recover, but do not fall out of reach */
   var close = f.gA < AIC.keep;
   return { push: t > 0.68 && close ? 0 : 1, fuelMode: e > 0.62 && close ? 0 : m.fuelMode === 0 ? 0 : 1, energyMode: f.en < A.en ? 0 : 1 };

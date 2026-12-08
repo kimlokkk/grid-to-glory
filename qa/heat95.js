@@ -16,7 +16,7 @@ const path = require('node:path');
       const old = JSON.parse(JSON.stringify(S)); delete old.heat95; old.round = 3; const g = migrate(old);
       ck('a career under way gets it next season', g.heat95.from === g.season + 1);
       const ci = S.cal[0], mk = () => { const R = makeRace2(S, ci, qualiGrid2(S, ci), {}); R.p = R.cars.find(f => f.isP); return R; };
-      const run = (R, fm, dirty, n) => { const f = R.p; f.bot = { fuelMode: fm }; for (let i = 0; i < n; i++) { tick2(R); f.dirty = dirty; if (f.fin) break; } return f.engT; };
+      const run = (R, fm, dirty, n) => { const f = R.p, g0 = P2.dirty.gap; P2.dirty.gap = dirty ? 99 : 0; f.noCraft = true; f.bot = { fuelMode: fm }; let sum = 0, k = 0; for (let i = 0; i < n; i++) { R.temp = 0.5; R.wet = 0; tick2(R); if (f.fin) break; if (i >= 60) { sum += f.engT; k++; } } P2.dirty.gap = g0; return k ? sum / k : f.engT; };   /* dirty: always following (gap rule wide open) vs clean air */
       const R1 = mk(); ck('the race knows heat is on and every car starts at 0.5', R1.heat && R1.cars.every(f => f.engT === 0.5));
       const tSave = run(mk(), 0, 0, 400), tBal = run(mk(), 1, 0, 400), tPush = run(mk(), 2, 0, 400), tDirty = run(mk(), 2, 1, 400);
       ck('fuel mode sets the engine temperature: save < balanced < push < push in dirty air', tSave < tBal && tBal < tPush && tPush < tDirty, { tSave, tBal, tPush, tDirty });
@@ -61,13 +61,19 @@ const path = require('node:path');
       { const R = mk(), cars = R.cars.filter(x => !x.isP), b = cars[1], a = cars[0]; b.lap = 8; b.s = 7.5; b.aheadDi = a.di; b.gA = 1.0; b.gB = 5; b.en = 0.3; b.engT = 0.8; b.tyreTemp = 0.6; b.fuel = 99; b.craft = null;
         const base = { push: 1, fuelMode: 1, energyMode: 1 }, c1 = aiCraft(R, b, Object.assign({}, base));
         ck('within reach but not ready, the AI charges: lift, harvest, stay close', b.craft.ph === 'charge' && c1.energyMode === 0 && c1.fuelMode === 0, c1);
-        b.en = 0.8; b.engT = 0.5; const c2 = aiCraft(R, b, Object.assign({}, base));
+        b.en = 0.9; b.engT = 0.5; const zd = nextZoneDist; nextZoneDist = () => 0.1; const c2 = aiCraft(R, b, Object.assign({}, base));
         ck('ready and close, it attacks with everything at once', b.craft.ph === 'attack' && c2.push === 2 && c2.fuelMode === 2 && c2.energyMode === 2, c2);
+        nextZoneDist = () => 0.6; const c2b = aiCraft(R, b, Object.assign({}, base)); nextZoneDist = zd;
+        ck('it saves the deploy for the overtaking zone, not the whole lap', b.craft.ph === 'attack' && c2b.energyMode === 1 && c2b.push === 2, c2b);
         b.lap += 3; const c3 = aiCraft(R, b, Object.assign({}, base));
         ck('if the move does not stick in three laps it charges again', b.craft.ph === 'charge' && b.craft.tries === 1, b.craft);
         b.gA = 4; aiCraft(R, b, Object.assign({}, base)); ck('out of reach, no plan', b.craft === null);
         R.p.aheadDi = null; const bh = cars[2]; bh.aheadDi = R.p.di; bh.craft = { ph: 'attack', tgt: R.p.di, since: 5 }; R.radio = []; heatRadio(R);
         ck('the engineer warns when the car behind launches its attack', (R.radio || []).some(x => /attack|going for it|Hold him|coming/i.test(x.t)), R.radio); }
+      /* overtakes: who is readier, battery against battery */
+      { const R = mk(), cars = R.cars.filter(x => !x.isP), b = cars[1], a = cars[0]; b.en = 1; a.en = 0; const full = passReady(b, a); b.en = 0; a.en = 1; const empty = passReady(b, a); b.en = 0.5; a.en = 0.5; b.engT = 1.0; a.engT = 0.5; const hot = passReady(b, a); b.engT = 0.5; const even = passReady(b, a);
+        ck('a full battery against an empty one is worth a little more than DRS, and the defender\'s battery fights back', full - even > 0.9 && full - even < 1.1 && empty < -0.8, { full, empty, even });
+        ck('a hot engine makes the move harder', hot < even, { hot, even }); }
       return rows;
     });
     rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + String(JSON.stringify(r.d)).slice(0, 700))));
