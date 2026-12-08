@@ -4315,25 +4315,28 @@ details.set-run > .stack { margin-top: 10px; }
 .ql-evo { margin: 0; font-size: 13px; } .ql-tyres { margin: 0; font-size: 13.5px; }
 
 /* 2.14 facilities: three parts */
-.fac-bays { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0 2px; }
-.fac-bay { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 9px 8px 8px; border-radius: 11px; overflow: hidden;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--pc) 16%, transparent), color-mix(in srgb, var(--pc) 4%, transparent) 60%); border: 1px solid color-mix(in srgb, var(--pc) 32%, transparent); }
-.fac-bay::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--pc); }
+.fac-bays { display: grid; gap: 8px; margin: 8px 0 2px; }
+.fac-bay { position: relative; display: flex; gap: 12px; align-items: flex-start; min-width: 0; padding: 12px 12px 11px 14px; border-radius: 12px; overflow: hidden;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--pc) 15%, transparent), color-mix(in srgb, var(--pc) 3%, transparent) 70%); border: 1px solid color-mix(in srgb, var(--pc) 30%, transparent); }
+.fac-bay::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--pc); }
 .fac-bay.low { border-style: dashed; }
-.fac-bay-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-.fac-ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--pc); color: #fff; box-shadow: 0 3px 10px -3px var(--pc); }
-.fac-ico svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.fac-rk { font: 700 12px var(--mono); padding: 2px 6px; border-radius: 99px; background: #8882; } .fac-rk small { font-size: 9px; opacity: .6; }
+.fac-ico { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--pc); color: #fff; box-shadow: 0 4px 12px -4px var(--pc); }
+.fac-ico svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fac-main { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.fac-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.fac-nm { font: italic 800 15px/1.1 var(--disp, inherit); text-transform: uppercase; letter-spacing: .3px; white-space: nowrap; }
+.fac-tier { font: 600 9.5px var(--mono); letter-spacing: 1px; text-transform: uppercase; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.fac-rk { margin-left: auto; flex: none; font: 700 12px var(--mono); padding: 2px 7px; border-radius: 99px; background: #8882; } .fac-rk small { font-size: 9.5px; opacity: .6; }
 .fac-rk.up { background: #16c78a26; color: #0f9e6c; } .fac-rk.dn { background: #ff52521f; color: #e04848; }
-.fac-nm { font: italic 800 13px/1.1 var(--disp, inherit); text-transform: uppercase; letter-spacing: .3px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fac-lv { display: flex; align-items: baseline; gap: 2px; flex-wrap: wrap; } .fac-lv b { font: italic 800 26px/1 var(--disp, inherit); color: var(--pc); } .fac-lv small { font: 600 11px var(--mono); opacity: .6; }
-.fac-lv em { font: 700 10px var(--mono); font-style: normal; margin-left: 3px; } .fac-lv em.up, .fac-fx .up { color: #10a874; } .fac-lv em.dn, .fac-fx .dn, .fac-tier .dn { color: #e04848; }
-.fac-tier { font: 600 9px var(--mono); letter-spacing: 1px; text-transform: uppercase; opacity: .75; }
-.fac-gauge { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin: 3px 0 2px; }
-.fac-gauge i { display: block; height: 7px; border-radius: 2px; background: #8883; overflow: hidden; } .fac-gauge u { display: block; height: 100%; background: var(--pc); }
-.fac-gauge s, .fac-key s { position: absolute; top: -3px; width: 2px; height: 13px; margin-left: -1px; border-radius: 1px; background: currentColor; opacity: .55; }
-.fac-fx { margin: 2px 0 6px; display: grid; gap: 1px; } .fac-fx div { display: flex; justify-content: space-between; gap: 4px; font-size: 10.5px; } .fac-fx dt { opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fac-fx dd { margin: 0; font: 700 10.5px var(--mono); white-space: nowrap; }
-.fac-push { margin-top: auto; width: 100%; background: transparent; padding: 5px 4px; border-color: var(--pc); color: var(--pc); font-size: 11px; }
+.fac-mid { display: flex; align-items: center; gap: 12px; }
+.fac-lv { flex: none; display: flex; align-items: baseline; gap: 2px; min-width: 92px; } .fac-lv b { font: italic 800 28px/1 var(--disp, inherit); color: var(--pc); } .fac-lv small { font: 600 11px var(--mono); opacity: .6; }
+.fac-lv em { font: 700 10.5px var(--mono); font-style: normal; margin-left: 4px; } .fac-lv em.up, .fac-fx .up { color: #10a874; } .fac-lv em.dn, .fac-fx .dn, .fac-tier .dn { color: #e04848; }
+.fac-gauge { position: relative; flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.fac-gauge i { display: block; height: 9px; border-radius: 2px; background: #8883; overflow: hidden; } .fac-gauge u { display: block; height: 100%; background: var(--pc); }
+.fac-gauge s, .fac-key s { position: absolute; top: -3px; width: 2px; height: 15px; margin-left: -1px; border-radius: 1px; background: currentColor; opacity: .55; }
+.fac-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.fac-fx { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; min-width: 0; } .fac-fx div { display: flex; gap: 5px; font-size: 12px; } .fac-fx dt { opacity: .7; } .fac-fx dd { margin: 0; font: 700 12px var(--mono); white-space: nowrap; }
+.fac-push { flex: none; padding: 5px 14px; background: transparent; border-color: var(--pc); color: var(--pc); font-size: 11.5px; }
 .fac-push:hover { background: var(--pc); color: #fff; }
 .fac-key { display: flex; align-items: center; gap: 6px; font-size: 10.5px; opacity: .7; } .fac-key s { position: relative; top: 0; height: 10px; display: inline-block; }
 .fac-hint { font-size: 12px; opacity: .8; }
@@ -11702,12 +11705,12 @@ var CHANGELOG = [
     'Simulated over 32 seasons against the old qualifying: the fastest car takes pole 58% of the time (71% before), a top-five car goes out in Q1 on about 1 weekend in 12 (1 in 50), and race winners are a little more varied (3.6 teams a season, 3.2 before).',
     'The story pack notes each car\'s session: one run, tow, no time, final lap aborted.',
     'Facilities in three parts. Wind tunnel: aero upgrades. Simulator: your practice feedback, the engineers\' setup and your XP. Factory: chassis and reliability upgrades, and how fast a package is built.',
-    'The facilities page shows the three parts as bays: level, a gauge with the grid average, where your team ranks, what each part gives you in numbers, and its own Push button. The weakest part is marked.',
+    'The facilities page shows the three parts as full-width bays: level, a gauge with the grid average, where your team ranks, what each part gives you in numbers, and its own Push button. The weakest part is marked.',
     'Each part ages every winter and costs $10M a level, the team building the part furthest behind first. Teams lean on their philosophy: an aero team aims its wind tunnel half a level higher, a chassis team its factory. Pushing the board now lets you pick the part: about half a level more on it.',
     'Simulated over 112 seasons against facilities as one block: the same number of different champions (4.3 vs 4.4 a career) and the same share of wins for the top team.',
     'Engine manufacturers: power units are now built by manufacturers with their own money, not by a team. No team develops the engine any more; every team\'s R&D goes into aero, chassis and reliability. The works team runs the power unit as it is, a customer 2 points down (before: 6.5 on average, up to 15 after new rules).',
     'Customers pay $15M a season from the R&D fund, shown on the balance sheet. At most 3 customers per manufacturer; a customer of a weak engine may switch to a better one with room.',
-    'A manufacturer\'s budget comes from its works team\'s standing, its board\'s commitment and its customers. A board that loses patience (a works team at the back, few customers) announces it leaves after one more season, and its teams find new engines. With fewer than four manufacturers a new one may arrive: it announces its works team a season ahead, spends big and starts behind. This runs in driver careers too: the world moves on around you.',
+    'A manufacturer\'s budget comes from its works team\'s standing, its board\'s commitment and its customers. A board that loses patience (a works team at the back, few customers) announces it leaves after one more season, and its teams find new engines. With fewer than four manufacturers a new one may arrive: it signs only a team that can carry a works deal (no loan, a budget at least the grid median), announces it a season ahead, spends big and starts behind. This runs in driver careers too: the world moves on around you.',
     'Simulated over 112 seasons against the old engines: different champions 4.6 vs 4.4 a career, the top team\'s share of wins 53% (57%); works teams win more often (55% of races, 38% before) as they no longer split their R&D four ways. The small manufacturers tend to leave within 15 seasons and new ones come in.',
     'A career already under way gets the new qualifying, the three facility parts and the manufacturers from its next season.'
   ] },
@@ -20557,9 +20560,9 @@ var FACC = { wt: '#1fa8e0', sim: '#8b5cf6', fab: '#e8930c' };
 /* what a part does for the team right now, in numbers */
 function facPartFx(t, k, lv) {
   var pc = function (x) { x = Math.round(x); return (x >= 0 ? '+' : '−') + Math.abs(x) + '%'; };
-  if (k === 'wt') return [['Aero', pc((FAC3.mul0 + FAC3.mulK * lv - 1) * 100)]];
-  if (k === 'sim') return [['Feedback', pc((lv - 3) * 2.5)], ['Setup', ((lv - 3) * SET.facK >= 0 ? '+' : '−') + Math.abs((lv - 3) * SET.facK).toFixed(1)]];
-  return [['Chassis', pc((FAC3.mul0 + FAC3.mulK * lv - 1) * 100)], ['Build', pc(FAC3.build * (lv - 3) * 100)]];
+  if (k === 'wt') return [['Aero upgrades', pc((FAC3.mul0 + FAC3.mulK * lv - 1) * 100)]];
+  if (k === 'sim') return [['Driver feedback', pc((lv - 3) * 2.5)], ['Engineers\' setup', ((lv - 3) * SET.facK >= 0 ? '+' : '−') + Math.abs((lv - 3) * SET.facK).toFixed(1)]];
+  return [['Chassis & reliability', pc((FAC3.mul0 + FAC3.mulK * lv - 1) * 100)], ['Build speed', pc(FAC3.build * (lv - 3) * 100)]];
 }
 function facPartsHTML(t) {
   if (!t || !t.fac || typeof S === 'undefined' || !fac4On(S) || S.teams[t.id] !== t) return '';
@@ -20573,14 +20576,13 @@ function facPartsHTML(t) {
     var rc = rk <= Math.ceil(n / 3) ? 'up' : rk > n - Math.ceil(n / 3) ? 'dn' : '';
     var seg = [0, 1, 2, 3, 4].map(function (i) { return '<i><u style="width:' + Math.round(clamp(lv - i, 0, 1) * 100) + '%"></u></i>'; }).join('');
     return '<div class="fac-bay' + (k === low && p[k] < 4.95 ? ' low' : '') + '" style="--pc:' + FACC[k] + '">' +
-      '<div class="fac-bay-top"><span class="fac-ico">' + FACI[k] + '</span><span class="fac-rk ' + rc + '" title="Grid rank">P' + rk + '<small>/' + n + '</small></span></div>' +
-      '<b class="fac-nm">' + FACP[k][0] + '</b>' +
-      '<div class="fac-lv"><b>' + lv.toFixed(1) + '</b><small>/5</small>' + (v && Math.abs(d) >= 0.05 ? '<em class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '▲' : '▼') + Math.abs(d).toFixed(2) + '</em>' : '') + '</div>' +
-      '<small class="fac-tier">' + FACN[clamp(Math.round(lv) - 1, 0, 4)] + (k === low && p[k] < 4.95 ? ' · <span class="dn">weakest</span>' : '') + '</small>' +
-      '<div class="fac-gauge" role="meter" aria-label="' + FACP[k][0] + ' level" aria-valuemin="1" aria-valuemax="5" aria-valuenow="' + lv.toFixed(1) + '">' + seg + '<s style="left:' + (avg / 5 * 100).toFixed(1) + '%" title="Grid average"></s></div>' +
-      '<dl class="fac-fx">' + facPartFx(t, k, lv).map(function (f) { return '<div><dt>' + f[0] + '</dt><dd class="' + (f[1].charAt(0) === '+' && f[1] !== '+0%' && f[1] !== '+0.0' ? 'up' : f[1].charAt(0) === '−' ? 'dn' : '') + '">' + f[1] + '</dd></div>'; }).join('') + '</dl>' +
-      (push ? '<button class="btn sm fac-push" data-act="fac-lobby" data-k="' + k + '">Push</button>' : '') +
-      '</div>';
+      '<span class="fac-ico">' + FACI[k] + '</span><div class="fac-main">' +
+      '<div class="fac-head"><b class="fac-nm">' + FACP[k][0] + '</b><small class="fac-tier">' + FACN[clamp(Math.round(lv) - 1, 0, 4)] + (k === low && p[k] < 4.95 ? ' · <span class="dn">weakest</span>' : '') + '</small><span class="fac-rk ' + rc + '" title="Rank on the grid">P' + rk + '<small>/' + n + '</small></span></div>' +
+      '<div class="fac-mid"><div class="fac-lv"><b>' + lv.toFixed(1) + '</b><small>/5</small>' + (v && Math.abs(d) >= 0.05 ? '<em class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '▲' : '▼') + Math.abs(d).toFixed(2) + '</em>' : '') + '</div>' +
+      '<div class="fac-gauge" role="meter" aria-label="' + FACP[k][0] + ' level" aria-valuemin="1" aria-valuemax="5" aria-valuenow="' + lv.toFixed(1) + '">' + seg + '<s style="left:' + (avg / 5 * 100).toFixed(1) + '%" title="Grid average"></s></div></div>' +
+      '<div class="fac-foot"><dl class="fac-fx">' + facPartFx(t, k, lv).map(function (f) { return '<div><dt>' + f[0] + '</dt><dd class="' + (f[1].charAt(0) === '+' && f[1] !== '+0%' && f[1] !== '+0.0' ? 'up' : f[1].charAt(0) === '−' ? 'dn' : '') + '">' + f[1] + '</dd></div>'; }).join('') + '</dl>' +
+      (push ? '<button class="btn sm fac-push" data-act="fac-lobby" data-k="' + k + '">Push</button>' : '') + '</div>' +
+      '</div></div>';
   }).join('') + '</div><small class="fac-key"><s></s> grid average · P = rank on the grid</small>';
 }
 /* what happened to a team's facilities this winter, in words */
@@ -21590,6 +21592,8 @@ function mfrWorks(S, m) { return S.teams.filter(function (t) { return t.eng && t
 function mfrCust(S, m) { return S.teams.filter(function (t) { return t.eng && t.eng.sup === m.name && !t.eng.works; }); }
 function mfrBudget(S, m) { var w = mfrWorks(S, m), b = w ? MFR.base + MFR.presK * Math.max(0, (w.prestige || 5) - 1) : MFR.noWorks; return b * (0.5 + 0.7 * m.c) + MFR.fee * mfrCust(S, m).length; }
 function mfrPower(S, m) { return m.boost && m.boost > S.season ? Math.max(1.15 + 0.2 * mfrU(S, m.name + 'b'), clamp(mfrBudget(S, m) / MFR.div, 0.6, 1.4)) : clamp(mfrBudget(S, m) / MFR.div, 0.6, 1.4); }
+/* healthy enough to be a manufacturer's works team */
+function mfrSound(t, med) { return !!(t.fin && !(t.fin.loan > 0.5) && (t.fin.fund || 0) >= med); }
 /* set every team's engine from its manufacturer */
 function mfrSync(S) { mfrLive(S).forEach(function (m) { S.teams.forEach(function (t) { if (t.eng && t.eng.sup === m.name) t.car.engine = clamp(m.pu - (t.eng.works ? 0 : MFR.cust), 45, 99); }); }); }
 function mfrInit(S) {
@@ -21656,7 +21660,9 @@ function mfrWinter(S, log, mean0) {
   var active = live.filter(function (m) { return !m.exit; }).length, p = active < 4 ? MFR.enterP[0] : active === 4 ? MFR.enterP[1] : 0;
   if (live.length < MFR.maxN && mfrU(S, 'enter') < p) {
     var nm = MFR.pool.filter(function (x) { return !S.mfr.m[x]; })[0];
-    var cand = S.teams.filter(function (t) { return t.eng && !t.eng.works && !mfrList(S).some(function (m) { return m.team === t.id && m.enter; }); }).sort(function (a, b) { return (b.prestige || 5) + 3 * mfrU(S, 'cand' + b.id) - (a.prestige || 5) - 3 * mfrU(S, 'cand' + a.id); })[0];
+    var funds = S.teams.map(function (t) { return t.fin ? t.fin.fund || 0 : 0; }).sort(function (a, b) { return a - b; }), med = funds[Math.floor(funds.length / 2)] || 0;
+    /* a manufacturer only signs a team that can carry a works deal: no loan and a fund at least the grid median */
+    var cand = S.teams.filter(function (t) { return t.eng && !t.eng.works && mfrSound(t, med) && !mfrList(S).some(function (m) { return m.team === t.id && m.enter; }); }).sort(function (a, b) { return (b.prestige || 5) + 3 * mfrU(S, 'cand' + b.id) - (a.prestige || 5) - 3 * mfrU(S, 'cand' + a.id); })[0];
     if (nm && cand) {
       S.mfr.m[nm] = { name: nm, pu: 0, c: 0.85, since: S.season + 2, enter: S.season + 2, team: cand.id, boost: S.season + 4, exit: null };
       mfrNews(S, cand, nm + ' to build Formula 1 engines from Season ' + (S.season + 2), cand.name + ' will be their works team. A big budget, but a new power unit always takes time.');
@@ -21715,7 +21721,7 @@ function mfrLine(S, t) {
 }
 function mfrPackText(S) {
   if (!engOn(S) || !S.mfr) return [];
-  var L = ['Engine rule: power units are built by manufacturers with their own budget; no team develops the engine. Works team runs the PU as it is, a customer 2 points down and pays $' + MFR.fee + 'M a season (at most ' + MFR.maxCust + ' customers). A board that loses commitment announces it leaves after one more season; a new manufacturer may come with a works team.'];
+  var L = ['Engine rule: power units are built by manufacturers with their own budget; no team develops the engine. Works team runs the PU as it is, a customer 2 points down and pays $' + MFR.fee + 'M a season (at most ' + MFR.maxCust + ' customers). A board that loses commitment announces it leaves after one more season; a new manufacturer may come, and it signs only a works team with no loan and a budget at least the grid median.'];
   mfrList(S).sort(function (a, b) { return (b.pu || 0) - (a.pu || 0); }).forEach(function (m) {
     var w = mfrWorks(S, m), cs = mfrCust(S, m);
     L.push('  ' + m.name + ': PU ' + (m.enter > S.season ? 'in development' : m.pu.toFixed(1)) + ', strength ' + mfrPower(S, m).toFixed(2) + ', board commitment ' + Math.round(m.c * 100) + '%' + (w ? ', works ' + w.short : m.enter > S.season ? ', arriving Season ' + m.enter + ' with ' + (S.teams[m.team] || {}).short : ', no works team') + (cs.length ? ', customers ' + cs.map(function (t) { return t.short; }).join(' ') : '') + (m.exit ? ', LEAVING after Season ' + (m.exit - 1) : ''));

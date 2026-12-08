@@ -25,6 +25,8 @@ function mfrWorks(S, m) { return S.teams.filter(function (t) { return t.eng && t
 function mfrCust(S, m) { return S.teams.filter(function (t) { return t.eng && t.eng.sup === m.name && !t.eng.works; }); }
 function mfrBudget(S, m) { var w = mfrWorks(S, m), b = w ? MFR.base + MFR.presK * Math.max(0, (w.prestige || 5) - 1) : MFR.noWorks; return b * (0.5 + 0.7 * m.c) + MFR.fee * mfrCust(S, m).length; }
 function mfrPower(S, m) { return m.boost && m.boost > S.season ? Math.max(1.15 + 0.2 * mfrU(S, m.name + 'b'), clamp(mfrBudget(S, m) / MFR.div, 0.6, 1.4)) : clamp(mfrBudget(S, m) / MFR.div, 0.6, 1.4); }
+/* healthy enough to be a manufacturer's works team */
+function mfrSound(t, med) { return !!(t.fin && !(t.fin.loan > 0.5) && (t.fin.fund || 0) >= med); }
 /* set every team's engine from its manufacturer */
 function mfrSync(S) { mfrLive(S).forEach(function (m) { S.teams.forEach(function (t) { if (t.eng && t.eng.sup === m.name) t.car.engine = clamp(m.pu - (t.eng.works ? 0 : MFR.cust), 45, 99); }); }); }
 function mfrInit(S) {
@@ -91,7 +93,9 @@ function mfrWinter(S, log, mean0) {
   var active = live.filter(function (m) { return !m.exit; }).length, p = active < 4 ? MFR.enterP[0] : active === 4 ? MFR.enterP[1] : 0;
   if (live.length < MFR.maxN && mfrU(S, 'enter') < p) {
     var nm = MFR.pool.filter(function (x) { return !S.mfr.m[x]; })[0];
-    var cand = S.teams.filter(function (t) { return t.eng && !t.eng.works && !mfrList(S).some(function (m) { return m.team === t.id && m.enter; }); }).sort(function (a, b) { return (b.prestige || 5) + 3 * mfrU(S, 'cand' + b.id) - (a.prestige || 5) - 3 * mfrU(S, 'cand' + a.id); })[0];
+    var funds = S.teams.map(function (t) { return t.fin ? t.fin.fund || 0 : 0; }).sort(function (a, b) { return a - b; }), med = funds[Math.floor(funds.length / 2)] || 0;
+    /* a manufacturer only signs a team that can carry a works deal: no loan and a fund at least the grid median */
+    var cand = S.teams.filter(function (t) { return t.eng && !t.eng.works && mfrSound(t, med) && !mfrList(S).some(function (m) { return m.team === t.id && m.enter; }); }).sort(function (a, b) { return (b.prestige || 5) + 3 * mfrU(S, 'cand' + b.id) - (a.prestige || 5) - 3 * mfrU(S, 'cand' + a.id); })[0];
     if (nm && cand) {
       S.mfr.m[nm] = { name: nm, pu: 0, c: 0.85, since: S.season + 2, enter: S.season + 2, team: cand.id, boost: S.season + 4, exit: null };
       mfrNews(S, cand, nm + ' to build Formula 1 engines from Season ' + (S.season + 2), cand.name + ' will be their works team. A big budget, but a new power unit always takes time.');
@@ -150,7 +154,7 @@ function mfrLine(S, t) {
 }
 function mfrPackText(S) {
   if (!engOn(S) || !S.mfr) return [];
-  var L = ['Engine rule: power units are built by manufacturers with their own budget; no team develops the engine. Works team runs the PU as it is, a customer 2 points down and pays $' + MFR.fee + 'M a season (at most ' + MFR.maxCust + ' customers). A board that loses commitment announces it leaves after one more season; a new manufacturer may come with a works team.'];
+  var L = ['Engine rule: power units are built by manufacturers with their own budget; no team develops the engine. Works team runs the PU as it is, a customer 2 points down and pays $' + MFR.fee + 'M a season (at most ' + MFR.maxCust + ' customers). A board that loses commitment announces it leaves after one more season; a new manufacturer may come, and it signs only a works team with no loan and a budget at least the grid median.'];
   mfrList(S).sort(function (a, b) { return (b.pu || 0) - (a.pu || 0); }).forEach(function (m) {
     var w = mfrWorks(S, m), cs = mfrCust(S, m);
     L.push('  ' + m.name + ': PU ' + (m.enter > S.season ? 'in development' : m.pu.toFixed(1)) + ', strength ' + mfrPower(S, m).toFixed(2) + ', board commitment ' + Math.round(m.c * 100) + '%' + (w ? ', works ' + w.short : m.enter > S.season ? ', arriving Season ' + m.enter + ' with ' + (S.teams[m.team] || {}).short : ', no works team') + (cs.length ? ', customers ' + cs.map(function (t) { return t.short; }).join(' ') : '') + (m.exit ? ', LEAVING after Season ' + (m.exit - 1) : ''));

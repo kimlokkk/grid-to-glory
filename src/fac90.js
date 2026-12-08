@@ -101,9 +101,9 @@ var FACC = { wt: '#1fa8e0', sim: '#8b5cf6', fab: '#e8930c' };
 /* what a part does for the team right now, in numbers */
 function facPartFx(t, k, lv) {
   var pc = function (x) { x = Math.round(x); return (x >= 0 ? '+' : '−') + Math.abs(x) + '%'; };
-  if (k === 'wt') return [['Aero', pc((FAC3.mul0 + FAC3.mulK * lv - 1) * 100)]];
-  if (k === 'sim') return [['Feedback', pc((lv - 3) * 2.5)], ['Setup', ((lv - 3) * SET.facK >= 0 ? '+' : '−') + Math.abs((lv - 3) * SET.facK).toFixed(1)]];
-  return [['Chassis', pc((FAC3.mul0 + FAC3.mulK * lv - 1) * 100)], ['Build', pc(FAC3.build * (lv - 3) * 100)]];
+  if (k === 'wt') return [['Aero upgrades', pc((FAC3.mul0 + FAC3.mulK * lv - 1) * 100)]];
+  if (k === 'sim') return [['Driver feedback', pc((lv - 3) * 2.5)], ['Engineers\' setup', ((lv - 3) * SET.facK >= 0 ? '+' : '−') + Math.abs((lv - 3) * SET.facK).toFixed(1)]];
+  return [['Chassis & reliability', pc((FAC3.mul0 + FAC3.mulK * lv - 1) * 100)], ['Build speed', pc(FAC3.build * (lv - 3) * 100)]];
 }
 function facPartsHTML(t) {
   if (!t || !t.fac || typeof S === 'undefined' || !fac4On(S) || S.teams[t.id] !== t) return '';
@@ -117,14 +117,13 @@ function facPartsHTML(t) {
     var rc = rk <= Math.ceil(n / 3) ? 'up' : rk > n - Math.ceil(n / 3) ? 'dn' : '';
     var seg = [0, 1, 2, 3, 4].map(function (i) { return '<i><u style="width:' + Math.round(clamp(lv - i, 0, 1) * 100) + '%"></u></i>'; }).join('');
     return '<div class="fac-bay' + (k === low && p[k] < 4.95 ? ' low' : '') + '" style="--pc:' + FACC[k] + '">' +
-      '<div class="fac-bay-top"><span class="fac-ico">' + FACI[k] + '</span><span class="fac-rk ' + rc + '" title="Grid rank">P' + rk + '<small>/' + n + '</small></span></div>' +
-      '<b class="fac-nm">' + FACP[k][0] + '</b>' +
-      '<div class="fac-lv"><b>' + lv.toFixed(1) + '</b><small>/5</small>' + (v && Math.abs(d) >= 0.05 ? '<em class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '▲' : '▼') + Math.abs(d).toFixed(2) + '</em>' : '') + '</div>' +
-      '<small class="fac-tier">' + FACN[clamp(Math.round(lv) - 1, 0, 4)] + (k === low && p[k] < 4.95 ? ' · <span class="dn">weakest</span>' : '') + '</small>' +
-      '<div class="fac-gauge" role="meter" aria-label="' + FACP[k][0] + ' level" aria-valuemin="1" aria-valuemax="5" aria-valuenow="' + lv.toFixed(1) + '">' + seg + '<s style="left:' + (avg / 5 * 100).toFixed(1) + '%" title="Grid average"></s></div>' +
-      '<dl class="fac-fx">' + facPartFx(t, k, lv).map(function (f) { return '<div><dt>' + f[0] + '</dt><dd class="' + (f[1].charAt(0) === '+' && f[1] !== '+0%' && f[1] !== '+0.0' ? 'up' : f[1].charAt(0) === '−' ? 'dn' : '') + '">' + f[1] + '</dd></div>'; }).join('') + '</dl>' +
-      (push ? '<button class="btn sm fac-push" data-act="fac-lobby" data-k="' + k + '">Push</button>' : '') +
-      '</div>';
+      '<span class="fac-ico">' + FACI[k] + '</span><div class="fac-main">' +
+      '<div class="fac-head"><b class="fac-nm">' + FACP[k][0] + '</b><small class="fac-tier">' + FACN[clamp(Math.round(lv) - 1, 0, 4)] + (k === low && p[k] < 4.95 ? ' · <span class="dn">weakest</span>' : '') + '</small><span class="fac-rk ' + rc + '" title="Rank on the grid">P' + rk + '<small>/' + n + '</small></span></div>' +
+      '<div class="fac-mid"><div class="fac-lv"><b>' + lv.toFixed(1) + '</b><small>/5</small>' + (v && Math.abs(d) >= 0.05 ? '<em class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '▲' : '▼') + Math.abs(d).toFixed(2) + '</em>' : '') + '</div>' +
+      '<div class="fac-gauge" role="meter" aria-label="' + FACP[k][0] + ' level" aria-valuemin="1" aria-valuemax="5" aria-valuenow="' + lv.toFixed(1) + '">' + seg + '<s style="left:' + (avg / 5 * 100).toFixed(1) + '%" title="Grid average"></s></div></div>' +
+      '<div class="fac-foot"><dl class="fac-fx">' + facPartFx(t, k, lv).map(function (f) { return '<div><dt>' + f[0] + '</dt><dd class="' + (f[1].charAt(0) === '+' && f[1] !== '+0%' && f[1] !== '+0.0' ? 'up' : f[1].charAt(0) === '−' ? 'dn' : '') + '">' + f[1] + '</dd></div>'; }).join('') + '</dl>' +
+      (push ? '<button class="btn sm fac-push" data-act="fac-lobby" data-k="' + k + '">Push</button>' : '') + '</div>' +
+      '</div></div>';
   }).join('') + '</div><small class="fac-key"><s></s> grid average · P = rank on the grid</small>';
 }
 /* what happened to a team's facilities this winter, in words */
