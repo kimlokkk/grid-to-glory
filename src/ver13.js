@@ -1,6 +1,14 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.14.0', date: '7 Dec 2026', save: 2 };
+var APEX = { ver: '2.15.0', date: '8 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.15.0', d: 'Engine heat, and the chassis matters more for the tyres', date: '8 Dec 2026', l: [
+    'Engine heat. The fuel mode now also sets how hot the power unit runs: Save runs cool, Balanced warm, Push hot. Following closely in dirty air heats it more (the radiators get no clean air), so do a hot track and the overtake boost; a safety car, rain and a reliable car cool it.',
+    'Past 115°C the engine loses power and is likelier to fail: pushing in clean air still gains about 0.05s a lap with the failure risk 1.5 times higher; pushing in dirty air now loses time (about 0.06s a lap) with the risk 2.2 times higher. Push in short bursts, or pull out of the tow to cool it.',
+    'The wheel shows the coolant temperature under the fuel dial (ENG 104°), turning yellow when hot and red when overheating; the warning card and the engineer tell you to cool it, and give the all-clear after. The AI lifts and coasts when its engine gets hot.',
+    'Tyres: the chassis (suspension, the car\'s platform) now counts twice as much for tyre life and wear, about ±10% between a weak and a strong chassis, closer to the driver\'s own tyre skill (±15%). Simulated over 40 seasons: champions and the share of wins unchanged (3.3 vs 2.3 different champions in 10 seasons, top team 56% vs 57%).',
+    'Pushing the tyres still wears them faster and pushing the energy still drains the battery faster, as before.',
+    'A career already under way gets engine heat and the chassis change from its next season.'
+  ] },
   { v: '2.14.0', d: 'Live qualifying, 13 tyre sets, facilities in three parts, engine manufacturers', date: '7 Dec 2026', l: [
     'Qualifying: the early / normal / late choice is gone. The track gets faster through every session, 0.45 s from the first minute to the last (0.8 s on a street circuit).',
     'Plan each session: two runs (a banker lap, then the final run), one run mid-session (saves a soft set, safe from the end, slower track; if it goes wrong the team sends you out again), or one late run (fastest track, saves a set, but if a yellow flag spoils the last minute you have no time and start from the back of that session). Then clean air or a tow from the car ahead: worth up to 0.2 s on long straights, with more traffic.',

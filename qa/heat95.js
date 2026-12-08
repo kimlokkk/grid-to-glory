@@ -1,0 +1,46 @@
+/* Engine heat and chassis tyre wear (2.15.0): fuel push heats the engine, dirty air heats it more, hot costs power and reliability, the AI cools it, the player is told */
+const { chromium } = require('playwright');
+const { pathToFileURL } = require('node:url');
+const path = require('node:path');
+(async () => {
+  const browser = await chromium.launch(), errors = [];
+  try {
+    const pg = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    pg.on('pageerror', e => errors.push(e.message));
+    await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForFunction(() => STORE.ready);
+    const rows = await pg.evaluate(() => {
+      const rows = [], ck = (n, p, d) => rows.push({ n, p: !!p, d });
+      seedRnd(7); S = newProCareer('Heat', 'pace', 7, 'f1'); facInit(S);
+      if (A['onb-style']) A['onb-style']({ v: 'casual' }); if (typeof closeModal === 'function') closeModal();
+      ck('a new career has engine heat', heatOn(S) && S.heat95.from === S.season);
+      const old = JSON.parse(JSON.stringify(S)); delete old.heat95; old.round = 3; const g = migrate(old);
+      ck('a career under way gets it next season', g.heat95.from === g.season + 1);
+      const ci = S.cal[0], mk = () => { const R = makeRace2(S, ci, qualiGrid2(S, ci), {}); R.p = R.cars.find(f => f.isP); return R; };
+      const run = (R, fm, dirty, n) => { const f = R.p; f.bot = { fuelMode: fm }; for (let i = 0; i < n; i++) { tick2(R); f.dirty = dirty; if (f.fin) break; } return f.engT; };
+      const R1 = mk(); ck('the race knows heat is on and every car starts at 0.5', R1.heat && R1.cars.every(f => f.engT === 0.5));
+      const tSave = run(mk(), 0, 0, 400), tBal = run(mk(), 1, 0, 400), tPush = run(mk(), 2, 0, 400), tDirty = run(mk(), 2, 1, 400);
+      ck('fuel mode sets the engine temperature: save < balanced < push < push in dirty air', tSave < tBal && tBal < tPush && tPush < tDirty, { tSave, tBal, tPush, tDirty });
+      ck('pushing in dirty air takes the engine past hot', tDirty > P2.heat.hot && tBal < P2.heat.hot, { tDirty, tBal });
+      const R2 = mk(), f = R2.p; f.engT = 0.5; const p0 = paceFree(R2, f); f.engT = 1.05; const p1 = paceFree(R2, f);
+      ck('a hot engine loses power', p1 - p0 > 0.15 && p1 - p0 < 0.25, p1 - p0);
+      const R3 = mk(), a = R3.cars.find(x => !x.isP); a.engT = 1.0; a.gA = 0.5; const m1 = aiRaceModes(R3, a); a.engT = 0.9; a.fuelMode = 2; const m2 = aiRaceModes(R3, a); a.engT = 0.6; const m3 = aiRaceModes(R3, a);
+      ck('the AI lifts and coasts when hot, backs off push when warm, and is free when cool', m1.fuelMode === 0 && m2.fuelMode <= 1 && m3.fuelMode >= 1, [m1.fuelMode, m2.fuelMode, m3.fuelMode]);
+      const R4 = mk(); R4.p.engT = 1.0; const al = raceAlert(R4);
+      ck('the warning card tells the player to cool the engine', al && /Engine overheating/.test(al.title) && al.key === 'fuelMode' && al.value === 0, al);
+      R4.p.engT = 0.9; const al2 = raceAlert(R4); ck('a warm engine is a warning, not a danger', al2 && al2.cls === 'warning' && /running hot/.test(al2.title), al2);
+      R4.radio = []; R4.p.engT = 0.9; heatRadio(R4); const said = (R4.radio || []).map(x => x.t).join(' | '); R4.p.engT = 0.6; heatRadio(R4); const said2 = (R4.radio || []).map(x => x.t).join(' | ');
+      ck('the engineer calls a hot engine on the radio and the all-clear after', /hot|temp|air|power/i.test(said) && /normal|good/i.test(said2) && R4.radio.length === 2, said2);
+      ck('the race controls show the engine temperature', /Engine \d+°C/.test(raceControlsHTML(R4, 'r', 'fuelMode')), raceControlsHTML(R4, 'r', 'fuelMode').slice(0, 200));
+      /* chassis: tyre life and wear */
+      const R5 = mk(), c = R5.p, ch0 = c.t.car.chassis; c.t.car.chassis = 95; const L95 = tyreLife(c, R5, 'M'); c.t.car.chassis = 55; const L55 = tyreLife(c, R5, 'M'); c.t.car.chassis = ch0;
+      ck('a good chassis makes the tyres last longer, about ±10% from 75', L95 / L55 > 1.18 && L95 / L55 < 1.3, L95 / L55);
+      R5.heat = false; c.t.car.chassis = 95; const O95 = tyreLife(c, R5, 'M'); c.t.car.chassis = 55; const O55 = tyreLife(c, R5, 'M'); c.t.car.chassis = ch0;
+      ck('before 2.15 the chassis counted half as much', O95 / O55 < 1.12, O95 / O55);
+      const R6 = makeRace2(S, ci, qualiGrid2(S, ci), { noHeat: true }); ck('a race can be run without heat (old saves this season)', !R6.heat);
+      return rows;
+    });
+    rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + String(JSON.stringify(r.d)).slice(0, 700))));
+    console.log('RESULT ' + rows.filter(r => r.p).length + '/' + rows.length);
+  } catch (e) { errors.push(String(e && e.stack || e)); }
+  console.log('ERRS ' + JSON.stringify(errors)); await browser.close();
+})();

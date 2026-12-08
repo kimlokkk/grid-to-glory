@@ -48,6 +48,14 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - 48 careers: different champions 5.7 -> 5.4 (fresh seeds 5.5 vs 5.4: noise), stuck 10+ in 1 career (3), longest stuck 11 (14), title streak max 9 both. A small team carried by a star reaches Midfield in 6-8 seasons (6/8), Established 1/8 in 10 seasons. "Momentum" (teams beating their prestige invest ahead) rejected: Established 2/8 but champions 5.0. The slow climb is prestige, not facilities: look at it if the player wants.
 - For 3.0.0: the facility spend becomes the principal's decision.
 
+## Built in 2.15.0 (8 Dec 2026): Engine heat, chassis and tyres (src/heat95.js, engine2.js)
+- P2.heat: target by fuel mode [0.40, 0.58, 0.93] + 0.12 dirty air + 0.14 (track temp − 0.5) + 0.08 boost − 0.004 (rel − 75) − 0.10 wet; SC 0.30; approach rate 0.9/lap. Hot 0.85 (shown as 80 + 40·engT °C = 114°): pace + (engT − 0.85)·0.9, mech hazard × (1 + 6·excess).
+- AI: engT > 0.95 → fuel Save; > 0.86 and Push → Balanced.
+- UI: wheel fuel dial sub-label ENG xx° (hot/over colours), controls "Engine xx°C", raceAlert card (warning/danger), radio heat_hot/over/cool (heatRadio).
+- Chassis: tyreLife and wear rate use (chassis − 75)/P2.chasT (200, was 400) when R.heat.
+- Sims: 60 races, AI mech DNFs 0.53 vs 0.62 a race (noise); a player pushing fuel all race is hot 82% of the time. 4 careers × 10 seasons, chasT 200 vs 400: 3.25 vs 2.25 champions, top share 56% vs 57%.
+- Gate S.heat95 {from}; R.heat per race (o.noHeat for tests).
+
 ## Built in 2.14.0 (7 Dec 2026): Qualifying v3 and tyre sets (src/qual92.js)
 - Facilities UI (src/fac90.js facPartsHTML): three bays with icon, level, 5-segment gauge with grid-average tick, grid rank, effects in numbers, a Push button per part, weakest part marked.
 - Engine makers: a new manufacturer signs only a works team with no loan and a fund at least the grid median (mfrSound). Sim 6 careers x 20 seasons: 9 entries, every one healthy.

@@ -128,7 +128,7 @@ function raceControlsHTML(R, prefix, only) {
   return [['push', 'Tyres', PUSHN], ['fuelMode', 'Fuel', PUSHN], ['energyMode', 'Energy', ['Harvest', 'Balanced', 'Deploy']]].filter(function (x) { return !only || x[0] === only; }).map(function (x) {
     var manual = p.bot && p.bot[x[0]] != null, mode = raceMode(p, x[0]), heat = tyreHeat(p);
     var margin = fuelMargin(R, p);
-    var detail = x[0] === 'push' ? ' · ' + Math.round(tyreHealth(p, R) * 100) + '% · ' + (heat < 0.35 ? 'Cold' : heat > 0.78 ? 'Hot' : 'Optimal') : x[0] === 'fuelMode' ? ' · ' + (margin < 0 ? '' : '+') + margin.toFixed(1) + 'L' : ' · ' + Math.round(p.en * 100) + '%';
+    var detail = x[0] === 'push' ? ' · ' + Math.round(tyreHealth(p, R) * 100) + '% · ' + (heat < 0.35 ? 'Cold' : heat > 0.78 ? 'Hot' : 'Optimal') : x[0] === 'fuelMode' ? ' · ' + (margin < 0 ? '' : '+') + margin.toFixed(1) + 'L' + (R.heat && typeof heatC === 'function' ? ' · Engine ' + heatC(p) + '°C ' + heatTxt(p) : '') : ' · ' + Math.round(p.en * 100) + '%';
     return '<div class="race-control"><div class="row sp"><b>' + x[1] + detail + '</b><small>' + (manual ? 'Manual' : 'Auto') + ' · ' + x[2][mode] + '</small></div><div class="seg">' + [-1, 0, 1, 2].map(function (v) {
       return '<button class="' + ((manual ? mode : -1) === v ? 'on' : '') + '" data-act="' + prefix + '-mode" data-k="' + x[0] + '" data-v="' + v + '" aria-pressed="' + ((manual ? mode : -1) === v) + '" aria-label="' + x[1] + ': ' + (v < 0 ? 'Auto' : x[2][v]) + '">' + (v < 0 ? 'Auto' : x[2][v]) + '</button>';
     }).join('') + '</div></div>';

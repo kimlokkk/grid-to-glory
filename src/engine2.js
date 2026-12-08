@@ -10,6 +10,9 @@ var P2 = {
   push: { pace: [0.40, 0, -0.35], wear: [0.80, 1, 1.35] },
   fuel: { pace: [0.22, 0, -0.12], use: [0.93, 1, 1.08] },
   energy: { pace: [0.25, 0, -0.25], charge: [0.20, 0.02, -0.22] },
+  /* 2.15 engine heat: the fuel mode, dirty air, track temperature and overtake boost heat the power unit; past 'hot' it loses power and is likelier to fail */
+  chasT: 200,   /* 2.15: the chassis (suspension, platform) matters twice as much for tyre life and wear as before (400) */
+  heat: { target: [0.40, 0.58, 0.93], dirty: 0.12, temp: 0.14, atk: 0.08, sc: 0.30, wet: 0.10, rel: 0.004, rate: 0.9, hot: 0.85, pace: 0.9, fail: 6 },
   atk: { pace: -0.45, en: 0.12, dur: 0.15, cd: 2.5, wear: 1.25 },
   drs: { pace: -0.30, gap: 1.0 },
   dirty: { gap: 1.5, pace: 0.22, wear: 0.18 },
@@ -80,11 +83,11 @@ function zonesFor(c) {
 function dryWetTyre(R, k) { return (k === 'I' || k === 'W') && R.wet < 0.15; }
 function tyreLife(f, R, k) {
   k = k || f.comp;
-  return COMP2[k].life * (1 + (f.tk - 75) / 170) * (1 + (f.t.car.chassis - 75) / 400) / R.c.wear * P2.lifeScale / (dryWetTyre(R, k) ? 2.5 : 1);
+  return COMP2[k].life * (1 + (f.tk - 75) / 170) * (1 + (f.t.car.chassis - 75) / (R.heat ? P2.chasT : 400)) / R.c.wear * P2.lifeScale / (dryWetTyre(R, k) ? 2.5 : 1);
 }
 function lossAt(f, R, k, eff) {
   var cm = COMP2[k], d = f.d, c = R.c, life = tyreLife(f, R, k), wr = P2.warm[k] || [0.3, 0.6];
-  var rate = cm.rate * (dryWetTyre(R, k) ? 3 : 1) * (1 + (75 - f.t.car.chassis) / 400) * (1 + P2.tempK * ((R.temp == null ? 0.5 : R.temp) - 0.5));
+  var rate = cm.rate * (dryWetTyre(R, k) ? 3 : 1) * (1 + (75 - f.t.car.chassis) / (R.heat ? P2.chasT : 400)) * (1 + P2.tempK * ((R.temp == null ? 0.5 : R.temp) - 0.5));
   var l = cm.off + rate * c.wear * (1 + (75 - f.tk) / 200) * Math.pow(Math.max(eff, 0), P2.wearE);
   if (eff > life) l += P2.cliffK * Math.pow(eff - life, P2.cliffP);
   if (eff < wr[1]) l += wr[0] * (1 - eff / wr[1]);
@@ -111,6 +114,7 @@ function paceFree(R, f) {
     if (f.atk <= 0) p += em === 2 ? P2.energy.pace[2] * clamp(f.en / 0.15, 0, 1) : P2.energy.pace[em];
   }
   p += tyreThermalLoss(f);
+  if (R.heat && f.engT > P2.heat.hot) p += (f.engT - P2.heat.hot) * P2.heat.pace;
   if (f.atk > 0 && !R.sc) p += P2.atk.pace;
   if (f.dmgW || f.dmgF) p += (f.dmgW || 0) + (f.dmgF || 0) * (0.6 + (1 - (R.c.pw == null ? 0.5 : R.c.pw)) * 0.8);   /* 2.9.0: damage; the floor costs more where downforce matters */
   p += combinedPace(f.focus, f.ability, false, R.wet);
@@ -186,6 +190,7 @@ function aiPush(R, f) {
 function aiRaceModes(R, f) {
   var rem = Math.max(0, R.L - f.s), spare = f.fuel / raceDistance(R) - rem, fight = f.gA < 1.2 || f.gB < 0.7;
   var fm = spare < 0.12 ? 0 : spare > rem * 0.08 + 0.12 && (fight || rem <= 2) ? 2 : 1;
+  if (R.heat && f.engT != null) { if (f.engT > 0.95) fm = 0; else if (f.engT > 0.86 && fm === 2) fm = 1; }   /* lift and coast to cool the engine */
   var em = 1;
   if (R.sc || f.en < 0.25 || (f.energyMode === 0 && f.en < 0.55)) em = 0;
   else if (f.en > 0.35 && (fight || rem <= 2)) em = 2;
@@ -390,6 +395,7 @@ function makeRace2(S, ci, gridIds, o) {
   var R = { v: 2, distanceScale: c.distanceScale || 1, c: c, ci: ci, L: L, dt: c.base / TICKS_PER_LAP, t: 0, ticks: 0, cars: [], log: [], done: false, nPass: 0, nClean: 0, nStart: 0, nFail: 0, nContact: 0, tagCount: {}, zones: zonesFor(c), lap: 1, lapPos: 0, drsOK: true, sc: 0, scT: 0, scCool: 0, restartT: 0, nDNF: 0, nSC: 0, nVSC: 0, nSpin: 0, nMech: 0, nCrash: 0 };
   var qq = P2._q; P2._q = null;
   R.temp = o.temp != null ? o.temp : (qq ? qq.temp : (P2.v3 ? rnd() : 0.5));
+  R.heat = typeof heatOn === 'function' && heatOn(S) && !o.noHeat;
   R.setup = o.setup || (qq ? qq.setup : {});
   R.w = o.weather || genWeather2(c, L); R.wet = R.w.start < 0 ? R.w.int * 0.9 : 0;
   gridIds.forEach(function (di, i) {
@@ -398,7 +404,7 @@ function makeRace2(S, ci, gridIds, o) {
     var f = {
       di: di, d: d, focus: driverFocus(S, di), ability: abilityEffects(S, ci, di), a: a3, tk: 0.35 * d.tyre + 0.65 * a3.save, t: team, team: d.team, perf: cp.r, perfQ: cp.q, setup: (R.setup[d.team] || 0) + (typeof teamCharWet === 'function' ? teamCharWet(team, R) : 0) + (P2.v3 ? gauss() * 0.04 : 0), grid: i + 1,
       s: -((i + 1) * P2.gridGap + gauss() * 0.2) / c.base, sPrev: 0, lap: 1, lapStart: 0, lapNoise: 0,
-      comp: 'M', eff: 0, tyreTemp: 0.3, push: 1, fuelMode: 1, energyMode: 1, en: 0.8, fuel: L * (c.distanceScale || 1) * P2.fuel0, hold: 0, pitReq: null, stops: 0, used: {}, plan: [],
+      comp: 'M', eff: 0, tyreTemp: 0.3, engT: 0.5, push: 1, fuelMode: 1, energyMode: 1, en: 0.8, fuel: L * (c.distanceScale || 1) * P2.fuel0, hold: 0, pitReq: null, stops: 0, used: {}, plan: [],
       atk: 0, atkCd: 0, pF: c.base, pA: c.base, gA: 99, gB: 99, drs: false, dirty: 0, fin: false, tFin: 0,
       br: (o.brains && o.brains[di] != null) ? +o.brains[di] : +P2.brain, passes: 0, passed: 0, lastPit: -9, dnf: null, fcErr: di === S.pi && o.fcErr != null ? o.fcErr : gauss() * ((di === S.pi) ? P2.fcErrEng : P2.fcErrAI), isP: di === S.pi, bot: null, best: 999, laps: []
     };
@@ -462,7 +468,7 @@ function incidents(R, trk) {
   var T = TICKS_PER_LAP, wet = R.wet;
   trk.forEach(function (f) {
     if (f.fin || f.hold > 0) return;
-    var d = f.d, pm = (100 - f.t.car.rel) * P2.mechK * (1 + f.eff * 0.003) / T * (f.pu ? puFail(R, f) : 1);
+    var d = f.d, pm = (100 - f.t.car.rel) * P2.mechK * (1 + f.eff * 0.003) / T * (f.pu ? puFail(R, f) : 1) * (R.heat ? 1 + P2.heat.fail * Math.max(0, f.engT - P2.heat.hot) : 1);
     var cv = 0.7 * d.cons + 0.3 * f.a.restart, pe = (P2.mistV === 2 ? P2.mistK2 * (P2.mistF + Math.pow(Math.max(0, 100 - cv) / P2.mistC, P2.mistP)) : P2.mistK * (1 + (100 - cv) / 30)) * (R.sc ? 1 : [0.7, 1, 1.5][f.push]) * (1 + Math.max(0, tyreHeat(f) - 0.78) * 3 + Math.max(0, 0.2 - tyreHealth(f, R)) * 2) * (1 + wet * 2.5 * (1 + (100 - (0.6 * d.wet + 0.4 * f.a.adapt)) / 40)) * (1 + (f.a.risk - 50) / 170) * (f.lap <= 1 ? 3 : 1) * (f.gA < 0.8 ? 1.3 : 1) * (R.sc ? 0.1 : 1) / T;
     pe *= combinedRisk(R, f);
     var r = rnd();
@@ -576,6 +582,7 @@ function tick2(R) {
       var target = R.sc ? 0.25 : [0.40, 0.62, 0.98][f.push] + ((R.temp == null ? 0.5 : R.temp) - 0.5) * 0.14 + f.dirty * 0.08 - R.wet * 0.18;
       f.tyreTemp = clamp(tyreHeat(f) + (target - tyreHeat(f)) * (1 - Math.exp(-distance * raceDistance(R) * 0.8)), 0, 1.2);
       f.en = clamp(f.en + distance * raceDistance(R) * (enr > 0 ? enr * f.t.car.engine / 80 : enr), 0, 1);
+      if (R.heat) { var H = P2.heat, ht = R.sc ? H.sc : H.target[raceMode(f, 'fuelMode')] + H.dirty * f.dirty + H.temp * ((R.temp == null ? 0.5 : R.temp) - 0.5) + (boosting ? H.atk : 0) - H.rel * (f.t.car.rel - 75) - H.wet * R.wet; f.engT = clamp(f.engT + (ht - f.engT) * (1 - Math.exp(-distance * raceDistance(R) * H.rate)), 0.2, 1.3); }
     }
     var dl = tm / f.pA, pitS = pitEntryS(f.sPrev);
     if (f.pitReq && f.lap < L && f.sPrev < pitS && f.s + dl >= pitS) {

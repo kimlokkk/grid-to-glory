@@ -4330,3 +4330,8 @@ details.set-run > .stack { margin-top: 10px; }
 .fac-hint { font-size: 12px; opacity: .8; }
 .f1g .fac-rk.up { color: #2fe0a3; } .f1g .fac-rk.dn { color: #ff8a80; } .f1g .fac-lv em.up, .f1g .fac-fx .up { color: #2fe0a3; } .f1g .fac-lv em.dn, .f1g .fac-fx .dn, .f1g .fac-tier .dn { color: #ff8a80; }
 .f1g .fac-bays { margin-top: 10px; }
+
+/* 2.15 engine heat on the wheel */
+.wh-eng { font-variant-numeric: tabular-nums; } .wh-eng.hot { color: #ffd24a; } .wh-eng.over { color: #ff5a4f; animation: whEng 0.8s ease-in-out infinite alternate; }
+@keyframes whEng { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .wh-eng.over { animation: none; } }
