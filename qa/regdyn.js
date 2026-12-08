@@ -37,7 +37,7 @@ const path = require('node:path');
       /* a quiet field: nothing until five seasons have passed */
       const sMin = S.season; const ks = []; for (let i = 0; i < 5; i++) { winter(5); ks.push(S.rdyn.log.slice(-1)[0]); }
       const due = ks.find(x => x.k);
-      ck('a quiet field gets a change five seasons after the last one', due && due.y === sMin + 5 && due.why === 'due' && due.k === 'minor' && ks.filter(x => x.k).length === 1, ks);
+      ck('a quiet field gets a change five seasons after the last one', due && due.y === sMin + 5 && due.why === 'due' && due.k === (due.y - sMaj >= RD.majAge ? 'major' : 'minor') && ks.filter(x => x.k).length === 1, ks);
       ck('it came in on time', S.regLast.season === sMin + 5 || (S.season < sMin + 5), { last: S.regLast, s: S.season });
       /* no change ever more than five seasons apart, none within three (from the log) */
       const ys = [s0 + 2, sMaj + 3, ...ks.filter(x => x.k).map(x => x.y)], gaps = ys.slice(1).map((y, i) => y - ys[i]);

@@ -124,3 +124,4 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - Rules news: 'brk' and 'rdyn' added (9 rules). rules98 test strips them for old-save copies.
 - QA: retired 7 runner entries (e4c, th, career_ui, team_ui, season, junior, weekend) with reasons in qa/all.sh; they test redesigned screens. If wanted, rewrite against current UI. content + press_news + mechanics updated and passing.
 - Not done (user worried it makes the AI paranoid): AI reliability priority after mechanical DNFs.
+- LESSON: 2.15.3 was merged after related tests only; full QA later caught keys + sts failing (both test bugs, RNG-stream shift from mfrInit in newProCareer). Always full QA before merge.
