@@ -121,6 +121,19 @@ function mfrWinter(S, log, mean0) {
   if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { if (g && g.mode === 'pro' && !g.eng93) g.eng93 = { from: (g.round || 0) === 0 ? (g.season || 1) : (g.season || 1) + 1 }; } catch (e) { } return g; }; }
   /* no team develops the engine */
   if (typeof engCustomer === 'function') { var ec0 = engCustomer; engCustomer = function (t) { if (typeof S !== 'undefined' && S.teams && S.teams[t && t.id] === t && engOn(S)) return true; return ec0.apply(this, arguments); }; }
+  /* the teams know the engine is not theirs: it drops out of their thinking, so the director never pitches an engine package
+     and the weight it had goes to aero, chassis and reliability in proportion to how far behind each is */
+  var noEng = function (f0) { return function (S, t) { if (!(engOn(S) && t && t.dev && t.dev.phil)) return f0.apply(this, arguments); var ph = t.dev.phil, e = ph.engine, rd = S.rd; ph.engine = 0; if (rd === 'engine') S.rd = null; try { var k = f0.apply(this, arguments); return k === 'engine' && typeof engAltPart === 'function' ? engAltPart(t, engTops(S)) : k; } finally { ph.engine = e; S.rd = rd; } }; };
+  if (typeof pickPart === 'function') pickPart = noEng(pickPart);
+  if (typeof leadPickPart === 'function') leadPickPart = noEng(leadPickPart);
+  if (typeof A !== 'undefined' && A['rd']) { var rd0 = A['rd']; A['rd'] = function (d) { if (d && d.v === 'engine' && typeof S !== 'undefined' && engOn(S)) { if (typeof toast === 'function') toast('The engine comes from your supplier: the team cannot develop it.'); return; } return rd0.apply(this, arguments); }; }
+  /* the R&D pages: the engine is shown as supplied, not as something to pick */
+  var supTile = function (h) { try { if (typeof S === 'undefined' || !engOn(S)) return h; var t = S.teams[S.drivers[S.pi].team], sup = t && t.eng ? t.eng.sup : '';
+      h = h.replace(/<button class="tg-rd-btn[^"]*" data-act="rd" data-v="engine"[^>]*>([\s\S]*?)<em>[^<]*<\/em><\/button>/, function (m, inner) { return '<div class="tg-rd-btn off" style="cursor:default;opacity:.7">' + inner + '<em>From ' + esc(sup) + '</em></div>'; });
+      h = h.replace(/(<b>Engine<\/b><span>[^<]*<\/span><em>)[^<]*(<\/em>)/, function (m, a, b) { return a + 'From ' + esc(sup) + b; });
+      return h.replace(/<button class="btn sm[^"]*" data-act="rd" data-v="engine">Engine<\/button>/, ''); } catch (e) { return h; } };
+  if (typeof tgWorkshop === 'function') { var tw0 = tgWorkshop; tgWorkshop = function () { return supTile(tw0.apply(this, arguments)); }; }
+  if (typeof tKereta === 'function') { var tk0 = tKereta; tKereta = function () { return supTile(tk0.apply(this, arguments)); }; }
   if (typeof engWorks === 'function') { var ew0 = engWorks; engWorks = function (S, sup) { if (engOn(S) && S.mfr && S.mfr.m[sup]) { var m = S.mfr.m[sup]; return mfrWorks(S, m) || { name: sup, short: sup, car: { engine: m.pu }, color: '#888' }; } return ew0.apply(this, arguments); }; }
   if (typeof devInSeason === 'function') { var di0 = devInSeason; devInSeason = function (S) { var r = di0.apply(this, arguments); try { if (engOn(S)) { mfrInit(S); mfrRound(S); } } catch (e) { } return r; }; }
   if (typeof e4Winter === 'function') { var e0 = e4Winter; e4Winter = function (S) { if (!engOn(S, S.season + 1)) return e0.apply(this, arguments); var k = FAC.swP; FAC.swP = 0; try { return e0.apply(this, arguments); } finally { FAC.swP = k; } }; }

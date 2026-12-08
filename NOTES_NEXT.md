@@ -51,6 +51,7 @@ Agreed with the player; not built yet. Build it when the player says the season 
 ## Built in 2.14.0 (7 Dec 2026): Qualifying v3 and tyre sets (src/qual92.js)
 - Facilities UI (src/fac90.js facPartsHTML): three bays with icon, level, 5-segment gauge with grid-average tick, grid rank, effects in numbers, a Push button per part, weakest part marked.
 - Engine makers: a new manufacturer signs only a works team with no loan and a fund at least the grid median (mfrSound). Sim 6 careers x 20 seasons: 9 entries, every one healthy.
+- R&D: under eng93 pickPart/leadPickPart run with phil.engine = 0 (and S.rd "engine" ignored), so the director never pitches the engine; the workshop and car tab show "From <maker>" instead of an Engine button. AI part mix barely moved (aero 66→68%): engine was already redirected since 2.7.8.
 - Track evolution inside each session: 0.45 s (street +0.35). Runs at 30% and 92% of the session; mid-session single run at 60%.
 - Plans: two runs / one mid-session run (retry at the end if the lap went wrong: mistake, or traffic 0.3 s+) / one late run. A spoiled end (12%, street 20%) aborts every final-minute lap.
 - Tow: 0.06 + 0.25 x pw, traffic chance +10%.

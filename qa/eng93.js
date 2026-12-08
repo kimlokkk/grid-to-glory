@@ -42,6 +42,9 @@ const path = require('node:path');
         const t = S.teams[nw.team]; ck('and arrives with it, behind the field', t.eng.sup === nw.name && t.eng.works && nw.pu < S.teams.reduce((a, x) => a + x.car.engine, 0) / S.teams.length, [t.eng, nw.pu]); }
       ck('the story pack explains the engines', /Engine rule: power units are built by manufacturers/.test(storyPackText('season')));
       const me = S.teams[pt]; ck('the team panel names the PU ranking', /power unit: #\d of \d/.test(mfrLine(S, me)), mfrLine(S, me));
+      /* the teams know the engine is not theirs */
+      { const tops = engTops(S), seen = {}; S.teams.forEach(t => { for (let i = 0; i < 60; i++) seen[pickPart(S, t, tops)] = 1; }); ck("no team ever picks the engine for its R&D", !seen.engine && seen.aero && seen.chassis, Object.keys(seen));
+        const me = S.teams[S.drivers[S.pi].team]; ck("the R&D page shows the engine as supplied, not as a choice", !/data-v="engine"/.test(tgWorkshop(me)) && /From [A-Z]/.test(tgWorkshop(me)) && !/data-v="engine"/.test(tKereta())); }
       return rows;
     });
     rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + String(JSON.stringify(r.d)).slice(0, 700))));
