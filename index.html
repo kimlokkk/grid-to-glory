@@ -22796,7 +22796,8 @@ var CHN = {
   fac0: 0.85, facK: 0.06,
   td: 2.0, staff: 1.2, tp: 1.3,
   kW: 0.5, kGain: 0.015, kFail: 0.02, kKeep: 0.85, kMajor: 0.5, kMinor: 0.7, kMax: 1.5,
-  era: 0.8, inK: 1.0, winK: 1.0
+  era: 0.8, inK: 1.0, winK: 1.0,
+  brk: 0, brkG: 2.5, brkMul: 3.0   /* breakthrough: chance per package (x brkG for a team gambling behind its target, x0.5 to x1.5 by director rating), gain x brkMul */
 };
 var CHN_PARTS = ['aero', 'engine', 'chassis', 'rel'];
 function chnOn(S, yr) { return !!(!CHN.off && S && S.mode === 'pro' && S.chn && S.chn.v >= 1 && (yr != null ? yr : S.season) >= S.chn.from && S.teams && S.teams[0] && !S.teams[0].spec && !S.worldAI); }
@@ -22835,7 +22836,13 @@ function chnGain(S, t, k, size, back, lp, opt) {
   var room = Math.pow(Math.max(0.5, DEV.ceil - t.car[k]) / DEV.div, CHN.room);
   var eff = 1 + CHN.catchUp * back;
   var know = 1 + CHN.kW * ((kn[k] == null ? 0.5 : kn[k]) - 0.5);
-  return size * bud * people * room * eff * chnAtr(S, t, winter) * chnFac(S, t, k) * know * rr(CHN.dice[0], CHN.dice[1]) * (winter ? CHN.winK : CHN.inK);
+  var g = size * bud * people * room * eff * chnAtr(S, t, winter) * chnFac(S, t, k) * know * rr(CHN.dice[0], CHN.dice[1]) * (winter ? CHN.winK : CHN.inK);
+  if (CHN.brk > 0) {
+    var n = S.teams.length, rk = Math.round(back * (n - 1)) + 1, gamble = d.target != null && rk - d.target >= 2;
+    var tdR = typeof leadRating === 'function' ? leadRating('td', d.td) : 50;
+    if (rnd() < CHN.brk * (gamble ? CHN.brkG : 1) * (0.5 + tdR / 100)) { g *= CHN.brkMul; t._brk = { s: winter ? S.season + 1 : S.season, r: winter ? 0 : (S.round || 0) + 1, k: k }; }
+  }
+  return g;
 }
 /* after a package: a good one adds to the know-how of that area, a failed one costs a little */
 function chnLearn(S, t, r) {
