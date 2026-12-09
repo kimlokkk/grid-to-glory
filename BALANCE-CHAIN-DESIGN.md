@@ -118,3 +118,13 @@ bottom-half to top 3 18-30%, regs unchanged, rookie WDC no worse than 18.5.
 Taken for phase 1: per-area KNOWLEDGE that carries across winters (replacing the meanKeep wipe), halved by major rules;
 the principal's split between this car and next year's; people and facilities multiply quality and speed,
 with people weighted more than in that genre (the player wants a top director to feel decisive).
+
+## 7. Phase 2 addition from the player (9 Dec 2026): a Research module for next year's car
+
+Today: leadShelve (lead48.js) stops all in-season work when a team is 3+ places behind its target after about a third of the season,
+and adds a small fixed bank (0.6 + 0.3 x progress) to the winter package. No research, no link to money, not a real decision.
+Wanted: each team runs a research project for next year's car beside the current car. The principal sets the split (for example 80/20) and can move it;
+writing off a season = moving everything to research. The AI judges whether the season is lost (points gap to target, races left, pace gap),
+whether new rules make research worth more, money (save now, spend in the winter) and tunnel hours. Research turns into knowledge and the winter
+package, scaled by people and facilities. A weak principal decides late or writes off a season that could still be saved; a good one sees it early.
+Story pack: the write-off and, next year, whether it paid off. In Manager Career 3.0 this is one of the manager's main decisions.

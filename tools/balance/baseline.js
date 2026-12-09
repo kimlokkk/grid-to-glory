@@ -1,10 +1,10 @@
 // Baseline KPIs: fresh F1 Pro careers simulated for Y seasons. Raw per-season data; tools/balance/baseline_an.py turns it into KPIs.
-// usage: node tools/balance/baseline.js <seed> <seasons> [team]
+// usage: node tools/balance/baseline.js <seed> <seasons> [team] ['{"CHN":{"off":true}}']
 const { chromium } = require('playwright'); const path=require('path');
-(async()=>{const [,, seed, yrs, team]=process.argv;
+(async()=>{const [,, seed, yrs, team, cfg]=process.argv;
 const b=await chromium.launch();const pg=await b.newPage();await pg.goto('file://'+path.resolve(__dirname,'../../index.html'));await pg.waitForTimeout(400);
-const r=await pg.evaluate(({seed,yrs,team})=>{const o={err:null,S:[]};try{
- seedRnd(+seed);S=newProCareer('Base','pace',+(team||7),'f1');const me=S.drivers[S.pi].team;
+const r=await pg.evaluate(({seed,yrs,team,cfg})=>{const o={err:null,S:[]};try{
+ if(cfg){const c=JSON.parse(cfg);for(const g in c)Object.assign(window[g],c[g]);}seedRnd(+seed);S=newProCareer('Base','pace',+(team||7),'f1');const me=S.drivers[S.pi].team;
  const race=()=>{const ci=S.cal[S.round],R=runRace2(S,ci,qualiGrid2(S,ci),{});let fl=null;R.cars.forEach(f=>{if(!f.dnf&&f.best<900&&(!fl||f.best<fl.best))fl=f;});R.fl={di:fl.di,t:fl.best};finishRace(S,{ci:R.ci,c:R.c,fl:R.fl,cls:R.cls.map(f=>({car:{d:f.d,di:f.di,isP:f.isP,grid:f.grid,dnf:f.dnf},pos:f.pos,dnf:!!f.dnf}))},4);};
  for(let y=0;y<+yrs;y++){
   const p0=S.teams.map(t=>teamPace(t));const acc=S.teams.map(()=>0);let n=0;const pf=[];
@@ -16,5 +16,5 @@ const r=await pg.evaluate(({seed,yrs,team})=>{const o={err:null,S:[]};try{
    me:{team:P.team,wdc:ds.indexOf(P)+1,ovr:+rating(P).toFixed(1)},
    fa:(S.faSigned||[]).length});
   endSeason(S);startNewSeason(S,S.drivers[S.pi].team,1,null,{});}
-}catch(e){o.err=String(e.stack).split('\n').slice(0,4).join('|')}return o},{seed,yrs,team});
+}catch(e){o.err=String(e.stack).split('\n').slice(0,4).join('|')}return o},{seed,yrs,team,cfg});
 console.log(JSON.stringify(r));await b.close()})();
