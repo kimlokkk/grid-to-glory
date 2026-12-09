@@ -65,7 +65,12 @@ function rshWinter(S) {
   S.teams.forEach(function (t) { var r = t.dev && t.dev.rs; if (!r || r.s !== S.season) return; t.dev.bank = (t.dev.bank || 0) + r.pts * RSH.conv; r.done = +(r.pts * RSH.conv).toFixed(2); });
 }
 (function () {
-  if (typeof leadShelve === 'function') { var sh0 = leadShelve; leadShelve = function (S) { if (rshOn(S)) return false; return sh0.apply(this, arguments); }; }
+  if (typeof leadShelve === 'function') { var sh0 = leadShelve; leadShelve = function (S, t, ranks, round, last) {
+    if (!rshOn(S)) return sh0.apply(this, arguments);
+    /* the season is never shelved now (research takes over), but the principal still decides whether to prepare for next year's rules */
+    if (!last && t && t.dev && !t.dev.regDecided && typeof leadRulesNext === 'function' && leadRulesNext(S) && round >= seasonMilestone(S, 5)) { t.dev.regDecided = true; t.dev.regReady = rnd() < leadLerp(LEAD.regAlert, leadTPRating(t)); }
+    return false;
+  }; }
   if (typeof regPrep === 'function') { var rp0 = regPrep; regPrep = function (t) { var v = rp0.apply(this, arguments); try { if (typeof S !== 'undefined' && rshOn(S) && t && t.dev && t.dev.rs && t.dev.rs.s === S.season) v = clamp(v + Math.min(RSH.regCap, RSH.regK * t.dev.rs.pts), -0.2, 0.47); } catch (e) { } return v; }; }
   if (typeof devWinter === 'function') { var w0 = devWinter; devWinter = function (S) { try { if (rshOn(S)) rshWinter(S); } catch (e) { } return w0.apply(this, arguments); }; }
   if (typeof newProCareer === 'function') { var n0 = newProCareer; newProCareer = function () { var g = n0.apply(this, arguments); try { rshMigrate(g, true); } catch (e) { } return g; }; }

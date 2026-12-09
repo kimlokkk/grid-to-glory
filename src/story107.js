@@ -43,7 +43,7 @@ function stTeam(S, t, rk0, rk) {
   if (tpS != null && N - tpS <= 2) why.push('principal ' + d.tp.name + ' (' + leadTPRating(t) + ') since ' + tpS);
   if (t.tko && t.tko.left > 0) why.push('new owners\' money (' + t.tko.left + ' more season' + (t.tko.left === 1 ? '' : 's') + ')');
   if (t.fac) why.push('facilities level ' + t.fac.lvl.toFixed(1));
-  if (d.kn) why.push('know-how aero ' + d.kn.aero.toFixed(2) + ', chassis ' + d.kn.chassis.toFixed(2));
+  if (d.kn && !ST.compact) why.push('know-how aero ' + d.kn.aero.toFixed(2) + ', chassis ' + d.kn.chassis.toFixed(2));
   if (t._brk && t._brk.s === N) why.push('breakthrough on the ' + (t._brk.k === 'rel' ? 'reliability' : t._brk.k) + (t._brk.r ? ' (round ' + t._brk.r + ')' : ' (winter car)'));
   var rs = d.rs && d.rs.s === N ? d.rs : null;
   if (rs && rs.wo) why.push('WROTE OFF ' + N + ' after round ' + rs.wo.r + ': the work goes to the ' + (N + 1) + ' car');
@@ -54,6 +54,7 @@ function stTeam(S, t, rk0, rk) {
   return t.name + ': car pace P' + rk + (rk0 !== rk ? ' (P' + rk0 + ' at the start of the season)' : '') + '. ' + why.join('; ') + '.';
 }
 function stMedShare(S) { var v = S.teams.map(function (t) { return t.dev.rs && t.dev.rs.s === S.season ? t.dev.rs.sh : 0; }).sort(function (a, b) { return a - b; }); return v[v.length >> 1]; }
+var ST = { compact: false };   /* the Season review pack must stay under 20K: shorter team lines */
 function stPackText(S) {
   if (!(typeof chnOn === 'function' && chnOn(S))) return '';
   var list = S.teams.slice().sort(function (a, b) { return teamPace(b) - teamPace(a); });
@@ -79,7 +80,7 @@ function stBrkNews(S, t) {
   var t0 = storyPackText;
   storyPackText = function (scope) {
     var t = t0.apply(this, arguments), x = '';
-    try { x = stPackText(S); } catch (e) { x = ''; }
+    try { ST.compact = scope === 'review'; x = stPackText(S); } catch (e) { x = ''; } finally { ST.compact = false; }
     if (!x) return t;
     var at = t.indexOf('## REGULATIONS'); if (at < 0) at = t.indexOf(scope === 'review' ? '## HEADLINES' : '## NEWS');
     var sec = '## WHY THE ORDER IS WHAT IT IS\n' + x + '\n\n';

@@ -114,6 +114,7 @@ function tpdFireGap(S, t) { return tpdHunt(S, t) ? TPD.fireGap : LEADP.fireGap; 
 /* one line for the story pack */
 function tpdLine(S, t) {
   var p = t.dev && t.dev.dx; if (!p || p.s !== S.season || !tpdOn(S)) return '';
+  if (typeof ST !== 'undefined' && ST.compact) return p.k === 'none' ? '' : 'Plan: fix the ' + { td: 'director', staff: 'staff', fac: 'facilities' }[p.k] + (p.fac + p.staff + p.td >= 1 ? ' ($' + Math.round(p.fac + p.staff + p.td) + 'M)' : '') + '.';
   var s = 'Principal\'s plan: ' + { td: 'the technical director is the weak link', staff: 'the engineering staff is the weak link', fac: 'the facilities are the weak link', none: 'no link clearly behind the best, keep building' }[p.k];
   var inv = p.fac + p.staff + p.td;
   if (inv >= 1) s += '; $' + Math.round(inv) + 'M invested outside the car (' + [p.fac >= 1 ? 'facilities $' + Math.round(p.fac) + 'M' : '', p.staff >= 1 ? 'staff $' + Math.round(p.staff) + 'M' : '', p.td >= 1 ? 'kept for a director $' + Math.round(p.td) + 'M' : ''].filter(Boolean).join(', ') + ')';

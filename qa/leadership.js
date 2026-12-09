@@ -50,7 +50,7 @@ const path = require('node:path');
       /* 4d. principal: when to stop and readiness for new rules */
       { const W = S.teams[5], ranks = {}; S.teams.forEach(t => ranks[t.id] = 5); ranks[W.id] = W.dev.target + 4;
         const rate = (r) => { W.dev.tp.skill = leadMul('tp', r); let ok = 0; for (let i = 0; i < 2000; i++) { W.dev.banked = false; if (leadShelve(S, W, ranks, seasonMilestone(S, 7), false)) ok++; } return ok / 2000; };
-        const weak = rate(5), strong = rate(95); ck('a good principal shelves a lost season far more often than a weak one', strong > 0.85 && weak < 0.4, { weak, strong });
+        const weak = rate(5), strong = rate(95); if (typeof rshOn === 'function' && rshOn(S)) ck('with the research module the season is never shelved (the write-off is tested in qa/chain.js)', weak === 0 && strong === 0, { weak, strong }); else ck('a good principal shelves a lost season far more often than a weak one', strong > 0.85 && weak < 0.4, { weak, strong });
         S.regYear = S.season + 1; const ready = (r) => { W.dev.tp.skill = leadMul('tp', r); let ok = 0; for (let i = 0; i < 2000; i++) { W.dev.banked = false; W.dev.regDecided = false; W.dev.regReady = false; leadShelve(S, W, { [W.id]: 1 }, seasonMilestone(S, 7), false); if (W.dev.regReady) ok++; } return ok / 2000; };
         const rw = ready(5), rs = ready(95); W.dev.regReady = true; const pr1 = regPrep(W); W.dev.regReady = false; const pr0 = regPrep(W); S.regYear = 99;
         ck('a good principal prepares for new rules far more often, and preparation softens the fall', rs > 0.85 && rw < 0.45 && pr1 > pr0, { rw, rs, pr0, pr1 }); }
