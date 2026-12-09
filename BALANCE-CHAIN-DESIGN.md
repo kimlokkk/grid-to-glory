@@ -1,0 +1,88 @@
+# Balance chain (planned 2.17.x): what makes a team win, and does it make sense?
+
+Player's brief (9 Dec 2026): balance the whole chain so that every link matters in a logical order, and the AI
+(and later the player as manager, 3.0) knows what to fix first. Keep underdog stories and "pace out of nowhere",
+but always with a reason. Do not open a new hole while fixing one: every existing KPI is guarded.
+The story pack explains the causes (eras, why a team rose or fell, what the principal decided).
+
+## 1. The chain as it is in the code
+
+```
+HERITAGE / PRESTIGE  (prestigeTarget: WCC places of the last 3 seasons only, no long memory)
+  ├─ sponsors: 62 + 8 x prestige $M (spx55)
+  ├─ staff level target 0.86 + 0.028 x prestige (dev2)
+  ├─ facility target level (fac90)
+  ├─ works engine budget (eng93)
+  ├─ pit crew time (sim.js crewTime)
+  ├─ driver and staff market pull (market22, con89, lead48 offers)
+  └─ naming rights kept by heritage teams (spx55)
+MONEY  prize (by WCC place) + sponsors + engine fees - pay - ops  -> R&D fund, floor $45M, cost cap $85M (fin12, rd67, fin64)
+  ├─ number / size of packages (lead48 costMul, winter size)
+  └─ facilities: $10M a level per part, aging every winter (fac90)
+PEOPLE
+  ├─ technical director: package gain x td, hit/miss/fail chance (lead48)
+  ├─ principal: which part, when to stop, timing, regs preparation, driver choice, budget discipline (lead48)
+  ├─ staff: gain x staff^0.8, failure chance, scouting (lead48, mkt12)
+  └─ driver feedback: gain, failure, progress rate (lead48 fb*)
+FACILITIES  wind tunnel (aero), factory (chassis, rel, build speed), simulator (setup, XP); gain x (0.925 + 0.03 x level)
+CATCH-UP (stacked)  diminishing returns (99 - car)/24, eff 1 + 0.5 x back, ATR 1 + 2 x (allowance - 0.925), takeover (tko82)
+DICE  package gain x rr(0.5, 1.6 + 0.5 x back), fail chance, hit/miss
+ENGINE  manufacturer budget and PU rating; customer -2 (eng93)
+REGULATIONS  major/minor resets, merit from people + money + luck (dev2 regConcept, regdyn100)
+WINTER NORMALISATION  meanKeep (league mean back to target), sdTarget 6.5 (spread rescaled)
+  -> CAR (aero, engine, chassis, rel)
+RACE  car 0.045 s/pt, driver pace 0.018 s/pt + racecraft, consistency, tyre, wet, form/focus, abilities (player and AI aiab78),
+      setup (set91, simulator), reliability, damage, heat, strategy, pit crew, team orders, stewards
+  -> POINTS -> WCC / WDC -> prize money and prestige (loop back to the top)
+```
+
+## 2. Measurements (S14R14 save of the player, 9 Dec 2026)
+
+Correlations, 4 seeds x 8 seasons, 320 team-seasons:
+- WCC vs car pace 0.82 (AI teams). WDC: car 0.48 vs driver 0.54 (standardised points, AI drivers).
+- AI WCC champions by gap to the fastest car: 40% the fastest, 67% within 2 pt (0.09 s), 27% more than 3 pt (0.14 s), worst 9.9 pt (0.45 s/lap). The player won a WCC 7.9 pt (0.36 s/lap) down.
+- Pace spread P1-P10 18.8 pt (0.85 s), P1-P2 2.1 pt.
+- Next year's pace gain, holding current pace: current pace -0.58 (catch-up), revenue +0.25, staff +0.13, facilities +0.04, TD -0.02, cash -0.03. Gain sd 4.7 pt (luck about as big as the grid spread).
+
+Upgrades per season (2 seeds x 4 seasons): in-season +3 pt average (0.13 s), relative swing sd 2-3 pt (0.1 s), largest 7.6 pt (0.34 s).
+Winter: -3 pt absolute (meanKeep removes the season's gains), relative shuffle sd 3.5 pt, larger than a whole season of work.
+
+Catch-up stack per package: front team about x0.3, back team about x2.6 (8x apart), then dice x0.5-1.6+.
+
+Paired lever experiments (same seed and start, one lever low vs high for one AI team, sustained 5 seasons, 6 seeds x 3 teams):
+
+| Lever (low -> high) | Pace after 3-5 yrs | Avg WCC places gained |
+|---|---|---|
+| Money -15 / +15 $M a season | +5.5 pt | 1.5 +- 0.4 |
+| Drivers -4 / +4 on all race stats | instant | 1.6 +- 0.4 |
+| Principal 0.85 -> 1.15 | +5-6 pt | 1.2 +- 0.4 |
+| Director 0.85 -> 1.15 | +5 pt | 1.0 +- 0.4 |
+| Prestige 3 -> 8 | +1-3 pt | 0.7 +- 0.4 |
+| Staff 0.85 -> 1.15 | +2-2.7 pt | 0.6 +- 0.4 |
+| Facilities level 2 -> 4 | +1.5 pt | 0.2 +- 0.6 (none) |
+| Driver feedback 70 -> 90 | +1.4 / +5 pt | 0.2 +- 0.5 |
+
+Luck alone: the same team's 5-year average WCC place varies with sd 1.0-1.6 between seeds.
+So the worst-to-best director is worth less than luck, and facilities are a money sink with no measurable return.
+
+## 3. Targets (agreed direction; exact numbers set in phase 0)
+
+- WCC champions: 0.15 s/lap or more slower than the fastest car at most 10%; 0.3 s+ almost never (chaos seasons only).
+- WDC: points share car about 70 / driver 30 (now 50/50).
+- Every link pays: over 5 seasons, worst -> best director about 2.5-3 places, money and principal about 2, facilities about 1-1.5, staff about 1; luck sd under 1 place.
+- In-season development: typical relative swing 0.2-0.3 s, about 1 s for a team that gets everything right. Winter no longer erases a season of work; absolute car numbers rise through a rules era and reset with new rules.
+- Underdogs: a jump of 3+ pace places about once every 3-4 seasons, each with a cause the story pack can name.
+- Guards (must stay in range): different champions over 15 seasons, takeovers per career, longest run in the bottom two,
+  bottom-half teams reaching the top 3 within 5 seasons (ATR target about 28%), facility spread, regs at least every 5 years,
+  free agent comebacks, reliability lean, and a new player's rookie career no harder than now.
+
+## 4. Plan
+
+- Phase 0: baseline harness for every KPI above (fresh careers plus this save), recorded before any change.
+- Phase 1: rebalance the chain: weaker stacked catch-up, smaller dice, bigger upgrades, facilities that pay, people that matter, winter by era.
+- Phase 2: principal diagnosis: each team scores every link (money, director, staff, facilities, engine, drivers, regs readiness),
+  picks the bottleneck and invests there; principal rating sets how accurate and how patient. Same model the 3.0 manager will see.
+- Phase 3: driver weight (spread of driver stats on lap time), then abilities with diminishing returns for elite drivers.
+- Phase 4: story pack and news: era lines ("car is king" / "driver makes the difference", from the measured spread),
+  why a team rose or fell, the principal's diagnosis, underdog explanations; rookie check.
+Everything behind a {from} flag: a career under way switches at its next winter.
