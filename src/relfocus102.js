@@ -24,9 +24,10 @@ function relRecord(S, R) {
 /* the part choice with the lean: DEV.relW raised for this one call */
 function relLean(f) {
   return function (S, t) {
-    if (!relFlag(S, t) || typeof DEV === 'undefined') return f.apply(this, arguments);
-    var w0 = DEV.relW; DEV.relW = w0 * REL.boost;
-    try { return f.apply(this, arguments); } finally { DEV.relW = w0; }
+    /* pickPart calls leadPickPart inside: lean once, not twice */
+    if (REL.inside || !relFlag(S, t) || typeof DEV === 'undefined') return f.apply(this, arguments);
+    var w0 = DEV.relW; DEV.relW = w0 * REL.boost; REL.inside = true;
+    try { return f.apply(this, arguments); } finally { DEV.relW = w0; REL.inside = false; }
   };
 }
 (function () {
