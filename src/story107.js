@@ -8,7 +8,7 @@
                 a season written off and whether last year's write-off paid off; and its weakest link by the numbers
    Breakthroughs are news when they happen. Pro F1 careers with the chain on (S.chn). Read-only. */
 function stRules(S) {
-  var e = S.world && S.world.era, last = S.regLast && S.regLast.kind === 'major' ? S.regLast.season : null;
+  var last = S.regLast && S.regLast.kind === 'major' ? S.regLast.season : (S.rdyn && S.rdyn.maj != null ? S.rdyn.maj : null);
   var age = last != null ? S.season - last + 1 : null;
   return age != null ? 'Year ' + age + ' of the current rules (major change in ' + last + ')' : 'Rules era: no major change recorded yet in this career';
 }
@@ -44,21 +44,23 @@ function stTeam(S, t, rk0, rk) {
   if (t.tko && t.tko.left > 0) why.push('new owners\' money (' + t.tko.left + ' more season' + (t.tko.left === 1 ? '' : 's') + ')');
   if (t.fac) why.push('facilities level ' + t.fac.lvl.toFixed(1));
   if (d.kn) why.push('know-how aero ' + d.kn.aero.toFixed(2) + ', chassis ' + d.kn.chassis.toFixed(2));
-  if (t._brk && t._brk.s === N) why.push('breakthrough on the ' + t._brk.k + (t._brk.r ? ' (round ' + t._brk.r + ')' : ' (winter car)'));
+  if (t._brk && t._brk.s === N) why.push('breakthrough on the ' + (t._brk.k === 'rel' ? 'reliability' : t._brk.k) + (t._brk.r ? ' (round ' + t._brk.r + ')' : ' (winter car)'));
   var rs = d.rs && d.rs.s === N ? d.rs : null;
   if (rs && rs.wo) why.push('WROTE OFF ' + N + ' after round ' + rs.wo.r + ': the work goes to the ' + (N + 1) + ' car');
-  else if (rs && rs.sh >= 0.3) why.push(Math.round(rs.sh * 100) + '% of the R&D already on the ' + (N + 1) + ' car');
+  else if (rs && rs.sh >= 0.3 && rs.sh - stMedShare(S) >= 0.1) why.push(Math.round(rs.sh * 100) + '% of the R&D already on the ' + (N + 1) + ' car');
   var wo = (S.rsh && S.rsh.wo || []).filter(function (w) { return w.t === t.id && w.s === N - 1; })[0];
   if (wo && t.sh && t.sh.length) { var last = t.sh[t.sh.length - 1]; why.push('wrote off ' + (N - 1) + ' (finished P' + last.pos + '): ' + (rk < rk0 ? 'paying off so far' : 'not paying off yet') + ' (car-pace P' + rk0 + ' at the start of ' + N + ', P' + rk + ' now)'); }
   var w = stWeakest(S, t); if (w) why.push('weakest link: ' + w);
   return t.name + ': car pace P' + rk + (rk0 !== rk ? ' (P' + rk0 + ' at the start of the season)' : '') + '. ' + why.join('; ') + '.';
 }
+function stMedShare(S) { var v = S.teams.map(function (t) { return t.dev.rs && t.dev.rs.s === S.season ? t.dev.rs.sh : 0; }).sort(function (a, b) { return a - b; }); return v[v.length >> 1]; }
 function stPackText(S) {
   if (!(typeof chnOn === 'function' && chnOn(S))) return '';
   var list = S.teams.slice().sort(function (a, b) { return teamPace(b) - teamPace(a); });
   var start = S.paceS && S.paceS.s === S.season ? S.paceS.p : null;
   var rk0 = function (t) { if (!start) return list.indexOf(t) + 1; var v = start[t.id], n = 1; start.forEach(function (x) { if (x > v) n++; }); return n; };
-  var L = [stEra(S), '', 'Teams in car-pace order (causes are facts from the game; how much each one mattered is for the writer to weigh):'];
+  var med = stMedShare(S), rules = typeof leadRulesNext === 'function' && leadRulesNext(S);
+  var L = [stEra(S) + (med >= 0.25 ? ' ' + (rules ? 'New rules next year: ' : 'Late in the season: ') + 'teams already put about ' + Math.round(med * 100) + '% of their R&D into the ' + (S.season + 1) + ' car.' : ''), '', 'Teams in car-pace order (causes are facts from the game; how much each one mattered is for the writer to weigh):'];
   list.forEach(function (t, i) { L.push('- ' + stTeam(S, t, rk0(t), i + 1)); });
   var wo = (S.rsh && S.rsh.wo || []).filter(function (w) { return w.s === S.season; });
   if (wo.length) L.push('', 'Seasons written off this year: ' + wo.map(function (w) { return S.teams[w.t].name + ' after round ' + w.r + ' (P' + w.pos + ' then)'; }).join('; ') + '.');
