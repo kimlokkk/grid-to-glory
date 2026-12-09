@@ -47,12 +47,12 @@ function stTeam(S, t, rk0, rk) {
   if (d.kn && !ST.compact) why.push('know-how aero ' + d.kn.aero.toFixed(2) + ', chassis ' + d.kn.chassis.toFixed(2));
   if (t._brk && t._brk.s === N) why.push('breakthrough on the ' + (t._brk.k === 'rel' ? 'reliability' : t._brk.k) + (t._brk.r ? ' (round ' + t._brk.r + ')' : ' (winter car)'));
   var rs = d.rs && d.rs.s === N ? d.rs : null;
-  if (rs && rs.wo) why.push('WROTE OFF ' + N + ' after round ' + rs.wo.r + ': the work goes to the ' + (N + 1) + ' car');
-  else if (rs && rs.sh >= 0.3 && rs.sh - stMedShare(S) >= 0.1) why.push(Math.round(rs.sh * 100) + '% of the R&D already on the ' + (N + 1) + ' car');
+  if (rs && rs.wo) why.push('WROTE OFF S' + N + ' after round ' + rs.wo.r + (ST.compact ? '' : ': the work goes to the S' + (N + 1) + ' car'));
+  else if (rs && rs.sh >= 0.3 && rs.sh - stMedShare(S) >= 0.1) why.push(Math.round(rs.sh * 100) + '% of the R&D already on the S' + (N + 1) + ' car');
   var wo = (S.rsh && S.rsh.wo || []).filter(function (w) { return w.t === t.id && w.s === N - 1; })[0];
-  if (wo && t.sh && t.sh.length) { var last = t.sh[t.sh.length - 1]; why.push('wrote off ' + (N - 1) + ' (finished P' + last.pos + '): ' + (rk < rk0 ? 'paying off so far' : 'not paying off yet') + ' (car-pace P' + rk0 + ' at the start of ' + N + ', P' + rk + ' now)'); }
+  if (wo && t.sh && t.sh.length) { var last = t.sh[t.sh.length - 1]; why.push('wrote off S' + (N - 1) + ' (finished P' + last.pos + '): ' + (rk < rk0 ? 'paying off so far' : 'not paying off yet') + ' (car-pace P' + rk0 + ' at the start of ' + N + ', P' + rk + ' now)'); }
   var w = stWeakest(S, t); if (w) why.push('weakest link: ' + w);
-  return t.name + ': car pace P' + rk + (rk0 !== rk ? ' (P' + rk0 + ' at the start of the season)' : '') + '. ' + why.join('; ') + '.';
+  return t.name + ': car pace P' + rk + (rk0 !== rk ? (ST.compact ? ' (from P' + rk0 + ')' : ' (P' + rk0 + ' at the start of the season)') : '') + '. ' + why.join('; ') + '.';
 }
 function stMedShare(S) { var v = S.teams.map(function (t) { return t.dev.rs && t.dev.rs.s === S.season ? t.dev.rs.sh : 0; }).sort(function (a, b) { return a - b; }); return v[v.length >> 1]; }
 var ST = { compact: false };   /* the Season review pack must stay under 20K: shorter team lines */
@@ -62,7 +62,7 @@ function stPackText(S) {
   var start = S.paceS && S.paceS.s === S.season ? S.paceS.p : null;
   var rk0 = function (t) { if (!start) return list.indexOf(t) + 1; var v = start[t.id], n = 1; start.forEach(function (x) { if (x > v) n++; }); return n; };
   var med = stMedShare(S), rules = typeof leadRulesNext === 'function' && leadRulesNext(S);
-  var L = [stEra(S) + (med >= 0.25 ? ' ' + (rules ? 'New rules next year: ' : 'Late in the season: ') + 'teams already put about ' + Math.round(med * 100) + '% of their R&D into the ' + (S.season + 1) + ' car.' : ''), '', 'Teams in car-pace order (causes are facts from the game; how much each one mattered is for the writer to weigh):'];
+  var L = [stEra(S) + (med >= 0.25 ? ' ' + (rules ? 'New rules next year: ' : 'Late in the season: ') + 'teams already put about ' + Math.round(med * 100) + '% of their R&D into the S' + (S.season + 1) + ' car.' : ''), '', 'Teams in car-pace order (causes are facts from the game; how much each one mattered is for the writer to weigh):'];
   list.forEach(function (t, i) { L.push('- ' + stTeam(S, t, rk0(t), i + 1)); });
   var wo = (S.rsh && S.rsh.wo || []).filter(function (w) { return w.s === S.season; });
   if (wo.length) L.push('', 'Seasons written off this year: ' + wo.map(function (w) { return S.teams[w.t].name + ' after round ' + w.r + ' (P' + w.pos + ' then)'; }).join('; ') + '.');
@@ -80,8 +80,8 @@ function stBrkNews(S, t) {
   if (typeof storyPackText !== 'function') return;
   var t0 = storyPackText;
   storyPackText = function (scope) {
-    var t = t0.apply(this, arguments), x = '';
-    try { ST.compact = scope === 'review'; x = stPackText(S); } catch (e) { x = ''; } finally { ST.compact = false; }
+    var t, x = '';
+    try { ST.compact = scope === 'review'; t = t0.apply(this, arguments); try { x = stPackText(S); } catch (e) { x = ''; } } finally { ST.compact = false; }   /* compact covers the whole review pack (other sections read ST.compact too) */
     if (!x) return t;
     var at = t.indexOf('## REGULATIONS'); if (at < 0) at = t.indexOf(scope === 'review' ? '## HEADLINES' : '## NEWS');
     var sec = '## WHY THE ORDER IS WHAT IT IS\n' + x + '\n\n';
