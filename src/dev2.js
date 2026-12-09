@@ -85,7 +85,7 @@ function devPackage(S, t, size, ranks, tops, log, opt) {
   if (lead) fail *= 1 - (leadFeedback(S, t) - 70) / LEAD.fbFail;                           /* a driver who explains the car well: fewer failed upgrades */
   var mode = rk - t.dev.target >= 2 ? 'judi' : t.dev.target - rk >= 2 ? 'selamat' : 'biasa';
   if (mode === 'judi') { size *= DEV.gambleSize; fail *= DEV.gambleFail; } else if (mode === 'selamat') { size *= DEV.safeSize; fail *= DEV.safeFail; }
-  if (opt && opt.fm) fail *= opt.fm;
+  if (opt && opt.fm != null) fail *= opt.fm;
   var lp = lead ? leadPackage(S, t) : null; if (lp) fail *= lp.fail;
   var gain;
   if (rnd() < fail) gain = -rr(0.3, 1.4) * (0.6 + back);                         /* naik taraf gagal, pasukan belakang lebih berani maka lebih risiko */

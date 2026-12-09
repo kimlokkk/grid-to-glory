@@ -63,7 +63,15 @@ function rshAdd(S, t, x) {
 }
 /* winter: research becomes part of the new car */
 function rshWinter(S) {
-  S.teams.forEach(function (t) { var r = t.dev && t.dev.rs; if (!r || r.s !== S.season) return; t.dev.bank = (t.dev.bank || 0) + r.pts * RSH.conv; r.done = +(r.pts * RSH.conv).toFixed(2); });
+  S.teams.forEach(function (t) { var r = t.dev && t.dev.rs; if (!r || r.s !== S.season) return; t.dev.rbank = (t.dev.rbank || 0) + r.pts * RSH.conv; r.done = +(r.pts * RSH.conv).toFixed(2); });
+}
+/* 2.17.1: the research is its own winter package, brought after the normal one. It cannot fail (the work is already proven in the tunnel)
+   and it has its own soft cap, so it is not lost to the normal package's fail roll (before this, research was worth about a tenth of the same work on this year's car) */
+function rshPackage(S, t, ranks, tops, log) {
+  var x = t.dev && t.dev.rbank; t.dev.rbank = 0; if (!(x > 0)) return null;
+  var r = devPackage(S, t, x, ranks, tops, log, { winter: 1, fm: 0, rsh: 1 });
+  if (r && t.dev.rs) t.dev.rs.got = { k: r.k, g: +r.g.toFixed(2) };
+  return r;
 }
 (function () {
   if (typeof leadShelve === 'function') { var sh0 = leadShelve; leadShelve = function (S, t, ranks, round, last) {
@@ -74,6 +82,11 @@ function rshWinter(S) {
   }; }
   if (typeof regPrep === 'function') { var rp0 = regPrep; regPrep = function (t) { var v = rp0.apply(this, arguments); try { if (typeof S !== 'undefined' && rshOn(S) && t && t.dev && t.dev.rs && t.dev.rs.s === S.season) v = clamp(v + Math.min(RSH.regCap, RSH.regK * t.dev.rs.pts), -0.2, 0.47); } catch (e) { } return v; }; }
   if (typeof devWinter === 'function') { var w0 = devWinter; devWinter = function (S) { try { if (rshOn(S)) rshWinter(S); } catch (e) { } return w0.apply(this, arguments); }; }
+  if (typeof devPackage === 'function') { var dp0 = devPackage; devPackage = function (S, t, size, ranks, tops, log, opt) {
+    var r = dp0.apply(this, arguments);
+    if (opt && opt.winter && !opt.rsh && t && t.dev && t.dev.rbank > 0) { try { rshPackage(S, t, ranks, tops, log); } catch (e) { t.dev.rbank = 0; } }
+    return r;
+  }; }
   if (typeof newProCareer === 'function') { var n0 = newProCareer; newProCareer = function () { var g = n0.apply(this, arguments); try { rshMigrate(g, true); } catch (e) { } return g; }; }
   if (typeof newCareer === 'function') { var c0 = newCareer; newCareer = function () { var g = c0.apply(this, arguments); try { rshMigrate(g, true); } catch (e) { } return g; }; }
   if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { rshMigrate(g); } catch (e) { } return g; }; }
