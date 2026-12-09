@@ -141,7 +141,9 @@ function devInSeason(S, round, log) {            /* panggil selepas pusingan ke-
     var d = t.dev;
     if (d.next == null) { d.next = pickPart(S, t, tops); d.prog = 0; d.thN = gauss() * (lead ? leadLerp(LEAD.timeSd, leadTPRating(t)) : 0.2); }
     if (d.banked) return;
-    d.prog = (d.prog || 0) + (lead ? LEAD.rate * leadFbRate(S, t) : DEV.rate) * rr(0.75, 1.25) * (0.85 + 0.15 * d.staff / 1.0) * (typeof facBuild === 'function' ? facBuild(S, t) : 1);
+    var inc = (lead ? LEAD.rate * leadFbRate(S, t) : DEV.rate) * rr(0.75, 1.25) * (0.85 + 0.15 * d.staff / 1.0) * (typeof facBuild === 'function' ? facBuild(S, t) : 1);
+    if (typeof rshOn === 'function' && rshOn(S)) { var rsh = rshShare(S, t, ranks, round, last); rshAdd(S, t, inc * rsh); inc *= 1 - rsh; }   /* 2.17: part of the work goes to next year's car (research106.js) */
+    d.prog = (d.prog || 0) + inc;
     /* TP bijak tutup projek musim ni bila jauh dari sasaran, simpan untuk kereta tahun depan */
     var shelve = lead ? leadShelve(S, t, ranks, round, last) : (round >= seasonMilestone(S, 7) && !last && ranks[t.id] - d.target >= 3 && d.tp.skill > 1.0);
     if (shelve) { d.bank = (d.bank || 0) + DEV.bankK + d.prog * 0.3; d.prog = 0; d.banked = true; if (log) log.push({ t: t.id, bank: true }); return; }

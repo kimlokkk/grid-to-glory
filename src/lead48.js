@@ -350,7 +350,7 @@ function leadMarket(S, N, ord) {
   });
   /* one poaching attempt per winter at most: a stronger director is bought out of his contract by a team that scores better with him */
   if (rnd() < LEAD.poach) {
-    var buyers = S.teams.filter(function (t) { return t.dev.tdp && !tdOpen[t.id] && leadRating('td', t.dev.td) < 50 && leadRoom(S, t, 'td') > 5; }).sort(function (a, b) { return b.prestige - a.prestige; });
+    var buyers = S.teams.filter(function (t) { return t.dev.tdp && !tdOpen[t.id] && leadRating('td', t.dev.td) < 50 && leadRoom(S, t, 'td') > 5; }); buyers = typeof pplHunterOrder === 'function' ? pplHunterOrder(S, buyers) : buyers.sort(function (a, b) { return b.prestige - a.prestige; });   /* 2.17: the principal hunts (people105.js) */
     var b = buyers[0], target = null;
     if (b) S.teams.forEach(function (t) { var p = t.dev.tdp; if (!p || t.id === b.id || tdOpen[t.id] || !p.con || p.con.end < N + 1) return; if (leadRating('td', t.dev.td) >= leadRating('td', b.dev.td) + 20 && (!target || t.dev.td > target.dev.td)) target = t; });
     if (b && target) {

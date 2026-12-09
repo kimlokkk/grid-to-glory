@@ -1,0 +1,69 @@
+'use strict';
+/* ===== The balance chain, phase 2b (2.17.0): research for next year's car =====
+   Before: a principal could only "shelve" the season (lead48.js leadShelve): all in-season work stopped once the team was 3+ places behind
+   its target after about a third of the season, and the winter package got a small fixed bonus. No research, not really a decision.
+   Now, Pro F1 careers: every team splits its R&D between this car and next year's.
+     the split   15% research is normal; late in the season every team moves more over (up to 40%); a team that judges its season lost
+                 writes it off (80-100% research) and keeps that commitment; new rules next year make research worth more and pull the split up
+     judgement   "lost" = constructors' place well behind the target, measured as the season goes on; the principal sees it through his own
+                 eyes: a weak one sees it late and with errors (he can write off a season that could be saved, or chase one that is gone),
+                 a good one sees it early and clearly
+     research    the work moved over is banked (scaled by the director and the wind tunnel) and becomes part of the winter package; under new
+                 rules it also counts as preparation for the new car (regPrep)
+     story       the write-off is news, and S.rsh keeps the season's write-offs so the story pack can ask next year whether it paid off
+   Replaces leadShelve while on. Gated by S.rsh: new careers at once, older saves from their next season. */
+var RSH = { v: 1, off: false, base: 0.15, late: 0.40, lateFrom: 0.7, wo: 0.8, conv: 0.16, rulesMul: 1.5, regK: 0.03, regCap: 0.12,
+  lag: [0.25, 0.0], noise: [0.45, 0.08], step: 0.3 };
+function rshOn(S, yr) { return !!(!RSH.off && S && S.mode === 'pro' && S.rsh && S.rsh.v >= 1 && (yr != null ? yr : S.season) >= S.rsh.from && S.teams && S.teams[0] && !S.teams[0].spec && !S.worldAI && typeof leadOn === 'function' && leadOn(S)); }
+function rshMigrate(g, fresh) {
+  if (!g || g.mode !== 'pro' || !g.teams || (g.teams[0] && g.teams[0].spec) || g.rsh) return g;
+  g.rsh = { v: RSH.v, from: fresh || (g.round || 0) === 0 ? (g.season || 1) : (g.season || 1) + 1, wo: [] };
+  return g;
+}
+function rshState(S, t) { var d = t.dev, r = d.rs; if (!r || r.s !== S.season) r = d.rs = { s: S.season, sh: RSH.base, pts: 0, wo: null }; return r; }
+/* how lost is the season, as the principal sees it after the given round: 0 = fine, 1 = gone */
+function rshLost(S, t, ranks, round) {
+  var total = seasonRounds(S), tr = typeof leadTPRating === 'function' ? leadTPRating(t) : 50;
+  var seen = clamp(round / total - (RSH.lag[0] + (RSH.lag[1] - RSH.lag[0]) * tr / 100), 0, 1);               /* a weak principal reads the season late */
+  var behind = ranks[t.id] - (t.dev.target || ranks[t.id]);
+  var truth = clamp((behind - 1) / 3, 0, 1) * clamp((seen - 0.2) / 0.35, 0, 1);
+  var err = (RSH.noise[0] + (RSH.noise[1] - RSH.noise[0]) * tr / 100) * hgauss(t.id + '|rsh|' + S.season + '|' + Math.floor(round / 3));
+  return clamp(truth + err * (behind >= 0 ? 1 : 0.3), 0, 1);
+}
+/* this round's split */
+function rshShare(S, t, ranks, round, last) {
+  var r = rshState(S, t), total = seasonRounds(S);
+  if (r.wo) return r.sh;                                                                                      /* a write-off is a commitment */
+  var lost = rshLost(S, t, ranks, round), rules = typeof leadRulesNext === 'function' && leadRulesNext(S);
+  var want = RSH.base + (round / total >= RSH.lateFrom ? (RSH.late - RSH.base) * (round / total - RSH.lateFrom) / (1 - RSH.lateFrom) : 0);
+  if (rules) want += 0.15 + 0.2 * clamp(round / total, 0, 1);
+  want = Math.max(want, lost >= 0.6 ? 0.85 + 0.15 * lost : RSH.base + lost * 0.6);
+  r.sh = clamp(r.sh + clamp(want - r.sh, -RSH.step, RSH.step), RSH.base, 1);
+  if (r.sh >= RSH.wo && !last) rshWriteOff(S, t, r, round);
+  return r.sh;
+}
+function rshWriteOff(S, t, r, round) {
+  r.wo = { r: round }; var L = S.rsh.wo || (S.rsh.wo = []);
+  L.push({ s: S.season, t: t.id, r: round, pos: typeof teamStandings === 'function' ? teamStandings(S).indexOf(t) + 1 : null });
+  if (L.length > 40) L.splice(0, L.length - 40);
+  if (typeof pushNews === 'function') pushNews(S, { k: 'garage', kick: 'GARAGE', t: t.id, s: S.season, r: round, head: t.name + ' write off ' + S.season + ' and turn to the ' + (S.season + 1) + ' car',
+    sub: (t.dev.tp && t.dev.tp.name ? t.dev.tp.name : 'The principal') + ' moves the wind tunnel time to next year\'s car after ' + round + ' rounds. This year\'s car gets what is already built.' });
+}
+/* the work moved to research: banked, scaled by the director and the wind tunnel */
+function rshAdd(S, t, x) {
+  var r = rshState(S, t), tdR = typeof leadRating === 'function' ? leadRating('td', t.dev.td) : 50;
+  var wt = typeof chnFac === 'function' ? chnFac(S, t, 'aero') : 1;
+  r.pts += x * (0.8 + 0.4 * tdR / 100) * wt * (typeof leadRulesNext === 'function' && leadRulesNext(S) ? RSH.rulesMul : 1);
+}
+/* winter: research becomes part of the new car */
+function rshWinter(S) {
+  S.teams.forEach(function (t) { var r = t.dev && t.dev.rs; if (!r || r.s !== S.season) return; t.dev.bank = (t.dev.bank || 0) + r.pts * RSH.conv; r.done = +(r.pts * RSH.conv).toFixed(2); });
+}
+(function () {
+  if (typeof leadShelve === 'function') { var sh0 = leadShelve; leadShelve = function (S) { if (rshOn(S)) return false; return sh0.apply(this, arguments); }; }
+  if (typeof regPrep === 'function') { var rp0 = regPrep; regPrep = function (t) { var v = rp0.apply(this, arguments); try { if (typeof S !== 'undefined' && rshOn(S) && t && t.dev && t.dev.rs && t.dev.rs.s === S.season) v = clamp(v + Math.min(RSH.regCap, RSH.regK * t.dev.rs.pts), -0.2, 0.47); } catch (e) { } return v; }; }
+  if (typeof devWinter === 'function') { var w0 = devWinter; devWinter = function (S) { try { if (rshOn(S)) rshWinter(S); } catch (e) { } return w0.apply(this, arguments); }; }
+  if (typeof newProCareer === 'function') { var n0 = newProCareer; newProCareer = function () { var g = n0.apply(this, arguments); try { rshMigrate(g, true); } catch (e) { } return g; }; }
+  if (typeof newCareer === 'function') { var c0 = newCareer; newCareer = function () { var g = c0.apply(this, arguments); try { rshMigrate(g, true); } catch (e) { } return g; }; }
+  if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { rshMigrate(g); } catch (e) { } return g; }; }
+})();
