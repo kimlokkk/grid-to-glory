@@ -7,14 +7,14 @@
    the comeback news); the others go back to the departed list as they were.
    F1 experience can also count in the candidate ranking (+ FAX.exp x min(1, starts / FAX.full)); FAX.exp is 0 unless the balance says
    otherwise. Pro careers; older saves from their next winter. No random numbers. */
-var FAX = { v: 1, exp: 0, full: 40 };
+var FAX = { v: 1, exp: 0, full: 40, fa: 0 };
 function faxOn(S) { return !!(S && S.mode === 'pro' && S.fax && S.season >= S.fax.from); }
 function faxStarts(d) {
   if (!d) return 0;
   var hs = (d.worldHistory || []).reduce(function (a, h) { return a + (h.league === 'f1' ? (h.starts || 0) : 0); }, 0);
   return Math.max(hs, d.cs && d.cs.starts || 0);
 }
-function faxBonus(d) { var n = faxStarts(d); return n > 0 && FAX.exp ? FAX.exp * Math.min(1, n / FAX.full) : 0; }
+function faxBonus(d) { var n = faxStarts(d); return (n > 0 && FAX.exp ? FAX.exp * Math.min(1, n / FAX.full) : 0) + (FAX.fa && d && d.noSeat != null && n > 0 ? FAX.fa : 0); }
 (function () {
   if (typeof worldRankCandidate === 'function') { var w0 = worldRankCandidate; worldRankCandidate = function (d) { var r = w0.apply(this, arguments); try { if (typeof S !== 'undefined' && faxOn(S)) r += faxBonus(d); } catch (e) { } return r; }; }
   /* the season's F1 market: eligible free agents stand with the reserves while the AI teams choose */
