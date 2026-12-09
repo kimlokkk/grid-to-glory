@@ -22943,7 +22943,7 @@ function pplHunterOrder(S, list) {
                  rules it also counts as preparation for the new car (regPrep)
      story       the write-off is news, and S.rsh keeps the season's write-offs so the story pack can ask next year whether it paid off
    Replaces leadShelve while on. Gated by S.rsh: new careers at once, older saves from their next season. */
-var RSH = { v: 1, off: false, base: 0.15, late: 0.40, lateFrom: 0.7, wo: 0.8, conv: 0.16, rulesMul: 1.5, regK: 0.03, regCap: 0.12,
+var RSH = { v: 1, off: false, base: 0.15, late: 0.40, lateFrom: 0.7, wo: 0.8, conv: 0.22, chase: 0.6, rulesMul: 1.5, regK: 0.03, regCap: 0.12,
   lag: [0.25, 0.0], noise: [0.45, 0.08], step: 0.3 };
 function rshOn(S, yr) { return !!(!RSH.off && S && S.mode === 'pro' && S.rsh && S.rsh.v >= 1 && (yr != null ? yr : S.season) >= S.rsh.from && S.teams && S.teams[0] && !S.teams[0].spec && !S.worldAI && typeof leadOn === 'function' && leadOn(S)); }
 function rshMigrate(g, fresh) {
@@ -22958,8 +22958,13 @@ function rshLost(S, t, ranks, round) {
   var seen = clamp(round / total - (RSH.lag[0] + (RSH.lag[1] - RSH.lag[0]) * tr / 100), 0, 1);               /* a weak principal reads the season late */
   var behind = ranks[t.id] - (t.dev.target || ranks[t.id]);
   var truth = clamp((behind - 1) / 3, 0, 1) * clamp((seen - 0.2) / 0.35, 0, 1);
+  /* can it still catch the team one place up? the points gap against what is left to score */
+  var st = typeof teamStandings === 'function' ? teamStandings(S) : null, pos = st ? st.indexOf(t) + 1 : ranks[t.id];
+  if (st && pos > 1) { var gap = st[pos - 2].pts - t.pts, left = total - round, ppr = round > 0 ? t.pts / round : 0, reach = left * Math.max(ppr, 4) * RSH.chase;
+    truth *= 1 - 0.8 * clamp(1 - gap / Math.max(1, reach), 0, 1); }
+  if (pos <= 3) truth = 0;                                                                                     /* a team in the top three is still fighting for something */
   var err = (RSH.noise[0] + (RSH.noise[1] - RSH.noise[0]) * tr / 100) * hgauss(t.id + '|rsh|' + S.season + '|' + Math.floor(round / 3));
-  return clamp(truth + err * (behind >= 0 ? 1 : 0.3), 0, 1);
+  return clamp(truth + err * (pos <= 3 ? 0.2 : 0.3 + truth), 0, 1);
 }
 /* this round's split */
 function rshShare(S, t, ranks, round, last) {
