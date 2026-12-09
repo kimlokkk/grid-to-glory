@@ -106,7 +106,7 @@ function pitLossOf(f, R) { return R.c.pit * P2.pitS + (f.crewT != null ? f.crewT
 /* ---------- pace: satu formula untuk semua ---------- */
 function paceFree(R, f) {
   var c = R.c, d = f.d;
-  var p = c.base + (100 - f.perf) * P2.carK + (100 - f.a.rpace) * P2.drvK + f.setup;
+  var p = c.base + (100 - f.perf) * P2.carK + (100 - f.a.rpace) * (typeof chnDrvK === 'function' ? chnDrvK() : P2.drvK) + f.setup;
   p += lossAt(f, R, f.comp, f.eff);
   if (f.pu) p += puLoss(R, f);
   if (R.wet > 0.02) p += R.wet * 8 + (100 - (0.6 * d.wet + 0.4 * f.a.adapt)) * 0.04 * R.wet - (f.t.car.aero - 75) * 0.01 * R.wet + ((R.wet > 0.1 && R.wet < 0.6) ? (100 - f.a.adapt) * 0.01 : 0);
@@ -680,7 +680,7 @@ function qualiGrid2(S, ci, mod) {
   S.teams.forEach(function (t) { setup[t.id] = (P2.v3 ? (typeof leadSetup === 'function' ? leadSetup(t, gauss() * P2.setupK) : gauss() * P2.setupK) : 0) + worldSetup(t); });
   var rows = S.drivers.map(function (d) {
     var team = S.teams[d.team], cp = carPerf3(team, c, P2.v3), a = worldAttributes(S, d);
-    var t = (100 - cp.q) * P2.carK + (100 - a.qpace) * P2.drvK + setup[team.id] + gauss() * (P2.qNoise - (d.cons - 70) / 600);
+    var t = (100 - cp.q) * P2.carK + (100 - a.qpace) * (typeof chnDrvK === 'function' ? chnDrvK() : P2.drvK) + setup[team.id] + gauss() * (P2.qNoise - (d.cons - 70) / 600);
     t += combinedPace(driverFocus(S, d.id), abilityEffects(S, ci, d.id), true, 0);
     if (d.id === S.pi && mod != null) t += mod;
     return { di: d.id, t: t };

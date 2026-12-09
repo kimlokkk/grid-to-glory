@@ -21,6 +21,7 @@ var CHN = {
   td: 1.0, staff: 0.9, tp: 1.1, sd: 5.8,                         /* sd: target spread of car power after the winter (0 = leave DEV.sdTarget alone) */
   kW: 0.5, kGain: 0.015, kFail: 0.02, kKeep: 0.85, kMajor: 0.5, kMinor: 0.7, kMax: 1.5,
   era: 0.8, inK: 1.6, winK: 1.0,
+  drvMul: 1,                     /* driver pace weight on lap time (P2.drvK x drvMul) */
   brk: 0.05, brkG: 2.5, brkMul: 3.0   /* breakthrough: chance per package (x brkG for a team gambling behind its target, x0.5 to x1.5 by director rating), gain x brkMul */
 };
 var CHN_PARTS = ['aero', 'engine', 'chassis', 'rel'];
@@ -42,6 +43,8 @@ function chnKnow(S, t) {
   });
   return d.kn;
 }
+/* lap time per point of driver pace: the car is king in this formula */
+function chnDrvK() { return P2.drvK * (typeof S !== 'undefined' && S && chnOn(S) ? CHN.drvMul : 1); }
 function chnFac(S, t, k) {
   if (!t.fac) return 1;
   var lv = t.fac.lvl;

@@ -165,7 +165,7 @@ function setTimes(S, wk, i, pMe) {
     if (d.team == null || !S.teams[d.team]) return;
     var t = S.teams[d.team]; if (!cp[t.id]) cp[t.id] = carPerf3(t, c, P2.v3);
     var a = typeof worldAttributes === 'function' ? worldAttributes(S, d) : drvAttrs(d, P2.v3), u = setU('fp|' + S.season + '|' + S.round + '|' + i + '|' + d.id);
-    var x = (100 - cp[t.id].q) * P2.carK + (100 - a.qpace) * P2.drvK + SETFP.evo[i] + (setU('fpn|' + S.season + '|' + S.round + '|' + i + '|' + d.id) - 0.5) * 0.12;
+    var x = (100 - cp[t.id].q) * P2.carK + (100 - a.qpace) * (typeof chnDrvK === 'function' ? chnDrvK() : P2.drvK) + SETFP.evo[i] + (setU('fpn|' + S.season + '|' + S.round + '|' + i + '|' + d.id) - 0.5) * 0.12;
     x += d === me ? setTime(pMe) + SETFP.fuel[i] : setTime(setEng(S, t, d, 'q')) + u * SETFP.ai[i];
     rows.push({ di: di, lap: +(c.base - 1.6 + x).toFixed(3) });
   });
