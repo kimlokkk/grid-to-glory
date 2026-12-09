@@ -86,3 +86,35 @@ So the worst-to-best director is worth less than luck, and facilities are a mone
 - Phase 4: story pack and news: era lines ("car is king" / "driver makes the difference", from the measured spread),
   why a team rose or fell, the principal's diagnosis, underdog explanations; rookie check.
 Everything behind a {from} flag: a career under way switches at its next winter.
+
+## 5. Baseline before any change (phase 0, 16 fresh F1 Pro careers x 15 seasons, player in team 7)
+
+`node tools/balance/baseline.js <seed> 15` then `python3 tools/balance/baseline_an.py <dir>`.
+
+| KPI | Baseline |
+|---|---|
+| AI WCC champion is the fastest car | 47% |
+| AI WCC champion 0.15 s+ / 0.3 s+ slower than fastest | 19% / 4% (max 0.38 s) |
+| WDC champion's car 0.15 s+ / 0.3 s+ slower | 20% / 2% |
+| Car share of AI points (car vs driver) | 52% |
+| Pace spread P1-P10 / P1-P2 | 0.87 s / 0.08 s |
+| In-season relative swing sd / winter shuffle sd | 0.09 s / 0.19 s |
+| Distinct WCC champions per 15 seasons | 4.2 (3-6) |
+| Takeovers per career | 0.75 |
+| Longest bottom-two run (95th pct / max) | 7 / 11 |
+| Bottom-half team in the top 3 within 5 seasons | 22% |
+| Facility level sd | 1.18 |
+| Regulation changes per career | 3.4 (1.7 major) |
+| Rookie player WDC, first 3 seasons (team 7) | 17.8 |
+
+Guard ranges for later phases: distinct champions 3.5-5.5, takeovers 0.4-1.2, longest bottom-two run max <= 11,
+bottom-half to top 3 18-30%, regs unchanged, rookie WDC no worse than 18.5.
+
+## 6. Reference: the manager genre (F1 Manager, searched 9 Dec 2026; ideas only, our own design)
+
+- A part's value comes mostly from accumulated expertise in that area (about 80%), staff and facilities the rest; chiefs add a few % each.
+- Research for next year's car turns into expertise at the new season: a year's work is not lost in the winter.
+- Wind tunnel and CFD hours by ATR, use it or lose it; facilities add to design value and factory speed.
+Taken for phase 1: per-area KNOWLEDGE that carries across winters (replacing the meanKeep wipe), halved by major rules;
+the principal's split between this car and next year's; people and facilities multiply quality and speed,
+with people weighted more than in that genre (the player wants a top director to feel decisive).
