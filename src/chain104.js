@@ -21,7 +21,7 @@ var CHN = {
   td: 1.0, staff: 0.9, tp: 1.1, sd: 5.8,                         /* sd: target spread of car power after the winter (0 = leave DEV.sdTarget alone) */
   kW: 0.5, kGain: 0.015, kFail: 0.02, kKeep: 0.85, kMajor: 0.5, kMinor: 0.7, kMax: 1.5,
   era: 0.8, inK: 1.6, winK: 1.0,
-  drvMul: 1,                     /* driver pace weight on lap time (P2.drvK x drvMul) */
+  drvMul: 0.6,                    /* driver pace weight on lap time (P2.drvK x drvMul) */
   brk: 0.05, brkG: 2.5, brkMul: 3.0   /* breakthrough: chance per package (x brkG for a team gambling behind its target, x0.5 to x1.5 by director rating), gain x brkMul */
 };
 var CHN_PARTS = ['aero', 'engine', 'chassis', 'rel'];
@@ -104,6 +104,8 @@ function chnWinter(S) {
   });
 }
 (function () {
+  /* abilities and focus are the driver's too: they follow the same weight */
+  if (typeof combinedPace === 'function') { var cp0 = combinedPace; combinedPace = function () { var v = cp0.apply(this, arguments); try { if (typeof S !== 'undefined' && S && chnOn(S)) v *= CHN.drvMul; } catch (e) { } return v; }; }
   if (typeof devPackage === 'function') { var p0 = devPackage; devPackage = function (S, t, size, ranks, tops, log, opt) { var r = p0.apply(this, arguments); try { if (chnOn(S, opt && opt.winter ? S.season + 1 : null)) chnLearn(S, t, r); } catch (e) { } return r; }; }
   if (typeof devWinter === 'function') { var w0 = devWinter; devWinter = function (S) { var r = w0.apply(this, arguments); try { if (chnOn(S, S.season + 1)) chnWinter(S); } catch (e) { } return r; }; }
   if (typeof newProCareer === 'function') { var n0 = newProCareer; newProCareer = function () { var g = n0.apply(this, arguments); try { chnMigrate(g, true); } catch (e) { } return g; }; }
