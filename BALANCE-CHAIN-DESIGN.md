@@ -128,3 +128,23 @@ writing off a season = moving everything to research. The AI judges whether the 
 whether new rules make research worth more, money (save now, spend in the winter) and tunnel hours. Research turns into knowledge and the winter
 package, scaled by people and facilities. A weak principal decides late or writes off a season that could still be saved; a good one sees it early.
 Story pack: the write-off and, next year, whether it paid off. In Manager Career 3.0 this is one of the manager's main decisions.
+
+## 8. Phase 1 sweep results and the decision (9 Dec 2026)
+
+Nine variants (12-16 careers x 15 seasons each). Slow-car WCC champions 19% -> about 7%, car share of points 52% -> about 63%,
+distinct WCC champions 4.2 -> about 3.0, bottom-half teams in the top 3 within 5 seasons 22% -> 8-12%, major rule changes 27 -> about 45 (spread 1.0 s
+makes regdyn fire too often: to fix). No setting of catch-up, wind tunnel, people weight, knowledge or breakthrough moved mobility much: the old 22% came
+from the big back-of-grid dice. Real F1 2009-2023: 3 different constructors' champions, about 8-10% bottom-half to top 3.
+Player's decision: realistic base. Dice stay moderate (R&D is uncertain: wind tunnels mislead) and a good director lowers the risk.
+Mobility must come from causes: the people market, the research module (writing a season off), rules, takeovers, complacency.
+
+## 9. Phase 2 addition: the people market with logic (player, 9 Dec 2026)
+
+Today (lead48.js leadScore): a director picks a team by pay, prestige x0.03, current rank x0.35 and loyalty. The principal does not count at all,
+so the best directors always go to teams that are already on top.
+Wanted:
+- A principal's pull: directors value working under a strong principal (reputation, vision); a good principal sells the project
+  (money from a takeover, new rules coming) and negotiates better.
+- The board picks a principal for what the team needs (plan win / build / rebuild): a builder for a rebuild (patient, research, attracts talent),
+  a racer for a team that wants to win now. A weak board picks the wrong profile.
+- Directors look at trajectory (rising, new money, rules coming), not only the current rank.
