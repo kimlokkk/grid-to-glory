@@ -156,3 +156,6 @@ Design (F1 logic: capital spending and senior salaries sit outside the cap):
 - Money: the part above the cap (x0.55-1.0 by principal) plus, below the cap with a bad link, up to 10% of the car fund.
 - Spend: director -> hunt (pay up to 1.4x ask, $6M room kept, a weaker director let go at an 10-point gap, not 18); facilities -> weakest part; staff -> engineers (drift back, so it is a yearly cost). Nothing is bought where a link is at its limit.
 - Results: section numbers in NOTES_NEXT.md 2.17.0 (KPIs same seeds on/off, plan accuracy, hunt +12 rating in two years vs +3) and the lever audit below.
+- Lever audit on the 2c build (your S14 save, 6 seeds x 3 teams, 5 seasons, money = revenue +-$15M a season through the cap):
+  money year 5: +5.1 pace / +1.44 WCC places (2.17.0 without 2c: +1.3 / +0.50). The effect builds over the years, as investment should; 5-season average 0.63 (0.58).
+  td 1.58 (2.26), fac 0.46 (1.24): smaller gaps because the weak end now fixes itself (a team forced to a weak director hunts a new one, a team with poor facilities invests), which is the point of a principal who reads the team. tp 1.36, staff 0.72 unchanged within noise (+-0.4).
