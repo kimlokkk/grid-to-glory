@@ -141,7 +141,7 @@ function devInSeason(S, round, log) {            /* panggil selepas pusingan ke-
     var d = t.dev;
     if (d.next == null) { d.next = pickPart(S, t, tops); d.prog = 0; d.thN = gauss() * (lead ? leadLerp(LEAD.timeSd, leadTPRating(t)) : 0.2); }
     if (d.banked) return;
-    var inc = (lead ? LEAD.rate * leadFbRate(S, t) : DEV.rate) * rr(0.75, 1.25) * (0.85 + 0.15 * d.staff / 1.0) * (typeof facBuild === 'function' ? facBuild(S, t) : 1);
+    var inc = (lead ? (typeof chnRate === 'function' ? chnRate(S) : LEAD.rate) * leadFbRate(S, t) : DEV.rate) * rr(0.75, 1.25) * (0.85 + 0.15 * d.staff / 1.0) * (typeof facBuild === 'function' ? facBuild(S, t) : 1);
     if (typeof rshOn === 'function' && rshOn(S)) { var rsh = rshShare(S, t, ranks, round, last); rshAdd(S, t, inc * rsh); inc *= 1 - rsh; }   /* 2.17: part of the work goes to next year's car (research106.js) */
     d.prog = (d.prog || 0) + inc;
     /* TP bijak tutup projek musim ni bila jauh dari sasaran, simpan untuk kereta tahun depan */
@@ -152,7 +152,7 @@ function devInSeason(S, round, log) {            /* panggil selepas pusingan ke-
     if (d.prog >= th) {
       var p = d.prog, rush = p < 1.2, big = p >= 2.0, sz = DEV.pkg * p / DEV.std;
       if (typeof finAvail === 'function' && t.fin) {
-        var cost0 = finCostOf(sz, rush, big) * (lead ? LEAD.costMul : 1), av = finAvail(t);
+        var cost0 = finCostOf(sz, rush, big) * (lead ? (typeof chnCostMul === 'function' ? chnCostMul(S) : LEAD.costMul) : 1), av = finAvail(t);
         if (av < 0.3 * cost0) { d.prog = Math.min(d.prog, 3.4); if (!t.fin.brk) { t.fin.brk = true; if (log) log.push({ t: t.id, broke: true, k: d.next, cap: typeof rd2On === 'function' && rd2On(S) && rd2CapLeft(t) < 0.3 * cost0 }); } return; }   /* tak mampu: tunggu */
         var af = Math.min(1, av / cost0); sz *= af; t.fin.cash -= cost0 * af; t.fin.spent += cost0 * af;
       }
@@ -205,7 +205,7 @@ function devWinter(S, log) {
     if (pro) { S.regMinor = regNextMinor(S, kind); S.regLast = { kind: kind, season: S.season + 1 }; }
     if (log) log.push({ reg: true, kind: kind, parts: rgParts });
   }
-  S.teams.forEach(function (t) { var wsz = (typeof leadOn === 'function' && leadOn(S, S.season + 1) && t.dev.tp ? leadWinterSize(S, t) : DEV.winter) + (t.dev.bank || 0) + (t.dev.prog || 0) * 0.5 / DEV.std; if (typeof finWinter === 'function' && t.fin) wsz *= finWinter(t, wsz, typeof leadOn === 'function' && leadOn(S, S.season + 1) ? LEAD.costMul : 1); devPackage(S, t, wsz, ranks, tops, log, { winter: 1 }); t.dev.bank = 0; t.dev.prog = 0; t.dev.banked = false; t.dev.regReady = false; t.dev.regDecided = false; t.dev.rum = false; t.dev.next = null; });
+  S.teams.forEach(function (t) { var wsz = (typeof leadOn === 'function' && leadOn(S, S.season + 1) && t.dev.tp ? leadWinterSize(S, t) : DEV.winter) + (t.dev.bank || 0) + (t.dev.prog || 0) * 0.5 / DEV.std; if (typeof finWinter === 'function' && t.fin) wsz *= finWinter(t, wsz, typeof leadOn === 'function' && leadOn(S, S.season + 1) ? (typeof chnCostMul === 'function' ? chnCostMul(S, S.season + 1) : LEAD.costMul) : 1); devPackage(S, t, wsz, ranks, tops, log, { winter: 1 }); t.dev.bank = 0; t.dev.prog = 0; t.dev.banked = false; t.dev.regReady = false; t.dev.regDecided = false; t.dev.rum = false; t.dev.next = null; });
   if (typeof e4Winter === 'function') e4Winter(S, log);
   if (DEV.meanKeep) PARTS.forEach(function (k) { var d = S.target[k] - leagueMean(S, k); S.teams.forEach(function (t) { t.car[k] = clamp(t.car[k] + d, 45, 99); }); });
   if (DEV.sdTarget) {

@@ -10,7 +10,7 @@
 function stRules(S) {
   var last = S.regLast && S.regLast.kind === 'major' ? S.regLast.season : (S.rdyn && S.rdyn.maj != null ? S.rdyn.maj : null);
   var age = last != null ? S.season - last + 1 : null;
-  return age != null ? 'Year ' + age + ' of the current rules (major change in ' + last + ')' : 'Rules era: no major change recorded yet in this career';
+  return age != null ? 'Year ' + age + ' of the current rules' + (last >= 1 ? ' (major change in S' + last + ')' : '') : 'Rules era: no major change recorded yet in this career';
 }
 function stEra(S) {
   var p = S.teams.map(function (t) { return teamPace(t); }).sort(function (a, b) { return b - a; }), s = function (x) { return (x * P2.carK).toFixed(2) + ' s'; };
@@ -18,7 +18,8 @@ function stEra(S) {
   if (g12 * P2.carK >= 0.12) kind = 'The car is king: the fastest car is ' + s(g12) + ' a lap clear of the next.';
   else if (g14 * P2.carK <= 0.12) kind = 'A tight field at the front: the top four cars are within ' + s(g14) + ' a lap, so the drivers and the weekends make the difference.';
   else kind = 'Two or three cars fight at the front (fastest to fourth: ' + s(g14) + ' a lap).';
-  var era = S.chn && S.chn.era ? ' Cars have gained about ' + (S.chn.era * P2.carK).toFixed(2) + ' s a lap since the rules began.' : '';
+  var era = '', sec = S.chn ? (S.chn.sec || 0) - (S.chn.sec0 || 0) : 0, ds = S.chn && S.chn.dsec && S.chn.dsec.s === S.season ? S.chn.dsec.d : null;
+  if (ds != null) era = ds >= 0 ? ' The S' + S.season + ' cars are ' + ds.toFixed(1) + ' s a lap faster than last year' + (sec > ds + 0.05 ? ' and ' + sec.toFixed(1) + ' s faster than when these rules began' : '') + '.' : ' New rules made the cars ' + (-ds).toFixed(1) + ' s a lap slower than last year.';
   return stRules(S) + '. ' + kind + era + ' Field spread, fastest to slowest: ' + s(p[0] - p[p.length - 1]) + '.';
 }
 /* the person's start at the team (season), or null */

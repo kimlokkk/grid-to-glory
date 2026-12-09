@@ -4435,3 +4435,7 @@ details.set-run > .stack { margin-top: 10px; }
 
 .team-panel.rdp, .tg .team-panel.rdp { display: flex; flex-direction: column; gap: 16px; }
 @container (max-width: 400px) { .rdp-tiles { gap: 6px; } .rdp-tiles > div { padding: 8px 9px; } .rdp-tiles b { font-size: 16px; } .rdp-tiles small { font-size: 9.5px; letter-spacing: .1em; } .rdp-num b { font-size: 32px; } }
+.rdp-pk { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 10px 12px; border-radius: 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 22%, transparent), #ffffff08); border: 1px solid #ffffff14; }
+.rdp-pk small { display: block; font-family: var(--disp); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8fa6c9; }
+.rdp-pk b { display: block; margin-top: 3px; font-family: var(--disp); font-size: 22px; line-height: 1; color: #fff; }
+.rdp-pk .r { text-align: right; } .rdp-pk .r b { font-size: 17px; } .rdp-pk b i { font-style: normal; font-size: 13px; color: #c4b5fd; }

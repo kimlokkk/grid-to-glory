@@ -22,7 +22,9 @@ var CHN = {
   kW: 0.5, kGain: 0.015, kFail: 0.02, kKeep: 0.85, kMajor: 0.5, kMinor: 0.7, kMax: 1.5,
   era: 0.8, inK: 1.6, winK: 1.0,
   drvMul: 0.6,                    /* driver pace weight on lap time (P2.drvK x drvMul) */
-  brk: 0.025, brkG: 2.5, brkMul: 3.0   /* breakthrough: chance per package (x brkG for a team gambling behind its target, x0.5 to x1.5 by director rating), gain x brkMul */
+  brk: 0.025, brkG: 2.5, brkMul: 3.0,   /* breakthrough: chance per package (x brkG for a team gambling behind its target, x0.5 to x1.5 by director rating), gain x brkMul */
+  costK: 0.5625, rateK: 1.444,          /* upgrade packages cost x0.56 and the factory works x1.44 faster: about 4 in-season packages a team (was 1.8), money still the limit at the back */
+  secGain: 0.8, secDecay: 0.85, secMajor: 1.8, secMinor: 0.4, secMin: -2.5, secMax: 4   /* lap time through an era: the field finds 0.8 s, 0.68 s, 0.58 s... a winter; major rules cost 1.8 s, minor 0.4 s */
 };
 var CHN_PARTS = ['aero', 'engine', 'chassis', 'rel'];
 function chnOn(S, yr) { return !!(!CHN.off && S && S.mode === 'pro' && S.chn && S.chn.v >= 1 && (yr != null ? yr : S.season) >= S.chn.from && S.teams && S.teams[0] && !S.teams[0].spec && !S.worldAI); }
@@ -43,6 +45,11 @@ function chnKnow(S, t) {
   });
   return d.kn;
 }
+/* how fast the factories work and what a package costs, for careers on the chain */
+function chnCostMul(S, yr) { return LEAD.costMul * (S && chnOn(S, yr) ? CHN.costK : 1); }
+function chnRate(S) { return LEAD.rate * (S && chnOn(S) ? CHN.rateK : 1); }
+/* the era in lap time: the whole field is S.chn.sec seconds a lap faster than the circuit's base (the same for every car, so no gap changes) */
+function chnSec(S) { return S && S.chn && chnOn(S) ? (S.chn.sec || 0) : 0; }
 /* lap time per point of driver pace: the car is king in this formula */
 function chnDrvK() { return P2.drvK * (typeof S !== 'undefined' && S && chnOn(S) ? CHN.drvMul : 1); }
 function chnFac(S, t, k) {
@@ -98,6 +105,13 @@ function chnWinter(S) {
   ['aero', 'chassis'].forEach(function (k) { if (base[k] == null) base[k] = S.target && S.target[k] != null ? S.target[k] : leagueMean(S, k); });
   var shift = major ? -era : CHN.era;
   if (major) S.chn.era = 0; else S.chn.era = era + CHN.era;
+  /* lap time: the field finds time every winter of an era, less each year; new rules slow everyone down */
+  var ey = S.chn.ey || 0, d = major ? -CHN.secMajor : (minor ? -CHN.secMinor : 0) + CHN.secGain * Math.pow(CHN.secDecay, ey), s0 = S.chn.sec || 0;
+  S.chn.ey = major ? 0 : ey + 1; S.chn.sec = +clamp(s0 + d, CHN.secMin, CHN.secMax).toFixed(3); if (major) S.chn.sec0 = S.chn.sec;
+  S.chn.dsec = { s: N, d: +(S.chn.sec - s0).toFixed(3) };
+  if (typeof pushNews === 'function' && Math.abs(S.chn.dsec.d) >= 0.05) { var dd = Math.abs(S.chn.dsec.d).toFixed(1);
+    pushNews(S, { k: 'garage', kick: 'TECHNICAL', s: N, r: 0, head: S.chn.dsec.d > 0 ? 'The S' + N + ' cars are ' + dd + ' s a lap faster than last year' : 'New rules: the S' + N + ' cars are ' + dd + ' s a lap slower',
+      sub: S.chn.dsec.d > 0 ? 'Every factory found time over the winter. Lap records are under threat.' : (major ? 'A clean sheet for every team. The cars start slower and the gains come back as the teams learn the rules.' : 'The rule changes cost the whole field some time.') }); }
   if (shift) ['aero', 'chassis'].forEach(function (k) {
     if (S.target && S.target[k] != null) S.target[k] = major ? base[k] : S.target[k] + shift;
     S.teams.forEach(function (t) { t.car[k] = clamp(t.car[k] + shift, 45, 99); });
@@ -106,7 +120,9 @@ function chnWinter(S) {
 (function () {
   /* abilities and focus are the driver's too: they follow the same weight */
   if (typeof combinedPace === 'function') { var cp0 = combinedPace; combinedPace = function () { var v = cp0.apply(this, arguments); try { if (typeof S !== 'undefined' && S && chnOn(S)) v *= CHN.drvMul; } catch (e) { } return v; }; }
-  if (typeof devPackage === 'function') { var p0 = devPackage; devPackage = function (S, t, size, ranks, tops, log, opt) { var r = p0.apply(this, arguments); try { if (chnOn(S, opt && opt.winter ? S.season + 1 : null)) chnLearn(S, t, r); } catch (e) { } return r; }; }
+  if (typeof devPackage === 'function') { var p0 = devPackage; devPackage = function (S, t, size, ranks, tops, log, opt) { var r = p0.apply(this, arguments); try { if (chnOn(S, opt && opt.winter ? S.season + 1 : null)) chnLearn(S, t, r); if (opt && opt.k && !opt.winter && t.dev && !S.worldAI) { if (!t.dev.np || t.dev.np.s !== S.season) t.dev.np = { s: S.season, n: 0 }; t.dev.np.n++; } } catch (e) { } return r; }; }
+  /* the era's lap time: every circuit's base lap is S.chn.sec faster (circuitFor returns a fresh object in Pro careers) */
+  if (typeof circuitFor === 'function') { var cf0 = circuitFor; circuitFor = function (game) { var c = cf0.apply(this, arguments); try { var sec = game && game.mode === 'pro' && game.chn && !game.worldAI && game.teams && game.teams[0] && !game.teams[0].spec && chnOn(game) ? (game.chn.sec || 0) : 0; if (sec && c && c.base) { if (typeof CIRCUITS !== 'undefined' && CIRCUITS.indexOf(c) >= 0) c = Object.assign({}, c); c.base = c.base - sec; } } catch (e) { } return c; }; }
   if (typeof devWinter === 'function') { var w0 = devWinter; devWinter = function (S) { var r = w0.apply(this, arguments); try { if (chnOn(S, S.season + 1)) chnWinter(S); } catch (e) { } return r; }; }
   if (typeof newProCareer === 'function') { var n0 = newProCareer; newProCareer = function () { var g = n0.apply(this, arguments); try { chnMigrate(g, true); } catch (e) { } return g; }; }
   if (typeof newCareer === 'function') { var c0 = newCareer; newCareer = function () { var g = c0.apply(this, arguments); try { chnMigrate(g, true); } catch (e) { } return g; }; }
