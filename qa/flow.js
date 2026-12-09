@@ -15,7 +15,9 @@ async function clickUI(pg, selector, clock = false) {
     else await pg.waitForTimeout(2700);
   }
   // Keep mobile controls clear of the fixed bottom navigation.
-  await button.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'center' }));
+  // A live screen can remove the button between the count above and here: then there is nothing to press (was a 30 s wait and a timeout).
+  try { await button.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'center' }), undefined, { timeout: 2000 }); }
+  catch (e) { if (!(await button.count())) return false; throw e; }
   try { await button.click({ timeout: 5000 }); }
   catch (e) {
     // A live screen (the race) re-renders every tick, so the button never looks "stable" to Playwright: press it in the page instead.
