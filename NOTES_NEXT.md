@@ -146,3 +146,7 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - race39.js racePitSheet: sets left (`qlLeft`) in their own `small.rx-pit-left`; CSS `.rx-pit-tyres .btn` has `grid-template-columns: minmax(0,1fr)` and the small text wraps (it was `nowrap`, so the grid track took the text's width and the content overflowed into the next card).
 - garage46.js `rgShow(v)` (staffShow when on): rgPackText leadership list and Reg Report people use the screen scale. Technical staff stays on its own 0-100 scale everywhere (team screen too); it is not a person.
 - QA: qa/pitcards.js (5): no overflow at 360 and 412 px, sets line, story pack director = staffShow.
+
+## 2.16.5 (9 Dec 2026): qualifying rows
+- style.css `.qv-name b` and `.qv-name em` are `flex: none` (nowrap); only the surname span shrinks with an ellipsis. Before, the code `<b>` shrank and wrapped letter by letter when a badge was on the row.
+- QA: qa/pitcards.js adds the badge row check at 360 and 412 px (7 checks).

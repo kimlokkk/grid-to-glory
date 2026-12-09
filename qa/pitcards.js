@@ -1,4 +1,4 @@
-/* 2.16.4: the pit wall tyre cards fit their buttons on a phone (sets left on their own line), and the story pack shows directors and principals on the team screen's scale. */
+/* 2.16.4-2.16.5: the qualifying tower rows with a badge keep the driver code on one line; the pit wall tyre cards fit their buttons on a phone (sets left on their own line), and the story pack shows directors and principals on the team screen's scale. */
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
@@ -19,6 +19,12 @@ const path = require('node:path');
       });
       ck(w + 'px: every tyre card keeps its icon, name and text inside the button', r.n === 5 && r.out.every(x => x === 0) && !r.lap, r);
       ck(w + 'px: the sets left are on their own line', r.left.every(x => /new/.test(x)), r.left);
+      const q = await pg.evaluate(() => {
+        const rows = [0, 1, 2].map(i => { const d = S.drivers[i]; return '<div class="qv-row" style="--tc:#888"><span class="qv-pos">' + (i + 9) + '</span><i></i><span class="qv-name"><b>' + qvCode(d) + '</b><span>' + esc(lastName(d)) + '</span><em>' + qlEvName('abort') + '</em></span><span class="qv-time">2:02.200</span><span class="qv-delta">+0.752</span></div>'; }).join('');
+        const h = document.createElement('section'); h.className = 'qv-tower'; h.innerHTML = '<div class="qv-rows">' + rows + '</div>'; document.body.appendChild(h);
+        const out = [...h.querySelectorAll('.qv-row')].map(x => ({ row: Math.round(x.getBoundingClientRect().height), code: Math.round(x.querySelector('b').getBoundingClientRect().height) })); h.remove(); return out;
+      });
+      ck(w + 'px: a qualifying row with a "Lap aborted" badge keeps the driver code on one line', q.every(x => x.code <= 22 && x.row <= 40), q);
       if (w === 360) {
         const s = await pg.evaluate(() => {
           const field = D => { S.teams.forEach(t => { t.car.aero = t.car.chassis = t.car.engine = 80; }); const t = S.teams[3]; t.car.aero = t.car.chassis = t.car.engine = 80 + D / 0.9; };
