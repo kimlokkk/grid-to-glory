@@ -22792,12 +22792,12 @@ function faxBonus(d) { var n = faxStarts(d); return (n > 0 && FAX.exp ? FAX.exp 
    Gated by S.chn: new careers at once, older saves from their next season. CHN.off restores the old formula everywhere. */
 var CHN = {
   v: 1, off: false,
-  room: 0.5, catchUp: 0.15, atrK: 1.0, dice: [0.75, 1.3],
+  room: 1.0, catchUp: 0.15, atrK: 1.5, diceW: [0.45, 0.2],   /* dice x(1 - w) to x(1 + w); w falls from diceW[0] at director rating 0 to diceW[1] at 100 */
   fac0: 0.85, facK: 0.06,
-  td: 2.0, staff: 1.2, tp: 1.3,
+  td: 1.0, staff: 0.9, tp: 1.1, sd: 0,                          /* sd: target spread of car power after the winter (0 = leave DEV.sdTarget alone) */
   kW: 0.5, kGain: 0.015, kFail: 0.02, kKeep: 0.85, kMajor: 0.5, kMinor: 0.7, kMax: 1.5,
-  era: 0.8, inK: 1.0, winK: 1.0,
-  brk: 0, brkG: 2.5, brkMul: 3.0   /* breakthrough: chance per package (x brkG for a team gambling behind its target, x0.5 to x1.5 by director rating), gain x brkMul */
+  era: 0.8, inK: 1.6, winK: 1.0,
+  brk: 0.05, brkG: 2.5, brkMul: 3.0   /* breakthrough: chance per package (x brkG for a team gambling behind its target, x0.5 to x1.5 by director rating), gain x brkMul */
 };
 var CHN_PARTS = ['aero', 'engine', 'chassis', 'rel'];
 function chnOn(S, yr) { return !!(!CHN.off && S && S.mode === 'pro' && S.chn && S.chn.v >= 1 && (yr != null ? yr : S.season) >= S.chn.from && S.teams && S.teams[0] && !S.teams[0].spec && !S.worldAI); }
@@ -22828,6 +22828,8 @@ function chnAtr(S, t, winter) {
   if (typeof atrOn !== 'function' || !atrOn(S, winter ? S.season + 1 : null) || typeof atrPct !== 'function') return 1;
   return 1 + CHN.atrK * (atrPct(S, t, winter) - (ATR.top + ATR.bot) / 2);
 }
+/* R&D is uncertain (a wind tunnel can mislead); a good director narrows the spread of outcomes */
+function chnDice(t) { var r = typeof leadRating === 'function' ? leadRating('td', t.dev.td) : 50, w = CHN.diceW[0] + (CHN.diceW[1] - CHN.diceW[0]) * clamp(r, 0, 100) / 100; return rr(1 - w, 1 + w); }
 /* the gain of one successful package (before the Leadership in-season / winter scale and the feedback factor, which stay as they were) */
 function chnGain(S, t, k, size, back, lp, opt) {
   var winter = !!(opt && opt.winter), d = t.dev, kn = chnKnow(S, t);
@@ -22836,7 +22838,7 @@ function chnGain(S, t, k, size, back, lp, opt) {
   var room = Math.pow(Math.max(0.5, DEV.ceil - t.car[k]) / DEV.div, CHN.room);
   var eff = 1 + CHN.catchUp * back;
   var know = 1 + CHN.kW * ((kn[k] == null ? 0.5 : kn[k]) - 0.5);
-  var g = size * bud * people * room * eff * chnAtr(S, t, winter) * chnFac(S, t, k) * know * rr(CHN.dice[0], CHN.dice[1]) * (winter ? CHN.winK : CHN.inK);
+  var g = size * bud * people * room * eff * chnAtr(S, t, winter) * chnFac(S, t, k) * know * chnDice(t) * (winter ? CHN.winK : CHN.inK);
   if (CHN.brk > 0) {
     var n = S.teams.length, rk = Math.round(back * (n - 1)) + 1, gamble = d.target != null && rk - d.target >= 2;
     var tdR = typeof leadRating === 'function' ? leadRating('td', d.td) : 50;
@@ -22858,6 +22860,12 @@ function chnWinter(S) {
     var kn = chnKnow(S, t);
     CHN_PARTS.forEach(function (k) { var v = kn[k] * CHN.kKeep; if (major) v *= CHN.kMajor; else if (mp.indexOf(k) >= 0) v *= CHN.kMinor; kn[k] = +clamp(v, 0, CHN.kMax).toFixed(4); });
   });
+  /* spread: pull the field's car power towards CHN.sd (aero and chassis), never more than 10% a winter */
+  if (CHN.sd > 0) {
+    var pw = S.teams.map(function (t) { return teamPower(t); }), mu = pw.reduce(function (a, b) { return a + b; }, 0) / pw.length;
+    var sdv = Math.sqrt(pw.reduce(function (a, b) { return a + (b - mu) * (b - mu); }, 0) / pw.length), f = clamp(CHN.sd / Math.max(0.5, sdv), 0.9, 1);
+    if (f < 1) ['aero', 'chassis'].forEach(function (k) { var m = leagueMean(S, k); S.teams.forEach(function (t) { t.car[k] = clamp(m + (t.car[k] - m) * f, 45, 99); }); });
+  }
   /* era: aero and chassis only (the engine follows its manufacturer, reliability is not pace) */
   var base = S.chn.base || (S.chn.base = {}), era = S.chn.era || 0;
   ['aero', 'chassis'].forEach(function (k) { if (base[k] == null) base[k] = S.target && S.target[k] != null ? S.target[k] : leagueMean(S, k); });
