@@ -1,13 +1,17 @@
 'use strict';
-/* ===== Free agents in the season's market (2.16.8) =====
-   Free agents (drivers who lost an F1 seat, 2.7.9) are meant to be back in the F1 market "like a reserve driver" for two winters, but they
-   came back about once in 48 seasons. Why: most F1 seats are signed in the market during the season (marketAI), and a free agent was not
-   in that pool; he was put back only at the winter, when just the seats nobody had signed were left.
-   Now an eligible free agent is in the season's market pool with the reserves. One a team signs joins the F1 reserves until the winter (and
-   the comeback news); the others go back to the departed list as they were.
-   F1 experience can also count in the candidate ranking (+ FAX.exp x min(1, starts / FAX.full)); FAX.exp is 0 unless the balance says
-   otherwise. Pro careers; older saves from their next winter. No random numbers. */
-var FAX = { v: 1, exp: 0, full: 40, fa: 0 };
+/* ===== Free agents get their chance (2.16.8) =====
+   Free agents (drivers who lost an F1 seat, 2.7.9) are back in the F1 market for two winters, but they came back about once in 48 seasons
+   (F1 since 2015: about one comeback every season or two, e.g. Kvyat, Kubica, Ocon, Albon, Magnussen, Hulkenberg). The market ranks on
+   rating, potential and the last finishing position, and a driver who lost his seat is, by that ranking, among the weakest: an F2
+   graduate with potential and an F2 position bonus beat him almost every time.
+   1. A free agent with F1 starts is a known quantity: + FAX.fa in the candidate ranking while he is a free agent. Measured in 6 careers x
+      10 seasons: +2 gives 0.58 comebacks a season (was 0.03), rookies 2.3 a season (was 2.4), grid rating 86.9 (was 87.1); +4 gave 1.18.
+   2. When the season's market runs (the player's own market window), eligible free agents stand in its pool with the reserves; before,
+      they joined only at the winter, when just the unsigned seats were left. One a team signs is a reserve until the winter (and the
+      comeback news); the others go back to the departed list as they were.
+   A bonus for F1 experience for everyone (FAX.exp) was tried: it kept incumbents in their seats (fewer rookies) and brought no free agent
+   back, so it is 0. Pro careers; older saves from their next winter. No random numbers. */
+var FAX = { v: 1, exp: 0, full: 40, fa: 2 };
 function faxOn(S) { return !!(S && S.mode === 'pro' && S.fax && S.season >= S.fax.from); }
 function faxStarts(d) {
   if (!d) return 0;

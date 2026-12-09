@@ -11757,8 +11757,13 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.16.7', date: '8 Dec 2026', save: 2 };
+var APEX = { ver: '2.16.8', date: '8 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.16.8', d: 'Teams fix unreliable cars, and dropped drivers get a second chance', date: '9 Dec 2026', l: [
+    "Reliability: a team whose cars broke down twice or more in its last five races, and whose reliability is below the grid average, now leans its next upgrades towards reliability (the reliability weight in its choice x1.6). A team with a reliable car that was unlucky does nothing. In 6 careers x 10 seasons it applies about 6% of the time; then about half its packages go to reliability (was 30%). Car pace spread unchanged.",
+    "Free agents: a driver who lost his F1 seat came back about once in 48 seasons, because the market saw him as one of the weakest candidates and an F2 graduate with potential beat him almost every time. While he is a free agent, a driver with F1 starts now counts as a known quantity in the market (+2 in the ranking). Comebacks: 0.58 a season (F1 since 2015: about one a season or two), rookies 2.3 a season (was 2.4), grid quality the same.",
+    "Free agents also stand in the season's driver market with the reserves when it runs; before, they only came back into the pool at the winter, when only the seats nobody had signed were left."
+  ] },
   { v: '2.16.7', d: 'Safety car delta, and the safety car on the map', date: '9 Dec 2026', l: [
     "Safety car: when it is called every car now runs the safety car delta and keeps the gap it had, as in F1. A car may close up to the queue only once it has crossed the start line or come out of the pits. Before, the whole field started to close up the moment it was called.",
     "The safety car picks up the leader at the line and is drawn on the circuit map in front of him. Until you may close up, your dashboard reads SC · KEEP DELTA."
@@ -22719,15 +22724,19 @@ function relLean(f) {
   if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { if (g && g.teams && !g.relf) g.relf = { v: REL.v, from: (g.round || 0) === 0 ? (g.season || 1) : (g.season || 1) + 1 }; } catch (e) { } return g; }; }
 })();
 'use strict';
-/* ===== Free agents in the season's market (2.16.8) =====
-   Free agents (drivers who lost an F1 seat, 2.7.9) are meant to be back in the F1 market "like a reserve driver" for two winters, but they
-   came back about once in 48 seasons. Why: most F1 seats are signed in the market during the season (marketAI), and a free agent was not
-   in that pool; he was put back only at the winter, when just the seats nobody had signed were left.
-   Now an eligible free agent is in the season's market pool with the reserves. One a team signs joins the F1 reserves until the winter (and
-   the comeback news); the others go back to the departed list as they were.
-   F1 experience can also count in the candidate ranking (+ FAX.exp x min(1, starts / FAX.full)); FAX.exp is 0 unless the balance says
-   otherwise. Pro careers; older saves from their next winter. No random numbers. */
-var FAX = { v: 1, exp: 0, full: 40, fa: 0 };
+/* ===== Free agents get their chance (2.16.8) =====
+   Free agents (drivers who lost an F1 seat, 2.7.9) are back in the F1 market for two winters, but they came back about once in 48 seasons
+   (F1 since 2015: about one comeback every season or two, e.g. Kvyat, Kubica, Ocon, Albon, Magnussen, Hulkenberg). The market ranks on
+   rating, potential and the last finishing position, and a driver who lost his seat is, by that ranking, among the weakest: an F2
+   graduate with potential and an F2 position bonus beat him almost every time.
+   1. A free agent with F1 starts is a known quantity: + FAX.fa in the candidate ranking while he is a free agent. Measured in 6 careers x
+      10 seasons: +2 gives 0.58 comebacks a season (was 0.03), rookies 2.3 a season (was 2.4), grid rating 86.9 (was 87.1); +4 gave 1.18.
+   2. When the season's market runs (the player's own market window), eligible free agents stand in its pool with the reserves; before,
+      they joined only at the winter, when just the unsigned seats were left. One a team signs is a reserve until the winter (and the
+      comeback news); the others go back to the departed list as they were.
+   A bonus for F1 experience for everyone (FAX.exp) was tried: it kept incumbents in their seats (fewer rookies) and brought no free agent
+   back, so it is 0. Pro careers; older saves from their next winter. No random numbers. */
+var FAX = { v: 1, exp: 0, full: 40, fa: 2 };
 function faxOn(S) { return !!(S && S.mode === 'pro' && S.fax && S.season >= S.fax.from); }
 function faxStarts(d) {
   if (!d) return 0;
