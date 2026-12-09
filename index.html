@@ -11757,8 +11757,13 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.16.7', date: '8 Dec 2026', save: 2 };
+var APEX = { ver: '2.16.8', date: '8 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.16.8', d: 'Teams fix unreliable cars, and dropped drivers get a second chance', date: '9 Dec 2026', l: [
+    "Reliability: a team whose cars broke down twice or more in its last five races, and whose reliability is below the grid average, now leans its next upgrades towards reliability (the reliability weight in its choice x1.6). A team with a reliable car that was unlucky does nothing. In 6 careers x 10 seasons it applies about 6% of the time; then about half its packages go to reliability (was 30%). Car pace spread unchanged.",
+    "Free agents: a driver who lost his F1 seat came back about once in 48 seasons, because the market saw him as one of the weakest candidates and an F2 graduate with potential beat him almost every time. While he is a free agent, a driver with F1 starts now counts as a known quantity in the market (+2 in the ranking). Comebacks: 0.58 a season (F1 since 2015: about one a season or two), rookies 2.3 a season (was 2.4), grid quality the same.",
+    "Free agents also stand in the season's driver market with the reserves when it runs; before, they only came back into the pool at the winter, when only the seats nobody had signed were left."
+  ] },
   { v: '2.16.7', d: 'Safety car delta, and the safety car on the map', date: '9 Dec 2026', l: [
     "Safety car: when it is called every car now runs the safety car delta and keeps the gap it had, as in F1. A car may close up to the queue only once it has crossed the start line or come out of the pits. Before, the whole field started to close up the moment it was called.",
     "The safety car picks up the leader at the line and is drawn on the circuit map in front of him. Until you may close up, your dashboard reads SC · KEEP DELTA."
@@ -19974,7 +19979,7 @@ function faLabel(S, x) {
             x.noSeat = faSince(x); delete x.exitReason; delete x.exitSeason; delete x.league;
             x.team = -1; x.id = -1; x.vac = false; v.reserves.push(x);
           });
-          game.faBack = back.map(function (x) { return x.uid; });
+          game.faBack = back.map(function (x) { return x.uid; }).concat(game.faSigned || []); delete game.faSigned;   /* 2.16.8: and those signed in the season's market */
         }
       } catch (e) { }
       var r = w0.apply(this, arguments);
@@ -22677,5 +22682,95 @@ function rdInit(S, fresh) {
     var r = s0.apply(this, arguments);
     try { if (d && S.rdyn) rdAfter(S); } catch (e) { }
     return r; }; }
+})();
+'use strict';
+/* ===== Reliability after breakdowns (2.16.8) =====
+   A team whose cars keep breaking down turns some of its R&D towards reliability, but only when both are true:
+   - 2 or more mechanical DNFs (its two cars together) in its last 5 races, and
+   - its reliability is below the grid average.
+   Then the reliability weight in the part choice (DEV.relW, 0.6: reliability counts less than pace) is multiplied by REL.boost for that
+   team. It is a lean, not an order: the principal and director still choose, and a team with reliable cars that had bad luck does nothing.
+   Pro and classic careers alike; older saves from their next season. No new random numbers. */
+var REL = { v: 1, n: 5, need: 2, boost: 1.6 };
+function relOn(S, season) { return !!(S && S.relf && (season != null ? season : S.season) >= S.relf.from && S.teams && S.teams[0] && !S.teams[0].spec); }
+/* mechanical DNFs of a team in its last REL.n races */
+function relMech(S, t) { var L = S.relLog && S.relLog.t && S.relLog.t[t.id]; return L ? L.slice(-REL.n).reduce(function (a, x) { return a + x; }, 0) : 0; }
+function relAvg(S) { return S.teams.reduce(function (a, t) { return a + t.car.rel; }, 0) / S.teams.length; }
+function relFlag(S, t) { return !!(relOn(S) && t && t.car && relMech(S, t) >= REL.need && t.car.rel < relAvg(S)); }
+/* after each race: how many of the team's cars broke down */
+function relRecord(S, R) {
+  if (!S || !S.teams || !R || !R.cls) return;
+  var lg = S.relLog || (S.relLog = { t: {} }), key = S.season + ':' + S.round;
+  if (lg.k === key) return; lg.k = key;
+  var n = {}; S.teams.forEach(function (t) { n[t.id] = 0; });
+  R.cls.forEach(function (x) { var car = x.car || x, d = car.d; if (d && n[d.team] != null && car.dnf === 'Mechanical failure') n[d.team]++; });
+  S.teams.forEach(function (t) { var L = lg.t[t.id] || (lg.t[t.id] = []); L.push(n[t.id]); if (L.length > REL.n) L.splice(0, L.length - REL.n); });
+}
+/* the part choice with the lean: DEV.relW raised for this one call */
+function relLean(f) {
+  return function (S, t) {
+    /* pickPart calls leadPickPart inside: lean once, not twice */
+    if (REL.inside || !relFlag(S, t) || typeof DEV === 'undefined') return f.apply(this, arguments);
+    var w0 = DEV.relW; DEV.relW = w0 * REL.boost; REL.inside = true;
+    try { return f.apply(this, arguments); } finally { DEV.relW = w0; REL.inside = false; }
+  };
+}
+(function () {
+  if (typeof leadPickPart === 'function') leadPickPart = relLean(leadPickPart);
+  if (typeof pickPart === 'function') pickPart = relLean(pickPart);
+  if (typeof finishRace === 'function') { var fr0 = finishRace; finishRace = function (S, R) { var r = fr0.apply(this, arguments); try { relRecord(S, R); } catch (e) { } return r; }; }
+  if (typeof newProCareer === 'function') { var n0 = newProCareer; newProCareer = function () { var g = n0.apply(this, arguments); try { if (g && !g.relf) g.relf = { v: REL.v, from: g.season || 1 }; } catch (e) { } return g; }; }
+  if (typeof newCareer === 'function') { var c0 = newCareer; newCareer = function () { var g = c0.apply(this, arguments); try { if (g && !g.relf) g.relf = { v: REL.v, from: g.season || 1 }; } catch (e) { } return g; }; }
+  if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { if (g && g.teams && !g.relf) g.relf = { v: REL.v, from: (g.round || 0) === 0 ? (g.season || 1) : (g.season || 1) + 1 }; } catch (e) { } return g; }; }
+})();
+'use strict';
+/* ===== Free agents get their chance (2.16.8) =====
+   Free agents (drivers who lost an F1 seat, 2.7.9) are back in the F1 market for two winters, but they came back about once in 48 seasons
+   (F1 since 2015: about one comeback every season or two, e.g. Kvyat, Kubica, Ocon, Albon, Magnussen, Hulkenberg). The market ranks on
+   rating, potential and the last finishing position, and a driver who lost his seat is, by that ranking, among the weakest: an F2
+   graduate with potential and an F2 position bonus beat him almost every time.
+   1. A free agent with F1 starts is a known quantity: + FAX.fa in the candidate ranking while he is a free agent. Measured in 6 careers x
+      10 seasons: +2 gives 0.58 comebacks a season (was 0.03), rookies 2.3 a season (was 2.4), grid rating 86.9 (was 87.1); +4 gave 1.18.
+   2. When the season's market runs (the player's own market window), eligible free agents stand in its pool with the reserves; before,
+      they joined only at the winter, when just the unsigned seats were left. One a team signs is a reserve until the winter (and the
+      comeback news); the others go back to the departed list as they were.
+   A bonus for F1 experience for everyone (FAX.exp) was tried: it kept incumbents in their seats (fewer rookies) and brought no free agent
+   back, so it is 0. Pro careers; older saves from their next winter. No random numbers. */
+var FAX = { v: 1, exp: 0, full: 40, fa: 2 };
+function faxOn(S) { return !!(S && S.mode === 'pro' && S.fax && S.season >= S.fax.from); }
+function faxStarts(d) {
+  if (!d) return 0;
+  var hs = (d.worldHistory || []).reduce(function (a, h) { return a + (h.league === 'f1' ? (h.starts || 0) : 0); }, 0);
+  return Math.max(hs, d.cs && d.cs.starts || 0);
+}
+function faxBonus(d) { var n = faxStarts(d); return (n > 0 && FAX.exp ? FAX.exp * Math.min(1, n / FAX.full) : 0) + (FAX.fa && d && d.noSeat != null && n > 0 ? FAX.fa : 0); }
+(function () {
+  if (typeof worldRankCandidate === 'function') { var w0 = worldRankCandidate; worldRankCandidate = function (d) { var r = w0.apply(this, arguments); try { if (typeof S !== 'undefined' && faxOn(S)) r += faxBonus(d); } catch (e) { } return r; }; }
+  /* the season's F1 market: eligible free agents stand with the reserves while the AI teams choose */
+  if (typeof marketAI === 'function') { var ma0 = marketAI; marketAI = function (g) {
+    var moved = [], v = null;
+    try {
+      if (faxOn(g) && typeof FA !== 'undefined' && !FA.off && g.retired && typeof faKind === 'function') {
+        v = worldView(g, 'f1'); var live = {}; worldPeople(g).concat(g.drivers || [], g.reserves || []).forEach(function (d) { live[d.uid] = 1; });
+        g.retired.filter(function (x) { return !live[x.uid] && faKind(g, x) === 'fa' && x.age + 1 < AGEING.retireAt; }).forEach(function (x) {
+          moved.push({ x: x, team: x.team, id: x.id, vac: x.vac }); g.retired.splice(g.retired.indexOf(x), 1); x.team = -1; x.id = -1; x.vac = false; v.reserves.push(x);
+        });
+      }
+    } catch (e) { }
+    var r = ma0.apply(this, arguments);
+    try {
+      if (moved.length) {
+        var w = g.market8 && g.market8.window, deal = {}; ((w && w.aiDeals) || []).forEach(function (x) { if (x.league === 'f1') deal[x.uid] = 1; });
+        moved.forEach(function (m) {
+          var x = m.x;
+          if (deal[x.uid]) {   /* signed: a reserve until the winter, then in the line-up; the comeback news at the winter */
+            x.noSeat = faSince(x); delete x.exitReason; delete x.exitSeason; delete x.league; (g.faSigned = g.faSigned || []).push(x.uid);
+          } else { var i = v.reserves.indexOf(x); if (i >= 0) v.reserves.splice(i, 1); x.team = m.team; x.id = m.id; x.vac = m.vac; g.retired.push(x); }
+        });
+      }
+    } catch (e) { }
+    return r; }; }
+  if (typeof newProCareer === 'function') { var n0 = newProCareer; newProCareer = function () { var g = n0.apply(this, arguments); try { if (g && g.mode === 'pro' && !g.fax) g.fax = { v: FAX.v, from: g.season || 1 }; } catch (e) { } return g; }; }
+  if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { if (g && g.mode === 'pro' && !g.fax) g.fax = { v: FAX.v, from: (g.round || 0) === 0 ? (g.season || 1) : (g.season || 1) + 1 }; } catch (e) { } return g; }; }
 })();
 </script>

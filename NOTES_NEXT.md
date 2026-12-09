@@ -160,3 +160,11 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - engine2.js: `startSC` stores `R.scId` and every car's `f.scL` (lap index when called); `scQueued(R, f)` is true once the car crosses the line (`floor(s) > scL`) or entered the pits under this SC (`f.scQ`). The SC catch-up (0.8 x lap time) needs `scQueued`; before that everyone runs the same SC lap time, so gaps hold. `scLeader(R)`.
 - race39.js: SC marker `#mc-sc` on the map, 0.012 lap ahead of the leader once he is queued; dock status `SC · KEEP DELTA` while the player is not queued.
 - QA: qa/scgap.js 4 checks (no early close-up in the delta phase, SC picks up the leader at the line, queue at 0.8 after 3 laps).
+
+## 2.16.8 (9 Dec 2026): reliability lean, free agents
+- relfocus102.js: `S.relLog.t[teamId]` = mechanical DNFs per race (last `REL.n` = 5), recorded in a finishRace wrapper (once per round). `relFlag`: >= 2 and `t.car.rel < relAvg(S)`. Wrappers on `pickPart` and `leadPickPart` raise `DEV.relW` x `REL.boost` (1.6) for that call only (`REL.inside` guards the nested call so it is applied once). `S.relf.from` (new careers now, old saves next season).
+- Sim (6 careers x 10 seasons, A/B; the A/B build still applied the boost twice on the in-season path, so the effect is a little smaller now): flagged 5.5-5.9% of team-races; reliability share of packages when flagged 30% -> 50%; overall 18.4% -> 20.3%; mech DNF/race 0.88 both; pace sd 6.47 vs 6.25.
+- fax103.js: `FAX.fa` = 2 added to `worldRankCandidate` for a driver with F1 starts who has `noSeat` set (a free agent in the pool). `FAX.exp` (experience for all) = 0: tried at 2 and 3, it kept incumbents (rookies 2.33 -> 1.92) and brought no comeback.
+- fax103.js: a marketAI wrapper puts eligible free agents (from `S.retired`, `faKind` 'fa') into the F1 reserves for the call; signed ones stay (exit fields cleared, `S.faSigned` for the winter news, fa74 merges it into `faBack`), the rest go back unchanged. marketAI runs only when the player's market window runs (season end with the player's contract up), so most seasons the winter assembly decides, where free agents already were.
+- Sim, comebacks/season over 60 seasons: 0.03 (now) / 0.58 (FA +2) / 1.18 (FA +4); some drivers come back twice (yo-yo, as Kvyat or Magnussen).
+- QA: qa/relfocus.js (12), qa/faxmarket.js (9); qa/fa.js unchanged.

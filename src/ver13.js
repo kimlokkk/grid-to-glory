@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.16.7', date: '8 Dec 2026', save: 2 };
+var APEX = { ver: '2.16.8', date: '8 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.16.8', d: 'Teams fix unreliable cars, and dropped drivers get a second chance', date: '9 Dec 2026', l: [
+    "Reliability: a team whose cars broke down twice or more in its last five races, and whose reliability is below the grid average, now leans its next upgrades towards reliability (the reliability weight in its choice x1.6). A team with a reliable car that was unlucky does nothing. In 6 careers x 10 seasons it applies about 6% of the time; then about half its packages go to reliability (was 30%). Car pace spread unchanged.",
+    "Free agents: a driver who lost his F1 seat came back about once in 48 seasons, because the market saw him as one of the weakest candidates and an F2 graduate with potential beat him almost every time. While he is a free agent, a driver with F1 starts now counts as a known quantity in the market (+2 in the ranking). Comebacks: 0.58 a season (F1 since 2015: about one a season or two), rookies 2.3 a season (was 2.4), grid quality the same.",
+    "Free agents also stand in the season's driver market with the reserves when it runs; before, they only came back into the pool at the winter, when only the seats nobody had signed were left."
+  ] },
   { v: '2.16.7', d: 'Safety car delta, and the safety car on the map', date: '9 Dec 2026', l: [
     "Safety car: when it is called every car now runs the safety car delta and keeps the gap it had, as in F1. A car may close up to the queue only once it has crossed the start line or come out of the pits. Before, the whole field started to close up the moment it was called.",
     "The safety car picks up the leader at the line and is drawn on the circuit map in front of him. Until you may close up, your dashboard reads SC · KEEP DELTA."

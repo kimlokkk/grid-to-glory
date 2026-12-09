@@ -58,7 +58,7 @@ function faLabel(S, x) {
             x.noSeat = faSince(x); delete x.exitReason; delete x.exitSeason; delete x.league;
             x.team = -1; x.id = -1; x.vac = false; v.reserves.push(x);
           });
-          game.faBack = back.map(function (x) { return x.uid; });
+          game.faBack = back.map(function (x) { return x.uid; }).concat(game.faSigned || []); delete game.faSigned;   /* 2.16.8: and those signed in the season's market */
         }
       } catch (e) { }
       var r = w0.apply(this, arguments);
