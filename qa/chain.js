@@ -12,7 +12,7 @@ const path = require('node:path');
     const r = await pg.evaluate(() => {
       const out = {};
       seedRnd(11); S = newProCareer('Chain', 'pace', 7, 'f1');
-      out.gates = chnOn(S) && pplOn(S) && rshOn(S) && S.chn.from === S.season && S.rsh.from === S.season && S.ppl.from === S.season;
+      out.gates = chnOn(S) && pplOn(S) && rshOn(S) && S.chn.from === S.season && S.rsh.from === S.season && S.ppl.from === S.season && tpdOn(S) && S.tpd.from === S.season;
       /* an older save mid-season: chain and research from its next season, people from its next winter market */
       const o = JSON.parse(JSON.stringify(S)); delete o.chn; delete o.rsh; delete o.ppl; o.round = 5; const g = migrate(o);
       out.old = g.chn.from === g.season + 1 && g.rsh.from === g.season + 1 && g.ppl.from === g.season + 1 && !chnOn(g) && !rshOn(g);
@@ -57,6 +57,25 @@ const path = require('node:path');
       out.shelve = leadShelve(S, low, ranks, 12, false) === false;
       /* story pack */
       const txt = storyPackText('season'); out.story = txt.indexOf('## WHY THE ORDER IS WHAT IT IS') >= 0 && txt.indexOf('car pace P1') >= 0;
+      /* principal's diagnosis (tpd108): a weak director is found by a good principal far more often than by a weak one */
+      const dt = S.teams[5], keepD = { td: dt.dev.td, st: dt.dev.staff, fl: dt.fac.lvl, p: JSON.stringify(dt.fac.p || null), tp: dt.dev.tp.skill };
+      dt.dev.staff = 1.2; const fq = Math.max(1, tpdQ75(S, 'fac') - 0.7); dt.fac.lvl = fq; if (dt.fac.p) dt.fac.p = { wt: fq, sim: fq, fab: fq }; dt.dev.td = tpdQ75(S, 'td') - 0.04;   /* close call: the director a little behind, the facilities a little less */
+      const acc = sk2 => { dt.dev.tp.skill = sk2; let n = 0; for (let i = 0; i < 60; i++) { seedRnd(100 + i); if (tpdDiag(S, dt).k === 'td') n++; } return n / 60; };
+      out.dx = { good: acc(1.25), weak: acc(0.75) };
+      dt.dev.tp.skill = 1.25; S.tpd.from = 1;
+      /* money above the cap is invested, and lands */
+      const N = S.season + 1, f = dt.fin, fund0 = f.fund;
+      f.bd = Object.assign({}, f.bd || {}, { s: N, raw: FIN.cap + 40 }); dt.dev.td = 1.15; dt.dev.staff = 0.9; dt.fac.lvl = 2; if (dt.fac.p) dt.fac.p = { wt: 2, sim: 2, fab: 2 };
+      seedRnd(5); tpdWinter(S); const pl = dt.dev.dx; const st0 = dt.dev.staff, fl0 = dt.fac.lvl; tpdApply(S, []);
+      out.inv = { pool: pl.pool, fac: pl.fac, staff: pl.staff, k: pl.k, staffUp: dt.dev.staff > st0, facUp: dt.fac.lvl > fl0, fundSame: Math.abs(f.fund - fund0) < 1e-9, news: (S.news || []).some(n => n.kick === 'FACTORY') };
+      /* a maxed team buys nothing more */
+      dt.dev.staff = 1.2; dt.fac.lvl = 5; if (dt.fac.p) dt.fac.p = { wt: 5, sim: 5, fab: 5 }; seedRnd(6); tpdWinter(S); out.maxed = { fac: dt.dev.dx.fac, staff: dt.dev.dx.staff, left: dt.dev.dx.left };
+      /* a team hunting a director pays more and has more room for him */
+      dt.dev.dx = { s: N, k: 'td', td: 5, fac: 0, staff: 0, pool: 5, div: 0 }; const prem = tpdPrem(S, dt, 'td'); TPD.off = true; const room0 = leadRoom(S, dt, 'td'), prem0 = tpdPrem(S, dt, 'td'); TPD.off = false; const room1 = leadRoom(S, dt, 'td');
+      out.hunt = { prem, prem0, room: room1 - room0, gap: tpdFireGap(S, dt) < LEADP.fireGap };
+      dt.dev.dx.s = S.season; out.line = /Principal's plan: the technical director/.test(storyPackText('season'));
+      TPD.off = true; dt.dev.dx = null; tpdWinter(S); out.tpdOff = !tpdOn(S); TPD.off = false;
+      dt.dev.td = keepD.td; dt.dev.staff = keepD.st; dt.fac.lvl = keepD.fl; dt.fac.p = JSON.parse(keepD.p); dt.dev.tp.skill = keepD.tp;
       /* CHN.off: the old formula, no knowledge learnt */
       CHN.off = true; const kOff = JSON.stringify(t.dev.kn); seedRnd(2); devPackage(S, t, 1, ranks, { aero: 90, engine: 90, chassis: 90, rel: 90 }, null, { k: 'aero' }); out.off = JSON.stringify(t.dev.kn) === kOff && !chnOn(S); CHN.off = false;
       return out;
@@ -80,6 +99,12 @@ const path = require('node:path');
     ck('research becomes part of the winter car', r.bank, r);
     ck('the old shelve rule is replaced', r.shelve, r);
     ck('the story pack explains the order', r.story, r);
+    ck('a good principal finds a weak director far more often than a weak principal', r.dx.good >= 0.85 && r.dx.good > r.dx.weak + 0.15, r.dx);
+    ck('money above the cost cap is invested in the weak links and lands (facilities, staff), not in the car fund', r.inv.pool > 20 && r.inv.facUp && r.inv.staffUp && r.inv.fundSame && r.inv.news, r.inv);
+    ck('a team with nothing left to build buys nothing', r.maxed.fac === 0 && r.maxed.staff === 0, r.maxed);
+    ck('a team hunting a director offers more, keeps money for him and lets a weaker one go sooner', r.hunt.prem > 1.3 && r.hunt.prem0 === 1.1 && r.hunt.room >= 4.9 && r.hunt.gap, r.hunt);
+    ck('the story pack tells the principal\'s plan', r.line, r);
+    ck('TPD.off switches the principal\'s spending off', r.tpdOff, r);
     ck('CHN.off restores the old formula', r.off, r);
   } catch (e) { errors.push(String(e && e.stack || e)); }
   rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d).slice(0, 600))));

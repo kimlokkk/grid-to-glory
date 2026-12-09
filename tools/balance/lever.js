@@ -20,11 +20,14 @@ const r=await pg.evaluate(async({seed,tsel,yrs,levers,code})=>{const out={err:nu
  [['td',0.85,1.15],['tp',0.85,1.15],['staff',0.85,1.15]].forEach(([k,lo,hi])=>{const f=(t,v)=>{if(k==='td')t.dev.td=v;else if(k==='tp')t.dev.tp.skill=v;else t.dev.staff=v;};L[k+'_lo']=t=>f(t,lo);L[k+'_hi']=t=>f(t,hi);});
  L.fac_lo=t=>fac(t,2);L.fac_hi=t=>fac(t,4);
  L.pres_lo=t=>{t.prestige=3;};L.pres_hi=t=>{t.prestige=8;};
- L.money_lo=t=>{if(t.fin&&S.round===0&&!t._m){t.fin.fund-=15;t.fin.cash-=15;}};L.money_hi=t=>{if(t.fin){t.fin.fund+=15;t.fin.cash+=15;}};
+ // money = revenue +-15M a season: it flows through the cost cap and the winter (finSeason), first season straight into the fund
+ let MON=0; const fs0=finSeason; finSeason=function(S2){try{const tt=S2.teams[tid];if(MON&&tt&&tt.fin)tt.fin.bonus=(tt.fin.bonus||0)-MON;}catch(e){}return fs0.apply(this,arguments);};
+ const mon=(t,v)=>{MON=v;if(t.fin&&!t._m){t._m=1;const f=t.fin,nf=Math.max(0,finEff(Math.max(0,(f.bd&&f.bd.raw!=null?f.bd.raw:f.fund)+v)));const d=nf-f.fund;f.fund+=d;f.cash+=d;}};
+ L.money_lo=t=>mon(t,-15);L.money_hi=t=>mon(t,15);
  L.drv_lo=t=>drvSet(t,-4);L.drv_hi=t=>drvSet(t,4);
  L.fb_lo=t=>setD(t,'fb',70);L.fb_hi=t=>setD(t,'fb',90);
  for(const lv of levers.split(',')){
-  S=migrate(JSON.parse(snap));seedRnd(+seed);const t=S.teams[tid];const rows=[];
+  S=migrate(JSON.parse(snap));seedRnd(+seed);MON=0;const t=S.teams[tid];const rows=[];
   for(let y=0;y<+yrs;y++){L[lv](t);let acc=0,n=0;while(S.round<seasonRounds(S)){acc+=teamPace(t);n++;race();}
    const st=teamStandings(S);const ranks=S.teams.slice().sort((a,b)=>teamPace(b)-teamPace(a));
    rows.push({s:S.season,pace:+(acc/n).toFixed(2),wcc:st.indexOf(t)+1,pts:t.pts,td:+t.dev.td.toFixed(3),fund:t.fin?+t.fin.fund.toFixed(1):null});
