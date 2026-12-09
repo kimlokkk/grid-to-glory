@@ -1,0 +1,87 @@
+/* 2.17.0: the balance chain. Phase 1 (chain104: knowledge, people, facilities, less catch-up and dice, era, driver weight),
+   2a (people105: the principal's pull and the team's trajectory in the director market), 2b (research106: research for next year's car,
+   writing a season off), 4 (story107: why the order is what it is, breakthrough news). Gates: new careers at once, older saves later. */
+const { chromium } = require('playwright');
+const { pathToFileURL } = require('node:url');
+const path = require('node:path');
+(async () => {
+  const browser = await chromium.launch(), errors = [], rows = [], ck = (n, p, d) => rows.push({ n, p: !!p, d });
+  try {
+    const pg = await browser.newPage(); pg.on('pageerror', e => errors.push(e.message));
+    await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForTimeout(400);
+    const r = await pg.evaluate(() => {
+      const out = {};
+      seedRnd(11); S = newProCareer('Chain', 'pace', 7, 'f1');
+      out.gates = chnOn(S) && pplOn(S) && rshOn(S) && S.chn.from === S.season && S.rsh.from === S.season && S.ppl.from === S.season;
+      /* an older save mid-season: chain and research from its next season, people from its next winter market */
+      const o = JSON.parse(JSON.stringify(S)); delete o.chn; delete o.rsh; delete o.ppl; o.round = 5; const g = migrate(o);
+      out.old = g.chn.from === g.season + 1 && g.rsh.from === g.season + 1 && g.ppl.from === g.season + 1 && !chnOn(g) && !rshOn(g);
+      /* package gain: the same draw, one link changed */
+      const t = S.teams[4], gain = (f) => { const keep = JSON.stringify({ td: t.dev.td, st: t.dev.staff, fac: t.fac.lvl, p: t.fac.p }); f(); seedRnd(5); const v = chnGain(S, t, 'aero', 1, 0.5, null, {}); const k = JSON.parse(keep); t.dev.td = k.td; t.dev.staff = k.st; t.fac.lvl = k.fac; t.fac.p = k.p; return v; };
+      const tdLo = gain(() => { t.dev.td = 0.85; }), tdHi = gain(() => { t.dev.td = 1.15; });
+      const facLo = gain(() => { t.fac.lvl = 1.5; if (t.fac.p) t.fac.p.wt = 1.5; }), facHi = gain(() => { t.fac.lvl = 4.5; if (t.fac.p) t.fac.p.wt = 4.5; });
+      out.td = { tdLo, tdHi }; out.fac = { facLo, facHi };
+      out.back = (() => { seedRnd(5); const f = chnGain(S, t, 'aero', 1, 0, null, {}); seedRnd(5); const b = chnGain(S, t, 'aero', 1, 1, null, {}); return b / f; })();
+      /* dice: a top director's outcomes are narrower */
+      const spread = (td) => { t.dev.td = td; seedRnd(3); const v = []; for (let i = 0; i < 400; i++) v.push(chnDice(t)); const m = v.reduce((a, b) => a + b) / v.length; return Math.sqrt(v.reduce((a, b) => a + (b - m) * (b - m), 0) / v.length); };
+      const td0 = t.dev.td; out.dice = { weak: spread(0.8), top: spread(1.2) }; t.dev.td = td0;
+      /* knowledge: a good package adds, a failed one costs, a winter fades it, major rules halve it */
+      const kn = chnKnow(S, t), k0 = kn.aero; chnLearn(S, t, { k: 'aero', g: 4 }); const k1 = kn.aero; chnLearn(S, t, { k: 'aero', g: -1 }); const k2 = kn.aero;
+      out.learn = k1 > k0 && k2 < k1;
+      const kc = kn.chassis, ta = S.target.aero, a0 = S.teams.map(x => x.car.aero);
+      S.regLast = null; CHN.sd = 0; chnWinter(S); CHN.sd = 5.8;
+      out.fade = Math.abs(kn.chassis - +(kc * CHN.kKeep).toFixed(4)) < 1e-3;
+      out.era = Math.abs(S.target.aero - (ta + CHN.era)) < 1e-6 && S.teams.every((x, i) => Math.abs(x.car.aero - Math.min(99, a0[i] + CHN.era)) < 1e-6);
+      const kc2 = kn.chassis; S.regLast = { kind: 'major', season: S.season + 1 }; CHN.sd = 0; chnWinter(S); CHN.sd = 5.8;
+      out.major = Math.abs(kn.chassis - +(kc2 * CHN.kKeep * CHN.kMajor).toFixed(4)) < 1e-3 && Math.abs(S.target.aero - S.chn.base.aero) < 1e-6 && S.chn.era === 0;
+      S.regLast = null;
+      /* driver weight */
+      out.drv = Math.abs(chnDrvK() - P2.drvK * CHN.drvMul) < 1e-12;
+      const fx = { q: 0.1, r: 0.1, wet: 0, risk: 1, tyre: 1, feedback: 0, mastery: 0 }, cpOn = combinedPace(60, fx, false, 0); CHN.off = true; const cpOff = combinedPace(60, fx, false, 0); CHN.off = false;
+      out.ab = Math.abs(cpOn - cpOff * CHN.drvMul) < 1e-9;
+      /* people: the same team and offer, a strong principal against a weak one */
+      const tp = S.teams[6], sk = tp.dev.tp.skill;
+      tp.dev.tp.skill = 1.2; const hi = pplScore(1, S, tp, 6, 10, S.season + 1); tp.dev.tp.skill = 0.8; const lo = pplScore(1, S, tp, 6, 10, S.season + 1); tp.dev.tp.skill = sk;
+      out.pull = hi - lo;
+      tp.sh = [{ s: 1, pos: 9 }, { s: 2, pos: 8 }, { s: 3, pos: 4 }]; const up = pplTrajectory(S, tp, 4); tp.sh = [{ s: 1, pos: 3 }, { s: 2, pos: 5 }, { s: 3, pos: 8 }]; const down = pplTrajectory(S, tp, 4);
+      out.traj = { up, down };
+      /* research: mid-season split, a team in the top three never writes off, a team out of reach late does */
+      S.round = 16; const st = teamStandings(S);
+      S.teams.forEach((x, i) => { x.pts = 300 - i * 30; x.dev.rs = null; });
+      const ranks = {}; teamStandings(S).forEach((x, i) => ranks[x.id] = i + 1);
+      const top = teamStandings(S)[1], low = teamStandings(S)[8];
+      top.dev.target = 1; low.dev.target = 3; low.dev.tp.skill = 1.2;
+      let shTop = 0, shLow = 0; for (let rd = 10; rd <= 18; rd++) { shTop = rshShare(S, top, ranks, rd, false); shLow = rshShare(S, low, ranks, rd, false); }
+      out.rsh = { shTop, shLow, woTop: !!top.dev.rs.wo, woLow: !!low.dev.rs.wo, news: (S.news || []).some(n => /write off/.test(n.head) && n.t === low.id) };
+      const b0 = low.dev.bank || 0; rshAdd(S, low, 5); rshWinter(S); out.bank = (low.dev.bank || 0) > b0;
+      out.shelve = leadShelve(S, low, ranks, 12, false) === false;
+      /* story pack */
+      const txt = storyPackText('season'); out.story = txt.indexOf('## WHY THE ORDER IS WHAT IT IS') >= 0 && txt.indexOf('car pace P1') >= 0;
+      /* CHN.off: the old formula, no knowledge learnt */
+      CHN.off = true; const kOff = JSON.stringify(t.dev.kn); seedRnd(2); devPackage(S, t, 1, ranks, { aero: 90, engine: 90, chassis: 90, rel: 90 }, null, { k: 'aero' }); out.off = JSON.stringify(t.dev.kn) === kOff && !chnOn(S); CHN.off = false;
+      return out;
+    });
+    ck('a new career has the chain, people market and research from its first season', r.gates, r);
+    ck('an older save mid-season gets them from its next season', r.old, r);
+    ck('a top director builds clearly better packages than a weak one (same draw)', r.td.tdHi > r.td.tdLo * 1.25, r.td);
+    ck('a better wind tunnel builds better aero packages', r.fac.facHi > r.fac.facLo * 1.12, r.fac);
+    ck('the back of the grid gets only a small free bonus per package', r.back > 1 && r.back <= 1 + 0.2, r.back);
+    ck('a top director\'s results are less of a gamble', r.dice.top < r.dice.weak * 0.7, r.dice);
+    ck('know-how grows with a good package and drops with a failed one', r.learn, r);
+    ck('know-how fades every winter', r.fade, r);
+    ck('the era moves the field on a little each winter', r.era, r);
+    ck('major new rules halve know-how and reset the era', r.major, r);
+    ck('driver pace weighs CHN.drvMul on lap time', r.drv, r);
+    ck('abilities and focus follow the same driver weight', r.ab, r);
+    ck('directors prefer a strong principal', r.pull > 0.2, r.pull);
+    ck('a rising team attracts, a falling one repels', r.traj.up > 0.5 && r.traj.down < -0.5, r.traj);
+    ck('a team in the top three never writes the season off', !r.rsh.woTop && r.rsh.shTop < 0.6, r.rsh);
+    ck('a team out of reach late in the season writes it off, and it is news', r.rsh.woLow && r.rsh.shLow >= 0.8 && r.rsh.news, r.rsh);
+    ck('research becomes part of the winter car', r.bank, r);
+    ck('the old shelve rule is replaced', r.shelve, r);
+    ck('the story pack explains the order', r.story, r);
+    ck('CHN.off restores the old formula', r.off, r);
+  } catch (e) { errors.push(String(e && e.stack || e)); }
+  rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d).slice(0, 600))));
+  console.log('RESULT ' + rows.filter(r => r.p).length + '/' + rows.length); console.log('ERRS ' + JSON.stringify(errors)); await browser.close();
+})();
