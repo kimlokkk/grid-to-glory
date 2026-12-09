@@ -76,6 +76,13 @@ const path = require('node:path');
       dt.dev.dx.s = S.season; out.line = /Principal's plan: the technical director/.test(storyPackText('season'));
       TPD.off = true; dt.dev.dx = null; tpdWinter(S); out.tpdOff = !tpdOn(S); TPD.off = false;
       dt.dev.td = keepD.td; dt.dev.staff = keepD.st; dt.fac.lvl = keepD.fl; dt.fac.p = JSON.parse(keepD.p); dt.dev.tp.skill = keepD.tp;
+      /* more upgrades (2.17): cheaper packages and a faster factory on the chain only; the era moves every circuit's base lap */
+      out.pkg = { cost: Math.abs(chnCostMul(S) - LEAD.costMul * CHN.costK) < 1e-12, rate: Math.abs(chnRate(S) - LEAD.rate * CHN.rateK) < 1e-12 };
+      const secK = S.chn.sec; S.chn.sec = 0; const ci0 = S.cal[0], b0 = circuitFor(S, ci0).base; S.chn.sec = 1.2; const b1 = circuitFor(S, ci0).base; S.chn.sec = secK;
+      out.era2 = { b0, b1, raw: CIRCUITS[ci0].base === (CIRCUITS[ci0].base) };
+      const sec0 = S.chn.sec || 0, ey0 = S.chn.ey; S.chn.ey = 0; S.regLast = null; chnWinter(S); const g1 = S.chn.sec - sec0; chnWinter(S); const g2 = S.chn.sec - sec0 - g1;
+      S.regLast = { kind: 'major', season: S.season + 1 }; const sb = S.chn.sec; chnWinter(S); const gm = S.chn.sec - sb; S.regLast = null; S.chn.sec = sec0; S.chn.ey = ey0;
+      out.lap = { g1, g2, gm, news: (S.news || []).some(n => n.kick === 'TECHNICAL' && /faster than last year/.test(n.head)) };
       /* CHN.off: the old formula, no knowledge learnt */
       CHN.off = true; const kOff = JSON.stringify(t.dev.kn); seedRnd(2); devPackage(S, t, 1, ranks, { aero: 90, engine: 90, chassis: 90, rel: 90 }, null, { k: 'aero' }); out.off = JSON.stringify(t.dev.kn) === kOff && !chnOn(S); CHN.off = false;
       return out;
@@ -105,6 +112,9 @@ const path = require('node:path');
     ck('a team hunting a director offers more, keeps money for him and lets a weaker one go sooner', r.hunt.prem > 1.3 && r.hunt.prem0 === 1.1 && r.hunt.room >= 4.9 && r.hunt.gap, r.hunt);
     ck('the story pack tells the principal\'s plan', r.line, r);
     ck('TPD.off switches the principal\'s spending off', r.tpdOff, r);
+    ck('on the chain upgrade packages cost less and the factory works faster', r.pkg.cost && r.pkg.rate, r.pkg);
+    ck('the era makes every lap faster through the circuit base (not the stored circuit)', Math.abs(r.era2.b0 - r.era2.b1 - 1.2) < 1e-9, r.era2);
+    ck('the field finds time each winter, a little less each year; major rules slow it down; it is news', r.lap.g1 > 0.7 && r.lap.g2 > 0 && r.lap.g2 < r.lap.g1 && r.lap.gm < -1 && r.lap.news, r.lap);
     ck('CHN.off restores the old formula', r.off, r);
   } catch (e) { errors.push(String(e && e.stack || e)); }
   rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d).slice(0, 600))));
