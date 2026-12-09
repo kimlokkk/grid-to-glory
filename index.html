@@ -23052,7 +23052,7 @@ function pplHunterOrder(S, list) {
                  rules it also counts as preparation for the new car (regPrep)
      story       the write-off is news, and S.rsh keeps the season's write-offs so the story pack can ask next year whether it paid off
    Replaces leadShelve while on. Gated by S.rsh: new careers at once, older saves from their next season. */
-var RSH = { v: 1, off: false, base: 0.15, late: 0.40, lateFrom: 0.7, wo: 0.8, conv: 0.22, chase: 0.6, rulesMul: 1.5, regK: 0.03, regCap: 0.12,
+var RSH = { v: 1, off: false, base: 0.15, late: 0.40, lateFrom: 0.7, wo: 0.8, conv: 1.7, costK: 0.1, chase: 0.6, rulesMul: 1.5, regK: 0.03, regCap: 0.12,
   lag: [0.25, 0.0], noise: [0.45, 0.08], step: 0.3 };
 function rshOn(S, yr) { return !!(!RSH.off && S && S.mode === 'pro' && S.rsh && S.rsh.v >= 1 && (yr != null ? yr : S.season) >= S.rsh.from && S.teams && S.teams[0] && !S.teams[0].spec && !S.worldAI && typeof leadOn === 'function' && leadOn(S)); }
 function rshMigrate(g, fresh) {
@@ -23109,7 +23109,10 @@ function rshWinter(S) {
    and it has its own soft cap, so it is not lost to the normal package's fail roll (before this, research was worth about a tenth of the same work on this year's car) */
 function rshPackage(S, t, ranks, tops, log) {
   var x = t.dev && t.dev.rbank; t.dev.rbank = 0; if (!(x > 0)) return null;
-  if (typeof finWinter === 'function' && t.fin) x *= finWinter(t, x, typeof chnCostMul === 'function' ? chnCostMul(S, S.season + 1) : LEAD.costMul);   /* the parts of the new car still have to be paid for */
+  if (t.fin && RSH.costK > 0 && typeof finCostOf === 'function') {   /* research is mostly design work the team already pays for; only building the parts costs extra, and never into debt */
+    var cost = finCostOf(x * RSH.costK, false, false) * (typeof chnCostMul === 'function' ? chnCostMul(S, S.season + 1) : LEAD.costMul), pay = Math.min(cost, Math.max(0, t.fin.cash));
+    t.fin.cash -= pay; t.fin.spent += pay; if (cost > 0) x *= 0.5 + 0.5 * pay / cost;
+  }
   /* next year's car is a whole new car: the research goes into all three performance parts, not one */
   var g = 0; ['aero', 'engine', 'chassis'].forEach(function (k) { var r = devPackage(S, t, x / 3, ranks, tops, log, { winter: 1, fm: 0, rsh: 1, k: k }); if (r) g += r.g; });
   if (t.dev.rs) t.dev.rs.got = +(g / 3).toFixed(2);   /* car pace points */
