@@ -69,9 +69,10 @@ function rshWinter(S) {
    and it has its own soft cap, so it is not lost to the normal package's fail roll (before this, research was worth about a tenth of the same work on this year's car) */
 function rshPackage(S, t, ranks, tops, log) {
   var x = t.dev && t.dev.rbank; t.dev.rbank = 0; if (!(x > 0)) return null;
-  var r = devPackage(S, t, x, ranks, tops, log, { winter: 1, fm: 0, rsh: 1 });
-  if (r && t.dev.rs) t.dev.rs.got = { k: r.k, g: +r.g.toFixed(2) };
-  return r;
+  /* next year's car is a whole new car: the research goes into all three performance parts, not one */
+  var g = 0; ['aero', 'engine', 'chassis'].forEach(function (k) { var r = devPackage(S, t, x / 3, ranks, tops, log, { winter: 1, fm: 0, rsh: 1, k: k }); if (r) g += r.g; });
+  if (t.dev.rs) t.dev.rs.got = +(g / 3).toFixed(2);   /* car pace points */
+  return { g: g };
 }
 (function () {
   if (typeof leadShelve === 'function') { var sh0 = leadShelve; leadShelve = function (S, t, ranks, round, last) {

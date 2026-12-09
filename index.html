@@ -6933,7 +6933,7 @@ function devPackage(S, t, size, ranks, tops, log, opt) {
   if (rnd() < fail) gain = -rr(0.3, 1.4) * (0.6 + back);                         /* naik taraf gagal, pasukan belakang lebih berani maka lebih risiko */
   else if (typeof chnOn === 'function' && chnOn(S, opt && opt.winter ? S.season + 1 : null)) gain = chnGain(S, t, k, size, back, lp, opt);   /* 2.17: the balance chain (chain104.js) */
   else gain = size * bud * (lp ? lp.q : t.dev.td) * Math.pow(t.dev.staff, lp ? LEAD.staffG : DEV.staffG) * Math.pow(t.dev.tp.skill, lp ? LEAD.tpG : DEV.tpG) * eff * rr(0.5, 1.6 + 0.5 * back) * (DEV.ceil - t.car[k]) / DEV.div * (typeof facMul === 'function' ? facMul(t, k) : 1) * (typeof atrMul === 'function' ? atrMul(S, t, !!(opt && opt.winter)) : 1);
-  if (lead && gain > 0) gain *= (opt && opt.k ? LEAD.gainIn : LEAD.gainWin);
+  if (lead && gain > 0) gain *= (opt && opt.k && !opt.winter ? LEAD.gainIn : LEAD.gainWin);
   if (lead) { if (gain > 0) gain *= clamp(leadFbGain(S, t) * (mine && S.mode === 'pro' ? 1 + abilityEffects(S, S.cal[Math.min(S.round, S.cal.length - 1)]).feedback : 1), 0.8, 1.25); }
   else if (mine && gain > 0) gain *= S.mode === 'pro' ? clamp((1 + (S.drivers[S.pi].fb - 70) / 150) * (1 + abilityEffects(S, S.cal[Math.min(S.round, S.cal.length - 1)]).feedback), 0.8, 1.25) : 1 + (S.drivers[S.pi].fb - 70) / 150;            /* maklum balas pemandu bantu */
   if (gain > 0 && typeof devCap === 'function') gain = devCap(S, gain, !!(opt && opt.winter) || !opt);   /* soft cap on one package (2.6.9): no more +30 in a single upgrade */
@@ -23109,9 +23109,10 @@ function rshWinter(S) {
    and it has its own soft cap, so it is not lost to the normal package's fail roll (before this, research was worth about a tenth of the same work on this year's car) */
 function rshPackage(S, t, ranks, tops, log) {
   var x = t.dev && t.dev.rbank; t.dev.rbank = 0; if (!(x > 0)) return null;
-  var r = devPackage(S, t, x, ranks, tops, log, { winter: 1, fm: 0, rsh: 1 });
-  if (r && t.dev.rs) t.dev.rs.got = { k: r.k, g: +r.g.toFixed(2) };
-  return r;
+  /* next year's car is a whole new car: the research goes into all three performance parts, not one */
+  var g = 0; ['aero', 'engine', 'chassis'].forEach(function (k) { var r = devPackage(S, t, x / 3, ranks, tops, log, { winter: 1, fm: 0, rsh: 1, k: k }); if (r) g += r.g; });
+  if (t.dev.rs) t.dev.rs.got = +(g / 3).toFixed(2);   /* car pace points */
+  return { g: g };
 }
 (function () {
   if (typeof leadShelve === 'function') { var sh0 = leadShelve; leadShelve = function (S, t, ranks, round, last) {
