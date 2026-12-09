@@ -39,10 +39,10 @@ function stTeam(S, t, rk0, rk) {
   var why = [], d = t.dev, N = S.season;
   var tdS = stSince(d.tdp, t.id), tpS = stSince(d.tp, t.id);
   if (tdS != null && N - tdS <= 2) why.push('director ' + d.tdp.name + ' (' + leadRating('td', d.td) + ') since ' + tdS);
-  else if (d.tdp) why.push('director ' + d.tdp.name + ' (' + leadRating('td', d.td) + ')');
+  else if (d.tdp && !ST.compact) why.push('director ' + d.tdp.name + ' (' + leadRating('td', d.td) + ')');
   if (tpS != null && N - tpS <= 2) why.push('principal ' + d.tp.name + ' (' + leadTPRating(t) + ') since ' + tpS);
   if (t.tko && t.tko.left > 0) why.push('new owners\' money (' + t.tko.left + ' more season' + (t.tko.left === 1 ? '' : 's') + ')');
-  if (t.fac) why.push('facilities level ' + t.fac.lvl.toFixed(1));
+  if (t.fac && !ST.compact) why.push('facilities level ' + t.fac.lvl.toFixed(1));
   if (d.kn && !ST.compact) why.push('know-how aero ' + d.kn.aero.toFixed(2) + ', chassis ' + d.kn.chassis.toFixed(2));
   if (t._brk && t._brk.s === N) why.push('breakthrough on the ' + (t._brk.k === 'rel' ? 'reliability' : t._brk.k) + (t._brk.r ? ' (round ' + t._brk.r + ')' : ' (winter car)'));
   var rs = d.rs && d.rs.s === N ? d.rs : null;
