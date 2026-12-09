@@ -25,18 +25,23 @@ const { chromium } = require('playwright');
     ok(!young.tp && !young3.tp, 'free agents and drivers who left F1 young never become team principals');
     ok(S.retired.length === 3, 'the list is whole after the principal check');
     /* full winters: free agents come back, nobody is twice in the world */
-    let back = 0, bad = [];
-    for (const mode of ['on', 'off']) for (const sd of (mode === 'on' ? [38, 41, 45, 52, 60, 61, 62, 63, 64, 65] : [38])) { if (mode === 'on' && back > 0) break; FA.off = mode === 'off'; seedRnd(sd); S = newProCareer('F', 'pace', 7, 'f1'); let n = 0;
+    /* a free agent as good as the best driver on the grid must get a seat: one per career, the market's own ranking (rating) lifted for him for that winter.
+       Natural comebacks are rare (2 in 96 winters measured on 9 Dec 2026), so counting them on fixed seeds broke whenever the race RNG moved. */
+    let back = 0, bad = [], natural = 0, tried = null;
+    for (const mode of ['on', 'off']) for (const sd of [38]) { FA.off = mode === 'off'; seedRnd(sd); S = newProCareer('F', 'pace', 7, 'f1'); let n = 0;
       for (let y = 0; y < 8; y++) { for (let i = 0; i < seasonRounds(S); i++) race(); endSeason(S); const ret = new Set((S.retired || []).map(x => x.uid)), before = new Set(S.drivers.map(d => d.uid));
-        startNewSeason(S, S.drivers[S.pi].team, 2);
-        S.drivers.forEach(d => { if (!before.has(d.uid) && ret.has(d.uid)) n++; });
+        const fx = mode === 'on' && !tried ? (S.retired || []).find(x => faKind(S, x) === 'fa') : null; let r0 = null;
+        if (fx) { tried = { uid: fx.uid, name: fx.name }; const top = Math.max(...S.drivers.filter(d => d.uid !== S.playerUid).map(d => rating(d))); r0 = rating; rating = function (d) { return d && d.uid === fx.uid ? top - 0.5 : r0(d); }; }
+        try { startNewSeason(S, S.drivers[S.pi].team, 2); } finally { if (r0) rating = r0; }
+        if (fx) tried.seat = S.drivers.some(d => d.uid === fx.uid);
+        S.drivers.forEach(d => { if (!before.has(d.uid) && ret.has(d.uid)) { n++; if (!fx || d.uid !== fx.uid) natural++; } });
         const live = worldPeople(S).concat(S.drivers, S.reserves || []).map(d => d.uid), uniq = new Set(live);
         (S.retired || []).forEach(x => { if (uniq.has(x.uid)) bad.push('both live and departed: ' + x.name); });
         const per = {}; S.drivers.forEach(d => per[d.team] = (per[d.team] || 0) + 1); if (Object.values(per).some(x => x !== 2) || Object.keys(per).length !== S.teams.length) bad.push('line-ups ' + JSON.stringify(per));
         if (new Set(S.drivers.map(d => d.uid)).size !== S.drivers.length) bad.push('duplicate on the grid'); }
       if (mode === 'on') back += n; else ok(n === 0, 'FA.off: nobody comes back'); }
     FA.off = false;
-    ok(back > 0, 'free agents win a seat back over 8 winters, trying up to ten careers (' + back + ')'); ok(!bad.length, 'nobody is both on the grid and departed, line-ups whole ' + bad.slice(0, 3).join(' '));
+    ok(tried && tried.seat, 'a free agent as good as the best on the grid wins a seat back (' + JSON.stringify(tried) + ', natural comebacks ' + natural + ')'); ok(!bad.length, 'nobody is both on the grid and departed, line-ups whole ' + bad.slice(0, 3).join(' '));
     const ns = (S.news || []).map(n => { try { return newsStory(n); } catch (e) { return null; } }).filter(Boolean), rt = ns.filter(n => n.kick === 'RETIREMENT'), dp = ns.filter(n => n.kick === 'DEPARTURE');
     ok(rt.length > 0 && rt.every(n => !/after 0 wins/.test(n.sub)), 'retirements are in the news (' + rt.length + '): ' + (rt[0] ? rt[0].head + ' / ' + rt[0].sub : ''));
     ok(dp.every(n => /leaves F1/.test(n.head)), 'young drivers leaving F1 are in the news (' + dp.length + ')');
