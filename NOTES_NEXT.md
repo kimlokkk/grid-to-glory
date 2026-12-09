@@ -150,3 +150,8 @@ Agreed with the player; not built yet. Build it when the player says the season 
 ## 2.16.5 (9 Dec 2026): qualifying rows
 - style.css `.qv-name b` and `.qv-name em` are `flex: none` (nowrap); only the surname span shrinks with an ellipsis. Before, the code `<b>` shrank and wrapped letter by letter when a badge was on the row.
 - QA: qa/pitcards.js adds the badge row check at 360 and 412 px (7 checks).
+
+## 2.16.6 (9 Dec 2026): SC queue
+- engine2.js tick2: under SC a car runs at 0.8 x the SC lap time when `gA > 0.85` (was `> 1.5`), clamped to 0.8 s by the gap limit. A gap of 0.8-1.5 s used to stay until the restart (seen after a stop under SC).
+- A stop under SC makes a short ripple: each car behind closes in turn (one tick each); it settles well inside a lap.
+- QA: qa/scgap.js (6 seeds, one car dropped 1.2 s, measured on track positions once the pit lane is empty and 90 s later).

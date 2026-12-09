@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.16.5', date: '8 Dec 2026', save: 2 };
+var APEX = { ver: '2.16.6', date: '8 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.16.6', d: 'The safety car queue closes up after a stop', date: '9 Dec 2026', l: [
+    "Safety car: a car only sped up to rejoin the queue when it was more than 1.5 s behind the car in front, so a driver who rejoined 0.8 to 1.5 s back after a stop (or a car behind him) stayed there until the restart. Now any car more than 0.85 s back closes up to the 0.8 s queue; after a stop the queue settles within a lap, one car after another."
+  ] },
   { v: '2.16.5', d: 'Qualifying timing rows on a phone', date: '9 Dec 2026', l: [
     "Qualifying classification: a row with a badge (Lap aborted, Yellow flag, Traffic) squeezed the three-letter driver code until it stood one letter per line and the row grew three times taller. The code and the badge now keep their size and only the surname shortens."
   ] },
