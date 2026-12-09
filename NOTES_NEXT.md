@@ -155,3 +155,8 @@ Agreed with the player; not built yet. Build it when the player says the season 
 - engine2.js tick2: under SC a car runs at 0.8 x the SC lap time when `gA > 0.85` (was `> 1.5`), clamped to 0.8 s by the gap limit. A gap of 0.8-1.5 s used to stay until the restart (seen after a stop under SC).
 - A stop under SC makes a short ripple: each car behind closes in turn (one tick each); it settles well inside a lap.
 - QA: qa/scgap.js (6 seeds, one car dropped 1.2 s, measured on track positions once the pit lane is empty and 90 s later).
+
+## 2.16.7 (9 Dec 2026): SC delta
+- engine2.js: `startSC` stores `R.scId` and every car's `f.scL` (lap index when called); `scQueued(R, f)` is true once the car crosses the line (`floor(s) > scL`) or entered the pits under this SC (`f.scQ`). The SC catch-up (0.8 x lap time) needs `scQueued`; before that everyone runs the same SC lap time, so gaps hold. `scLeader(R)`.
+- race39.js: SC marker `#mc-sc` on the map, 0.012 lap ahead of the leader once he is queued; dock status `SC · KEEP DELTA` while the player is not queued.
+- QA: qa/scgap.js 4 checks (no early close-up in the delta phase, SC picks up the leader at the line, queue at 0.8 after 3 laps).

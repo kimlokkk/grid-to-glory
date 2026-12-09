@@ -30,8 +30,8 @@ function rmBuild(R) {
   });
   svg.innerHTML = '<path class="rm-run" d="' + T.d + '"/><path class="rm-kerb" d="' + T.d + '"/><path class="rm-kerb2" d="' + T.d + '"/><path class="rm-road" d="' + T.d + '"/><path class="rm-mid" d="' + T.d + '"/>' +
     '<g class="rm-start" transform="translate(' + st[0].toFixed(1) + ' ' + st[1].toFixed(1) + ') rotate(' + (Math.atan2(m0.ny, m0.nx) * 180 / Math.PI).toFixed(1) + ')"><rect x="-8" y="-1.6" width="16" height="3.2"/><rect class="w" x="-8" y="-1.6" width="2" height="1.6"/><rect class="w" x="-4" y="-1.6" width="2" height="1.6"/><rect class="w" x="0" y="-1.6" width="2" height="1.6"/><rect class="w" x="4" y="-1.6" width="2" height="1.6"/><rect class="w" x="-6" y="0" width="2" height="1.6"/><rect class="w" x="-2" y="0" width="2" height="1.6"/><rect class="w" x="2" y="0" width="2" height="1.6"/><rect class="w" x="6" y="0" width="2" height="1.6"/></g>' +
-    zl + '<g id="rm-cars">' + cars + '</g><g>' + labs + '</g>';
-  RM.R = R; RM.T = T; RM.cars = {}; RM.labs = {}; RM.tags = {}; RM.lines = {}; RM.svg = svg; RM.prog = document.getElementById('rmprog'); RM.pr = null; RM.hot = null;
+    zl + '<g id="rm-cars"><g class="rm-sc" id="mc-sc" style="display:none"><rect x="-9" y="-5" width="18" height="10" rx="2.5"/><text y="2.6">SC</text></g>' + cars + '</g><g>' + labs + '</g>';
+  RM.R = R; RM.T = T; RM.sc = null; RM.cars = {}; RM.labs = {}; RM.tags = {}; RM.lines = {}; RM.svg = svg; RM.prog = document.getElementById('rmprog'); RM.pr = null; RM.hot = null;
   R.cars.forEach(function (f) { RM.cars[f.di] = document.getElementById('mc' + f.di); RM.labs[f.di] = document.getElementById('ml' + f.di); RM.tags[f.di] = RM.labs[f.di].querySelector('.rm-tag'); RM.lines[f.di] = RM.labs[f.di].querySelector('.rm-leader'); });
   var me = RM.cars[R.p.di]; if (me) me.parentNode.appendChild(me);   /* player drawn on top */
 }
@@ -53,6 +53,12 @@ function rmDraw(R, al) {
     if (show) labels.push({ f: f, a: a, priority: f.isP ? 0 : nb[f.di] ? 1 : 2 });
     else if (lb.style.display !== 'none') lb.style.display = 'none';
   });
+  /* 2.16.7: the safety car, once it has picked up the leader at the line */
+  var scg = RM.sc || (RM.sc = document.getElementById('mc-sc')), ld = R.sc === 'SC' && typeof scLeader === 'function' ? scLeader(R) : null, scOn = !!(ld && scQueued(R, ld));
+  if (scg) {
+    if (scOn) { var ss = sAt(R, ld, al) + 0.012, sf = ss - Math.floor(ss), sa = posAt(T, sf); scg.setAttribute('transform', 'translate(' + sa[0].toFixed(1) + ' ' + sa[1].toFixed(1) + ')'); }
+    if (scg._on !== scOn) { scg._on = scOn; scg.style.display = scOn ? '' : 'none'; }
+  }
   var placed = [];
   labels.sort(function (a, b) { return a.priority - b.priority || a.f.di - b.f.di; });
   labels.forEach(function (l) {
@@ -123,7 +129,7 @@ function wheelHTML(R) {
   if (pos !== RM.pos) { RM.posD = pos < RM.pos ? 1 : -1; RM.posN = Math.abs(pos - RM.pos); RM.posT = now; RM.pos = pos; if (RM.posD > 0 && RUN && !RUN.fast && R.lap > 1) { try { snd('good'); } catch (e) { } } }
   var pop = now - RM.posT < 1800 && R.lap > 1 ? (RM.posD > 0 ? ' up' : ' dn') : '';
   var alert = raceAlert(R), boost = raceBoost(R);
-  var status = R.sc ? (R.sc === 'SC' ? 'SAFETY CAR' : 'VSC') : alert ? (alert.shortTitle || alert.title) : p.pitReq && p.pitOk ? 'BOX THIS LAP' : p.atk > 0 ? 'OVERTAKE' : gap < 1 ? 'IN THE FIGHT' : 'RACE';
+  var status = R.sc ? (R.sc === 'SC' ? (typeof scQueued === 'function' && !scQueued(R, p) && !(p.hold > 0) ? 'SC · KEEP DELTA' : 'SAFETY CAR') : 'VSC') : alert ? (alert.shortTitle || alert.title) : p.pitReq && p.pitOk ? 'BOX THIS LAP' : p.atk > 0 ? 'OVERTAKE' : gap < 1 ? 'IN THE FIGHT' : 'RACE';
   var tank = clamp(p.fuel / (R.L * raceDistance(R) * P2.fuel0), 0, 1);
   var dial = function (key, lab, val, frac, col, names, extra) {
     var manual = !!(p.bot && p.bot[key] != null), m = raceMode(p, key);
