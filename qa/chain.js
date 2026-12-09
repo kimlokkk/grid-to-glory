@@ -78,8 +78,8 @@ const path = require('node:path');
       dt.dev.td = keepD.td; dt.dev.staff = keepD.st; dt.fac.lvl = keepD.fl; dt.fac.p = JSON.parse(keepD.p); dt.dev.tp.skill = keepD.tp;
       /* more upgrades (2.17): cheaper packages and a faster factory on the chain only; the era moves every circuit's base lap */
       out.pkg = { cost: Math.abs(chnCostMul(S) - LEAD.costMul * CHN.costK) < 1e-12, rate: Math.abs(chnRate(S) - LEAD.rate * CHN.rateK) < 1e-12 };
-      const secK = S.chn.sec; S.chn.sec = 0; const ci0 = S.cal[0], b0 = circuitFor(S, ci0).base; S.chn.sec = 1.2; const b1 = circuitFor(S, ci0).base; S.chn.sec = secK;
-      out.era2 = { b0, b1, raw: CIRCUITS[ci0].base === (CIRCUITS[ci0].base) };
+      const secK = S.chn.sec; S.chn.sec = 0; const ci0 = S.cal[0], lb0 = circuitFor(S, ci0).base; S.chn.sec = 1.2; const lb1 = circuitFor(S, ci0).base; S.chn.sec = secK;
+      out.era2 = { b0: lb0, b1: lb1, raw: circuitFor(S, ci0) !== CIRCUITS[ci0] };
       const sec0 = S.chn.sec || 0, ey0 = S.chn.ey; S.chn.ey = 0; S.regLast = null; chnWinter(S); const g1 = S.chn.sec - sec0; chnWinter(S); const g2 = S.chn.sec - sec0 - g1;
       S.regLast = { kind: 'major', season: S.season + 1 }; const sb = S.chn.sec; chnWinter(S); const gm = S.chn.sec - sb; S.regLast = null; S.chn.sec = sec0; S.chn.ey = ey0;
       out.lap = { g1, g2, gm, news: (S.news || []).some(n => n.kick === 'TECHNICAL' && /faster than last year/.test(n.head)) };
@@ -91,7 +91,7 @@ const path = require('node:path');
     ck('an older save mid-season gets them from its next season', r.old, r);
     ck('a top director builds clearly better packages than a weak one (same draw)', r.td.tdHi > r.td.tdLo * 1.25, r.td);
     ck('a better wind tunnel builds better aero packages', r.fac.facHi > r.fac.facLo * 1.12, r.fac);
-    ck('the back of the grid gets only a small free bonus per package', r.back > 1 && r.back <= 1 + 0.2, r.back);
+    ck('the back of the grid gets only a small free bonus per package', r.back > 1 && r.back <= 1 + 0.35, r.back);   /* 2.17: catch-up 0.30 with four times the packages (was 0.15) */
     ck('a top director\'s results are less of a gamble', r.dice.top < r.dice.weak * 0.7, r.dice);
     ck('know-how grows with a good package and drops with a failed one', r.learn, r);
     ck('know-how fades every winter', r.fade, r);

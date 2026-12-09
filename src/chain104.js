@@ -16,7 +16,7 @@
    Gated by S.chn: new careers at once, older saves from their next season. CHN.off restores the old formula everywhere. */
 var CHN = {
   v: 1, off: false,
-  room: 1.0, catchUp: 0.15, atrK: 1.5, diceW: [0.45, 0.2],   /* dice x(1 - w) to x(1 + w); w falls from diceW[0] at director rating 0 to diceW[1] at 100 */
+  room: 1.0, catchUp: 0.30, atrK: 1.5, diceW: [0.45, 0.2],   /* dice x(1 - w) to x(1 + w); w falls from diceW[0] at director rating 0 to diceW[1] at 100 */
   fac0: 0.85, facK: 0.06,
   td: 1.0, staff: 0.9, tp: 1.1, sd: 5.8,                         /* sd: target spread of car power after the winter (0 = leave DEV.sdTarget alone) */
   kW: 0.5, kGain: 0.015, kFail: 0.02, kKeep: 0.85, kMajor: 0.5, kMinor: 0.7, kMax: 1.5,

@@ -159,3 +159,9 @@ Design (F1 logic: capital spending and senior salaries sit outside the cap):
 - Lever audit on the 2c build (your S14 save, 6 seeds x 3 teams, 5 seasons, money = revenue +-$15M a season through the cap):
   money year 5: +5.1 pace / +1.44 WCC places (2.17.0 without 2c: +1.3 / +0.50). The effect builds over the years, as investment should; 5-season average 0.63 (0.58).
   td 1.58 (2.26), fac 0.46 (1.24): smaller gaps because the weak end now fixes itself (a team forced to a weak director hunts a new one, a team with poor facilities invests), which is the point of a principal who reads the team. tp 1.36, staff 0.72 unchanged within noise (+-0.4).
+
+## 11. More upgrades a season, and lap times through an era (9 Dec 2026)
+Measured: 1.8 in-season packages a team a season (top 3: 3.4, back: 0.7), 83% of teams ran out of money before the end; the field gained 0.13 s a season. F1 teams bring many more. Money, not the factory, was the limit at the back; time at the front.
+Swept (8 x 10, then 16 x 15): package cost x0.35 / x0.5 / x0.56 / x0.69, factory rate x1 / x1.44. x0.35 made money irrelevant; x0.56 with x1.44 rate keeps money binding at the back (2.6 packages) while the top brings ~6. Four times the packages let strong people compound (fewer champions, less mobility), so the catch-up per package went 0.15 -> 0.30 (a harder ceiling, room 1.4, was rejected: mobility stayed 6%).
+Absolute lap time: car ratings stay relative (the field average is kept every winter: the 0-99 scale needs it), and a separate era offset moves every circuit's base lap (0.8 s first winter, x0.85 after; major -1.8 s, minor -0.4 s).
+Final numbers: NOTES_NEXT.md 2.17.0.
