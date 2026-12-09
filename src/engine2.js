@@ -573,7 +573,7 @@ function tick2(R) {
     }
     f.pA = f.pF + m;
     if (R.sc === 'VSC') f.pA = c.base * P2.vscSpeed;   /* 2.9.3: every car runs the same VSC delta, so the gaps stay as they were (was 1.4 x the car's own pace) */
-    else if (R.sc === 'SC') f.pA = c.base * P2.scSpeed * ((f.gA > 1.5 && f.gA < 90) ? 0.8 : 1);
+    else if (R.sc === 'SC') f.pA = c.base * P2.scSpeed * ((f.gA > 0.85 && f.gA < 90) ? 0.8 : 1);   /* 2.16.6: close up to the 0.8 s queue from any gap (was only from 1.5 s, so a car 0.8-1.5 s back after a stop stayed there) */
   });
   /* gerakan */
   act.forEach(function (f) {
