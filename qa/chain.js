@@ -53,7 +53,16 @@ const path = require('node:path');
       top.dev.target = 1; low.dev.target = 3; low.dev.tp.skill = 1.2;
       let shTop = 0, shLow = 0; for (let rd = 10; rd <= 18; rd++) { shTop = rshShare(S, top, ranks, rd, false); shLow = rshShare(S, low, ranks, rd, false); }
       out.rsh = { shTop, shLow, woTop: !!top.dev.rs.wo, woLow: !!low.dev.rs.wo, news: (S.news || []).some(n => /write off/.test(n.head) && n.t === low.id) };
-      const b0 = low.dev.bank || 0; rshAdd(S, low, 5); rshWinter(S); out.bank = (low.dev.bank || 0) > b0;
+      const b0 = low.dev.rbank || 0, lb = low.dev.bank || 0; rshAdd(S, low, 5); rshWinter(S); out.bank = (low.dev.rbank || 0) > b0 && (low.dev.bank || 0) === lb;
+      /* 2.17.1: research is its own winter package over aero, engine and chassis; it cannot fail, costs a little and never runs into debt */
+      { const R = {}; teamStandings(S).forEach((x, i) => R[x.id] = i + 1); const tops = {}; PARTS.forEach(k => tops[k] = Math.max(...S.teams.map(x => x.car[k])));
+        const t = low, c0 = Object.assign({}, t.car), r0 = rnd; t.dev.rbank = 6; t.fin.cash = 50; const cash0 = t.fin.cash;
+        rnd = () => 1e-6;   /* every dice roll says "fail": a normal package would fail, research must not */
+        let ok; try { ok = rshPackage(S, t, R, tops, null); } finally { rnd = r0; }
+        out.rpk = { c0, c1: Object.assign({}, t.car), cust: typeof engCustomer === 'function' && engCustomer(t), up: ['aero', 'engine', 'chassis'].every(k => t.car[k] > c0[k] || c0[k] >= 99 || (k === 'engine' && typeof engCustomer === 'function' && engCustomer(t))), rel: t.car.rel === c0.rel, paid: t.fin.cash < cash0 && cash0 - t.fin.cash < 10, cleared: t.dev.rbank === 0, got: t.dev.rs && t.dev.rs.got };
+        const c1 = Object.assign({}, t.car); t.dev.rbank = 6; t.fin.cash = 0; rshPackage(S, t, R, tops, null);
+        out.rpk.noDebt = t.fin.cash === 0 && t.car.aero > c1.aero;
+        t.dev.rs = { s: S.season, sh: 0.9, pts: 8, wo: { r: 9 }, h: [] }; out.rpk.est = rshEst(S, t); out.rpk.card = new RegExp('≈ ' + out.rpk.est.toFixed(2) + ' s').test(rdpHTML(t, true)); }
       out.shelve = leadShelve(S, low, ranks, 12, false) === false;
       /* story pack */
       const txt = storyPackText('season'); out.story = txt.indexOf('## WHY THE ORDER IS WHAT IT IS') >= 0 && txt.indexOf('car pace P1') >= 0;
@@ -104,6 +113,9 @@ const path = require('node:path');
     ck('a team in the top three never writes the season off', !r.rsh.woTop && r.rsh.shTop < 0.6, r.rsh);
     ck('a team out of reach late in the season writes it off, and it is news', r.rsh.woLow && r.rsh.shLow >= 0.8 && r.rsh.news, r.rsh);
     ck('research becomes part of the winter car', r.bank, r);
+    ck('research is its own winter package: all three performance parts go up even when every dice roll says fail (a customer team\'s engine share goes to aero or chassis)', r.rpk.up && r.rpk.rel && r.rpk.cleared, r.rpk);
+    ck('the research package costs a little money and never pushes a team into debt (a broke team still gets half)', r.rpk.paid && r.rpk.noDebt, r.rpk);
+    ck('the card shows what is banked in seconds a lap (8 points written off: about 0.2-0.6 s)', r.rpk.card && r.rpk.est > 0.2 && r.rpk.est < 0.6, r.rpk);
     ck('the old shelve rule is replaced', r.shelve, r);
     ck('the story pack explains the order', r.story, r);
     ck('a good principal finds a weak director far more often than a weak principal', r.dx.good >= 0.85 && r.dx.good > r.dx.weak + 0.15, r.dx);

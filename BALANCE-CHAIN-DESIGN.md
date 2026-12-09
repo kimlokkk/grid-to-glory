@@ -165,3 +165,31 @@ Measured: 1.8 in-season packages a team a season (top 3: 3.4, back: 0.7), 83% of
 Swept (8 x 10, then 16 x 15): package cost x0.35 / x0.5 / x0.56 / x0.69, factory rate x1 / x1.44. x0.35 made money irrelevant; x0.56 with x1.44 rate keeps money binding at the back (2.6 packages) while the top brings ~6. Four times the packages let strong people compound (fewer champions, less mobility), so the catch-up per package went 0.15 -> 0.30 (a harder ceiling, room 1.4, was rejected: mobility stayed 6%).
 Absolute lap time: car ratings stay relative (the field average is kept every winter: the 0-99 scale needs it), and a separate era offset moves every circuit's base lap (0.8 s first winter, x0.85 after; major -1.8 s, minor -0.4 s).
 Final numbers: NOTES_NEXT.md 2.17.0.
+
+## 12. Research that pays off (9 Dec 2026, found by the player's question)
+
+The player asked how much a team gains next season if it stops developing half way and puts the work into research. The answer, measured, was "nothing".
+Traced step by step over 24 careers, a team ranked 6th on pace that wrote off half a season against the same seed without the write-off:
+
+- Money (finWinter) was NOT the cause: every team paid its winter package in full. Mean normalisation moves every team the same; the spread step changes gaps by at most 10%; rule changes come before the packages.
+- The cause was the exchange rate. One unit of factory work on this year's car: size 1.07 x 1.6 x 2.6 = about 4.4. The same unit as research: 0.22 x 1.0 x 2.0 = about 0.44, so a tenth.
+  And the research rode in the one winter package, so the normal fail roll (about 20%) could lose all of it.
+- Two mistakes of mine on the way, kept here so they are not repeated: a probe that logged the wrong winter (blamed money), and reading one-part package points as car pace (a package raises one part, car pace is the mean of three).
+  Also 15 of the first 16 test seasons were seasons before new rules, when every team already does 40-50% research, so the write-off added little. The final test uses seasons with no rule change next.
+
+The fix (research106.js):
+- rshWinter puts the research in t.dev.rbank, not the old bank. After the normal winter package, rshPackage brings it as three packages (aero, engine, chassis; a customer's engine share goes to aero or chassis through eng72), fail multiplier 0, each with its own soft cap. dev2 now reads `opt.fm != null` (0 is allowed) and uses the winter gain for winter packages that name a part.
+- RSH.conv 0.22 -> 1.7 (about parity with work on this year's car). A higher value pushed every team into the winter soft cap, so it stopped separating; 1.7 is measured, not guessed.
+- Money: charging the research at full size put teams in the red (cash at season start +22 -> -11) and cut in-season upgrades 4.45 -> 1.35. Research is mostly design work already paid for, so only RSH.costK 0.1 of its size is charged, never into debt; a broke team still gets at least half.
+
+Measured (24 careers per row, seasons with no rule change next, write-off at half season, against the same seed without it):
+
+| Team on pace | Research package normal -> write-off | Cost this season | Net at the start of next season |
+|---|---|---|---|
+| 3rd | 0.13 -> 0.32 s | -0.06 s | +0.08 s |
+| 6th | 0.18 -> 0.36 s | -0.05 s | +0.09 s |
+| 9th | 0.24 -> 0.49 s | -0.07 s | +0.14 s |
+
+In-season upgrades stay 4.45 a season (top 5.9, mid 4.7, back 2.7; was 6.1 / 4.7 / 2.5), cash at season start 23.6 (was 22.0).
+KPIs over 16 careers x 15 seasons, against the build before this fix: distinct champions 3.1 -> 3.6, bottom-half to top three 10% -> 10%, car share 65% -> 64%, slow-car WCC 7% -> 5%, winter shuffle sd 0.14 -> 0.17 s, rookie 17.6 -> 18.1 (inside the run-to-run noise of about 0.5), takeovers 0.69 -> 0.44.
+The card shows the bank as an estimate in seconds (RSH.estK 0.024 s a unit, x1.55 at the back), measured from the same runs.

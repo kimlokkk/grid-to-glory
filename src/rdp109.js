@@ -30,7 +30,7 @@ function rdpHTML(t, dossier) {
   var rules = typeof leadRulesNext === 'function' && leadRulesNext(S), total = seasonRounds(S);
   var st = r && r.wo ? ['wo', 'Season written off'] : rules ? ['rules', 'Building for the new rules'] : sh >= 0.3 ? ['shift', 'Turning to S' + nx] : ['race', 'Racing S' + N];
   var tdR = leadRating('td', t.dev.td), q = (0.8 + 0.4 * tdR / 100) * (typeof chnFac === 'function' ? chnFac(S, t, 'aero') : 1) * (rules ? RSH.rulesMul : 1);
-  var bank = r ? r.pts * RSH.conv : 0, bankP = Math.round(bank / (LEAD.winterSize || 3) * 100);
+  var est = typeof rshEst === 'function' ? rshEst(S, t) : 0;
   var ready = !rules ? ['', 'No change'] : t.dev.regDecided ? (t.dev.regReady ? ['ok', 'Prepared'] : ['no', 'Not prepared']) : ['', 'Decision mid-season'];
   var col = t.color || '#e2342b';
   var h = '<section class="card team-panel rdp rdp-' + st[0] + (dossier ? ' rdp-dos' : '') + '" style="--tc:' + esc(col) + '">';
@@ -41,7 +41,7 @@ function rdpHTML(t, dossier) {
   if (r && r.h && r.h.length) h += rdpChart(r.h, total, r.wo);
   var np = t.dev.np && t.dev.np.s === N ? t.dev.np.n : 0, ds = typeof devStatus === 'function' ? devStatus(t) : null, nm = { aero: 'Aero', engine: 'Engine', chassis: 'Chassis', rel: 'Reliability' };
   h += '<div class="rdp-pk"><div><small>Upgrades brought in S' + N + '</small><b>' + np + '</b></div>' + (ds && ds.k && !(r && r.wo) && S.round < total ? '<div class="r"><small>Next package</small><b>' + (nm[ds.k] || ds.k) + ' <i>' + Math.min(100, Math.round(ds.prog / ds.th * 100)) + '%</i></b></div>' : '<div class="r"><small>Next package</small><b>' + (r && r.wo ? 'S' + nx + ' car' : 'Winter car') + '</b></div>') + '</div>';
-  h += '<div class="rdp-tiles"><div><small>Banked for S' + nx + '</small><b>+' + bankP + '%</b><span>on the winter car</span></div>' +
+  h += '<div class="rdp-tiles"><div><small>Banked for S' + nx + '</small><b>≈ ' + est.toFixed(2) + ' s</b><span>a lap on the new car</span></div>' +
     '<div><small>Research quality</small><b>×' + q.toFixed(2) + '</b><span>director · wind tunnel' + (rules ? ' · rules' : '') + '</span></div>' +
     '<div class="' + ready[0] + '"><small>Rules S' + nx + '</small><b>' + ready[1] + '</b><span>' + (rules ? (ready[0] === 'ok' ? 'softer fall' : ready[0] === 'no' ? 'bigger fall' : 'principal decides') : 'same rules') + '</span></div></div>';
   if (r && r.wo) h += '<p class="rdp-alert"><b>Written off after round ' + r.wo.r + '.</b> ' + (dossier ? 'This year\'s car' : 'Your car') + ' gets what is already built; the wind tunnel works on the S' + nx + ' car.</p>';
@@ -64,7 +64,7 @@ function rdpHTML(t, dossier) {
     if (chips.length) h += '<div class="rdp-chips">' + chips.join('') + '</div>';
     h += '</div>';
   }
-  if (!dossier) h += (typeof tgHelp === 'function' ? tgHelp('How does research for next year work?', '<p>A team brings an upgrade package when its factory has done enough work and it can pay for it: about six a season for a rich top team, two or three at the back. Every round the factory\'s work is split between this car and next year\'s. Normally 15% goes to next year, rising to about 40% in the last part of the season and more when new rules are coming. A principal who sees the season is lost (cannot catch the team one place up, not in the top three) writes it off and moves 80% or more to next year. What is banked makes the winter car bigger; before new rules it also softens the fall. A strong director and wind tunnel make every hour of research worth more.</p><p>Each winter the principal also looks for the weak link (director, staff or facilities, against the best teams) and puts the money the cost cap keeps off the car into it. A weak principal can read it wrong.</p>') : '');
+  if (!dossier) h += (typeof tgHelp === 'function' ? tgHelp('How does research for next year work?', '<p>A team brings an upgrade package when its factory has done enough work and it can pay for it: about six a season for a rich top team, two or three at the back. Every round the factory\'s work is split between this car and next year\'s. Normally 15% goes to next year, rising to about 40% in the last part of the season and more when new rules are coming. A principal who sees the season is lost (cannot catch the team one place up, not in the top three) writes it off and moves 80% or more to next year. What is banked becomes its own package on the new car: it is spread over aero, engine and chassis, it cannot fail, and only building the parts costs a little money (a team short of cash gets at least half). Writing off half a season usually costs about 0.05 s now and is worth about 0.1 s more on next year\'s car. Before new rules it also softens the fall. A strong director and wind tunnel make every hour of research worth more.</p><p>Each winter the principal also looks for the weak link (director, staff or facilities, against the best teams) and puts the money the cost cap keeps off the car into it. A weak principal can read it wrong.</p>') : '');
   return h + '</section>';
 }
 (function () {

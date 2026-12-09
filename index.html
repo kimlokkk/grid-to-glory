@@ -11843,11 +11843,11 @@ var CHANGELOG = [
     "Lap times move with the rules era: the whole field finds about 0.8 s a lap the first winter of an era, a little less each year after; major new rules cost about 1.8 s, minor ones 0.4 s. It is the same for every car, so it changes no gaps, but lap records fall within an era and the news tells you how much faster the new cars are. Car ratings still show a team against the field (the field's average is kept steady every winter).",
     "The car is king: driver pace, abilities and focus weigh 60% of what they did on lap time, for every driver. From your S14 save: you in Ridgeline's 7th-fastest car now average about 6th (was 4th), a top AI driver 10th, an average one 12th.",
     "The director market: a technical director now wants to work under a strong principal and for a team on the rise (better than two seasons ago, new owners' money, new rules close), and the current rank counts less. The team that buys a director out of his contract is the one whose principal is best at it, not the most prestigious.",
-    "Research for next year's car: every team splits its R&D between this car and next year's (15% normally, more late in the season and before new rules). A team that cannot catch the place above on points writes the season off and moves everything to next year's car; a good principal sees it early, a weak one late or wrongly; a team in the top three never does. It is news, and the work comes back in the winter car. This replaces the old shelve rule.",
+    "Research for next year's car: every team splits its R&D between this car and next year's (15% normally, more late in the season and before new rules). A team that cannot catch the place above on points writes the season off and moves everything to next year's car; a good principal sees it early, a weak one late or wrongly; a team in the top three never does. It is news, and the work comes back in the winter as its own package on the new car: spread over aero, engine and chassis, it cannot fail, and only building the parts costs a little money (never into debt). Writing off half a season costs about 0.05 s a lap now and gives about 0.2 s more research on next year's car (about 0.1 s net at the start of the season, measured over 24 careers). This replaces the old shelve rule.",
     "The principal reads the team: every winter each principal (yours too, while you drive) compares his team's director, staff and facilities with the best teams, weighed by what each is worth on the car and what it costs to fix. Money the cost cap does not let a team spend on the car, which used to vanish, now goes to that weak link: facilities, engineers, or a hunt for a stronger director (up to 40% over his asking pay, money set aside, a weaker director let go sooner). A team below the cap whose weak link is bad enough moves up to 10% of its car budget. A strong principal reads it right 95% of the time, a weak one 84%; a team hunting a director gained 12 rating points in two years, against 3 for the others.",
     "R&D programme card (team screen, and every F1 team's dossier under Performance): this car against next year's, race by race on a chart with the write-off line; what is banked for the new car; research quality (director and wind tunnel); whether the principal prepared for new rules; and the principal's plan: the weak link against the best teams, where the money went, a director hunt, and when the paddock doubts the plan.",
     "Story pack: a new section, WHY THE ORDER IS WHAT IT IS: the rules era and the kind of field (\"the car is king\" or \"a tight field\"), and for each team the causes behind its place (new director or principal, owners' money, facilities, know-how, breakthroughs, research, a write-off and whether last year's paid off, its weakest link). Breakthroughs are news.",
-    "Result over 16 new careers x 15 seasons: titles won with a car 0.15 s a lap slower than the fastest 19% -> 7%; the car's share of points 52% -> 65%; different constructors' champions 4.2 -> 3.1 (F1 2009-2023: 3); a bottom-half team in the top three within five seasons 22% -> 10%, now with causes; about 4 upgrade packages a team each season, up from under 2; takeovers, rookie results and facilities in range. Your career switches at its next season."
+    "Result over 16 new careers x 15 seasons: titles won with a car 0.15 s a lap slower than the fastest 19% -> 5%; the car's share of points 52% -> 64%; different constructors' champions 4.2 -> 3.6 (F1 2009-2023: 3); a bottom-half team in the top three within five seasons 22% -> 10%, now with causes; about 4 upgrade packages a team each season, up from under 2; takeovers, rookie results and facilities in range. Your career switches at its next season."
   ] },
   { v: '2.16.8', d: 'Teams fix unreliable cars, and dropped drivers get a second chance', date: '9 Dec 2026', l: [
     "Reliability: a team whose cars broke down twice or more in its last five races, and whose reliability is below the grid average, now leans its next upgrades towards reliability (the reliability weight in its choice x1.6). A team with a reliable car that was unlucky does nothing. In 6 careers x 10 seasons it applies about 6% of the time; then about half its packages go to reliability (was 30%). Car pace spread unchanged.",
@@ -23052,7 +23052,7 @@ function pplHunterOrder(S, list) {
                  rules it also counts as preparation for the new car (regPrep)
      story       the write-off is news, and S.rsh keeps the season's write-offs so the story pack can ask next year whether it paid off
    Replaces leadShelve while on. Gated by S.rsh: new careers at once, older saves from their next season. */
-var RSH = { v: 1, off: false, base: 0.15, late: 0.40, lateFrom: 0.7, wo: 0.8, conv: 1.7, costK: 0.1, chase: 0.6, rulesMul: 1.5, regK: 0.03, regCap: 0.12,
+var RSH = { v: 1, off: false, base: 0.15, late: 0.40, lateFrom: 0.7, wo: 0.8, conv: 1.7, costK: 0.1, estK: 0.024, chase: 0.6, rulesMul: 1.5, regK: 0.03, regCap: 0.12,
   lag: [0.25, 0.0], noise: [0.45, 0.08], step: 0.3 };
 function rshOn(S, yr) { return !!(!RSH.off && S && S.mode === 'pro' && S.rsh && S.rsh.v >= 1 && (yr != null ? yr : S.season) >= S.rsh.from && S.teams && S.teams[0] && !S.teams[0].spec && !S.worldAI && typeof leadOn === 'function' && leadOn(S)); }
 function rshMigrate(g, fresh) {
@@ -23104,6 +23104,12 @@ function rshAdd(S, t, x) {
 /* winter: research becomes part of the new car */
 function rshWinter(S) {
   S.teams.forEach(function (t) { var r = t.dev && t.dev.rs; if (!r || r.s !== S.season) return; t.dev.rbank = (t.dev.rbank || 0) + r.pts * RSH.conv; r.done = +(r.pts * RSH.conv).toFixed(2); });
+}
+/* what the banked research should be worth on next year's car, in seconds a lap (measured over 24 careers: about 0.024 s a unit at the front, 0.036 at the back) */
+function rshEst(S, t) {
+  var r = t.dev && t.dev.rs; if (!r || r.s !== S.season) return 0;
+  var n = S.teams.length, back = n > 1 && typeof teamPaceRank === 'function' ? (teamPaceRank(S, t.id) - 1) / (n - 1) : 0.5;
+  return r.pts * RSH.conv * RSH.estK * (1 + 0.55 * back);
 }
 /* 2.17.1: the research is its own winter package, brought after the normal one. It cannot fail (the work is already proven in the tunnel)
    and it has its own soft cap, so it is not lost to the normal package's fail roll (before this, research was worth about a tenth of the same work on this year's car) */
@@ -23392,7 +23398,7 @@ function rdpHTML(t, dossier) {
   var rules = typeof leadRulesNext === 'function' && leadRulesNext(S), total = seasonRounds(S);
   var st = r && r.wo ? ['wo', 'Season written off'] : rules ? ['rules', 'Building for the new rules'] : sh >= 0.3 ? ['shift', 'Turning to S' + nx] : ['race', 'Racing S' + N];
   var tdR = leadRating('td', t.dev.td), q = (0.8 + 0.4 * tdR / 100) * (typeof chnFac === 'function' ? chnFac(S, t, 'aero') : 1) * (rules ? RSH.rulesMul : 1);
-  var bank = r ? r.pts * RSH.conv : 0, bankP = Math.round(bank / (LEAD.winterSize || 3) * 100);
+  var est = typeof rshEst === 'function' ? rshEst(S, t) : 0;
   var ready = !rules ? ['', 'No change'] : t.dev.regDecided ? (t.dev.regReady ? ['ok', 'Prepared'] : ['no', 'Not prepared']) : ['', 'Decision mid-season'];
   var col = t.color || '#e2342b';
   var h = '<section class="card team-panel rdp rdp-' + st[0] + (dossier ? ' rdp-dos' : '') + '" style="--tc:' + esc(col) + '">';
@@ -23403,7 +23409,7 @@ function rdpHTML(t, dossier) {
   if (r && r.h && r.h.length) h += rdpChart(r.h, total, r.wo);
   var np = t.dev.np && t.dev.np.s === N ? t.dev.np.n : 0, ds = typeof devStatus === 'function' ? devStatus(t) : null, nm = { aero: 'Aero', engine: 'Engine', chassis: 'Chassis', rel: 'Reliability' };
   h += '<div class="rdp-pk"><div><small>Upgrades brought in S' + N + '</small><b>' + np + '</b></div>' + (ds && ds.k && !(r && r.wo) && S.round < total ? '<div class="r"><small>Next package</small><b>' + (nm[ds.k] || ds.k) + ' <i>' + Math.min(100, Math.round(ds.prog / ds.th * 100)) + '%</i></b></div>' : '<div class="r"><small>Next package</small><b>' + (r && r.wo ? 'S' + nx + ' car' : 'Winter car') + '</b></div>') + '</div>';
-  h += '<div class="rdp-tiles"><div><small>Banked for S' + nx + '</small><b>+' + bankP + '%</b><span>on the winter car</span></div>' +
+  h += '<div class="rdp-tiles"><div><small>Banked for S' + nx + '</small><b>≈ ' + est.toFixed(2) + ' s</b><span>a lap on the new car</span></div>' +
     '<div><small>Research quality</small><b>×' + q.toFixed(2) + '</b><span>director · wind tunnel' + (rules ? ' · rules' : '') + '</span></div>' +
     '<div class="' + ready[0] + '"><small>Rules S' + nx + '</small><b>' + ready[1] + '</b><span>' + (rules ? (ready[0] === 'ok' ? 'softer fall' : ready[0] === 'no' ? 'bigger fall' : 'principal decides') : 'same rules') + '</span></div></div>';
   if (r && r.wo) h += '<p class="rdp-alert"><b>Written off after round ' + r.wo.r + '.</b> ' + (dossier ? 'This year\'s car' : 'Your car') + ' gets what is already built; the wind tunnel works on the S' + nx + ' car.</p>';
@@ -23426,7 +23432,7 @@ function rdpHTML(t, dossier) {
     if (chips.length) h += '<div class="rdp-chips">' + chips.join('') + '</div>';
     h += '</div>';
   }
-  if (!dossier) h += (typeof tgHelp === 'function' ? tgHelp('How does research for next year work?', '<p>A team brings an upgrade package when its factory has done enough work and it can pay for it: about six a season for a rich top team, two or three at the back. Every round the factory\'s work is split between this car and next year\'s. Normally 15% goes to next year, rising to about 40% in the last part of the season and more when new rules are coming. A principal who sees the season is lost (cannot catch the team one place up, not in the top three) writes it off and moves 80% or more to next year. What is banked makes the winter car bigger; before new rules it also softens the fall. A strong director and wind tunnel make every hour of research worth more.</p><p>Each winter the principal also looks for the weak link (director, staff or facilities, against the best teams) and puts the money the cost cap keeps off the car into it. A weak principal can read it wrong.</p>') : '');
+  if (!dossier) h += (typeof tgHelp === 'function' ? tgHelp('How does research for next year work?', '<p>A team brings an upgrade package when its factory has done enough work and it can pay for it: about six a season for a rich top team, two or three at the back. Every round the factory\'s work is split between this car and next year\'s. Normally 15% goes to next year, rising to about 40% in the last part of the season and more when new rules are coming. A principal who sees the season is lost (cannot catch the team one place up, not in the top three) writes it off and moves 80% or more to next year. What is banked becomes its own package on the new car: it is spread over aero, engine and chassis, it cannot fail, and only building the parts costs a little money (a team short of cash gets at least half). Writing off half a season usually costs about 0.05 s now and is worth about 0.1 s more on next year\'s car. Before new rules it also softens the fall. A strong director and wind tunnel make every hour of research worth more.</p><p>Each winter the principal also looks for the weak link (director, staff or facilities, against the best teams) and puts the money the cost cap keeps off the car into it. A weak principal can read it wrong.</p>') : '');
   return h + '</section>';
 }
 (function () {
