@@ -6112,7 +6112,7 @@ function pitLossOf(f, R) { return R.c.pit * P2.pitS + (f.crewT != null ? f.crewT
 /* ---------- pace: satu formula untuk semua ---------- */
 function paceFree(R, f) {
   var c = R.c, d = f.d;
-  var p = c.base + (100 - f.perf) * P2.carK + (100 - f.a.rpace) * P2.drvK + f.setup;
+  var p = c.base + (100 - f.perf) * P2.carK + (100 - f.a.rpace) * (typeof chnDrvK === 'function' ? chnDrvK() : P2.drvK) + f.setup;
   p += lossAt(f, R, f.comp, f.eff);
   if (f.pu) p += puLoss(R, f);
   if (R.wet > 0.02) p += R.wet * 8 + (100 - (0.6 * d.wet + 0.4 * f.a.adapt)) * 0.04 * R.wet - (f.t.car.aero - 75) * 0.01 * R.wet + ((R.wet > 0.1 && R.wet < 0.6) ? (100 - f.a.adapt) * 0.01 : 0);
@@ -6686,7 +6686,7 @@ function qualiGrid2(S, ci, mod) {
   S.teams.forEach(function (t) { setup[t.id] = (P2.v3 ? (typeof leadSetup === 'function' ? leadSetup(t, gauss() * P2.setupK) : gauss() * P2.setupK) : 0) + worldSetup(t); });
   var rows = S.drivers.map(function (d) {
     var team = S.teams[d.team], cp = carPerf3(team, c, P2.v3), a = worldAttributes(S, d);
-    var t = (100 - cp.q) * P2.carK + (100 - a.qpace) * P2.drvK + setup[team.id] + gauss() * (P2.qNoise - (d.cons - 70) / 600);
+    var t = (100 - cp.q) * P2.carK + (100 - a.qpace) * (typeof chnDrvK === 'function' ? chnDrvK() : P2.drvK) + setup[team.id] + gauss() * (P2.qNoise - (d.cons - 70) / 600);
     t += combinedPace(driverFocus(S, d.id), abilityEffects(S, ci, d.id), true, 0);
     if (d.id === S.pi && mod != null) t += mod;
     return { di: d.id, t: t };
@@ -6720,7 +6720,7 @@ function qkInit(S, ci, wq) {
   S.teams.forEach(function (t) { setup[t.id] = (P2.v3 ? (typeof leadSetup === 'function' ? leadSetup(t, gauss() * P2.setupK) : gauss() * P2.setupK) : 0) + worldSetup(t); });
   S.drivers.forEach(function (d) {
     var team = S.teams[d.team], cp = carPerf3(team, c, P2.v3), a = worldAttributes(S, d);
-    var t = (100 - cp.q) * P2.carK + (100 - a.qpace) * P2.drvK + setup[team.id];
+    var t = (100 - cp.q) * P2.carK + (100 - a.qpace) * (typeof chnDrvK === 'function' ? chnDrvK() : P2.drvK) + setup[team.id];
     t += combinedPace(driverFocus(S, d.id), abilityEffects(S, ci, d.id), true, wq);
     if (wq > 0.02) t += wq * 8 + (100 - (0.6 * d.wet + 0.4 * a.adapt)) * 0.04 * wq - (team.car.aero - 75) * 0.01 * wq;
     base[d.id] = { t: t, nz: P2.qNoise - (d.cons - 70) / 600, wet: wq };
@@ -12863,7 +12863,7 @@ A['world-driver'] = function (d) { if (S.world) worldDriverModal(d.v); };
 
 /* anggaran masa perlumbaan tanpa pit/tayar (untuk paparan masa penamat) */
 function stratBase(f, R) {
-  var c = R.c, per = c.base + (100 - f.perf) * P2.carK + (100 - f.a.rpace) * P2.drvK + f.setup + P2.fuelPer * Math.max(f.fuel0 != null ? f.fuel0 : f.fuel, 0) * 0.5;
+  var c = R.c, per = c.base + (100 - f.perf) * P2.carK + (100 - f.a.rpace) * (typeof chnDrvK === 'function' ? chnDrvK() : P2.drvK) + f.setup + P2.fuelPer * Math.max(f.fuel0 != null ? f.fuel0 : f.fuel, 0) * 0.5;
   return per * R.L;
 }
 /* semua strategi kering yang munasabah dari lap 1: 1 dan 2 pit, setiap kombinasi tayar */
@@ -22362,7 +22362,7 @@ function setTimes(S, wk, i, pMe) {
     if (d.team == null || !S.teams[d.team]) return;
     var t = S.teams[d.team]; if (!cp[t.id]) cp[t.id] = carPerf3(t, c, P2.v3);
     var a = typeof worldAttributes === 'function' ? worldAttributes(S, d) : drvAttrs(d, P2.v3), u = setU('fp|' + S.season + '|' + S.round + '|' + i + '|' + d.id);
-    var x = (100 - cp[t.id].q) * P2.carK + (100 - a.qpace) * P2.drvK + SETFP.evo[i] + (setU('fpn|' + S.season + '|' + S.round + '|' + i + '|' + d.id) - 0.5) * 0.12;
+    var x = (100 - cp[t.id].q) * P2.carK + (100 - a.qpace) * (typeof chnDrvK === 'function' ? chnDrvK() : P2.drvK) + SETFP.evo[i] + (setU('fpn|' + S.season + '|' + S.round + '|' + i + '|' + d.id) - 0.5) * 0.12;
     x += d === me ? setTime(pMe) + SETFP.fuel[i] : setTime(setEng(S, t, d, 'q')) + u * SETFP.ai[i];
     rows.push({ di: di, lap: +(c.base - 1.6 + x).toFixed(3) });
   });
@@ -22799,6 +22799,7 @@ var CHN = {
   td: 1.0, staff: 0.9, tp: 1.1, sd: 5.8,                         /* sd: target spread of car power after the winter (0 = leave DEV.sdTarget alone) */
   kW: 0.5, kGain: 0.015, kFail: 0.02, kKeep: 0.85, kMajor: 0.5, kMinor: 0.7, kMax: 1.5,
   era: 0.8, inK: 1.6, winK: 1.0,
+  drvMul: 1,                     /* driver pace weight on lap time (P2.drvK x drvMul) */
   brk: 0.05, brkG: 2.5, brkMul: 3.0   /* breakthrough: chance per package (x brkG for a team gambling behind its target, x0.5 to x1.5 by director rating), gain x brkMul */
 };
 var CHN_PARTS = ['aero', 'engine', 'chassis', 'rel'];
@@ -22820,6 +22821,8 @@ function chnKnow(S, t) {
   });
   return d.kn;
 }
+/* lap time per point of driver pace: the car is king in this formula */
+function chnDrvK() { return P2.drvK * (typeof S !== 'undefined' && S && chnOn(S) ? CHN.drvMul : 1); }
 function chnFac(S, t, k) {
   if (!t.fac) return 1;
   var lv = t.fac.lvl;
