@@ -148,3 +148,11 @@ Wanted:
 - The board picks a principal for what the team needs (plan win / build / rebuild): a builder for a rebuild (patient, research, attracts talent),
   a racer for a team that wants to win now. A weak board picks the wrong profile.
 - Directors look at trajectory (rising, new money, rules coming), not only the current rank.
+
+## 10. Phase 2c: the principal reads the team (tpd108.js, built 9 Dec 2026)
+Problem: money bought only packages. Above the $80M cap 80% of a rich team's money vanished; facilities followed prestige, staff drifted to prestige, and a team with a weak director paid no more for a better one. Lever audit on 2.17.0: +-$15M = 0.58 WCC places over 5 seasons, less than staff.
+Design (F1 logic: capital spending and senior salaries sit outside the cap):
+- Diagnosis each winter: gap to the field's top quarter for director, staff, facilities, x worth on the car (from the lever audit) x cost to fix (a director is a salary: x2). The principal's error shrinks with his rating.
+- Money: the part above the cap (x0.55-1.0 by principal) plus, below the cap with a bad link, up to 10% of the car fund.
+- Spend: director -> hunt (pay up to 1.4x ask, $6M room kept, a weaker director let go at an 10-point gap, not 18); facilities -> weakest part; staff -> engineers (drift back, so it is a yearly cost). Nothing is bought where a link is at its limit.
+- Results: section numbers in NOTES_NEXT.md 2.17.0 (KPIs same seeds on/off, plan accuracy, hunt +12 rating in two years vs +3) and the lever audit below.
