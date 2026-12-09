@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.16.6', date: '8 Dec 2026', save: 2 };
+var APEX = { ver: '2.16.7', date: '8 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.16.7', d: 'Safety car delta, and the safety car on the map', date: '9 Dec 2026', l: [
+    "Safety car: when it is called every car now runs the safety car delta and keeps the gap it had, as in F1. A car may close up to the queue only once it has crossed the start line or come out of the pits. Before, the whole field started to close up the moment it was called.",
+    "The safety car picks up the leader at the line and is drawn on the circuit map in front of him. Until you may close up, your dashboard reads SC · KEEP DELTA."
+  ] },
   { v: '2.16.6', d: 'The safety car queue closes up after a stop', date: '9 Dec 2026', l: [
     "Safety car: a car only sped up to rejoin the queue when it was more than 1.5 s behind the car in front, so a driver who rejoined 0.8 to 1.5 s back after a stop (or a car behind him) stayed there until the restart. Now any car more than 0.85 s back closes up to the 0.8 s queue; after a stop the queue settles within a lap, one car after another."
   ] },

@@ -427,11 +427,17 @@ function makeRace2(S, ci, gridIds, o) {
 }
 
 /* ---------- insiden dan safety car ---------- */
+/* behind the safety car: may this car close up yet? (crossed the line, or came out of the pits, since it was called) */
+function scQueued(R, f) { return R.sc === 'SC' && !!f && (f.scQ === R.scId || (f.scL != null && Math.floor(f.s) > f.scL)); }
+function scLeader(R) { var l = null; R.cars.forEach(function (f) { if (!f.dnf && !f.fin && !(f.hold > 0) && (!l || f.s > l.s)) l = f; }); return l; }
 function startSC(R, kind) {
   var c = R.c;
   R.sc = kind; R.scCool = 5 * c.base;
   R.scT = kind === 'SC' ? rr(3, 5) * c.base * P2.scSpeed : rr(1.5, 2.5) * c.base * 1.4;
   if (kind === 'SC') R.nSC++; else R.nVSC++;
+  /* 2.16.7: the safety car delta. Everyone keeps the gap he had (same speed for all) until he crosses the start line or comes out of the
+     pits; only then may he close up to the queue. The safety car picks up the leader at the line. */
+  if (kind === 'SC') { R.scId = R.nSC; R.cars.forEach(function (f) { f.scL = Math.floor(f.s); }); }
   R.log.push({ t: R.t, lap: R.lapPos | 0, k: kind === 'SC' ? 'sc' : 'vsc', tags: [kind] });
   /* AI nampak peluang pit murah */
   R.cars.forEach(function (f) {
@@ -573,7 +579,7 @@ function tick2(R) {
     }
     f.pA = f.pF + m;
     if (R.sc === 'VSC') f.pA = c.base * P2.vscSpeed;   /* 2.9.3: every car runs the same VSC delta, so the gaps stay as they were (was 1.4 x the car's own pace) */
-    else if (R.sc === 'SC') f.pA = c.base * P2.scSpeed * ((f.gA > 0.85 && f.gA < 90) ? 0.8 : 1);   /* 2.16.6: close up to the 0.8 s queue from any gap (was only from 1.5 s, so a car 0.8-1.5 s back after a stop stayed there) */
+    else if (R.sc === 'SC') f.pA = c.base * P2.scSpeed * ((f.gA > 0.85 && f.gA < 90 && scQueued(R, f)) ? 0.8 : 1);   /* 2.16.6: close up to the 0.8 s queue from any gap (was only from 1.5 s, so a car 0.8-1.5 s back after a stop stayed there) */
   });
   /* gerakan */
   act.forEach(function (f) {
@@ -598,7 +604,7 @@ function tick2(R) {
       dl = pitS - f.sPrev; drive(dl); tm = Math.max(0, tm - dl * f.pA);
       f.s = pitS; var entryT = R.t + dt - tm;
       var k = f.pitReq; f.pitReq = null; if (R.ty && typeof qlHas === 'function' && !qlHas(R, f, k)) k = qlAlt(R, f, R.L - f.lap) || k;   /* 2.15.2: only a set that is left */
-      f.hold = pitLossOf(f, R) * (R.sc === 'SC' ? 0.5 : R.sc === 'VSC' ? 0.7 : 1); if (f.penQ > 0 && typeof stewServe === 'function') stewServe(R, f); if (typeof dmgPit === 'function') dmgPit(R, f);
+      f.hold = pitLossOf(f, R) * (R.sc === 'SC' ? 0.5 : R.sc === 'VSC' ? 0.7 : 1); if (R.sc === 'SC') f.scQ = R.scId; if (f.penQ > 0 && typeof stewServe === 'function') stewServe(R, f); if (typeof dmgPit === 'function') dmgPit(R, f);
       /* one crew per team (2.13.0): a car arriving while its teammate is still in the box waits for him */
       var bx = R.box || (R.box = {}), lane = (R.c.pit * P2.pitS - 2.4) * (R.sc === 'SC' ? 0.5 : R.sc === 'VSC' ? 0.7 : 1), stackW = Math.max(0, (bx[f.team] || -1e9) - entryT);
       if (stackW > 0.05) { f.hold += stackW; f.stackW = (f.stackW || 0) + stackW; }

@@ -4362,3 +4362,6 @@ details.set-run > .stack { margin-top: 10px; }
 .sn-row.g0 .sn-bar i { background: #22c55e; } .sn-row.g1 .sn-bar i { background: #84cc16; } .sn-row.g2 .sn-bar i { background: #f59e0b; } .sn-row.g3 .sn-bar i { background: #ef4444; }
 .sn-row b { text-align: right; }
 .sn-tyres { margin: 2px 0 0; font-size: 12.5px; }
+
+/* 2.16.7: the safety car on the circuit map */
+.rm-sc rect { fill: #ffd24a; stroke: #0d1120; stroke-width: 1.2; } .rm-sc text { font: 800 7px var(--disp); fill: #0d1120; text-anchor: middle; }
