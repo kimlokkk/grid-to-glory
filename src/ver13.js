@@ -5,7 +5,8 @@ var CHANGELOG = [
     "Why: in your S14 save Galli retired four races in a row with breakdowns. Two were bad luck on fresh units, but two came from the engine plan: after a unit failed, it ran a 112% and then a 94% worn unit to save its last free one, because it priced the chance of a breakdown the same for every team and a retirement the same for every driver.",
     "The engine plan now uses each team's real risk: its reliability rating and a hot engine when the driver pushes at the front. A retirement costs what the driver stands to lose: a lot for a front-runner, little for a car out of the points (this season's points from round 4, the car's pace before that).",
     "When every plan would stretch a worn unit, it now also weighs a new unit with a grid penalty at the track where passing is easiest. Measured over 36 seasons: mechanical retirements down 14%, races on a unit past 100% wear from 0.9% to 0.1%; grid penalties up from 0.40 to 0.53 a car a season, mostly midfield and back cars, slightly fewer for the top three.",
-    "Your engineer's suggestion on the power unit page uses the same plan; you still choose."
+    "Your engineer's suggestion on the power unit page uses the same plan; you still choose.",
+    "Story pack: each team line says how much research went into its car and where (aero, chassis, engine shares), and when unpaid work was saved while out of money; the season pack explains the power unit and research rules."
   ] },
   { v: '2.18.0', d: 'Pre-season testing', date: '10 Dec 2026', l: [
     "Pre-season testing: after the winter builds the new cars, every team spends three days at the first race's circuit before round 1, as in F1. The result is the same on a reload (no new dice).",

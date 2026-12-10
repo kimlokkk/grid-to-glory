@@ -37,6 +37,7 @@ const path = require('node:path');
         ck('the choice uses no random numbers', n === 0 && pk.i === pk2.i, { n });
         PUS.risk = false; const legacy = pusRisk(S, d); PUS.risk = true; ck('PUS.risk off restores the flat risk', legacy === null);
         t.car.rel = rel0; d.pts = pts0; S.round = r0; }
+      { const pk = storyPackText('season'); ck('the season story pack explains the power unit and research rules', /Power unit rule: /.test(pk) && /Research rule: /.test(pk)); }
       return rows;
     });
     for (const r of rows) console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d)));

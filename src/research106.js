@@ -103,6 +103,7 @@ function rshPackage(S, t, ranks, tops, log) {
   var sp = rshSplit(S, t, tops), g = 0; if (t.dev.rs) t.dev.rs.sp = sp;
   Object.keys(sp).forEach(function (k) { var r = devPackage(S, t, x * sp[k], ranks, tops, log, { winter: 1, fm: 0, rsh: 1, k: k }); if (r) g += r.g; });
   if (t.dev.rs) t.dev.rs.got = +(g / 3).toFixed(2);   /* car pace points */
+  t.dev.rsp = { s: S.season + 1, sp: sp, got: +(g / 3).toFixed(2), brk: t.dev.rs && t.dev.rs.brk || 0 };   /* the story pack: what research went into this car (devWinter runs before S.season++) */
   return { g: g };
 }
 (function () {
@@ -123,3 +124,8 @@ function rshPackage(S, t, ranks, tops, log) {
   if (typeof newCareer === 'function') { var c0 = newCareer; newCareer = function () { var g = c0.apply(this, arguments); try { rshMigrate(g, true); } catch (e) { } return g; }; }
   if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { rshMigrate(g); } catch (e) { } return g; }; }
 })();
+(function () {
+  if (typeof tkoPackText !== 'function') return; var tp0 = tkoPackText;
+  tkoPackText = function (S) { var t = tp0.apply(this, arguments); try { if (!RSH.off && !(typeof ST !== 'undefined' && ST.compact) && typeof rshOn === 'function' && rshOn(S)) t += (t ? '\n' : '') + 'Research rule: research for next year\'s car becomes a no-fail winter package, at least 20% to each performance part and more to the parts furthest behind the best car and what the director favours (customers leave the engine to their supplier). A team out of money moves its unpaid work there instead of losing it.'; } catch (e) { } return t; };
+})();
+

@@ -11877,7 +11877,8 @@ var CHANGELOG = [
     "Why: in your S14 save Galli retired four races in a row with breakdowns. Two were bad luck on fresh units, but two came from the engine plan: after a unit failed, it ran a 112% and then a 94% worn unit to save its last free one, because it priced the chance of a breakdown the same for every team and a retirement the same for every driver.",
     "The engine plan now uses each team's real risk: its reliability rating and a hot engine when the driver pushes at the front. A retirement costs what the driver stands to lose: a lot for a front-runner, little for a car out of the points (this season's points from round 4, the car's pace before that).",
     "When every plan would stretch a worn unit, it now also weighs a new unit with a grid penalty at the track where passing is easiest. Measured over 36 seasons: mechanical retirements down 14%, races on a unit past 100% wear from 0.9% to 0.1%; grid penalties up from 0.40 to 0.53 a car a season, mostly midfield and back cars, slightly fewer for the top three.",
-    "Your engineer's suggestion on the power unit page uses the same plan; you still choose."
+    "Your engineer's suggestion on the power unit page uses the same plan; you still choose.",
+    "Story pack: each team line says how much research went into its car and where (aero, chassis, engine shares), and when unpaid work was saved while out of money; the season pack explains the power unit and research rules."
   ] },
   { v: '2.18.0', d: 'Pre-season testing', date: '10 Dec 2026', l: [
     "Pre-season testing: after the winter builds the new cars, every team spends three days at the first race's circuit before round 1, as in F1. The result is the same on a reload (no new dice).",
@@ -20790,6 +20791,12 @@ function pusPlan(S, d, ci) {
     return p0.apply(this, arguments);
   };
 })();
+/* the rule in the story pack (season pack only: the review pack must stay under 20K) */
+(function () {
+  if (typeof tkoPackText !== 'function') return; var tp0 = tkoPackText;
+  tkoPackText = function (S) { var t = tp0.apply(this, arguments); try { if (PUS.risk && !(typeof ST !== 'undefined' && ST.compact) && typeof puOn === 'function' && puOn(S)) t += (t ? '\n' : '') + 'Power unit rule: 4 units a season, a 5th costs a 10-place grid penalty. Teams plan the rest of the calendar; a less reliable car and a driver with more points to lose fit a new unit (and take a penalty where passing is easiest) rather than race a worn-out one.'; } catch (e) { } return t; };
+})();
+
 'use strict';
 /* ===== Facilities v2 (2.12.0): they age, and teams pay to keep them =====
    Before: a facility level drifted 30% each winter towards where the team's income ranked it. Nobody paid, nothing aged,
@@ -23230,6 +23237,7 @@ function rshPackage(S, t, ranks, tops, log) {
   var sp = rshSplit(S, t, tops), g = 0; if (t.dev.rs) t.dev.rs.sp = sp;
   Object.keys(sp).forEach(function (k) { var r = devPackage(S, t, x * sp[k], ranks, tops, log, { winter: 1, fm: 0, rsh: 1, k: k }); if (r) g += r.g; });
   if (t.dev.rs) t.dev.rs.got = +(g / 3).toFixed(2);   /* car pace points */
+  t.dev.rsp = { s: S.season + 1, sp: sp, got: +(g / 3).toFixed(2), brk: t.dev.rs && t.dev.rs.brk || 0 };   /* the story pack: what research went into this car (devWinter runs before S.season++) */
   return { g: g };
 }
 (function () {
@@ -23250,6 +23258,11 @@ function rshPackage(S, t, ranks, tops, log) {
   if (typeof newCareer === 'function') { var c0 = newCareer; newCareer = function () { var g = c0.apply(this, arguments); try { rshMigrate(g, true); } catch (e) { } return g; }; }
   if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { rshMigrate(g); } catch (e) { } return g; }; }
 })();
+(function () {
+  if (typeof tkoPackText !== 'function') return; var tp0 = tkoPackText;
+  tkoPackText = function (S) { var t = tp0.apply(this, arguments); try { if (!RSH.off && !(typeof ST !== 'undefined' && ST.compact) && typeof rshOn === 'function' && rshOn(S)) t += (t ? '\n' : '') + 'Research rule: research for next year\'s car becomes a no-fail winter package, at least 20% to each performance part and more to the parts furthest behind the best car and what the director favours (customers leave the engine to their supplier). A team out of money moves its unpaid work there instead of losing it.'; } catch (e) { } return t; };
+})();
+
 'use strict';
 /* ===== The balance chain, phase 4 (2.17.0): the story pack says WHY the order is what it is =====
    A section "WHY THE ORDER IS WHAT IT IS" with, from the real numbers only:
@@ -23303,6 +23316,9 @@ function stTeam(S, t, rk0, rk) {
   else if (rs && rs.sh >= 0.3 && rs.sh - stMedShare(S) >= 0.1) why.push(Math.round(rs.sh * 100) + '% of the R&D already on the S' + (N + 1) + ' car');
   var wo = (S.rsh && S.rsh.wo || []).filter(function (w) { return w.t === t.id && w.s === N - 1; })[0];
   if (wo && t.sh && t.sh.length) { var last = t.sh[t.sh.length - 1]; why.push('wrote off S' + (N - 1) + ' (finished P' + last.pos + '): ' + (rk < rk0 ? 'paying off so far' : 'not paying off yet') + ' (car-pace P' + rk0 + ' at the start of ' + N + ', P' + rk + ' now)'); }
+  var rp = d.rsp && d.rsp.s === N ? d.rsp : null;
+  if (rp && !ST.compact && rp.got >= 0.5) why.push('research into this car +' + rp.got.toFixed(1) + ' pace (' + Object.keys(rp.sp || {}).map(function (k) { return k + ' ' + Math.round(rp.sp[k] * 100) + '%'; }).join(', ') + ')' + (rp.brk >= 0.3 ? ', incl. unpaid work saved when broke' : ''));
+  if (rs && rs.brk >= 0.3 && !ST.compact) why.push('out of money: unpaid work moved to the S' + (N + 1) + ' car');
   var w = stWeakest(S, t); if (w) why.push('weakest link: ' + w);
   return t.name + ': car pace P' + rk + (rk0 !== rk ? (ST.compact ? ' (from P' + rk0 + ')' : ' (P' + rk0 + ' at the start of the season)') : '') + '. ' + why.join('; ') + '.';
 }

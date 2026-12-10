@@ -51,6 +51,9 @@ function stTeam(S, t, rk0, rk) {
   else if (rs && rs.sh >= 0.3 && rs.sh - stMedShare(S) >= 0.1) why.push(Math.round(rs.sh * 100) + '% of the R&D already on the S' + (N + 1) + ' car');
   var wo = (S.rsh && S.rsh.wo || []).filter(function (w) { return w.t === t.id && w.s === N - 1; })[0];
   if (wo && t.sh && t.sh.length) { var last = t.sh[t.sh.length - 1]; why.push('wrote off S' + (N - 1) + ' (finished P' + last.pos + '): ' + (rk < rk0 ? 'paying off so far' : 'not paying off yet') + ' (car-pace P' + rk0 + ' at the start of ' + N + ', P' + rk + ' now)'); }
+  var rp = d.rsp && d.rsp.s === N ? d.rsp : null;
+  if (rp && !ST.compact && rp.got >= 0.5) why.push('research into this car +' + rp.got.toFixed(1) + ' pace (' + Object.keys(rp.sp || {}).map(function (k) { return k + ' ' + Math.round(rp.sp[k] * 100) + '%'; }).join(', ') + ')' + (rp.brk >= 0.3 ? ', incl. unpaid work saved when broke' : ''));
+  if (rs && rs.brk >= 0.3 && !ST.compact) why.push('out of money: unpaid work moved to the S' + (N + 1) + ' car');
   var w = stWeakest(S, t); if (w) why.push('weakest link: ' + w);
   return t.name + ': car pace P' + rk + (rk0 !== rk ? (ST.compact ? ' (from P' + rk0 + ')' : ' (P' + rk0 + ' at the start of the season)') : '') + '. ' + why.join('; ') + '.';
 }
