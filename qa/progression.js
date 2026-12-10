@@ -9,7 +9,7 @@ const path=require('node:path'),fs=require('node:fs');
   const page=await browser.newPage({viewport:{width:320,height:568}});
   page.on('pageerror',e=>errors.push(e.message));await page.clock.install();
   await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);
-  const fixtures=fs.readdirSync(path.resolve(__dirname,'../../outputs/baseline/saves')).filter(f=>f.endsWith('.json')&&f!=='manifest.json').map(f=>JSON.parse(fs.readFileSync(path.resolve(__dirname,'../../outputs/baseline/saves',f),'utf8')));
+  const fixtures=fs.readdirSync(path.resolve(__dirname,'fixtures/baseline/saves')).filter(f=>f.endsWith('.json')&&f!=='manifest.json').map(f=>JSON.parse(fs.readFileSync(path.resolve(__dirname,'fixtures/baseline/saves',f),'utf8')));
   const rows=await page.evaluate(fixtures=>{
    const rows=[],check=(name,pass,data)=>rows.push({name,pass:!!pass,data});
    const snapshot=g=>JSON.stringify({xp:g.xp,season:g.season,round:g.round,cal:g.cal,career:g.career,results:g.results,hist:g.hist,stats:g.drivers.map(d=>[d.pace,d.cons,d.race,d.wet,d.tyre,d.fb])});

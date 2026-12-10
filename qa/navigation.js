@@ -60,7 +60,7 @@ const path=require('node:path'),fs=require('node:fs');
   const aliases=[['saya','aku'],['pemandu','aku'],['kereta','team'],['kal','musim'],['kej','musim'],['news','musim'],['kerjaya','kerjaya']];
   for(const [old,now]of aliases){await pg.evaluate(old=>A.tab({v:old}),old);check('legacy shortcut '+old+' still resolves',await pg.evaluate(now=>UI.tab===now,now));}
   // Real existing save states: Pro, Junior, reserve and contract-market.
-  const dir=path.resolve(__dirname,'../../outputs/baseline/saves');
+  const dir=path.resolve(__dirname,'fixtures/baseline/saves');
   for(const file of ['05-classic-junior-new.json','04-classic-reserve.json']){
    const data=JSON.parse(fs.readFileSync(path.join(dir,file),'utf8'));
    await pg.evaluate(data=>{S=migrate(data);UI.wk=null;UI.screen='hub';UI.tab='utama';render();},data);if(await pg.locator('[data-act=onb-style]').count())await chooseStyle(pg,true);else await pg.evaluate(()=>closeModal());
@@ -77,7 +77,7 @@ const path=require('node:path'),fs=require('node:fs');
   await clickUI(pg,'[data-act=season-end]',true);
   check('Career Review offers opens existing market flow',await pg.evaluate(()=>UI.screen==='season')&&await pg.locator('[data-act=sign-pre]').count()>0);
   await signOffer(pg,false,true);check('signing through Career returns to Home',await pg.evaluate(()=>UI.tab==='utama'&&S.season===2));
-  const pro=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../../outputs/phase4/pro-f1-start.json'),'utf8'));
+  const pro=JSON.parse(fs.readFileSync(path.resolve(__dirname,'fixtures/pro-f1-start.json'),'utf8'));
   await pg.evaluate(data=>{S=migrate(data);UI.screen='hub';UI.tab='musim';UI.musimView='calendar';render();closeModal();},pro);
   check('Pro retains all 22 calendar entries under Season',await pg.locator('.krow.big').count()===22&&await pg.evaluate(()=>document.body.textContent.includes('/22')));
   if(process.env.QA_NAV_DIR)await pg.screenshot({path:path.join(process.env.QA_NAV_DIR,'390-pro-musim.png'),fullPage:true});

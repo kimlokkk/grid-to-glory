@@ -116,7 +116,7 @@ function spPeople(S) {
   if (S.mkt && m.length) {
     L.push('Winter moves before season ' + S.mkt.s + ':');
     m.forEach(function (x) {
-      if (x.k === 'td' || x.k === 'tp') L.push('- ' + x.n + ' joins ' + tn(x.t) + ' as ' + role(x.k) + (x.f != null && x.f >= 0 ? ' (from ' + tn(x.f) + ')' : ' (from the free-agent pool)') + (x.old ? ', replacing ' + x.old : '') + (x.sty ? ' — a ' + TPS_NAME[x.sty].toLowerCase() + ' principal' + (x.need ? '; the board wanted a ' + x.need.k + ' (' + x.need.why + ')' : '') : ''));
+      if (x.k === 'td' || x.k === 'tp') L.push('- ' + x.n + ' joins ' + tn(x.t) + ' as ' + role(x.k) + (x.f != null && x.f >= 0 ? ' (from ' + tn(x.f) + ')' : ' (from the free-agent pool)') + (x.old ? ', replacing ' + x.old : '') + (x.sty ? ' — ' + (x.sty === 'bal' ? 'an ' : 'a ') + TPS_NAME[x.sty].toLowerCase() + ' principal' + (x.need ? '; the board wanted a ' + x.need.k + ' (' + x.need.why + ')' : '') : ''));
       else if (x.k === 'tdre' || x.k === 'tpre') L.push('- ' + x.n + ' re-signs with ' + tn(x.t) + ' (' + role(x.k) + ')');
       else if (x.k === 'tdfire' || x.k === 'tpfire') L.push('- ' + tn(x.t) + ' let ' + role(x.k) + ' ' + x.n + ' go (contract paid off, about $' + x.fee + 'M)');
       else if (x.k === 'tdout' || x.k === 'tpout') L.push('- ' + x.n + ' leaves ' + tn(x.t) + ' (' + (x.why === 'retires' ? 'retires' : 'walked out after being overruled') + ')');

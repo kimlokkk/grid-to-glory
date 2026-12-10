@@ -77,7 +77,7 @@ const path=require('node:path'),fs=require('node:fs');
    return rows;
   });
   const proFixture=await pg.evaluate(()=>phase4ProFixture);
-  const baselineDir=path.resolve(__dirname,'../../outputs/baseline/saves');
+  const baselineDir=path.resolve(__dirname,'fixtures/baseline/saves');
   for(const file of fs.readdirSync(baselineDir).filter(f=>f.endsWith('.json')&&f!=='manifest.json')){
    const legacy=JSON.parse(fs.readFileSync(path.join(baselineDir,file),'utf8'));
    const pass=await pg.evaluate(legacy=>{const before=JSON.stringify([legacy.season,legacy.round,legacy.cal,legacy.xp,legacy.career,legacy.results]);const migrated=migrate(legacy);return migrated.mode==='classic'&&migrated.saveVer===2&&before===JSON.stringify([migrated.season,migrated.round,migrated.cal,migrated.xp,migrated.career,migrated.results]);},legacy);

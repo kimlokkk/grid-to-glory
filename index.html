@@ -11874,8 +11874,12 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.19.0', date: '10 Dec 2026', save: 2 };
+var APEX = { ver: '2.19.1', date: '10 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.19.1', d: 'Staff news fixes', date: '10 Dec 2026', l: [
+    "A new principal who once raced for the team (Kenta Arakawa at Fairbourne) was listed in the story pack as re-signing. Only the principal who already ran the team now counts as re-signing; a newcomer is listed as joining.",
+    "The appointment news says \"an all-rounder\", not \"a all-rounder\"."
+  ] },
   { v: '2.19.0', d: 'Principal types and boards that hire for what the team needs', date: '10 Dec 2026', l: [
     "Every team principal is now a Builder, a Racer or an All-rounder (fixed for each person, no dice). This is separate from the bold / cautious target style.",
     "A builder is 10 rating points stronger on the long-term side of the job: the winter plan (director, staff, facilities), pulling and buying directors, reading new rules, research and write-off calls, saving unpaid work, the budget. He is 10 weaker on the race side. A racer is the opposite: pit-wall strategy, timing of in-season upgrades, the driver market, driver feedback and sponsors. An all-rounder keeps his plain rating.",
@@ -16529,7 +16533,7 @@ function spPeople(S) {
   if (S.mkt && m.length) {
     L.push('Winter moves before season ' + S.mkt.s + ':');
     m.forEach(function (x) {
-      if (x.k === 'td' || x.k === 'tp') L.push('- ' + x.n + ' joins ' + tn(x.t) + ' as ' + role(x.k) + (x.f != null && x.f >= 0 ? ' (from ' + tn(x.f) + ')' : ' (from the free-agent pool)') + (x.old ? ', replacing ' + x.old : '') + (x.sty ? ' — a ' + TPS_NAME[x.sty].toLowerCase() + ' principal' + (x.need ? '; the board wanted a ' + x.need.k + ' (' + x.need.why + ')' : '') : ''));
+      if (x.k === 'td' || x.k === 'tp') L.push('- ' + x.n + ' joins ' + tn(x.t) + ' as ' + role(x.k) + (x.f != null && x.f >= 0 ? ' (from ' + tn(x.f) + ')' : ' (from the free-agent pool)') + (x.old ? ', replacing ' + x.old : '') + (x.sty ? ' — ' + (x.sty === 'bal' ? 'an ' : 'a ') + TPS_NAME[x.sty].toLowerCase() + ' principal' + (x.need ? '; the board wanted a ' + x.need.k + ' (' + x.need.why + ')' : '') : ''));
       else if (x.k === 'tdre' || x.k === 'tpre') L.push('- ' + x.n + ' re-signs with ' + tn(x.t) + ' (' + role(x.k) + ')');
       else if (x.k === 'tdfire' || x.k === 'tpfire') L.push('- ' + tn(x.t) + ' let ' + role(x.k) + ' ' + x.n + ' go (contract paid off, about $' + x.fee + 'M)');
       else if (x.k === 'tdout' || x.k === 'tpout') L.push('- ' + x.n + ' leaves ' + tn(x.t) + ' (' + (x.why === 'retires' ? 'retires' : 'walked out after being overruled') + ')');
@@ -17714,7 +17718,7 @@ function leadMarket(S, N, ord) {
   leadFill(S, N, 'tp', tpPool, tpOpen, rankP).forEach(function (a) {
     var p = a.c.p, old = a.t.dev.tp; p.con = staffCon(S, p.skill, false); p.con.end = N + p.con.len - 1; a.t.dev.tp = p; leadHire(S, p, a.t, N, 'tp');
     if (firedTP[a.t.id]) pushNews(S, { k: 'garage', kick: 'GARAGE', t: a.t.id, s: N, r: 0, head: a.t.name + ' appoint ' + p.name + ' as team principal', sub: p.name + ' replaces ' + firedTP[a.t.id] + '.' + (typeof tpsNewsLine === 'function' ? tpsNewsLine(S, a.t, p, N) : '') });
-    st.push(a.c.from === a.t.id ? { k: 'tpre', n: p.name, t: a.t.id } : { k: 'tp', n: p.name, f: a.c.from, t: a.t.id, old: old ? old.name : '', sty: typeof tpsOn === 'function' && tpsOn(S, N) ? tpsStyle(p) : null, need: typeof tpsOn === 'function' && tpsOn(S, N) ? tpsNeed(S, a.t, N) : null });
+    st.push(old === p ? { k: 'tpre', n: p.name, t: a.t.id } : { k: 'tp', n: p.name, f: a.c.from === a.t.id ? -1 : a.c.from,   /* 2.19.1: a newcomer who once drove for the team is not a re-signing */ t: a.t.id, old: old ? old.name : '', sty: typeof tpsOn === 'function' && tpsOn(S, N) ? tpsStyle(p) : null, need: typeof tpsOn === 'function' && tpsOn(S, N) ? tpsNeed(S, a.t, N) : null });
   });
   tpPool.forEach(function (c) { if (!c.done && c.p.status !== 'retired') { c.p.status = 'free'; pool.tp.push(c.p); } });
   ['td', 'tp'].forEach(function (kind) { if (pool[kind].length > LEADP.pool[kind] + 4) { pool[kind].sort(function (a, b) { return b.skill - a.skill; }); pool[kind].slice(LEADP.pool[kind] + 4).forEach(function (q) { q.status = 'retired'; pool.ret.push({ n: q.name, k: kind, nat: q.nat, age: q.age, s: N, r: leadRating(kind, q.skill) }); }); pool[kind] = pool[kind].slice(0, LEADP.pool[kind] + 4); } });
@@ -23783,6 +23787,6 @@ function tpsChip(p) { var s = tpsStyle(p); return '<span class="tps-chip tps-' +
 function tpsNewsLine(S, t, p, N) {
   if (!tpsOn(S, N)) return '';
   var s = tpsStyle(p), need = tpsNeed(S, t, N);
-  return ' A ' + TPS_NAME[s].toLowerCase() + ' principal' + (need ? '; the board wanted a ' + need.k + ' (' + need.why + ').' : '.');
+  return (s === 'bal' ? ' An ' : ' A ') + TPS_NAME[s].toLowerCase() + ' principal' + (need ? '; the board wanted a ' + need.k + ' (' + need.why + ').' : '.');
 }
 </script>

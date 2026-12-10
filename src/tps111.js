@@ -74,5 +74,5 @@ function tpsChip(p) { var s = tpsStyle(p); return '<span class="tps-chip tps-' +
 function tpsNewsLine(S, t, p, N) {
   if (!tpsOn(S, N)) return '';
   var s = tpsStyle(p), need = tpsNeed(S, t, N);
-  return ' A ' + TPS_NAME[s].toLowerCase() + ' principal' + (need ? '; the board wanted a ' + need.k + ' (' + need.why + ').' : '.');
+  return (s === 'bal' ? ' An ' : ' A ') + TPS_NAME[s].toLowerCase() + ' principal' + (need ? '; the board wanted a ' + need.k + ' (' + need.why + ').' : '.');
 }

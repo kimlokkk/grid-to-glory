@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.19.0', date: '10 Dec 2026', save: 2 };
+var APEX = { ver: '2.19.1', date: '10 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.19.1', d: 'Staff news fixes', date: '10 Dec 2026', l: [
+    "A new principal who once raced for the team (Kenta Arakawa at Fairbourne) was listed in the story pack as re-signing. Only the principal who already ran the team now counts as re-signing; a newcomer is listed as joining.",
+    "The appointment news says \"an all-rounder\", not \"a all-rounder\"."
+  ] },
   { v: '2.19.0', d: 'Principal types and boards that hire for what the team needs', date: '10 Dec 2026', l: [
     "Every team principal is now a Builder, a Racer or an All-rounder (fixed for each person, no dice). This is separate from the bold / cautious target style.",
     "A builder is 10 rating points stronger on the long-term side of the job: the winter plan (director, staff, facilities), pulling and buying directors, reading new rules, research and write-off calls, saving unpaid work, the budget. He is 10 weaker on the race side. A racer is the opposite: pit-wall strategy, timing of in-season upgrades, the driver market, driver feedback and sponsors. An all-rounder keeps his plain rating.",
