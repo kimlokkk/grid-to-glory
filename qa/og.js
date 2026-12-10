@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
     ok(!old.length || /Retirement watch/.test(og) || old.every(d => { const dd = Object.create(d); dd.age = d.age + 1; return retParts(S, dd, v).reduce((s, x) => s + x[1], 0) < -10; }), 'older drivers are on the retirement watch');
     ok(og.split('\n').length <= 20, 'it stays short (' + og.split('\n').length + ' lines, ' + og.length + ' characters)');
     for (let i = 0; i < seasonRounds(S); i++) race(); const rv = storyPackText('review'), ra = rv.indexOf('## OFF THE GRID'), rh = rv.indexOf('## HEADLINES');
-    ok(ra > 0 && ra < rh && rv.length < 20000, 'the season review has it too, before the headlines, still under 20K (' + rv.length + ')');
+    ok(ra > 0 && ra < rh && rv.length < 40000, 'the season review has it too, before the headlines, under 40K (' + rv.length + ')');
     return out;
   });
   r.forEach(x => console.log(x)); if (r.some(x => x.startsWith('FAIL'))) ERRS.push('failed checks'); console.log('ERRS', JSON.stringify(ERRS)); await b.close();

@@ -26,6 +26,18 @@ const path = require('node:path');
       ck('a failed unit is never picked', (() => { P.units[0].f = 3; const p = puPlan(S, d, ci6); return p.i !== 0; })());
       d.pusOld = 1; const old = puPlan(S, d, ci6); delete d.pusOld; ck('the old rule is kept for tests', old && old.i === pusBase(P.units, circuitFor(S, ci6), lean), old);
       PUS.off = true; const off = puPlan(S, d, ci6); PUS.off = false; ck('switched off: the old rule', off.i === pusBase(P.units, circuitFor(S, ci6), lean));
+      /* 2.18.0: the real failure risk (team reliability, engine heat) and what the driver stands to lose (from the player's S14 save: Galli) */
+      { const t = S.teams[d.team], rel0 = t.car.rel, pts0 = d.pts, r0 = S.round;
+        S.round = 10; d.pts = 0; t.car.rel = 90; const a1 = pusRisk(S, d); t.car.rel = 65; const a2 = pusRisk(S, d); d.pts = 150; const a3 = pusRisk(S, d);
+        ck('a less reliable car fails more often, and a driver with more points to lose prices a DNF higher', a2.k > a1.k * 2 && a3.stake > a2.stake * 2 && a3.stake <= PUS.stake[2], { a1, a2, a3 });
+        const rr = rnd; let n = 0; rnd = () => { n++; return rr(); };
+        P.units = [{ w: 1.12, races: 6, f: 0 }, { w: 0.935, races: 5, f: 0 }, { w: 0.28, races: 2, f: 3 }]; S.round = seasonRounds(S) - 8; t.car.rel = 70; d.pts = 12 * S.round;
+        let pk, pk2; try { pk = puPlan(S, d, S.cal[S.round]); pk2 = puPlan(S, d, S.cal[S.round]); } finally { rnd = rr; }
+        ck('a front-runner in an unreliable car does not run a unit past 100% wear to save a free one', pk && (pk.i < 0 || P.units[pk.i].w < 1), pk);
+        ck('the choice uses no random numbers', n === 0 && pk.i === pk2.i, { n });
+        PUS.risk = false; const legacy = pusRisk(S, d); PUS.risk = true; ck('PUS.risk off restores the flat risk', legacy === null);
+        t.car.rel = rel0; d.pts = pts0; S.round = r0; }
+      { const pk = storyPackText('season'); ck('the season story pack explains the power unit and research rules', /Power unit rule: /.test(pk) && /Research rule: /.test(pk)); }
       return rows;
     });
     for (const r of rows) console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d)));

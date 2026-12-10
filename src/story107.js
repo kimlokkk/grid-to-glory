@@ -51,11 +51,14 @@ function stTeam(S, t, rk0, rk) {
   else if (rs && rs.sh >= 0.3 && rs.sh - stMedShare(S) >= 0.1) why.push(Math.round(rs.sh * 100) + '% of the R&D already on the S' + (N + 1) + ' car');
   var wo = (S.rsh && S.rsh.wo || []).filter(function (w) { return w.t === t.id && w.s === N - 1; })[0];
   if (wo && t.sh && t.sh.length) { var last = t.sh[t.sh.length - 1]; why.push('wrote off S' + (N - 1) + ' (finished P' + last.pos + '): ' + (rk < rk0 ? 'paying off so far' : 'not paying off yet') + ' (car-pace P' + rk0 + ' at the start of ' + N + ', P' + rk + ' now)'); }
+  var rp = d.rsp && d.rsp.s === N ? d.rsp : null;
+  if (rp && !ST.compact && rp.got >= 0.5) why.push('research into this car +' + rp.got.toFixed(1) + ' pace (' + Object.keys(rp.sp || {}).map(function (k) { return k + ' ' + Math.round(rp.sp[k] * 100) + '%'; }).join(', ') + ')' + (rp.brk >= 0.3 ? ', incl. unpaid work saved when broke' : ''));
+  if (rs && rs.brk >= 0.3 && !ST.compact) why.push('out of money: unpaid work moved to the S' + (N + 1) + ' car');
   var w = stWeakest(S, t); if (w) why.push('weakest link: ' + w);
   return t.name + ': car pace P' + rk + (rk0 !== rk ? (ST.compact ? ' (from P' + rk0 + ')' : ' (P' + rk0 + ' at the start of the season)') : '') + '. ' + why.join('; ') + '.';
 }
 function stMedShare(S) { var v = S.teams.map(function (t) { return t.dev.rs && t.dev.rs.s === S.season ? t.dev.rs.sh : 0; }).sort(function (a, b) { return a - b; }); return v[v.length >> 1]; }
-var ST = { compact: false };   /* the Season review pack must stay under 20K: shorter team lines */
+var ST = { compact: false, reviewCompact: false };   /* 2.18.1: the review pack is full length (the player feeds it to an AI to write the story; 20K was an old cap). reviewCompact true brings back the short team lines */
 function stPackText(S) {
   if (!(typeof chnOn === 'function' && chnOn(S))) return '';
   var list = S.teams.slice().sort(function (a, b) { return teamPace(b) - teamPace(a); });
@@ -81,7 +84,7 @@ function stBrkNews(S, t) {
   var t0 = storyPackText;
   storyPackText = function (scope) {
     var t, x = '';
-    try { ST.compact = scope === 'review'; t = t0.apply(this, arguments); try { x = stPackText(S); } catch (e) { x = ''; } } finally { ST.compact = false; }   /* compact covers the whole review pack (other sections read ST.compact too) */
+    try { ST.compact = scope === 'review' && ST.reviewCompact; t = t0.apply(this, arguments); try { x = stPackText(S); } catch (e) { x = ''; } } finally { ST.compact = false; }   /* compact covers the whole review pack (other sections read ST.compact too) */
     if (!x) return t;
     var at = t.indexOf('## REGULATIONS'); if (at < 0) at = t.indexOf(scope === 'review' ? '## HEADLINES' : '## NEWS');
     var sec = '## WHY THE ORDER IS WHAT IT IS\n' + x + '\n\n';
