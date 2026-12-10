@@ -22,10 +22,10 @@ const path = require('node:path');
       out.mirror = a[2] === b[2] && a[3] === -b[3];
       /* the ceiling: a great young season up, a bad one down (never below today's rating), old drivers untouched, cap 99 */
       const mk = (age, pot, s) => { const d = JSON.parse(JSON.stringify(ds[1])); d.uid = 'qa' + age + pot + s; d.age = age; d.pk = 28; d.pot = pot; S.yt.d[d.uid] = [20, s * 20, 20, Math.max(-1, Math.min(1, s)) * 20]; return d; };
-      const g = mk(21, 88, 0.8), gb = ytCeiling(S, g), w = mk(21, 88, -0.9), wb = ytCeiling(S, w), o = mk(31, 88, 0.8), ob = ytCeiling(S, o), c = mk(20, 98, 0.8); ytCeiling(S, c);
+      const g = mk(21, 88, 0.8), gb = ytCeiling(S, g), w = mk(21, 88, -0.9), wb = ytCeiling(S, w), o = mk(31, 88, 0.8), ob = ytCeiling(S, o), c = mk(20, 95, 0.8); ytCeiling(S, c); const c2 = mk(20, 98, 0.8); ytCeiling(S, c2);
       const lo = mk(22, Math.round(rating(ds[1])), -0.9); ytCeiling(S, lo);
-      out.ceil = { gb, wb, ob, c: c.pot, lo: lo.pot >= Math.round(rating(ds[1])) };
-      out.ceilOk = gb === 3 && wb === -2 && ob === 0 && c.pot === 99 && out.ceil.lo;
+      out.ceil = { gb, wb, ob, c: c.pot, c2: c2.pot, lo: lo.pot >= Math.round(rating(ds[1])) };
+      out.ceilOk = gb === 3 && wb === -2 && ob === 0 && c.pot === 96 && c2.pot === 98 && out.ceil.lo;
       out.news = S.news.some(n => /turns heads/.test(n.head || ''));
       const m = [ytGrowMul(S, g), ytGrowMul(S, w)]; out.grow = m[0] > 1 && m[0] <= 1.12 && m[1] < 1 && m[1] >= 0.88;
       /* the winter runs clean */
@@ -41,7 +41,7 @@ const path = require('node:path');
     });
     ck('a new career has it from season 1; an old save from next season', r.fresh && r.old, r);
     ck('every race scores each driver against his car and his team-mate (the two team-mates mirror)', r.scored && r.mirror, r);
-    ck('young ceiling: great season +3, bad season -2, never below today\'s rating, 31-year-old untouched, cap 99', r.ceilOk, r.ceil);
+    ck('young ceiling: great season +3, bad season -2, never below today\'s rating, 31-year-old untouched, results lift it to 96 at most', r.ceilOk, r.ceil);
     ck('a big jump makes the news', r.news, r);
     ck('growth: beating the car speeds growth (max +12%), falling short slows it (max -12%)', r.grow, r);
     ck('the winter runs with it on', r.winter, r);

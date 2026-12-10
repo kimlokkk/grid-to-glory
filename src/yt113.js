@@ -6,11 +6,12 @@
    1. Every F1 race scores each driver twice: against what his car usually gets (the same yardstick as the driver evaluation),
       and against his team-mate (ahead or behind, both cars at the flag). A season's score is the mean of the two.
    2. Young drivers (25 or under, before their peak) move their ceiling with that score: a great season up to +3, a bad one down to -2;
-      at most +6 over a whole career.
+      at most +6 over a whole career, and never above 96 by results: a 96 prodigy beating his team-mate is expected, not a surprise
+      (sim: Leo Castellani, pot 96, went to 99 and won ~1.5 more titles a career). 97-99 is only for the rare born talent.
    3. The growth bonus goes to drivers who beat their car (up to +12%, down to -12%), not to the top-3 finishers.
    4. A rare generational talent: about 1 new driver in 200 is born with a ceiling of 97-99 (Pro already makes 91-97 for 4%, patch31).
    Everything is decided by rules and fixed hashes, never by the game's dice, so it does not shift any other random event. */
-var YT = { v: 1, off: false, minN: 8, age: 25, up: [[0.5, 3], [0.3, 2], [0.15, 1]], dn: [[-0.6, -2], [-0.35, -1]], cap: 99, life: 6, grow: 0.3, growMin: 0.88, growMax: 1.12, gen: 0.005, genLo: 97, genHi: 99 };
+var YT = { v: 1, off: false, minN: 8, age: 25, up: [[0.5, 3], [0.3, 2], [0.15, 1]], dn: [[-0.6, -2], [-0.35, -1]], cap: 99, life: 6, upTo: 96, grow: 0.3, growMin: 0.88, growMax: 1.12, gen: 0.005, genLo: 97, genHi: 99 };
 function ytOn(S, yr) { return !!(!YT.off && S && S.mode === 'pro' && S.yt && S.yt.v >= 1 && (yr != null ? yr : S.season) >= S.yt.from && !S.worldAI); }
 function ytMigrate(g, fresh) {
   if (!g || g.mode !== 'pro' || g.yt) return g;
@@ -46,7 +47,7 @@ function ytCeiling(S, d) {
   var dv = 0; YT.up.forEach(function (u) { if (!dv && p >= u[0]) dv = u[1]; }); YT.dn.forEach(function (u) { if (!dv && p <= u[0]) dv = u[1]; });
   if (!dv) return 0;
   /* a ceiling can rise at most YT.life in a whole career, so one great young driver does not run away from the world */
-  if (dv > 0) { var had = (d.ytLog || []).reduce(function (a, x) { return a + Math.max(0, x.dv); }, 0); dv = Math.min(dv, YT.life - had); if (dv <= 0) return 0; }
+  if (dv > 0) { var had = (d.ytLog || []).reduce(function (a, x) { return a + Math.max(0, x.dv); }, 0); dv = Math.min(dv, YT.life - had, YT.upTo - d.pot); if (dv <= 0) return 0; }
   var o = typeof rating === 'function' ? rating(d) : ovr(d), old = d.pot;
   d.pot = clamp(d.pot + dv, Math.max(50, Math.min(old, Math.round(o))), YT.cap);
   var got = d.pot - old; if (!got) return 0;
