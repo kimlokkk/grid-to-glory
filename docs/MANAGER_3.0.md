@@ -10,6 +10,7 @@ Status: draft 2 for the player's review (answers of 10 Dec 2026 added). Nothing 
 4. **The player's principal rating** must not come from his driving record. A great driver is not automatically a good principal. See section 2.
 5. **The AI ex-driver rule:** yes, apply it to former drivers who join the pool **from now on**. The ex-drivers already running teams (Albrecht 95, Kellett 86, Arakawa 79) keep their ratings: the world treats them as legends who already proved themselves. They age out by the normal rules.
 6. **Sacking:** winter only in 3.0.
+8. **The gap year:** B. One winter out after retiring, as for AI ex-drivers; the season he sits out runs as one summary screen (champion, principal changes, how his old team did without him), then he enters the pool.
 7. **Old team bond:** yes. His old driver teams get the same ex-bond as for AI ex-drivers: +3 per season raced there, +5 per title won there, at most 20, used when that team ranks candidates.
 
 ## 1. What already exists to build on
