@@ -114,6 +114,7 @@ run "Balance chain: people, knowledge, research, story" chain 150 'RESULT ([0-9]
 run "R&D programme card (research, principal's plan)" rdp 150 'RESULT ([0-9]+)/\1$'
 run "Pre-season testing (mileage, setup, reliability, timesheet)" tst 150 'RESULT ([0-9]+)/\1$'
 run "Principal types (builder / racer, board need, renewal, news, chip)" tps 200 'RESULT ([0-9]+)/\1$'
+run "Car pace ladder slider (parts, tabs, swipe)" cpslide 120 'RESULT ([0-9]+)/\1$'
 run "Free agents in the season market" faxmarket 300 'RESULT ([0-9]+)/\1$'
 run "Setup in the rain" setwet 120 'RESULT ([0-9]+)/\1$'
 run "Weekend responsiveness" wkperf 120 'RESULT ([0-9]+)/\1$'

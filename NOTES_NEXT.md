@@ -231,3 +231,6 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - "an all-rounder" in tpsNewsLine and the story pack.
 - Checked on the S15R0 save: tps on from 15, types and chips shown, testing ran, research on from 15 (first package into the S16 car, so no rsp yet), no page errors.
 - Home strip for testing (tstStripHTML, hUtama wrapper in tst110.js): round 0 only; player missed testing in S15 because it was only a news item. qa/tst checks it.
+
+## 2.19.2 (10 Dec 2026): car pace ladder slider (car63.js tgPower)
+- Slides: pace (with trend arrows) + aero / engine / chassis / rel, CSS scroll-snap; tabs A['cp-go'] scroll the track; a capture scroll listener lights the tab. qa/cpslide.js (5).
