@@ -62,6 +62,12 @@ const path = require('node:path');
         out.rpk = { c0, c1: Object.assign({}, t.car), cust: typeof engCustomer === 'function' && engCustomer(t), up: ['aero', 'engine', 'chassis'].every(k => t.car[k] > c0[k] || c0[k] >= 99 || (k === 'engine' && typeof engCustomer === 'function' && engCustomer(t))), rel: t.car.rel === c0.rel, paid: t.fin.cash < cash0 && cash0 - t.fin.cash < 10, cleared: t.dev.rbank === 0, got: t.dev.rs && t.dev.rs.got };
         const c1 = Object.assign({}, t.car); t.dev.rbank = 6; t.fin.cash = 0; rshPackage(S, t, R, tops, null);
         out.rpk.noDebt = t.fin.cash === 0 && t.car.aero > c1.aero;
+        /* 2.18.0: a broke team's unpaid work goes to next year's car, more with a strong principal */
+        { const keepTp = t.dev.tp.skill; t.dev.rs = { s: S.season, sh: 0.15, pts: 0, wo: null, h: [] }; t.dev.tp.skill = leadMul('tp', 10); const w = rshBroke(S, t, 2); t.dev.tp.skill = leadMul('tp', 95); const g = rshBroke(S, t, 2); t.dev.tp.skill = keepTp;
+          out.brk = { w, g, pts: t.dev.rs.pts, brk: t.dev.rs.brk, ok: w > 0.9 && g > w && g <= 2 && t.dev.rs.brk > 0 };
+          const d = t.dev; d.rs = { s: S.season, sh: 0.15, pts: 0, wo: null, h: [] }; d.next = 'aero'; d.prog = 5; d.banked = false; const cash = t.fin.cash, fund = t.fin.fund; t.fin.cash = -50; t.fin.fund = 1;
+          const keepAv = finAvail; finAvail = () => 0; try { devInSeason(S, 3, []); } finally { finAvail = keepAv; t.fin.cash = cash; t.fin.fund = fund; }
+          out.brk.path = d.prog <= 3.4 && d.rs.brk > 0; }
         t.dev.rs = { s: S.season, sh: 0.9, pts: 8, wo: { r: 9 }, h: [] }; out.rpk.est = rshEst(S, t); out.rpk.card = new RegExp('≈ ' + out.rpk.est.toFixed(2) + ' s').test(rdpHTML(t, true)); }
       out.shelve = leadShelve(S, low, ranks, 12, false) === false;
       /* story pack */
@@ -115,6 +121,7 @@ const path = require('node:path');
     ck('research becomes part of the winter car', r.bank, r);
     ck('research is its own winter package: all three performance parts go up even when every dice roll says fail (a customer team\'s engine share goes to aero or chassis)', r.rpk.up && r.rpk.rel && r.rpk.cleared, r.rpk);
     ck('the research package costs a little money and never pushes a team into debt (a broke team still gets half)', r.rpk.paid && r.rpk.noDebt, r.rpk);
+    ck('a team that cannot pay for its next package moves the unpaid work to next year\'s car (half with a weak principal, nearly all with a strong one)', r.brk && r.brk.ok && r.brk.path, r.brk);
     ck('the card shows what is banked in seconds a lap (8 points written off: about 0.2-0.6 s)', r.rpk.card && r.rpk.est > 0.2 && r.rpk.est < 0.6, r.rpk);
     ck('the old shelve rule is replaced', r.shelve, r);
     ck('the story pack explains the order', r.story, r);
