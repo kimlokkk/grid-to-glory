@@ -4089,7 +4089,7 @@ svg.lp-av { display: block; }
 .aw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .aw-c { position: relative; display: grid; gap: 2px; align-content: start; min-width: 0; padding: 10px 10px 9px 12px; border-radius: 10px; background: linear-gradient(160deg, #ffffff10, #ffffff05); border: 1px solid #ffffff14; border-left: 3px solid var(--c); }
 .aw-c .aw-i { font-size: 20px; line-height: 1; } .aw-c small { font: 600 8.5px var(--mono); letter-spacing: 1.2px; text-transform: uppercase; color: #ffd24a; }
-.aw-c b { font: italic 800 14px/1.15 var(--disp); text-transform: uppercase; color: #fff; overflow-wrap: anywhere; } .aw-c b i { font: 700 8px var(--mono); font-style: normal; background: #ffd24a; color: #182032; padding: 2px 4px; border-radius: 3px; vertical-align: middle; }
+.aw-c b { font: italic 800 14px/1.15 var(--disp); text-transform: uppercase; color: #fff; } .aw-c b i { font: 700 8px var(--mono); font-style: normal; background: #ffd24a; color: #182032; padding: 2px 4px; border-radius: 3px; vertical-align: middle; }
 .aw-c .aw-t { font-size: 10.5px; color: #aab3c8; } .aw-c em { margin-top: 3px; font: 600 9px var(--mono); font-style: normal; letter-spacing: .4px; color: #2fe0a3; }
 .aw-c.big { padding: 14px 12px; background: radial-gradient(ellipse at 100% 0, #f0b42933, transparent 60%), linear-gradient(160deg, #ffffff14, #ffffff06); border-color: #f0b42966; } .aw-c.big .aw-i { font-size: 28px; } .aw-c.big b { font-size: 17px; }
 .aw-c.mine { box-shadow: inset 0 0 0 1px #ffd24a, 0 0 14px #ffd24a33; }
@@ -4365,3 +4365,77 @@ details.set-run > .stack { margin-top: 10px; }
 
 /* 2.16.7: the safety car on the circuit map */
 .rm-sc rect { fill: #ffd24a; stroke: #0d1120; stroke-width: 1.2; } .rm-sc text { font: 800 7px var(--disp); fill: #0d1120; text-anchor: middle; }
+
+/* ===== R&D programme card (2.17.0) ===== */
+.rdp { position: relative; overflow: hidden; color: #e3eefc; border: 0; container-type: inline-size;
+  background: radial-gradient(120% 80% at 100% 0%, #7b4cdb33, transparent 60%), radial-gradient(90% 70% at 0% 100%, color-mix(in srgb, var(--tc) 28%, transparent), transparent 65%),
+    linear-gradient(#8fb3ff0d 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, #8fb3ff0d 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(160deg, #0b1430, #080c1c 75%);
+  box-shadow: 0 14px 34px #0d112040, inset 0 1px 0 #ffffff14; }
+.rdp::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(var(--tc), #7b4cdb); }
+.rdp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.rdp-head small, .rdp-sub small, .rdp-tiles small, .rdp-inv small { font-family: var(--disp); font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8fa6c9; }
+.rdp-head h2 { margin-top: 4px; font-style: italic; text-transform: uppercase; font-size: 22px; line-height: 1.1; color: #fff; }
+.rdp-head h2 i { font-style: italic; font-size: 14px; color: #8fa6c9; margin: 0 4px; }
+.rdp-st { flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px; font-family: var(--disp); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 6px 11px; border-radius: 999px; background: #ffffff12; border: 1px solid #ffffff1f; white-space: nowrap; }
+.rdp-st i { width: 8px; height: 8px; border-radius: 50%; background: #39d98a; box-shadow: 0 0 10px #39d98a; }
+.rdp-shift .rdp-st i { background: #a78bfa; box-shadow: 0 0 10px #a78bfa; }
+.rdp-rules .rdp-st i { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; animation: rdpPulse 1.6s ease-in-out infinite; }
+.rdp-wo .rdp-st { background: #d93a2f33; border-color: #ff6a5f66; color: #ffd3cf; } .rdp-wo .rdp-st i { background: #ff6a5f; box-shadow: 0 0 10px #ff6a5f; animation: rdpPulse 1.6s ease-in-out infinite; }
+@keyframes rdpPulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .rdp-st i { animation: none !important; } }
+.rdp-split { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.rdp-num b { display: block; font-family: var(--disp); font-size: 40px; font-weight: 700; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.rdp-num b u { text-decoration: none; font-size: 18px; color: #8fa6c9; margin-left: 2px; }
+.rdp-num span { display: block; margin-top: 4px; font-size: 11.5px; color: #8fa6c9; letter-spacing: .04em; }
+.rdp-num.r { text-align: right; } .rdp-num.r b { color: #c4b5fd; text-shadow: 0 0 18px #7b4cdb88; }
+.rdp-bar { position: relative; display: flex; height: 16px; border-radius: 8px; overflow: hidden; background: #ffffff10; box-shadow: inset 0 2px 5px #0006; }
+.rdp-bar i { display: block; height: 100%; transition: width .5s ease; }
+.rdp-bar .c { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 70%, #000), var(--tc)); }
+.rdp-bar .n { background: linear-gradient(90deg, #7b4cdb, #38bdf8); box-shadow: 0 0 14px #7b4cdb99; }
+.rdp-bar em { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #ffffffcc; box-shadow: 0 0 6px #fff; }
+.rdp-bar-key { display: flex; justify-content: space-between; gap: 10px; font-size: 10.5px; color: #8fa6c9; margin-top: 7px; }
+.rdp-meter { display: block; }
+.rdp-chart { display: block; width: 100%; height: 74px; overflow: visible; }
+.rdp-chart .g { stroke: #ffffff12; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.rdp-chart .wo { stroke: #ff6a5f88; stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.rdp-chart .a { fill: #7b4cdb40; } .rdp-chart .l { fill: none; stroke: #a78bfa; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.rdp-chart .now { fill: #fff; stroke: #a78bfa; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.rdp-chart .flag { stroke: #ff6a5f; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.rdp-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rdp-tiles > div { padding: 10px 11px; border-radius: 12px; background: #ffffff0b; border: 1px solid #ffffff14; min-width: 0; }
+.rdp-tiles b { display: block; margin-top: 4px; font-family: var(--disp); font-size: 20px; line-height: 1.1; color: #fff; overflow-wrap: anywhere; }
+.rdp-tiles span { display: block; margin-top: 2px; font-size: 10.5px; color: #8fa6c9; }
+.rdp-tiles .ok b { color: #5eeaa0; } .rdp-tiles .no b { color: #ff8a80; }
+.rdp-alert { padding: 10px 12px; border-radius: 12px; background: #d93a2f26; border: 1px solid #ff6a5f55; font-size: 12.5px; color: #ffd9d5; line-height: 1.5; } .rdp-alert b { color: #fff; }
+.rdp-plan { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid #ffffff14; }
+.rdp-sub { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .rdp-sub span { font-size: 12px; color: #c9d6ea; font-weight: 600; }
+.rdp-links { display: grid; gap: 9px; }
+.rdp-link { padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; }
+.rdp-link.weak { background: #f0b42914; border-color: #f0b42955; }
+.rdp-link-top { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #c9d6ea; }
+.rdp-link-top b { margin-left: auto; font-family: var(--disp); font-size: 15px; color: #fff; }
+.rdp-link-top em { font-style: normal; font-family: var(--disp); font-size: 9.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #1b2340; background: #f0b429; padding: 2px 7px; border-radius: 999px; }
+.rdp-gauge { position: relative; height: 7px; margin-top: 6px; border-radius: 4px; background: #ffffff12; }
+.rdp-gauge i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(90deg, #38bdf8, #5eeaa0); }
+.rdp-link.weak .rdp-gauge i { background: linear-gradient(90deg, #f0b429, #ff8a3d); }
+.rdp-gauge u { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: #fff; border-radius: 1px; }
+.rdp-gauge-key { font-size: 10.5px; color: #8fa6c9; } .rdp-gauge-key u { display: inline-block; width: 2px; height: 10px; background: #fff; margin-right: 6px; vertical-align: -1px; }
+.rdp-inv { display: flex; flex-wrap: wrap; gap: 8px; }
+.rdp-inv > div { flex: 1 1 90px; padding: 9px 11px; border-radius: 12px; background: linear-gradient(160deg, #5eeaa01a, #ffffff08); border: 1px solid #5eeaa033; }
+.rdp-inv b { display: block; margin-top: 3px; font-family: var(--disp); font-size: 20px; color: #5eeaa0; }
+.rdp-src { font-size: 11.5px; color: #8fa6c9; line-height: 1.5; }
+.rdp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rdp-chips span { font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: #ffffff10; border: 1px solid #ffffff1f; }
+.rdp-chips .hunt { color: #c4b5fd; border-color: #a78bfa66; background: #7b4cdb26; }
+.rdp-chips .ok { color: #5eeaa0; border-color: #5eeaa055; }
+.rdp-chips .doubt { color: #ffcf6e; border-color: #f0b42966; background: #f0b4291a; }
+.rdp .driver-help, .rdp .dg-help { color: #c9d6ea; } .rdp .driver-help summary { color: #e3eefc; } .rdp .driver-help p { color: #a9bbd6; }
+.pd-span > .rdp { margin: 0; }
+@media (max-width: 420px) { .rdp-num b { font-size: 32px; } .rdp-tiles { gap: 6px; } .rdp-tiles > div { padding: 8px; } .rdp-tiles b { font-size: 16px; } .rdp-head h2 { font-size: 19px; } }
+
+.team-panel.rdp, .tg .team-panel.rdp { display: flex; flex-direction: column; gap: 16px; }
+@container (max-width: 400px) { .rdp-tiles { gap: 6px; } .rdp-tiles > div { padding: 8px 9px; } .rdp-tiles b { font-size: 16px; } .rdp-tiles small { font-size: 9.5px; letter-spacing: .1em; } .rdp-num b { font-size: 32px; } }
+.rdp-pk { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 10px 12px; border-radius: 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 22%, transparent), #ffffff08); border: 1px solid #ffffff14; }
+.rdp-pk small { display: block; font-family: var(--disp); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8fa6c9; }
+.rdp-pk b { display: block; margin-top: 3px; font-family: var(--disp); font-size: 22px; line-height: 1; color: #fff; }
+.rdp-pk .r { text-align: right; } .rdp-pk .r b { font-size: 17px; } .rdp-pk b i { font-style: normal; font-size: 13px; color: #c4b5fd; }

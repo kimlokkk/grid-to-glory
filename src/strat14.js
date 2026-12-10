@@ -3,7 +3,7 @@
 
 /* anggaran masa perlumbaan tanpa pit/tayar (untuk paparan masa penamat) */
 function stratBase(f, R) {
-  var c = R.c, per = c.base + (100 - f.perf) * P2.carK + (100 - f.a.rpace) * P2.drvK + f.setup + P2.fuelPer * Math.max(f.fuel0 != null ? f.fuel0 : f.fuel, 0) * 0.5;
+  var c = R.c, per = c.base + (100 - f.perf) * P2.carK + (100 - f.a.rpace) * (typeof chnDrvK === 'function' ? chnDrvK() : P2.drvK) + f.setup + P2.fuelPer * Math.max(f.fuel0 != null ? f.fuel0 : f.fuel, 0) * 0.5;
   return per * R.L;
 }
 /* semua strategi kering yang munasabah dari lap 1: 1 dan 2 pit, setiap kombinasi tayar */

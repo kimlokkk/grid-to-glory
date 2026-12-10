@@ -16,8 +16,8 @@ const path = require('node:path');
       ['traction', "tractionGame('Tr','',2.5,cb)", 'hold'], ['quali', 'qualiGame(cb)', 'tap'], ['lane', 'laneGame(cb)', 'lr'], ['chicane', 'chicaneGame(cb)', 'lr']];
     for (const [k, call, mode] of games) {
       await pg.evaluate(([call]) => { window.__done = false; const cb = function () { window.__done = true; }; eval(call); }, [call]);
-      let t = 0;
-      while (t < 15000 && !(await pg.evaluate(() => window.__done))) {
+      let t = 0; const t0 = Date.now();   /* the budget is real time: the games run on real timers (read waits up to ~1.7 s a round), and counting loop passes ran out on a fast machine */
+      while (Date.now() - t0 < 15000 && !(await pg.evaluate(() => window.__done))) {
         const wk = await pg.evaluate(() => { const b = document.querySelector('#modal .pty.lit'); if (!b) return null; const i = [...document.querySelectorAll('#modal .pty')].indexOf(b); const q = document.querySelector('#modal button.pq[data-k="' + i + '"]'); return q && q.dataset.key ? q.dataset.key.toLowerCase() : null; });
         if (k === 'wheels' && wk) { await pg.keyboard.press(wk); await pg.waitForTimeout(120); t += 120; continue; }
         if (mode === 'tap') await pg.keyboard.press('Space');

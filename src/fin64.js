@@ -4,7 +4,7 @@
    (older saves without it show one "Other" line). The R&D part shows the fund, what the team earned during the season, what the car cost
    and the packages it bought. The season history is a grid that fits a phone. */
 function finM(v) { return (v < 0 ? '−' : '') + '$' + Math.round(Math.abs(v)) + 'M'; }
-function finPkgCost() { return finCostOf(DEV.pkg, false, false) * (typeof leadOn === 'function' && typeof S !== 'undefined' && leadOn(S) ? LEAD.costMul : 1); }
+function finPkgCost() { return finCostOf(DEV.pkg, false, false) * (typeof leadOn === 'function' && typeof S !== 'undefined' && leadOn(S) ? (typeof chnCostMul === 'function' ? chnCostMul(S) : LEAD.costMul) : 1); }
 function finLine(k, lab, v, note) { return '<div class="fb-ln ' + k + '"><span>' + lab + (note ? '<small>' + note + '</small>' : '') + '</span><b>' + (k === 'neg' ? '−' : k === 'pos' ? '+' : '') + finM(Math.abs(v)).replace('−', '') + '</b></div>'; }
 /* where this season's R&D fund came from */
 function finFundLines(t) {

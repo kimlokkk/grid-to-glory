@@ -97,7 +97,7 @@ function tgWorkshop(t) {
 function tgFactory(t) {
   var f = t.fin, d = t.dev; if (!f || !d) return '';
   if (typeof facInit === 'function') facInit(S);
-  var st = finStatus(t), p = d.prog || 0, cost = finCostOf(DEV.pkg * Math.max(p, 1.0) / DEV.std, p < 1.2, p >= 2.0), ok = finAvail(t) >= cost;
+  var st = finStatus(t), p = d.prog || 0, cost = finCostOf(DEV.pkg * Math.max(p, 1.0) / DEV.std, p < 1.2, p >= 2.0) * (typeof leadOn === 'function' && leadOn(S) ? (typeof chnCostMul === 'function' ? chnCostMul(S) : LEAD.costMul) : 1), ok = finAvail(t) >= cost;   /* 2.17: the real price (it left out the Leadership discount) */
   var fill = clamp(f.cash / Math.max(f.fund, 1) * 100, 0, 100), mark = clamp((f.cash - cost) / Math.max(f.fund, 1) * 100, 0, 100);
   var h = '<section class="card team-panel tg-factory">' + tgHead('Factory', 'Budget &amp; facilities', st.txt);
   h += '<div class="tg-fund ' + st.k + '"><div class="tg-fund-top"><div><small>R&amp;D fund left</small><b>$' + Math.round(f.cash) + 'M</b><span>of $' + Math.round(f.fund) + 'M</span></div><div class="r"><small>Next package costs</small><b>~$' + Math.round(cost) + 'M</b><span class="' + (ok ? 'ok' : 'no') + '">' + (ok ? 'Affordable' : 'Over budget: it will be scaled down') + '</span></div></div>' +

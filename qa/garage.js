@@ -20,7 +20,12 @@ const path = require('node:path');
         const ex = rgExposure(S, 'major'); ck('exposure bands valid', ex.length >= 8 && ex.every(x => ['exposed','watch','steady','upside','clean'].includes(x.band)));
         { const s0 = S.regReports ? S.regReports.length : 0; S.regYear = S.season + 1; devWinter(S, []); const rp = S.regReports[S.regReports.length - 1];
           ck('winter records a report', S.regReports.length >= s0 + 1 && rp.teams.length >= 8);
-          ck('components sum to total move', rp.teams.every(e => Math.abs(e.c.st + e.c.ru + e.c.lu + e.c.pk - (e.p1 - e.p0)) < 0.3), rp.teams.map(e => [e.c, e.p0, e.p1])); }
+          ck('components sum to total move (with what every car moved together, rp.fd)', rp.teams.every(e => Math.abs(e.c.st + (e.c.pe || 0) + e.c.ru + e.c.lu + e.c.pk + (rp.fd || 0) - (e.p1 - e.p0)) < 0.4), [rp.fd, rp.teams.map(e => [e.c, e.p0, e.p1])]);
+          const pks = rp.teams.map(e => e.c.pk); ck('the winter step is against the field (averages about zero, not "held back" for everyone)', Math.abs(pks.reduce((a, b) => a + b, 0) / pks.length) < 0.2, pks); }
+        { /* 2.17.1: at round 0 the report's order is the car-pace order (it used the 4-part power with reliability, and was taken before the engines and the chain's winter step) */
+          S.regYear = S.season + 1; const s0 = S.regReports.length; endSeason(S); startNewSeason(S, S.drivers[S.pi].team, 1, null, {}); const rp = S.regReports[S.regReports.length - 1];
+          const same = rp && S.regReports.length > s0 && rp.season === S.season && rp.teams.every(e => e.r1 === teamPaceRank(S, e.id));
+          ck('round 0: the Reg Report order is the car-pace order', same, rp && rp.teams.map(e => [e.sh, e.r1, teamPaceRank(S, e.id), e.p1, +teamPace(S.teams[e.id]).toFixed(1)])); }
         { delete S.rgStart; delete S.rgFin; delete S.rgSeen; let e = null; try { rgGarage(S); } catch (x) { e = x.message; } ck('old save without winter snapshot: garage news starts cleanly', !e && S.rgStart && S.rgStart.season === S.season, e); }
         ck('trend points recorded once per round and render in the outlook', S.rgTrend && S.rgTrend.pts.length === 1 && (rgGarage(S), S.rgTrend.pts.length === 1) && rgOutlookHTML(S.teams[0].id).includes('rg-spark'));
         { const offs = makeOffers(S, 5, null, true), html = offs.filter(o => !o.f1 && !o.sit).map(o => offerCardHTML(o));
