@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.20.0', date: '10 Dec 2026', save: 2 };
+var APEX = { ver: '2.20.1', date: '10 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.20.1', d: 'Forecast: honest about winters with new rules', date: '10 Dec 2026', l: [
+    "When new rules come in next season, the offer card no longer shows a 'most likely' place: in those winters it was off by about 2 places, no better than today's order. It now says the car could land anywhere in the range, with the chance of a top-three car.",
+    "The card also says what the team's new car rests on: its technical director, principal, whether it prepared early and its money. A good director and early preparation raise the odds; the rest is luck. Winters without new rules are unchanged."
+  ] },
   { v: '2.20.0', d: 'Next-season forecast on offers, incidents in the story pack', date: '10 Dec 2026', l: [
     "Contract offers now show where each car is likely to start next season, not only where it is today. Once the season is over, the game plays the coming winter 30 times on a copy of your save (the staff market, upgrades, research and any new rules), each time with its own luck, and the team outlook shows the range that covers 8 winters in 10, the most likely place, and the chance of a top-three car. Your real winter is not touched.",
     "Measured over 800 forecasts: the real place fell inside the range 88% of the time; the most likely place was off by 1.3 places on average, against 2.0 when reading today's order. Winters with new rules are harder to call, so their ranges are wider.",

@@ -241,3 +241,9 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Calibration 8 careers x 10 seasons (800): in range 88%, width 3.6, err mode 1.34 vs err now 2.03; reg winters in 86%, err 1.99 vs 2.02. Real winter identical with/without forecast (checked).
 - qlNote: traffic per run with seconds, mistakes (lap ruined). storyRecord: rec.hu held-up pairs (3+ failed attempts). spIncidents: per-driver lines, player first or "clean weekend".
 - QA: qa/fcst.js (7), qa/incid.js (4).
+
+## 2.20.1 (10 Dec 2026): forecast under new rules
+- fcstRun records S.fcst.reg (kind) when most copies brought in new rules (c.regLast.season === c.season); FCS.v 2 so old caches rebuild.
+- fcstChip: with reg, sub 'New rules: anywhere in this range' + top-3 share, no mode (reg mode err 1.99 vs now 2.02, mid 1.86; n=90).
+- fcstRegWhy: TD/TP ratings (regRatings), prepared, money vs average; appended to the outlook note in garage46.
+- QA: qa/fcst.js case 8 (forced major next season).
