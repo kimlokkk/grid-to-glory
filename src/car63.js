@@ -34,11 +34,32 @@ tgPower = function (t) {
     return '<div class="cp-row' + (x === t ? ' on' : '') + '" style="--c:' + x.color + '"><em class="cp-pos">' + (i + 1) + '</em><span class="cp-tm">' + esc(x.short) + '</span><span class="cp-bar"><i style="width:' + clamp((v - low) / (top - low) * 100, 4, 100) + '%"></i></span><b>' + v.toFixed(1) + '</b><span class="cp-d">' + (x === t ? 'YOU' : (d > 0 ? '+' : '') + d.toFixed(1)) + '</span>' + (snap ? tr : '') + '</div>';
   }).join('');
   var gain = snap ? +(mine - snap.p[t.id]).toFixed(1) : null;
+  /* 2.19.1: a slider, one ladder per part (player's request: see the rank by component) */
+  var part = function (k) {
+    var L = S.teams.slice().sort(function (a, b) { return b.car[k] - a.car[k]; }), me = t.car[k], hi = L[0].car[k], lo = Math.min(50, L[L.length - 1].car[k] - 5), pos = L.indexOf(t) + 1;
+    var R = L.map(function (x, i) { var v = x.car[k], d = v - me; return '<div class="cp-row' + (x === t ? ' on' : '') + '" style="--c:' + x.color + '"><em class="cp-pos">' + (i + 1) + '</em><span class="cp-tm">' + esc(x.short) + '</span><span class="cp-bar"><i style="width:' + clamp((v - lo) / Math.max(0.1, hi - lo) * 100, 4, 100) + '%"></i></span><b>' + v.toFixed(1) + '</b><span class="cp-d">' + (x === t ? 'YOU' : (d > 0 ? '+' : '') + d.toFixed(1)) + '</span></div>'; }).join('');
+    return { pos: pos, html: '<div class="cp-rows">' + R + '</div>' };
+  };
+  var PN = [['aero', 'Aero', 'wings and floor'], ['engine', 'Engine', 'power unit'], ['chassis', 'Chassis', 'suspension and balance'], ['rel', 'Reliability', 'finishing races, not speed']];
+  var slides = [{ k: 'pace', n: 'Pace', pos: my, html: '<div class="cp-rows' + (snap ? ' cp-trend' : '') + '">' + rows + '</div>', foot: 'Gap: each car against yours' + (snap ? ' · arrows: places gained or lost since round ' + (snap.r + 1) + ' · your car ' + (gain >= 0 ? '+' : '') + gain + ' since then' : '') }]
+    .concat(PN.map(function (p) { var r = part(p[0]); return { k: p[0], n: p[1], pos: r.pos, html: r.html, foot: p[1] + ': ' + p[2] + ' · you are #' + r.pos + ' of ' + list.length }; }));
   return '<section class="f1g cp-card tg-power" style="--tc:' + t.color + '"><header class="f1g-h"><span class="f1g-chip">PACE</span><div><small>Grid · aero, engine, chassis</small><h3>Car pace ladder</h3></div><span class="f1g-per"><b>#' + my + '</b><small>OF ' + list.length + '</small></span></header>' +
-    '<div class="cp-rows' + (snap ? ' cp-trend' : '') + '">' + rows + '</div>' +
-    '<p class="f1g-foot">Gap: each car against yours' + (snap ? ' · arrows: places gained or lost since round ' + (snap.r + 1) + ' · your car ' + (gain >= 0 ? '+' : '') + gain + ' since then' : '') + '</p>' +
-    tgHelp('What is car pace?', '<p>The average of Aero, Engine and Chassis: how fast the car is. Reliability is shown on its own in the blueprint, because it decides how often the car breaks, not its speed.</p>') + '</section>';
+    '<div class="cp-tabs" role="tablist">' + slides.map(function (x, i) { return '<button class="cp-tab' + (i ? '' : ' on') + '" data-act="cp-go" data-v="' + x.k + '" role="tab">' + x.n + ' <em>#' + x.pos + '</em></button>'; }).join('') + '</div>' +
+    '<div class="cp-track">' + slides.map(function (x) { return '<div class="cp-slide" data-k="' + x.k + '">' + x.html + '<p class="f1g-foot">' + x.foot + '</p></div>'; }).join('') + '</div>' +
+    tgHelp('What is car pace?', '<p>The average of Aero, Engine and Chassis: how fast the car is. Swipe or tap a tab to rank the grid by one part. Reliability is shown on its own (the last tab and the blueprint), because it decides how often the car breaks, not its speed.</p>') + '</section>';
 };
+(function () {
+  if (typeof A === 'undefined' || typeof document === 'undefined') return;
+  var show = function (card) { var tb = card.querySelector('.cp-tabs'), on = card.querySelector('.cp-tab.on'); if (tb && on) tb.scrollTo({ left: Math.max(0, on.offsetLeft - tb.offsetLeft - 16), behavior: 'smooth' }); };
+  var mark = function (tr) { var w = tr.clientWidth || 1, i = Math.round(tr.scrollLeft / w), card = tr.closest('.cp-card'); if (!card) return; card.querySelectorAll('.cp-tab').forEach(function (b, k) { b.classList.toggle('on', k === i); }); show(card); };
+  A['cp-go'] = function (d, el) {
+    var card = (el && el.closest && el.closest('.cp-card')) || document.querySelector('.cp-card'); if (!card) return;
+    var tr = card.querySelector('.cp-track'), sl = card.querySelector('.cp-slide[data-k="' + d.v + '"]'); if (!tr || !sl) return;
+    tr.scrollTo({ left: sl.offsetLeft - tr.offsetLeft, behavior: 'smooth' });
+    card.querySelectorAll('.cp-tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === d.v); }); show(card);
+  };
+  document.addEventListener('scroll', function (e) { var tr = e.target; if (tr && tr.classList && tr.classList.contains('cp-track')) { clearTimeout(tr._cpT); tr._cpT = setTimeout(function () { mark(tr); }, 80); } }, true);
+})();
 
 /* ---------- Story pack ---------- */
 var UPG_PN = { aero: 'aero', engine: 'engine', chassis: 'chassis', rel: 'reliability' };

@@ -4479,3 +4479,12 @@ details.set-run > .stack { margin-top: 10px; }
 .tps-builder{color:#4a8fe0}.tps-racer{color:#e0583a}.tps-bal{color:#8a93a3}
 .rg-strip.tst-strip{background:linear-gradient(120deg,#10151f,#1b2433);border-color:#2b3647}
 .rg-strip.tst-strip .rg-strip-copy small{color:#7fb3ff}
+/* 2.19.1 car pace ladder slider */
+.cp-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.cp-tabs::-webkit-scrollbar{display:none}
+.cp-tab{flex:0 0 auto;border:1px solid #ffffff2b;background:#ffffff0d;color:inherit;font:inherit;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;cursor:pointer;opacity:.75}
+.cp-tab em{font-style:normal;opacity:.7;margin-left:2px}
+.cp-tab.on{opacity:1;background:var(--tc,#e8b830);border-color:transparent;color:#fff}
+.cp-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cp-track::-webkit-scrollbar{display:none}
+.cp-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start}

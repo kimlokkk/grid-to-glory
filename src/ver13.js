@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.19.1', date: '10 Dec 2026', save: 2 };
+var APEX = { ver: '2.19.2', date: '10 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.19.2', d: 'Car pace ladder by part', date: '10 Dec 2026', l: [
+    "The car pace ladder in Team is now a slider: Pace, Aero, Engine, Chassis and Reliability. Swipe it, or tap a tab, to rank the whole grid by one part. Each tab shows your place for that part, so you can see at a glance where your car is strong and where it is weak."
+  ] },
   { v: '2.19.1', d: 'Staff news fixes', date: '10 Dec 2026', l: [
     "A new principal who once raced for the team (Kenta Arakawa at Fairbourne) was listed in the story pack as re-signing. Only the principal who already ran the team now counts as re-signing; a newcomer is listed as joining.",
     "Pre-season testing was easy to miss: it only appeared as a news item. Before round 1 the Home screen now shows a testing strip (the fastest team, your place on the timesheet, laps and stoppages) that opens the full timesheet.",
