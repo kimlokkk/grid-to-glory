@@ -4448,3 +4448,5 @@ details.set-run > .stack { margin-top: 10px; }
 .tst-ts tr.me{background:rgba(127,127,127,.12)}.tst-plan{display:block;font-size:10.5px;opacity:.6;margin-top:1px}
 .tst-laps{min-width:70px;position:relative}.tst-laps i{display:block;height:6px;border-radius:3px;background:var(--tc);opacity:.75}.tst-laps span{font-size:11px;opacity:.75}
 .tst-ts td.bad{color:#e2342b;font-weight:600}
+.tst-ts th,.tst-ts td.r,.tst-ts td:first-child{white-space:nowrap}.tst-best small{display:block;font-size:10px;margin-top:1px}
+@media (max-width:480px){.tst-ts{font-size:12px}.tst-ts td{padding:6px 4px}.tst-ts th{padding:4px}.tst-laps{min-width:52px}}

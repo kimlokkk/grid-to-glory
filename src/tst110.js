@@ -80,7 +80,7 @@ function tstModal() {
   var rows = r.rows.map(function (x, i) {
     var t = S.teams[x.t], d = x.di != null ? S.drivers[x.di] : null;
     return '<tr class="' + (x.t === me ? 'me' : '') + '" style="--tc:' + t.color + '"><td class="mono dim">' + (i + 1) + '</td><td><b>' + esc(t.short) + '</b> <span class="dim">' + (d ? esc(lastName(d)) : '') + '</span><small class="tst-plan">' + PL[x.plan] + '</small></td>' +
-      '<td class="r mono">' + fmtT(x.best) + '<small class="dim"> D' + x.day + '</small></td><td class="r mono dim">' + (i ? '+' + (x.best - top).toFixed(3) : '') + '</td>' +
+      '<td class="r mono tst-best">' + fmtT(x.best) + '<small class="dim">Day ' + x.day + '</small></td><td class="r mono dim">' + (i ? '+' + (x.best - top).toFixed(3) : '') + '</td>' +
       '<td class="tst-laps"><i style="width:' + Math.round(x.laps / mx * 100) + '%"></i><span class="mono">' + x.laps + '</span></td><td class="r ' + (x.fails >= 2 ? 'bad' : '') + '">' + (x.fails ? x.fails + '×' : '—') + '</td></tr>';
   }).join('');
   var mine = tstRow(S, me), yours = '';
