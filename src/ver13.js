@@ -8,7 +8,8 @@ var CHANGELOG = [
     "At the end of a contract a principal who no longer fits the team's need is kept less often (60% of the usual chance).",
     "Visible: a type chip in Team HQ, the type and what it means in the principal's profile, the appointment news says what the board wanted, and the story pack carries each principal's type and the rule.",
     "Measured over 240 seasons (off vs on): different constructors' champions per career 3.5 to 3.8, bottom-half teams reaching the top three within five seasons 10% to 12%, car share of results 63% to 61%. Rookie results unchanged.",
-    "New careers have it at once; older saves from their next winter (a save at the end of S14 gets it in the S15 winter)."
+    "New careers have it at once; older saves from their next winter (a save at the end of S14 gets it in the S15 winter).",
+    "Fix: in qualifying, when a mid-session run is spoiled (a yellow flag) and the team sends the car out again at the end, the session sheet now shows the minute of that last run instead of the first."
   ] },
   { v: '2.18.1', d: 'Smarter engine choice for unreliable cars', date: '10 Dec 2026', l: [
     "Why: in your S14 save Galli retired four races in a row with breakdowns. Two were bad luck on fresh units, but two came from the engine plan: after a unit failed, it ran a 112% and then a 94% worn unit to save its last free one, because it priced the chance of a breakdown the same for every team and a retirement the same for every driver.",

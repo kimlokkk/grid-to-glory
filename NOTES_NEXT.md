@@ -224,3 +224,4 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - KPI 16x15 off/on (same build): slow-car WCC 8->11% (noise band), champions 3.5->3.8, car share 63->61, mobility 10->12, takeovers 0.50->0.69, rookie 18.0->17.8.
 - User save S14R17 replay: S14 off, S15 winter on; regYear 16 so every board wanted a builder; Fairbourne hired Stefan Gruber (builder).
 - QA: qa/tps.js (10).
+- Fix: qual92 row.at shows the last run's minute when the car is sent out again (found by qa/qual92 after the dice order changed).
