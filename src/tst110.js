@@ -81,18 +81,23 @@ function tstModal() {
     var t = S.teams[x.t], d = x.di != null ? S.drivers[x.di] : null;
     return '<tr class="' + (x.t === me ? 'me' : '') + '" style="--tc:' + t.color + '"><td class="mono dim">' + (i + 1) + '</td><td><b>' + esc(t.short) + '</b> <span class="dim">' + (d ? esc(lastName(d)) : '') + '</span><small class="tst-plan">' + PL[x.plan] + '</small></td>' +
       '<td class="r mono tst-best">' + fmtT(x.best) + '<small class="dim">Day ' + x.day + '</small></td><td class="r mono dim">' + (i ? '+' + (x.best - top).toFixed(3) : '') + '</td>' +
-      '<td class="tst-laps"><i style="width:' + Math.round(x.laps / mx * 100) + '%"></i><span class="mono">' + x.laps + '</span></td><td class="r ' + (x.fails >= 2 ? 'bad' : '') + '">' + (x.fails ? x.fails + '×' : '—') + '</td></tr>';
+      '<td class="tst-laps"><i style="width:' + Math.round(x.laps / mx * 100) + '%"></i><span class="mono">' + x.laps + '</span>' + (x.fails ? '<em class="tst-stop' + (x.fails >= 2 ? ' bad' : '') + '">' + x.fails + ' stop' + (x.fails === 1 ? '' : 's') + '</em>' : '') + '</td></tr>';
   }).join('');
   var mine = tstRow(S, me), yours = '';
   if (mine) {
-    var b = mine.k * TST.setK * (r.major ? TST.majK : 1), rel = typeof relFlag === 'function' && relFlag(S, S.teams[me]);
-    yours = '<section class="tst-you" style="--tc:' + S.teams[me].color + '"><small class="pd-eyebrow">YOUR TEAM</small><b>' + mine.laps + ' laps' + (mine.fails ? ', ' + mine.fails + ' stoppage' + (mine.fails === 1 ? '' : 's') : ', no stoppages') + '</b><span>' +
-      (Math.abs(b) >= 0.5 ? (b > 0 ? 'More mileage than most: the engineers understand the new car, about +' : 'Less mileage than most: the engineers are still learning the car, about ') + b.toFixed(1) + '% on their setup in round 1, fading by round ' + (TST.fade + 1) + '.' : 'About the grid\'s mileage: no head start on the setup.') +
-      (rel ? ' The breakdowns and a below-average reliability rating push the first upgrades towards reliability.' : '') + '</span></section>';
+    var b = mine.k * TST.setK * (r.major ? TST.majK : 1), rel = typeof relFlag === 'function' && relFlag(S, S.teams[me]), rk = r.rows.map(function (x) { return x.laps; }).sort(function (p, q) { return q - p; }).indexOf(mine.laps) + 1;
+    var tile = function (v, l, c) { return '<div class="tst-stat' + (c ? ' ' + c : '') + '"><b>' + v + '</b><small>' + l + '</small></div>'; };
+    yours = '<section class="tst-you" style="--tc:' + S.teams[me].color + '"><small class="tst-eye">Your team</small><div class="tst-stats">' +
+      tile(mine.laps, 'laps · P' + rk + ' of ' + r.rows.length) + tile(mine.fails || '0', mine.fails === 1 ? 'stoppage' : 'stoppages', mine.fails >= 2 ? 'bad' : '') +
+      tile(Math.abs(b) >= 0.5 ? (b > 0 ? '+' : '−') + Math.abs(b).toFixed(1) + '%' : '±0', 'setup, round 1', b >= 0.5 ? 'good' : b <= -0.5 ? 'bad' : '') + '</div><p>' +
+      (Math.abs(b) >= 0.5 ? (b > 0 ? 'More mileage than most: the engineers know the new car.' : 'Less mileage than most: the engineers are still learning the car.') + ' The setup edge fades by round ' + (TST.fade + 1) + '.' : 'About the grid\'s mileage: no head start on the setup.') +
+      (rel ? ' The breakdowns push the first upgrades towards reliability.' : '') + '</p></section>';
   }
-  showModal('<article class="pn-article tst-art"><header class="pd-top"><span>PRE-SEASON TESTING / SEASON ' + r.s + '</span><button class="pd-close" data-act="mclose" aria-label="Close testing">✕</button></header>' +
-    '<div class="tst-hero"><small>' + esc(cn).toUpperCase() + ' · ' + TST.days + ' DAYS' + (r.major ? ' · NEW RULES' : r.minor ? ' · RULE UPDATE' : '') + '</small><h2>Testing timesheet</h2><p>Fastest lap of each team over the three days. Fuel loads and programmes hide the real order: a team on long runs can be quicker than it looks. Mileage is what counts: it teaches the engineers the new car.</p></div>' +
-    yours + '<div class="tst-wrap"><table class="tst-ts"><thead><tr><th></th><th>Team</th><th class="r">Best</th><th class="r">Gap</th><th>Laps</th><th class="r">Stops</th></tr></thead><tbody>' + rows + '</tbody></table></div></article>');
+  var col = S.teams[me] ? S.teams[me].color : '#ffd24a';
+  showModal('<article class="pn-article tst-art" style="--tc:' + col + '"><header class="pd-top"><span>PRE-SEASON TESTING / SEASON ' + r.s + '</span><button class="pd-close" data-act="mclose" aria-label="Close testing">✕</button></header>' +
+    '<div class="tst-hero"><small class="tst-eye">' + esc(cn) + ' · ' + TST.days + ' days' + (r.major ? ' · new rules' : r.minor ? ' · rule update' : '') + '</small><h2>Testing timesheet</h2><p>Fuel loads hide the real order. Mileage is what counts.</p></div>' +
+    '<div class="tst-body">' + yours + '<div class="tst-card"><div class="tst-wrap"><table class="tst-ts"><thead><tr><th></th><th>Team</th><th class="r">Best</th><th class="r">Gap</th><th>Laps</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<p class="tst-key"><b>Low fuel</b> chases a headline lap. <b>Long runs</b> can hide a quick car.</p></div></div></article>');
 }
 (function () {
   if (typeof newsStory === 'function') { var nv0 = newsStory; newsStory = function (n, game) { if (n && n.k === 'test') { var G = game || S, t = G && G.teams ? G.teams[n.t] : null; return { kick: 'PRE-SEASON TESTING', kc: 'k-gar', col: t ? t.color : '#888', team: t || null, head: n.head, sub: n.sub }; } return nv0.apply(this, arguments); }; }
