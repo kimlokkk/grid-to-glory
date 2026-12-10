@@ -75,29 +75,34 @@ function tstNews(S, r) {
 /* ---------- UI ---------- */
 function tstModal() {
   var r = S.tst && S.tst.r; if (!r || r.s !== S.season) return;
-  var me = S.drivers[S.pi] ? S.drivers[S.pi].team : -1, top = r.rows[0].best, cn = circuitFor(S, r.ci).name, mx = Math.max.apply(null, r.rows.map(function (x) { return x.laps; }));
-  var PL = { bold: 'Low fuel', mid: 'Mixed', calm: 'Long runs' };
+  var me = S.drivers[S.pi] ? S.drivers[S.pi].team : -1, top = r.rows[0].best, cn = circuitFor(S, r.ci).name;
+  var gx = Math.max(0.3, r.rows[r.rows.length - 1].best - top), mx = Math.max.apply(null, r.rows.map(function (x) { return x.laps; }));
+  var PL = { bold: 'Low fuel', mid: 'Mixed', calm: 'Long runs' }, logo = function (t, n) { return typeof teamLogoT === 'function' ? teamLogoT(t, n) : ''; };
+  var stops = function (x) { return x.fails ? '<em class="tst-stop' + (x.fails >= 2 ? ' bad' : '') + '">' + x.fails + ' stop' + (x.fails === 1 ? '' : 's') + '</em>' : ''; };
   var rows = r.rows.map(function (x, i) {
-    var t = S.teams[x.t], d = x.di != null ? S.drivers[x.di] : null;
-    return '<tr class="' + (x.t === me ? 'me' : '') + '" style="--tc:' + t.color + '"><td class="mono dim">' + (i + 1) + '</td><td><b>' + esc(t.short) + '</b> <span class="dim">' + (d ? esc(lastName(d)) : '') + '</span><small class="tst-plan">' + PL[x.plan] + (x.fails ? ' · <em class="tst-stop' + (x.fails >= 2 ? ' bad' : '') + '">' + x.fails + ' stop' + (x.fails === 1 ? '' : 's') + '</em>' : '') + '</small></td>' +
-      '<td class="r mono tst-best">' + fmtT(x.best) + (x.day < TST.days ? '<small class="dim">Day ' + x.day + '</small>' : '') + '</td><td class="r mono dim">' + (i ? '+' + (x.best - top).toFixed(3) : '') + '</td>' +
-      '<td class="tst-laps"><i style="width:' + Math.round(x.laps / mx * 100) + '%"></i><span class="mono">' + x.laps + '</span></td></tr>';
+    var t = S.teams[x.t], d = x.di != null ? S.drivers[x.di] : null, g = x.best - top;
+    return '<tr class="' + (x.t === me ? 'me' : '') + (i < 3 ? ' tst-p3' : '') + '" style="--tc:' + t.color + '"><td class="tst-pos">' + (i + 1) + '</td>' +
+      '<td><div class="tst-who">' + logo(t, 18) + '<span><b>' + esc(t.short) + '</b> ' + (d ? esc(lastName(d)) : '') + '<small class="tst-plan">' + PL[x.plan] + (x.fails ? ' · ' + stops(x) : '') + '</small></span></div></td>' +
+      '<td class="tst-time"><b class="mono">' + fmtT(x.best) + '</b>' + (x.day < TST.days ? '<small>day ' + x.day + '</small>' : '') +
+      '<span class="tst-gap">' + (i ? '<i style="width:' + Math.max(3, Math.round(g / gx * 40)) + 'px"></i><small class="mono">+' + g.toFixed(3) + '</small>' : '<small class="tst-fast">FASTEST</small>') + '</span></td>' +
+      '<td class="tst-laps"><b class="mono">' + x.laps + '</b><i style="--w:' + Math.round(x.laps / mx * 100) + '%"></i></td></tr>';
   }).join('');
+  var f = r.rows[0], ft = S.teams[f.t], fd = f.di != null ? S.drivers[f.di] : null;
+  var hero = '<div class="tst-hero" style="--tc:' + ft.color + '"><small class="tst-eye">' + esc(cn) + ' · ' + TST.days + ' days' + (r.major ? ' · new rules' : r.minor ? ' · rule update' : '') + '</small>' +
+    '<h2>Testing timesheet</h2><div class="tst-top">' + logo(ft, 40) + '<div><small>Fastest lap</small><b class="mono">' + fmtT(f.best) + '</b><span>' + esc(ft.name) + (fd ? ' · ' + esc(lastName(fd)) : '') + ' · <em>' + PL[f.plan].toLowerCase() + '</em></span></div></div></div>';
   var mine = tstRow(S, me), yours = '';
   if (mine) {
     var b = mine.k * TST.setK * (r.major ? TST.majK : 1), rel = typeof relFlag === 'function' && relFlag(S, S.teams[me]), rk = r.rows.map(function (x) { return x.laps; }).sort(function (p, q) { return q - p; }).indexOf(mine.laps) + 1;
     var tile = function (v, l, c) { return '<div class="tst-stat' + (c ? ' ' + c : '') + '"><b>' + v + '</b><small>' + l + '</small></div>'; };
-    yours = '<section class="tst-you" style="--tc:' + S.teams[me].color + '"><small class="tst-eye">Your team</small><div class="tst-stats">' +
+    yours = '<section class="tst-you" style="--tc:' + S.teams[me].color + '"><small class="tst-eye">' + logo(S.teams[me], 14) + ' Your team</small><div class="tst-stats">' +
       tile(mine.laps, 'laps · P' + rk + ' of ' + r.rows.length) + tile(mine.fails || '0', mine.fails === 1 ? 'stoppage' : 'stoppages', mine.fails >= 2 ? 'bad' : '') +
       tile(Math.abs(b) >= 0.5 ? (b > 0 ? '+' : '−') + Math.abs(b).toFixed(1) + '%' : '±0', 'setup, round 1', b >= 0.5 ? 'good' : b <= -0.5 ? 'bad' : '') + '</div><p>' +
       (Math.abs(b) >= 0.5 ? (b > 0 ? 'More mileage than most: the engineers know the new car.' : 'Less mileage than most: the engineers are still learning the car.') + ' The setup edge fades by round ' + (TST.fade + 1) + '.' : 'About the grid\'s mileage: no head start on the setup.') +
       (rel ? ' The breakdowns push the first upgrades towards reliability.' : '') + '</p></section>';
   }
-  var col = S.teams[me] ? S.teams[me].color : '#ffd24a';
-  showModal('<article class="pn-article tst-art" style="--tc:' + col + '"><header class="pd-top"><span>PRE-SEASON TESTING / SEASON ' + r.s + '</span><button class="pd-close" data-act="mclose" aria-label="Close testing">✕</button></header>' +
-    '<div class="tst-hero"><small class="tst-eye">' + esc(cn) + ' · ' + TST.days + ' days' + (r.major ? ' · new rules' : r.minor ? ' · rule update' : '') + '</small><h2>Testing timesheet</h2><p>Fuel loads hide the real order. Mileage is what counts.</p></div>' +
-    '<div class="tst-body">' + yours + '<div class="tst-card"><div class="tst-wrap"><table class="tst-ts"><thead><tr><th></th><th>Team</th><th class="r">Best</th><th class="r">Gap</th><th>Laps</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-    '<p class="tst-key"><b>Low fuel</b> chases a headline lap. <b>Long runs</b> can hide a quick car. Best laps are from day ' + TST.days + ' unless marked.</p></div></div></article>');
+  showModal('<article class="pn-article tst-art"><header class="pd-top"><span>PRE-SEASON TESTING / SEASON ' + r.s + '</span><button class="pd-close" data-act="mclose" aria-label="Close testing">✕</button></header>' + hero +
+    '<div class="tst-body">' + yours + '<div class="tst-card"><div class="tst-wrap"><table class="tst-ts"><thead><tr><th></th><th>Team</th><th>Best · gap</th><th class="r">Laps</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<p class="tst-key"><b>Low fuel</b> chases a headline lap. <b>Long runs</b> can hide a quick car. Fuel loads hide the real order; mileage is what counts.</p></div></div></article>');
 }
 (function () {
   if (typeof newsStory === 'function') { var nv0 = newsStory; newsStory = function (n, game) { if (n && n.k === 'test') { var G = game || S, t = G && G.teams ? G.teams[n.t] : null; return { kick: 'PRE-SEASON TESTING', kc: 'k-gar', col: t ? t.color : '#888', team: t || null, head: n.head, sub: n.sub }; } return nv0.apply(this, arguments); }; }
