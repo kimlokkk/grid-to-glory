@@ -9,6 +9,7 @@ var RG = { keep: 4, tgt: { champ: -6, last: 5 } };
 
 /* ---------- helpers ---------- */
 function rgPow(p) { return (p[0] + p[1] + p[2] + p[3]) / 4; }
+var RG_PACE = ['aero', 'engine', 'chassis'];   /* the first three of PARTS */
 function rgPace(p) { return (p[0] + p[1] + p[2]) / 3; }   /* aero, engine, chassis: what the outlook calls car pace */
 function rgR1(v) { return Math.round(v * 10) / 10; }
 function rgSgn(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1); }
@@ -24,21 +25,25 @@ function rgBegin(S, kind, mix, champId, lastId) {
   var merit = typeof regMeritOn === 'function' && regMeritOn(S);
   return { S: S, merit: merit, kind: kind, mix: mixes.reduce(function (a, x) { return a + x; }, 0) / mixes.length, mixes: mixes, parts: parts, season: S.season + 1, champId: champId, lastId: lastId, s0: rgSnap(S), s1: null, s2: null, s3: null,
     prep: S.teams.map(function (t) { return regPrep(t); }),
-    pe: merit ? S.teams.map(function (t) { var eo = regConcept(S, t, false); return PARTS.reduce(function (a, k) { return a + regPartMix(S, kind, k) * regOffPart(eo, k) * (kind === 'minor' ? REGB.minorK : 1); }, 0) / 4; }) : null,
+    pe: merit ? S.teams.map(function (t) { var eo = regConcept(S, t, false); return RG_PACE.reduce(function (a, k) { return a + regPartMix(S, kind, k) * regOffPart(eo, k) * (kind === 'minor' ? REGB.minorK : 1); }, 0) / 3; }) : null,
     pp: merit ? S.teams.map(function (t) { var r = regRatings(t), d = t.dev || {}; var cp = regConcept(S, t, false), q = cp.parts, rnd1 = function (v) { return Math.round(v * 10) / 10; }; return { td: d.tdp ? d.tdp.name : '', tdr: Math.round(r.tdNow), tdo: r.tdPrev && r.tdPrev.n !== (d.tdp && d.tdp.name) ? r.tdPrev.n : undefined, tdor: r.tdPrev && r.tdPrev.n !== (d.tdp && d.tdp.name) ? Math.round(r.tdPrev.r) : undefined, tp: d.tp ? d.tp.name : '', tpr: Math.round(r.tp), st: Math.round(r.st), ready: r.ready ? 1 : 0, k: { td: rnd1(q.td), tp: rnd1(q.tp), prep: rnd1(q.prep), money: rnd1(q.money), st: rnd1(cp.s) } }; }) : null };
 }
 function rgMid(ctx, stage) { if (ctx) ctx['s' + stage] = rgSnap(ctx.S); }
 function rgBuild(S, ctx) {
-  var p0 = ctx.s0.map(rgPow), p3 = ctx.s3.map(rgPow), r0 = rgRanks(p0), r3 = rgRanks(p3), prr = rgRanks(ctx.prep);
+  var p0 = ctx.s0.map(rgPace), p3 = ctx.s3.map(rgPace), r0 = rgRanks(p0), r3 = rgRanks(p3), prr = rgRanks(ctx.prep);   /* 2.17.1: car pace (aero, engine, chassis), as every other ranking the player sees; was the 4-part power with reliability */
+  /* winter step per team against the field: what every car gained or lost the same (era, spread, the engines' league mean) moves no places and is kept as rp.fd */
+  var pkRaw = S.teams.map(function (t, i) { return p3[i] - rgPace(ctx.s2[i]); }), fd = pkRaw.reduce(function (a, b) { return a + b; }, 0) / Math.max(1, pkRaw.length);
   var tgt = PARTS.map(function (k, j) { if (S.target && S.target[k] != null) return S.target[k]; return ctx.s0.reduce(function (a, p) { return a + p[j]; }, 0) / ctx.s0.length; });
   var teams = S.teams.map(function (t, i) {
-    var st = PARTS.reduce(function (a, k, j) { return a + (ctx.mixes ? ctx.mixes[j] : ctx.mix) * (tgt[j] - ctx.s0[i][j]); }, 0) / 4, re = rgPow(ctx.s1[i]) - p0[i], ru = rgPow(ctx.s2[i]) - rgPow(ctx.s1[i]), pk = p3[i] - rgPow(ctx.s2[i]);
+    var st = RG_PACE.reduce(function (a, k, j) { return a + (ctx.mixes ? ctx.mixes[j] : ctx.mix) * (tgt[j] - ctx.s0[i][j]); }, 0) / 3, re = rgPace(ctx.s1[i]) - p0[i], ru = rgPace(ctx.s2[i]) - rgPace(ctx.s1[i]), pk = pkRaw[i] - fd;
     return { id: t.id, n: t.name, sh: t.short, col: t.color, p0: rgR1(p0[i]), p1: rgR1(p3[i]), r0: r0[i], r1: r3[i],
       c: ctx.pe ? { st: rgR1(st), pe: rgR1(ctx.pe[i]), lu: rgR1(re - st - ctx.pe[i]), ru: rgR1(ru), pk: rgR1(pk) } : { st: rgR1(st), lu: rgR1(re - st), ru: rgR1(ru), pk: rgR1(pk) }, f: { champ: t.id === ctx.champId ? 1 : 0, last: t.id === ctx.lastId ? 1 : 0 }, pr: prr[i], pp: ctx.pp ? ctx.pp[i] : undefined };
   });
-  return { season: ctx.season, kind: ctx.kind, mix: ctx.mix, parts: ctx.parts || undefined, merit: ctx.merit || undefined, teams: teams, era: null };
+  return { season: ctx.season, kind: ctx.kind, mix: ctx.mix, parts: ctx.parts || undefined, merit: ctx.merit || undefined, teams: teams, era: null, fd: rgR1(fd) };
 }
+var RG_CTX = null;   /* the last winter's report context, so the report can be finished after the manufacturers set the engines */
 function rgFinish(S, ctx, reg, log) {
+  RG_CTX = ctx && ctx.s1 && ctx.s2 ? ctx : null;
   try {
     if (ctx && ctx.s1 && ctx.s2) {
       ctx.s3 = rgSnap(S);
@@ -107,6 +112,16 @@ function rgAnnounceMinor(S) {
   pushNews(S, { k: 'regnews', rg: 'warn', kind: 'minor', eff: S.regMinor, col: '#2f6fbd', s: S.season + 1, r: 0,
     head: 'Technical update confirmed for Season ' + S.regMinor,
     sub: 'A minor change. ' + regWords(S, 'minor').line });
+}
+/* 2.17.1: after the core winter, the manufacturers set the engines (eng93) and the balance chain pulls the spread and moves the era (chain104),
+   several points between them. The report and the outlook's starting point are taken again once the whole winter is done, so round 0 matches the car-pace order. */
+function rgSettle(S) {
+  try {
+    var ctx = RG_CTX; RG_CTX = null;
+    if (ctx && ctx.S === S) { ctx.s3 = rgSnap(S); var rp = rgBuild(S, ctx), L = S.regReports || [], last = L[L.length - 1];
+      if (last && last.season === rp.season) { rp.era = last.era; L[L.length - 1] = rp; } }
+    S.rgStart = { season: S.season + 1, cars: rgSnap(S).map(function (p) { return p.map(rgR1); }) };
+  } catch (e) { }
 }
 function rgAfterWinter(S, wl, reg) {
   if (!rgIsF1(S)) return;
@@ -373,7 +388,7 @@ function rgPackText(S) {
     w.rows.forEach(function (r) { L.push('  ' + r.n + ': ' + RG_BANDS[r.band].l + ' (' + RG_BANDS[r.band].t + ')' + (r.champ ? ', title leader' : '') + (r.last ? ', slowest car' : '') + (r.ready ? ', well prepared' : '') + (r.stretched ? ', stretched' : '') + (r.mine ? ', PLAYER TEAM' : '')); });
   } else L.push('No regulation change announced. Majors every 5 to 6 seasons, minors every 2 to 3, always announced one season ahead.');
   (S.regReports || []).slice(-2).forEach(function (rp) {
-    L.push('', 'Reg Report, Season ' + rp.season + ' (' + rp.kind + ', ' + (rp.parts ? regPartsText(rp.parts) + ' rules, about 75% of those areas redesigned' : Math.round(rp.mix * 100) + '% of every car redesigned') + '). Change in car power = old-rules exposure + ' + (rp.merit ? 'catch-up for the slowest + new-car concept (director, principal, preparation, staff, money and luck)' : 'title/catch-up rules + concept luck') + ' + winter development:');
+    L.push('', 'Reg Report, Season ' + rp.season + ' (' + rp.kind + ', ' + (rp.parts ? regPartsText(rp.parts) + ' rules, about 75% of those areas redesigned' : Math.round(rp.mix * 100) + '% of every car redesigned') + '). Change in car pace (aero, engine, chassis) = old-rules exposure + ' + (rp.merit ? 'catch-up for the slowest + new-car concept (director, principal, preparation, staff, money and luck)' : 'title/catch-up rules + concept luck') + ' + winter development against the field' + (rp.fd != null ? ' (what every car moved together in the winter, era and engines: ' + rgSgn(rp.fd) + ')' : '') + ':');
     if (rp.era && rp.era.to) L.push('  New era weights: ' + rgProfileLines(rp.era.to).map(function (x) { return x.n + ' ' + x.v.s; }).join(', ') + '; driver skill: ' + rgAttr(rp.era.to.driver));
     rp.teams.slice().sort(function (a, b) { return a.r1 - b.r1; }).forEach(function (e) { L.push('  ' + e.n + ': P' + e.r0 + ' -> P' + e.r1 + ' | exposure ' + rgSgn(e.c.st) + (e.c.pe != null ? ', leadership ' + rgSgn(e.c.pe) + ', catch-up ' + rgSgn(e.c.ru) : ', rules ' + rgSgn(e.c.ru)) + ', luck ' + rgSgn(e.c.lu) + ', development ' + rgSgn(e.c.pk) + (e.pp ? ' | director ' + e.pp.td + ' ' + rgShow(e.pp.tdr) + (e.pp.tdo ? ' (new this winter; half the concept came from ' + e.pp.tdo + ' ' + rgShow(e.pp.tdor) + ', who led it during the season)' : '') + ', principal ' + e.pp.tp + ' ' + rgShow(e.pp.tpr) + (e.pp.ready ? ', prepared' : ', not prepared') : '') + ' | ' + rgWhy(e, rp).map(function (x) { return x.t; }).join('; ')); });
   });
@@ -385,7 +400,7 @@ function rgOutlook(id) {
   if (!rgIsF1(S) || !S.teams || !S.teams[id] || S.sit) return null;
   var pows = S.teams.map(function (t) { return teamPace(t); }), rk = rgRanks(pows), n = S.teams.length, t = S.teams[id], o = { id: id, rank: rk[id], n: n, tags: [] };
   var st = S.rgStart && S.rgStart.season === S.season && S.rgStart.cars && S.rgStart.cars[id] ? S.rgStart : null;
-  if (st) { var p0 = S.rgStart.cars.map(rgPow), r0 = rgRanks(p0); o.d = pows[id] - p0[id]; o.dr = r0[id] - rk[id]; }
+  if (st) { var p0 = S.rgStart.cars.map(rgPace), r0 = rgRanks(p0); o.d = pows[id] - p0[id]; o.dr = r0[id] - rk[id]; }
   o.fin = t.fin && typeof finStatus === 'function' ? finStatus(t) : null;
   o.tg = t.dev && t.dev.target || null;
   var w = rgWatch(S); o.warn = w.state === 'warn' ? (w.rows.filter(function (r) { return r.id === id; })[0] || null) : null;
@@ -396,7 +411,7 @@ function rgOutlook(id) {
 }
 function rgSeries(id) {
   var out = [], st = S.rgStart && S.rgStart.season === S.season && !S.rgStart.late ? S.rgStart : null;
-  if (st && st.cars) out.push({ r: 0, v: rgPow(st.cars[id]), a: st.cars.reduce(function (a, c) { return a + rgPow(c); }, 0) / st.cars.length });
+  if (st && st.cars) out.push({ r: 0, v: rgPace(st.cars[id]), a: st.cars.reduce(function (a, c) { return a + rgPace(c); }, 0) / st.cars.length });
   var tr = S.rgTrend && S.rgTrend.season === S.season ? S.rgTrend.pts : [];
   tr.forEach(function (x) { if (!out.some(function (y) { return y.r === x.r; })) out.push({ r: x.r, v: x.p[id], a: x.p.reduce(function (a, b) { return a + b; }, 0) / x.p.length }); });
   return out.sort(function (a, b) { return a.r - b.r; });
