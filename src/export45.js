@@ -35,6 +35,9 @@ function storyRecord(S, wk) {
     var pos = e.k === 'pass' || e.k === 'contact' ? [e.pb, e.pa] : e.k === 'spin' || e.k === 'pit' ? [e.p0, e.p1] : e.k === 'dnf' ? [e.p0] : null;
     return [e.lap || 0, e.k, e.b != null ? code(e.b) : '', e.a != null ? code(e.a) : '', info, pos && pos[0] != null ? pos : 0];
   });
+  /* 2.20.0: held up: 3+ failed attempts on the same car (who was stuck behind whom, and for how long) */
+  var hu = {}; (R.log || []).forEach(function (e) { if ((e.k === 'fail' || e.k === 'pass') && e.b != null && e.a != null) { var key = e.b + '|' + e.a, h = hu[key] = hu[key] || { b: e.b, a: e.a, n: 0, l0: e.lap || 0, l1: e.lap || 0, ok: 0 }; if (e.k === 'fail') { h.n++; h.l1 = Math.max(h.l1, e.lap || 0); } else if (h.n) { h.ok = e.lap || 0; } } });
+  rec.hu = Object.keys(hu).map(function (k) { return hu[k]; }).filter(function (h) { return h.n >= 3; }).sort(function (x, y) { return y.n - x.n; }).slice(0, 12).map(function (h) { return [code(h.b), code(h.a), h.n, h.l0, h.l1, h.ok]; });
   rec.rd = (R.radio || []).filter(function (r) { return r.imp; }).slice(-60).map(function (r) { return [r.lap, r.t]; });
   if (typeof spDeepRecord === 'function') { try { spDeepRecord(S, rec, R); } catch (e) { } }
   S.rr.forEach(function (r) { if (r.s < S.season - (SPK.keep - 1)) { delete r.q; delete r.qs; delete r.lg; delete r.rd; delete r.dp; } });
@@ -219,6 +222,8 @@ function spRaces(S, scope) {
         L.push('  L' + e[0] + ' ' + spEn(t));
       });
     } else L.push('Race log: not recorded for this race.');
+    if (rec.hu && rec.hu.length) { L.push('Held up (3 or more failed attempts on the same car):'); rec.hu.forEach(function (h) { L.push('  ' + h[0] + ' stuck behind ' + h[1] + ', laps ' + h[3] + '–' + h[4] + ' (' + h[2] + ' failed attempts' + (h[5] ? ', got past on lap ' + h[5] : ', never got past') + ')'); }); }
+    L.push(spSafe('incidents', function () { return spIncidents(S, rec); }));
     if (rec.dp && typeof spDeepText === 'function') L.push(spSafe('race analysis', function () { return spDeepText(S, rec, scope); }));
     if (rec.rd && rec.rd.length) { L.push('Player radio, key moments:'); rec.rd.forEach(function (r) { L.push('  L' + r[0] + ' ' + r[1]); }); }
     out.push(L.join('\n'));
@@ -265,4 +270,26 @@ if (typeof A !== 'undefined') {
 if (typeof svPodium === 'function') {
   var spOldPodium = svPodium;
   svPodium = function (sm) { return spOldPodium(sm) + '<section class="card sv-card"><button class="btn wide" data-act="sp-open" data-v="season">Copy story pack (whole season)</button></section>'; };
+}
+
+/* 2.20.0: one line per driver: what cost or helped him this weekend (qualifying traffic and mistakes, spins, contact, damage,
+   being held up, stops under a safety car, retirements), so a story can say why a result came out as it did */
+function spIncidents(S, rec) {
+  var by = {}, add = function (c, t) { if (!c) return; (by[c] = by[c] || []).push(t); };
+  (rec.qs || []).forEach(function (rows, si) { rows.forEach(function (r) { if (!r[2]) return; String(r[2]).split(', ').forEach(function (x) { if (/traffic|mistake|aborted|no time/.test(x)) add(r[0], 'Q' + (si + 1) + ' ' + x); }); }); });
+  (rec.lg || []).forEach(function (e) {
+    var ps = e[5] || null, k = e[1];
+    if (k === 'spin') add(e[2], 'spun L' + e[0] + (ps && ps[1] > ps[0] ? ' (lost ' + (ps[1] - ps[0]) + ')' : ''));
+    else if (k === 'contact') { add(e[2], 'contact with ' + e[3] + ' L' + e[0]); add(e[3], 'hit by ' + e[2] + ' L' + e[0]); }
+    else if (k === 'dmg') add(e[2], 'damage L' + e[0]);
+    else if (k === 'dnf') add(e[2], 'retired L' + e[0] + (e[4] ? ' (' + spEn(e[4]) + ')' : ''));
+    else if (k === 'pit' && /\((sc|vsc)[^)]*\)/i.test(e[4] || '')) add(e[2], 'pitted under the safety car or VSC L' + e[0] + (ps && ps[1] ? (ps[1] < ps[0] ? ' (gained ' + (ps[0] - ps[1]) + ')' : ps[1] > ps[0] ? ' (lost ' + (ps[1] - ps[0]) + ')' : '') : ''));
+    else if (k === 'pen' || k === 'jump') add(e[2], 'penalty' + (e[4] ? ' (' + e[4] + ')' : ''));
+  });
+  (rec.hu || []).forEach(function (h) { add(h[0], 'held up by ' + h[1] + ' L' + h[3] + '–' + h[4] + (h[5] ? '' : ', never passed')); add(h[1], 'held off ' + h[0] + ' L' + h[3] + '–' + h[4]); });
+  var me = S.drivers[S.pi] ? S.drivers[S.pi].code : null;
+  if (me && !by[me] && (rec.c || []).some(function (x) { return x[5]; })) by[me] = ['a clean weekend: no traffic, mistakes or contact'];
+  var keys = Object.keys(by); if (!keys.length) return 'Incidents by driver: a clean weekend for everyone.';
+  keys.sort(function (a, b) { return (a === me ? -1 : b === me ? 1 : 0) || by[b].length - by[a].length; });
+  return 'Incidents by driver (what cost or helped each one):\n' + keys.map(function (c) { return '  ' + c + (c === me ? ' (PLAYER)' : '') + ': ' + by[c].join('; '); }).join('\n');
 }

@@ -234,3 +234,10 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 
 ## 2.19.2 (10 Dec 2026): car pace ladder slider (car63.js tgPower)
 - Slides: pace (with trend arrows) + aero / engine / chassis / rel, CSS scroll-snap; tabs A['cp-go'] scroll the track; a capture scroll listener lights the tab. qa/cpslide.js (5).
+
+## 2.20.0 (10 Dec 2026): forecast on offers (fcst112.js), incidents in the story pack
+- fcstRun: after the last race (F1 Pro), FCS.n=30 copies of S run startNewSeason with seeds from hashS('fcst|season|i'); global S swapped and restored, _s and RG_CTX restored; cached in S.fcst. ~0.7 s once.
+- fcstTeam: 10-90% range, mode, top-3 share; chip 'Next season' in rgOutlookHTML (garage46), note says how it was made.
+- Calibration 8 careers x 10 seasons (800): in range 88%, width 3.6, err mode 1.34 vs err now 2.03; reg winters in 86%, err 1.99 vs 2.02. Real winter identical with/without forecast (checked).
+- qlNote: traffic per run with seconds, mistakes (lap ruined). storyRecord: rec.hu held-up pairs (3+ failed attempts). spIncidents: per-driver lines, player first or "clean weekend".
+- QA: qa/fcst.js (7), qa/incid.js (4).

@@ -113,6 +113,12 @@ function qlNote(r) {
   if (r.runs === 'mid') n.push(r.r2 && !r.r2.none ? 'one run mid-session, went out again' : 'one run mid-session'); else if (r.runs === 1) n.push('one late run');
   if (r.tow) n.push('tow');
   if ((r.r1 && r.r1.ev === 'abort') || (r.r2 && r.r2.ev === 'abort')) n.push('final lap aborted, yellow flag');
+  /* 2.20.0: traffic and mistakes on each run, for every car (player: tell the story pack when traffic or a yellow cost someone) */
+  [r.r1, r.r2].forEach(function (x, k) {
+    if (!x || x.none) return; var nm = r.runs === 2 || (r.r2 && !r.r2.none) ? (k ? 'final run' : 'first run') : 'only run';
+    if (x.tl > 0) n.push('traffic on the ' + nm + ' (lost ' + x.tl.toFixed(2) + ' s)');
+    if (x.ev === 'kuning') n.push('mistake on the ' + nm + ' (lap ruined)');
+  });
   if (r.ev === 'used') n.push('used softs');
   if (r.comp === 'M' && !(r.r1 && r.r1.ev === 'used')) n.push('on mediums');
   return n.join(', ');

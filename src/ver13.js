@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.19.2', date: '10 Dec 2026', save: 2 };
+var APEX = { ver: '2.20.0', date: '10 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.20.0', d: 'Next-season forecast on offers, incidents in the story pack', date: '10 Dec 2026', l: [
+    "Contract offers now show where each car is likely to start next season, not only where it is today. Once the season is over, the game plays the coming winter 30 times on a copy of your save (the staff market, upgrades, research and any new rules), each time with its own luck, and the team outlook shows the range that covers 8 winters in 10, the most likely place, and the chance of a top-three car. Your real winter is not touched.",
+    "Measured over 800 forecasts: the real place fell inside the range 88% of the time; the most likely place was off by 1.3 places on average, against 2.0 when reading today's order. Winters with new rules are harder to call, so their ranges are wider.",
+    "The story pack now tells what cost or helped every driver: traffic on each qualifying run (and how much time it cost), mistakes that ruined a lap, who was stuck behind whom in the race and for how many laps, spins, contact, damage, stops under a safety car, penalties and retirements. A new section lists the incidents by driver, you first (or that your weekend was clean)."
+  ] },
   { v: '2.19.2', d: 'Car pace ladder by part', date: '10 Dec 2026', l: [
     "The car pace ladder in Team is now a slider: Pace, Aero, Engine, Chassis and Reliability. Swipe it, or tap a tab, to rank the whole grid by one part. Each tab shows your place for that part, so you can see at a glance where your car is strong and where it is weak."
   ] },
