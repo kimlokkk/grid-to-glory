@@ -69,7 +69,7 @@ function pusPlan(S, d, ci) {
     return p0.apply(this, arguments);
   };
 })();
-/* the rule in the story pack (season pack only: the review pack must stay under 20K) */
+/* the rule in the story pack (not when ST.compact) */
 (function () {
   if (typeof tkoPackText !== 'function') return; var tp0 = tkoPackText;
   tkoPackText = function (S) { var t = tp0.apply(this, arguments); try { if (PUS.risk && !(typeof ST !== 'undefined' && ST.compact) && typeof puOn === 'function' && puOn(S)) t += (t ? '\n' : '') + 'Power unit rule: 4 units a season, a 5th costs a 10-place grid penalty. Teams plan the rest of the calendar; a less reliable car and a driver with more points to lose fit a new unit (and take a penalty where passing is easiest) rather than race a worn-out one.'; } catch (e) { } return t; };

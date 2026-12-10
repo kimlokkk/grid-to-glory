@@ -11878,7 +11878,8 @@ var CHANGELOG = [
     "The engine plan now uses each team's real risk: its reliability rating and a hot engine when the driver pushes at the front. A retirement costs what the driver stands to lose: a lot for a front-runner, little for a car out of the points (this season's points from round 4, the car's pace before that).",
     "When every plan would stretch a worn unit, it now also weighs a new unit with a grid penalty at the track where passing is easiest. Measured over 36 seasons: mechanical retirements down 14%, races on a unit past 100% wear from 0.9% to 0.1%; grid penalties up from 0.40 to 0.53 a car a season, mostly midfield and back cars, slightly fewer for the top three.",
     "Your engineer's suggestion on the power unit page uses the same plan; you still choose.",
-    "Story pack: each team line says how much research went into its car and where (aero, chassis, engine shares), and when unpaid work was saved while out of money; the season pack explains the power unit and research rules."
+    "Story pack: each team line says how much research went into its car and where (aero, chassis, engine shares), and when unpaid work was saved while out of money; the packs explain the power unit and research rules.",
+    "The Season review story pack is full length again (it was trimmed to stay under 20,000 characters): every team line keeps its director, facilities and know-how, and the rules are in, so an AI writing the season's story has the whole picture. About 23,000 characters."
   ] },
   { v: '2.18.0', d: 'Pre-season testing', date: '10 Dec 2026', l: [
     "Pre-season testing: after the winter builds the new cars, every team spends three days at the first race's circuit before round 1, as in F1. The result is the same on a reload (no new dice).",
@@ -20791,7 +20792,7 @@ function pusPlan(S, d, ci) {
     return p0.apply(this, arguments);
   };
 })();
-/* the rule in the story pack (season pack only: the review pack must stay under 20K) */
+/* the rule in the story pack (not when ST.compact) */
 (function () {
   if (typeof tkoPackText !== 'function') return; var tp0 = tkoPackText;
   tkoPackText = function (S) { var t = tp0.apply(this, arguments); try { if (PUS.risk && !(typeof ST !== 'undefined' && ST.compact) && typeof puOn === 'function' && puOn(S)) t += (t ? '\n' : '') + 'Power unit rule: 4 units a season, a 5th costs a 10-place grid penalty. Teams plan the rest of the calendar; a less reliable car and a driver with more points to lose fit a new unit (and take a penalty where passing is easiest) rather than race a worn-out one.'; } catch (e) { } return t; };
@@ -23323,7 +23324,7 @@ function stTeam(S, t, rk0, rk) {
   return t.name + ': car pace P' + rk + (rk0 !== rk ? (ST.compact ? ' (from P' + rk0 + ')' : ' (P' + rk0 + ' at the start of the season)') : '') + '. ' + why.join('; ') + '.';
 }
 function stMedShare(S) { var v = S.teams.map(function (t) { return t.dev.rs && t.dev.rs.s === S.season ? t.dev.rs.sh : 0; }).sort(function (a, b) { return a - b; }); return v[v.length >> 1]; }
-var ST = { compact: false };   /* the Season review pack must stay under 20K: shorter team lines */
+var ST = { compact: false, reviewCompact: false };   /* 2.18.1: the review pack is full length (the player feeds it to an AI to write the story; 20K was an old cap). reviewCompact true brings back the short team lines */
 function stPackText(S) {
   if (!(typeof chnOn === 'function' && chnOn(S))) return '';
   var list = S.teams.slice().sort(function (a, b) { return teamPace(b) - teamPace(a); });
@@ -23349,7 +23350,7 @@ function stBrkNews(S, t) {
   var t0 = storyPackText;
   storyPackText = function (scope) {
     var t, x = '';
-    try { ST.compact = scope === 'review'; t = t0.apply(this, arguments); try { x = stPackText(S); } catch (e) { x = ''; } } finally { ST.compact = false; }   /* compact covers the whole review pack (other sections read ST.compact too) */
+    try { ST.compact = scope === 'review' && ST.reviewCompact; t = t0.apply(this, arguments); try { x = stPackText(S); } catch (e) { x = ''; } } finally { ST.compact = false; }   /* compact covers the whole review pack (other sections read ST.compact too) */
     if (!x) return t;
     var at = t.indexOf('## REGULATIONS'); if (at < 0) at = t.indexOf(scope === 'review' ? '## HEADLINES' : '## NEWS');
     var sec = '## WHY THE ORDER IS WHAT IT IS\n' + x + '\n\n';
