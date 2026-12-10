@@ -4477,3 +4477,5 @@ details.set-run > .stack { margin-top: 10px; }
 /* 2.19.0 principal type chip */
 .tps-chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;padding:1px 7px;border-radius:999px;margin-left:4px;vertical-align:middle;border:1px solid currentColor}
 .tps-builder{color:#4a8fe0}.tps-racer{color:#e0583a}.tps-bal{color:#8a93a3}
+.rg-strip.tst-strip{background:linear-gradient(120deg,#10151f,#1b2433);border-color:#2b3647}
+.rg-strip.tst-strip .rg-strip-copy small{color:#7fb3ff}

@@ -127,3 +127,15 @@ function tstPackText(S) {
   if (typeof storyPackText !== 'function') return; var sp0 = storyPackText;
   storyPackText = function (scope) { var t = sp0.apply(this, arguments); try { if (scope === 'review' || !tstOn(S)) return t; var x = tstPackText(S); if (!x) return t; var at = t.indexOf('## NEWS'), sec = '## PRE-SEASON TESTING\n' + x + '\n\n'; return at >= 0 ? t.slice(0, at) + sec + t.slice(at) : t + '\n' + sec; } catch (e) { return t; } };
 })();
+/* 2.19.1: a Home strip before round 1, so the test is not hidden in the news (player: "tak keluar testing pun") */
+function tstStripHTML() {
+  var r = S && S.tst && S.tst.r; if (!r || r.s !== S.season || S.round > 0 || !r.rows || !r.rows.length) return '';
+  var me = S.drivers[S.pi] ? S.drivers[S.pi].team : -1, i = -1; r.rows.forEach(function (x, k) { if (x.t === me) i = k; });
+  var f = S.teams[r.rows[0].t], mine = i >= 0 ? r.rows[i] : null;
+  return '<button class="rg-strip tst-strip" data-act="tst-open"><span class="rg-strip-ic" aria-hidden="true">⏱</span><span class="rg-strip-copy"><small>PRE-SEASON TESTING · SEASON ' + S.season + '</small><b>Fastest: ' + esc(f.name) + '</b>' +
+    (mine ? '<span>Your team: P' + (i + 1) + ' on the timesheet, ' + mine.laps + ' laps' + (mine.fails ? ', ' + mine.fails + ' stop' + (mine.fails === 1 ? '' : 's') : ', no stoppages') + '</span>' : '') + '</span><span class="rg-strip-go">TIMESHEET →</span></button>';
+}
+(function () {
+  if (typeof hUtama !== 'function') return;
+  var h0 = hUtama; hUtama = function () { var h = h0.apply(this, arguments), s = ''; try { s = tstStripHTML(); } catch (e) { } var i = h.indexOf('<div class="hp-cols">'); return s && i >= 0 ? h.slice(0, i) + s + h.slice(i) : h; };
+})();

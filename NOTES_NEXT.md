@@ -230,3 +230,4 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - lead48 TP fill: 'tpre' only when old === p (was a.c.from === a.t.id, which caught ex-drivers of the team: Kenta Arakawa, S15R0 save). A newcomer whose from is the same team gets f = -1.
 - "an all-rounder" in tpsNewsLine and the story pack.
 - Checked on the S15R0 save: tps on from 15, types and chips shown, testing ran, research on from 15 (first package into the S16 car, so no rsp yet), no page errors.
+- Home strip for testing (tstStripHTML, hUtama wrapper in tst110.js): round 0 only; player missed testing in S15 because it was only a news item. qa/tst checks it.

@@ -3,6 +3,7 @@ var APEX = { ver: '2.19.1', date: '10 Dec 2026', save: 2 };
 var CHANGELOG = [
   { v: '2.19.1', d: 'Staff news fixes', date: '10 Dec 2026', l: [
     "A new principal who once raced for the team (Kenta Arakawa at Fairbourne) was listed in the story pack as re-signing. Only the principal who already ran the team now counts as re-signing; a newcomer is listed as joining.",
+    "Pre-season testing was easy to miss: it only appeared as a news item. Before round 1 the Home screen now shows a testing strip (the fastest team, your place on the timesheet, laps and stoppages) that opens the full timesheet.",
     "The appointment news says \"an all-rounder\", not \"a all-rounder\"."
   ] },
   { v: '2.19.0', d: 'Principal types and boards that hire for what the team needs', date: '10 Dec 2026', l: [
