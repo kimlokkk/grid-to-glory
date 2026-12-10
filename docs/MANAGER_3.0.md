@@ -1,6 +1,6 @@
 # Manager Career 3.0: design (draft 1, 10 Dec 2026)
 
-Status: draft for the player's review. Nothing here is built yet.
+Status: draft 2 for the player's review (answers of 10 Dec 2026 added). Nothing here is built yet.
 
 ## Decisions taken (player, 10 Dec 2026)
 
@@ -8,6 +8,9 @@ Status: draft for the player's review. Nothing here is built yet.
 2. **A fresh Manager mode** as well: start a new game as a principal, with no driving career.
 3. **Pit wall from the start**: 3.0 already ships the race as a pit wall for two cars. It is not deferred to 3.1.
 4. **The player's principal rating** must not come from his driving record. A great driver is not automatically a good principal. See section 2.
+5. **The AI ex-driver rule:** yes, apply it to former drivers who join the pool **from now on**. The ex-drivers already running teams (Albrecht 95, Kellett 86, Arakawa 79) keep their ratings: the world treats them as legends who already proved themselves. They age out by the normal rules.
+6. **Sacking:** winter only in 3.0.
+7. **Old team bond:** yes. His old driver teams get the same ex-bond as for AI ex-drivers: +3 per season raced there, +5 per title won there, at most 20, used when that team ranks candidates.
 
 ## 1. What already exists to build on
 
@@ -69,14 +72,14 @@ This contradicts the player's point, and real history agrees with the player:
 - A bad season costs rating, and two bad seasons with a missed target can get him sacked.
 - There is no hidden "talent" number for the player: his decisions **are** his skill. The rating mostly matters for the market (who hires him) and for the few things the player does not control directly (staff morale and loyalty, how hard the team pushes in negotiations).
 
-### Side question for the AI ex-drivers (needs a decision)
+### The AI ex-drivers (decided: new ones only)
 
 To be consistent, the same rule should apply to AI former drivers: titles give reputation, not skill. That would lower Albrecht-type ratings from about 95 to about 75 at entry, after which they grow by age and potential as today.
 
 - **For:** one rule for everyone, and it matches what the player said.
 - **Against:** it changes the current balance. A balance simulation (20 seasons, before and after: champion spread, car share, how often ex-drivers lead top teams) is needed before it ships.
 
-Recommendation: do it, with that simulation.
+Decision: apply it to ex-drivers who join from now on (a feature flag `{v, from}` like the others); existing ex-driver principals keep their ratings as legends. The simulation still runs before it ships, on the new entrants only.
 
 ## 3. Entry paths
 
