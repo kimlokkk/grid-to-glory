@@ -258,3 +258,9 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
   - run 3 (upTo 96): drops > rises, grid shrank, 92+ 1.8->1.3. run 4 (fewer drops, +-8%): parity up but 92+ 1.8->1.2 (top-3 bonus was what made stars).
   - final (top-3 bonus kept): grid mean 86.06 vs 85.95, 92+ late 2.13 vs 1.80, distinct champs 7.7 vs 7.1, most titles 6.6 vs 8.1, Castellani 43 vs 58 titles, car 6-10 best P8.0 vs 8.2, ceiling up 0.82 / down 0.51 per season.
 - QA: qa/yt.js (7).
+
+## 2.21.1 (10 Dec 2026): AI single-run rule in qualifying
+- qlAiPlan: 'mid' also needs Q.base[lastSafe].t - Q.base[di].t >= QL.midGap (0.6 s). Mid run cost ~0.19 s (evo E*(1-0.6) vs 0.036 at 0.92, plus no best-of-two).
+- Measured on the S15R19 save, 400 weekends: top-5-expected out before Q3 9.6% (old) / 4.8% (no mid at all) / 6.2% (gap 0.45) / 5.3% (gap 0.6). Fontaine post-break: R13 and R18 out in Q2 on a mid run, R12 traffic (0.56 s) on the final run.
+- Possible later: the first of two runs carries 0.315 s of evolution, so it rarely matters; a traffic-hit final run leaves no banker (real teams' banker laps are closer).
+- QA: qa/qmid.js (2).

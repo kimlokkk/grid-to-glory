@@ -118,6 +118,7 @@ run "Car pace ladder slider (parts, tabs, swipe)" cpslide 120 'RESULT ([0-9]+)/\
 run "Next-season forecast on offers (winter played on copies)" fcst 200 'RESULT ([0-9]+)/\1$'
 run "Story pack incidents by driver (traffic, mistakes, held up)" incid 150 'RESULT ([0-9]+)/\1$'
 run "Young talent (race scores, ceilings, rare talent)" yt 200 'RESULT ([0-9]+)/\1$'
+run "AI qualifying: single runs only with time in hand" qmid 200 'RESULT ([0-9]+)/\1$'
 run "Free agents in the season market" faxmarket 300 'RESULT ([0-9]+)/\1$'
 run "Setup in the rain" setwet 120 'RESULT ([0-9]+)/\1$'
 run "Weekend responsiveness" wkperf 120 'RESULT ([0-9]+)/\1$'

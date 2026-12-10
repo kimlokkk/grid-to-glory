@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.21.0', date: '10 Dec 2026', save: 2 };
+var APEX = { ver: '2.21.1', date: '10 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.21.1', d: 'AI qualifying: no more risky single runs in a tight field', date: '10 Dec 2026', l: [
+    "Teams used to send a car out once, mid-session, whenever it looked five places clear of the cut, to save a set of softs. In a tight field five places can be only 0.2 s, and a mid-session run costs about that much (the track is still slow and there is no second try), so front-running cars were dropping out in Q2 far too often: 9.6% of the time for a car expected in the top five, against 4.8% with two runs. Found while looking at Arthur Fontaine starting 12th and 13th in the fastest car.",
+    "Now a team only makes a single run when the car has 0.6 s in hand over the last safe place. Cars expected in the top five now drop out before Q3 about 5% of the time. Single runs still happen in Q1 for cars that are far ahead."
+  ] },
   { v: '2.21.0', d: 'Young talent: ceilings that move, and the rare generational driver', date: '10 Dec 2026', l: [
     "Every F1 race now scores each driver twice: against what his car usually achieves, and against his team-mate. At the end of the season, young drivers (25 or under, before their peak) see their ceiling move with that score: up to +3 after a great season, down to -2 after a poor one, never below what they already are. Results can lift a ceiling to 96 at most, and by no more than 6 over a whole career, so nobody runs away from the world.",
     "Growth also follows the score: a driver who beats his car develops up to 8% faster, one who falls short up to 8% slower. The bonus for a top-three championship finish stays.",
