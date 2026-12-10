@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.17.0', date: '9 Dec 2026', save: 2 };
+var APEX = { ver: '2.18.0', date: '10 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.18.0', d: 'Pre-season testing', date: '10 Dec 2026', l: [
+    "Pre-season testing: after the winter builds the new cars, every team spends three days at the first race's circuit before round 1, as in F1. The result is the same on a reload (no new dice).",
+    "Mileage matters: a team that covers more laps than the grid's average gives its engineers a head start on the new car (a better setup of their own and sharper driver feedback in practice), worth up to about 4% on the setup in round 1 and gone by round 4. Less mileage costs the same. After major new rules it counts 1.5 times. On average across the grid it is zero, so the cars do not get faster.",
+    "Stoppages: a weaker reliability rating means more breakdowns in testing (new rules add teething trouble for everyone). They count in the reliability log, so a team that keeps stopping and is below the grid's reliability average leans its first upgrades to reliability.",
+    "The timesheet is not the real order: a bold principal chases a headline lap on low fuel, a cautious one does long runs on heavy fuel. Over 48 seasons the fastest team in testing was the fastest car 38% of the time. Open it from the testing news; the story pack has it at round 0.",
+    "Older careers start testing from their next season."
+  ] },
   { v: '2.17.0', d: 'The balance chain: people, money and know-how build the car, and the car is king', date: '9 Dec 2026', l: [
     "Why: measured over 16 careers x 15 seasons and your own save, a driver was worth as much as the car (a 97-rated driver in the 8th car averaged 4th and could win the title), the best technical director against the worst was worth about one constructors' place over five seasons (less than luck), facilities nothing measurable, and a team at the back got about 8 times the gain of the leader from every upgrade, then dice of x0.5 to x1.6 on top.",
     "Development: every team keeps know-how in each area. Good upgrades add to it, it fades a little every winter and major new rules halve it, so a great team stays strong for a while after a bad year but has to keep earning it. Directors, principals, staff and facilities now decide much more of an upgrade; free catch-up is small (help for the back comes from the R&D money floor and takeovers); dice are smaller and a top director's results are less of a gamble. Now and then a package is a breakthrough, more often for a team that gambles behind its target and has a good director.",

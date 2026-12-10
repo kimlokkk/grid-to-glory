@@ -12,7 +12,7 @@
                  rules it also counts as preparation for the new car (regPrep)
      story       the write-off is news, and S.rsh keeps the season's write-offs so the story pack can ask next year whether it paid off
    Replaces leadShelve while on. Gated by S.rsh: new careers at once, older saves from their next season. */
-var RSH = { v: 1, off: false, base: 0.15, late: 0.40, lateFrom: 0.7, wo: 0.8, conv: 1.7, costK: 0.1, estK: 0.024, chase: 0.6, rulesMul: 1.5, regK: 0.03, regCap: 0.12,
+var RSH = { v: 1, off: false, base: 0.15, late: 0.40, lateFrom: 0.7, wo: 0.8, conv: 1.7, costK: 0.1, estK: 0.024, broke: [0.5, 1.0], chase: 0.6, rulesMul: 1.5, regK: 0.03, regCap: 0.12,
   lag: [0.25, 0.0], noise: [0.45, 0.08], step: 0.3 };
 function rshOn(S, yr) { return !!(!RSH.off && S && S.mode === 'pro' && S.rsh && S.rsh.v >= 1 && (yr != null ? yr : S.season) >= S.rsh.from && S.teams && S.teams[0] && !S.teams[0].spec && !S.worldAI && typeof leadOn === 'function' && leadOn(S)); }
 function rshMigrate(g, fresh) {
@@ -64,6 +64,14 @@ function rshAdd(S, t, x) {
 /* winter: research becomes part of the new car */
 function rshWinter(S) {
   S.teams.forEach(function (t) { var r = t.dev && t.dev.rs; if (!r || r.s !== S.season) return; t.dev.rbank = (t.dev.rbank || 0) + r.pts * RSH.conv; r.done = +(r.pts * RSH.conv).toFixed(2); });
+}
+/* 2.18.0: a team that cannot pay for its next package used to lose the factory's work above the finished package (prog capped at 3.4).
+   Now the principal moves it to next year's car: half with a weak principal, all of it with a strong one. */
+function rshBroke(S, t, x) {
+  if (!rshOn(S) || !(x > 0) || !t || !t.dev) return 0;
+  var tr = typeof leadTPRating === 'function' ? leadTPRating(t) : 50, k = RSH.broke[0] + (RSH.broke[1] - RSH.broke[0]) * tr / 100, r = rshState(S, t), p0 = r.pts;
+  rshAdd(S, t, x * k); r.brk = +((r.brk || 0) + (r.pts - p0)).toFixed(3);
+  return x * k;
 }
 /* what the banked research should be worth on next year's car, in seconds a lap (measured over 24 careers: about 0.024 s a unit at the front, 0.036 at the back) */
 function rshEst(S, t) {

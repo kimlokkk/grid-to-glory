@@ -153,7 +153,7 @@ function devInSeason(S, round, log) {            /* panggil selepas pusingan ke-
       var p = d.prog, rush = p < 1.2, big = p >= 2.0, sz = DEV.pkg * p / DEV.std;
       if (typeof finAvail === 'function' && t.fin) {
         var cost0 = finCostOf(sz, rush, big) * (lead ? (typeof chnCostMul === 'function' ? chnCostMul(S) : LEAD.costMul) : 1), av = finAvail(t);
-        if (av < 0.3 * cost0) { d.prog = Math.min(d.prog, 3.4); if (!t.fin.brk) { t.fin.brk = true; if (log) log.push({ t: t.id, broke: true, k: d.next, cap: typeof rd2On === 'function' && rd2On(S) && rd2CapLeft(t) < 0.3 * cost0 }); } return; }   /* tak mampu: tunggu */
+        if (av < 0.3 * cost0) { if (d.prog > 3.4 && typeof rshBroke === 'function') rshBroke(S, t, d.prog - 3.4); d.prog = Math.min(d.prog, 3.4); if (!t.fin.brk) { t.fin.brk = true; if (log) log.push({ t: t.id, broke: true, k: d.next, cap: typeof rd2On === 'function' && rd2On(S) && rd2CapLeft(t) < 0.3 * cost0 }); } return; }   /* tak mampu: tunggu */
         var af = Math.min(1, av / cost0); sz *= af; t.fin.cash -= cost0 * af; t.fin.spent += cost0 * af;
       }
       devPackage(S, t, sz, ranks, tops, log, { k: d.next, fm: rush ? 1.45 : big ? 0.75 : 1, rush: rush, big: big });
