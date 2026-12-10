@@ -32,7 +32,7 @@ function tpdMigrate(g, fresh) {
   g.tpd = { v: TPD.v, from: fresh ? (g.season || 1) : (g.season || 1) + 1 };
   return g;
 }
-function tpdTPR(t) { return t.dev && t.dev.tp && typeof leadTPRating === 'function' ? leadTPRating(t) : 50; }
+function tpdTPR(t) { return t.dev && t.dev.tp && typeof leadTPRating === 'function' ? (typeof tpsR === 'function' ? tpsR(t, 'b') : leadTPRating(t)) : 50; }
 function tpdLerp(p, r) { return p[0] + (p[1] - p[0]) * clamp(r, 0, 100) / 100; }
 function tpdVal(t, k) { return k === 'td' ? (t.dev.td || 1) : k === 'staff' ? (t.dev.staff || 1) : (t.fac ? t.fac.lvl : 3); }
 function tpdQ75(S, k) { var v = S.teams.map(function (x) { return tpdVal(x, k); }).sort(function (a, b) { return a - b; }); return v[Math.min(v.length - 1, Math.floor(v.length * 0.75))]; }

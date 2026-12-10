@@ -47,13 +47,13 @@ function mktPlans(S) {
     else if (rk[t.id] <= 4 || (rk[t.id] <= 7 && amb >= 2)) pl = 'win';
     else if (rk[t.id] >= 8) pl = 'rebuild';
     else pl = 'build';
-    if (typeof leadOn === 'function' && leadOn(S, S.season + 1) && t.dev && t.dev.tp && hashS(t.id + '|plan|' + S.season) < (1 - leadTPRating(t) / 100) * LEAD.planMiss) pl = ({ win: 'build', build: rk[t.id] <= 5 ? 'win' : 'rebuild', rebuild: 'build', cut: 'build' })[pl] || pl;   /* Leadership: a weak principal misreads where the team stands */
+    if (typeof leadOn === 'function' && leadOn(S, S.season + 1) && t.dev && t.dev.tp && hashS(t.id + '|plan|' + S.season) < (1 - tpsR(t, 'b', S) / 100) * LEAD.planMiss) pl = ({ win: 'build', build: rk[t.id] <= 5 ? 'win' : 'rebuild', rebuild: 'build', cut: 'build' })[pl] || pl;   /* Leadership: a weak principal misreads where the team stands */
     t.plan = pl;
   });
 }
 /* nilai calon di mata sesebuah team */
 function mktScore(S, t, c, N, wPot) {
-  var ld = typeof leadOn === 'function' && leadOn(S, N) && t.dev && t.dev.tp, tr = ld ? leadTPRating(t) : 0;
+  var ld = typeof leadOn === 'function' && leadOn(S, N) && t.dev && t.dev.tp, tr = ld ? tpsR(t, 'r', S) : 0;
   var d = c.d, o = ovr(d) + hgauss(t.id + '|o|' + d.name + '|' + N) * (ld ? leadLerp(LEAD.eyeOvr, tr) : 0.8), sc = o + evaluationMarketBonus(S, d), PL = PLAN[t.plan] || PLAN.build;
   if (d.age < (d.pk || 28)) { var pe = estPot(t, d, N, ld ? leadLerp(LEAD.eyePot, tr) : 1); sc += wPot * PL.pot * Math.max(0, pe - ovr(d)) * clamp((28 - d.age) / 6, 0.3, 1.2); }
   if (c.from === t.id) sc += d.sk ? -9 : (d.miss || 0) >= 2 ? -4 : d.obj && d.obj.res === 'met' ? 4.5 : 3;

@@ -104,7 +104,7 @@ function spPerson(S, p, kind, t) {
   var r = Math.round(leadRating(kind, p.skill)); if (typeof staffShow === 'function') r = staffShow(r); var h = (p.hist || []).filter(function (x) { return !t || x.t !== t.id; }), prev = h.length ? h[h.length - 1] : null, since = null;
   (p.hist || []).forEach(function (x) { if (t && x.t === t.id && (since == null || x.s < since)) since = x.s; });
   return p.name + ' · ' + (typeof natName === 'function' ? natName(p.nat) : p.nat) + ' · age ' + p.age + ' · rating ' + r + (typeof focOn === 'function' && focOn(S) ? ' (scale 50-99, ' : '/100 (') + leadPhase(p).toLowerCase() + ')' +
-    (kind === 'tp' ? ' · ' + tpStyle(p.amb).toLowerCase() + ' style' : (p.over ? ' · overruled ' + p.over + 'x recently' : '')) +
+    (kind === 'tp' ? ' · ' + tpStyle(p.amb).toLowerCase() + ' style' + (typeof tpsOn === 'function' && tpsOn(S, tpsYear(S)) ? ' · ' + TPS_NAME[tpsStyle(p)].toLowerCase() + ' (' + TPS_WHAT[tpsStyle(p)] + ')' : '') : (p.over ? ' · overruled ' + p.over + 'x recently' : '')) +
     (p.con ? ' · contract until S' + p.con.end + ', $' + p.con.pay + 'M a year' : '') + (since != null ? ' · with the team since S' + since : '') +
     (prev && S.teams[prev.t] ? ' · previously ' + S.teams[prev.t].name : '');
 }
@@ -116,7 +116,7 @@ function spPeople(S) {
   if (S.mkt && m.length) {
     L.push('Winter moves before season ' + S.mkt.s + ':');
     m.forEach(function (x) {
-      if (x.k === 'td' || x.k === 'tp') L.push('- ' + x.n + ' joins ' + tn(x.t) + ' as ' + role(x.k) + (x.f != null && x.f >= 0 ? ' (from ' + tn(x.f) + ')' : ' (from the free-agent pool)') + (x.old ? ', replacing ' + x.old : ''));
+      if (x.k === 'td' || x.k === 'tp') L.push('- ' + x.n + ' joins ' + tn(x.t) + ' as ' + role(x.k) + (x.f != null && x.f >= 0 ? ' (from ' + tn(x.f) + ')' : ' (from the free-agent pool)') + (x.old ? ', replacing ' + x.old : '') + (x.sty ? ' — a ' + TPS_NAME[x.sty].toLowerCase() + ' principal' + (x.need ? '; the board wanted a ' + x.need.k + ' (' + x.need.why + ')' : '') : ''));
       else if (x.k === 'tdre' || x.k === 'tpre') L.push('- ' + x.n + ' re-signs with ' + tn(x.t) + ' (' + role(x.k) + ')');
       else if (x.k === 'tdfire' || x.k === 'tpfire') L.push('- ' + tn(x.t) + ' let ' + role(x.k) + ' ' + x.n + ' go (contract paid off, about $' + x.fee + 'M)');
       else if (x.k === 'tdout' || x.k === 'tpout') L.push('- ' + x.n + ' leaves ' + tn(x.t) + ' (' + (x.why === 'retires' ? 'retires' : 'walked out after being overruled') + ')');

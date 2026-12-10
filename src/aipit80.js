@@ -12,7 +12,7 @@ var AIP = { off: false, fc: 1.2, fcK: [1.3, 0.6], nz: [0.8, 0.6], scMargin: 1, r
 function aipOn() { return !AIP.off; }
 /* the strategist's quality 0..1: the principal's rating (50 when unknown) */
 function aipQ(f) {
-  var t = f.t, r = t && t.dev && t.dev.tp && t.dev.tp.skill != null && typeof leadRating === 'function' ? leadRating('tp', t.dev.tp.skill) : 50;
+  var t = f.t, r = t && t.dev && t.dev.tp && t.dev.tp.skill != null && typeof leadRating === 'function' ? (typeof tpsR === 'function' ? tpsR(t, 'r') : leadRating('tp', t.dev.tp.skill)) : 50;
   return clamp(r / 100, 0, 1);
 }
 /* will the car reach the pit entry while the SC / VSC is still out? */

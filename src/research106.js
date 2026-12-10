@@ -23,7 +23,7 @@ function rshMigrate(g, fresh) {
 function rshState(S, t) { var d = t.dev, r = d.rs; if (!r || r.s !== S.season) r = d.rs = { s: S.season, sh: RSH.base, pts: 0, wo: null }; return r; }
 /* how lost is the season, as the principal sees it after the given round: 0 = fine, 1 = gone */
 function rshLost(S, t, ranks, round) {
-  var total = seasonRounds(S), tr = typeof leadTPRating === 'function' ? leadTPRating(t) : 50;
+  var total = seasonRounds(S), tr = typeof leadTPRating === 'function' ? (typeof tpsR === 'function' ? tpsR(t, 'b') : leadTPRating(t)) : 50;
   var seen = clamp(round / total - (RSH.lag[0] + (RSH.lag[1] - RSH.lag[0]) * tr / 100), 0, 1);               /* a weak principal reads the season late */
   var behind = ranks[t.id] - (t.dev.target || ranks[t.id]);
   var truth = clamp((behind - 1) / 3, 0, 1) * clamp((seen - 0.2) / 0.35, 0, 1);
@@ -69,7 +69,7 @@ function rshWinter(S) {
    Now the principal moves it to next year's car: half with a weak principal, all of it with a strong one. */
 function rshBroke(S, t, x) {
   if (!rshOn(S) || !(x > 0) || !t || !t.dev) return 0;
-  var tr = typeof leadTPRating === 'function' ? leadTPRating(t) : 50, k = RSH.broke[0] + (RSH.broke[1] - RSH.broke[0]) * tr / 100, r = rshState(S, t), p0 = r.pts;
+  var tr = typeof leadTPRating === 'function' ? (typeof tpsR === 'function' ? tpsR(t, 'b') : leadTPRating(t)) : 50, k = RSH.broke[0] + (RSH.broke[1] - RSH.broke[0]) * tr / 100, r = rshState(S, t), p0 = r.pts;
   rshAdd(S, t, x * k); r.brk = +((r.brk || 0) + (r.pts - p0)).toFixed(3);
   return x * k;
 }
@@ -110,7 +110,7 @@ function rshPackage(S, t, ranks, tops, log) {
   if (typeof leadShelve === 'function') { var sh0 = leadShelve; leadShelve = function (S, t, ranks, round, last) {
     if (!rshOn(S)) return sh0.apply(this, arguments);
     /* the season is never shelved now (research takes over), but the principal still decides whether to prepare for next year's rules */
-    if (!last && t && t.dev && !t.dev.regDecided && typeof leadRulesNext === 'function' && leadRulesNext(S) && round >= seasonMilestone(S, 5)) { t.dev.regDecided = true; t.dev.regReady = rnd() < leadLerp(LEAD.regAlert, leadTPRating(t)); }
+    if (!last && t && t.dev && !t.dev.regDecided && typeof leadRulesNext === 'function' && leadRulesNext(S) && round >= seasonMilestone(S, 5)) { t.dev.regDecided = true; t.dev.regReady = rnd() < leadLerp(LEAD.regAlert, (typeof tpsR === 'function' ? tpsR(t, 'b') : leadTPRating(t))); }
     return false;
   }; }
   if (typeof regPrep === 'function') { var rp0 = regPrep; regPrep = function (t) { var v = rp0.apply(this, arguments); try { if (typeof S !== 'undefined' && rshOn(S) && t && t.dev && t.dev.rs && t.dev.rs.s === S.season) v = clamp(v + Math.min(RSH.regCap, RSH.regK * t.dev.rs.pts), -0.2, 0.47); } catch (e) { } return v; }; }
