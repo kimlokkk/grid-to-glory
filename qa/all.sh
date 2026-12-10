@@ -117,6 +117,7 @@ run "Principal types (builder / racer, board need, renewal, news, chip)" tps 200
 run "Car pace ladder slider (parts, tabs, swipe)" cpslide 120 'RESULT ([0-9]+)/\1$'
 run "Next-season forecast on offers (winter played on copies)" fcst 200 'RESULT ([0-9]+)/\1$'
 run "Story pack incidents by driver (traffic, mistakes, held up)" incid 150 'RESULT ([0-9]+)/\1$'
+run "Young talent (race scores, ceilings, rare talent)" yt 200 'RESULT ([0-9]+)/\1$'
 run "Free agents in the season market" faxmarket 300 'RESULT ([0-9]+)/\1$'
 run "Setup in the rain" setwet 120 'RESULT ([0-9]+)/\1$'
 run "Weekend responsiveness" wkperf 120 'RESULT ([0-9]+)/\1$'
