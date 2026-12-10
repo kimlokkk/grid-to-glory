@@ -440,7 +440,7 @@ function rgOutlookHTML(id) {
   return '<div class="rg-out" aria-label="Team outlook"><div class="rg-out-h"><div><small>Team outlook</small><b>P' + o.rank + '</b><i>of ' + o.n + ' on car pace</i></div>' + pos + '</div>' + rgSpark(ser) +
     '<div class="rg-out-g">' + chips.map(function (c) { return '<div class="' + c[2] + '"><small>' + c[0] + '</small><b>' + c[1] + '</b><span>' + c[3] + '</span></div>'; }).join('') + '</div>' +
     (o.tags.length ? '<div class="rg-tags">' + o.tags.map(function (x) { return '<u class="' + x[1] + '">' + x[0] + '</u>'; }).join('') + '</div>' : '') +
-    '<p class="rg-out-n">' + (fc ? 'Next season: the coming winter played ' + FCS.n + ' times (staff market, upgrades, research' + (o.warn ? ', new rules' : '') + '). The range covers 8 winters in 10; it is a forecast, not a promise.' : 'Cars are rebuilt every winter, so this is today’s picture, not a promise.') + '</p></div>';
+    '<p class="rg-out-n">' + (fc ? 'Next season: the coming winter played ' + FCS.n + ' times (staff market, upgrades, research' + (o.warn ? ', new rules' : '') + '). The range covers 8 winters in 10; it is a forecast, not a promise.' + (typeof fcstRegWhy === 'function' ? (function () { var x = ''; try { x = fcstRegWhy(S, id); } catch (e) { } return x ? ' ' + x : ''; })() : '') : 'Cars are rebuilt every winter, so this is today’s picture, not a promise.') + '</p></div>';
 }
 (function () {
   var oc0 = typeof offerCardHTML === 'function' ? offerCardHTML : null;
