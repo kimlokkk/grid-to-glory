@@ -15,7 +15,7 @@
    AI teams         the same rules: one run mid-session in Q1/Q2 only when their pace puts them 5+ places clear of the cut and they keep softs for
                     the next sessions; a tow on power tracks for some, from a hash; two runs in Q3.
    Mini game        optional, on the final run only. */
-var QL = { medQ: 0.5, at: [0.3, 0.45, 0.6, 0.75, 0.92], trafAt: [0.45, 0.6], len: [18, 15, 12], evoE: 0.45, evoStreet: 0.35, tRun: [0.3, 0.92], tMid: 0.6, late: 0.12, lateStreet: 0.08, traffic: 0.09, towTraffic: 0.1, tow0: 0.06, towK: 0.25, mistake: 0.03, usedS: 0.3, sets: { S: 8, M: 3, H: 2 }, fp: { S: 2, M: 1, H: 0 }, usedEff: 0.06, margin: 5 };
+var QL = { medQ: 0.5, at: [0.3, 0.45, 0.6, 0.75, 0.92], trafAt: [0.45, 0.6], len: [18, 15, 12], evoE: 0.45, evoStreet: 0.35, tRun: [0.3, 0.92], tMid: 0.6, late: 0.12, lateStreet: 0.08, traffic: 0.09, towTraffic: 0.1, tow0: 0.06, towK: 0.25, mistake: 0.03, usedS: 0.3, sets: { S: 8, M: 3, H: 2 }, fp: { S: 2, M: 1, H: 0 }, usedEff: 0.06, margin: 5, midGap: 0.6 };
 function qlOn(S) { return !!(S && S.mode === 'pro' && S.ql92 && S.season >= S.ql92.from && S.teams && S.teams[0] && !S.teams[0].spec && (typeof leagueOf !== 'function' || leagueOf(S) === 'f1')); }
 function qlStreet(c) { return /street/i.test((c && c.loc) || ''); }
 function qlTyres0() { return { S: { n: QL.sets.S - QL.fp.S, u: QL.fp.S }, M: { n: QL.sets.M - QL.fp.M, u: QL.fp.M }, H: { n: QL.sets.H - QL.fp.H, u: QL.fp.H } }; }
@@ -23,7 +23,12 @@ function qlEvName(ev) { return ev === 'kuning' ? 'Yellow flag' : ev === 'abort' 
 /* the AI's plan for a session: rules, not dice (the tow comes from a hash of the weekend) */
 function qlAiPlan(Q, di, si) {
   var ty = Q.ty[di], alive = Q.alive.slice().sort(function (a, b) { return Q.base[a].t - Q.base[b].t; }), rk = alive.indexOf(di) + 1, runs = 2;
-  if (si < 2 && QK.cut[si] - rk >= QL.margin && ty.S.n >= (si === 0 ? 4 : 2) + 1) runs = 'mid';   /* clear of the cut: one run mid-session, away from the end, saving a set */
+  /* clear of the cut: one run mid-session, away from the end, saving a set.
+     2.21.1: 'clear' is measured in time, not places. A mid-session run costs about 0.19 s (track not yet rubbered in, no second try);
+     in a tight field five places can be 0.2 s, so top-five cars were going out in Q2 twice as often (9.6% against 4.8%).
+     A single run now needs 0.6 s in hand over the last safe car: top five out in Q2 5.3%. */
+  var cut = alive[Math.min(alive.length, QK.cut[si] || 0) - 1], gap = cut != null ? Q.base[cut].t - Q.base[di].t : 0;
+  if (si < 2 && QK.cut[si] - rk >= QL.margin && (QL.midGap == null || gap >= QL.midGap) && ty.S.n >= (si === 0 ? 4 : 2) + 1) runs = 'mid';
   var g = Q.g, u = typeof setU === 'function' && g ? setU('qtow|' + g.season + '|' + g.round + '|' + si + '|' + di) : 0.5;
   return { runs: runs, tow: Q.c.pw >= 0.5 && u < 0.45 };
 }
