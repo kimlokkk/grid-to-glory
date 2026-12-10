@@ -18,7 +18,9 @@ const path = require('node:path');
       const ci = S.cal[0], mk = () => { const R = makeRace2(S, ci, qualiGrid2(S, ci), {}); R.p = R.cars.find(f => f.isP); return R; };
       const run = (R, fm, dirty, n) => { const f = R.p, g0 = P2.dirty.gap; P2.dirty.gap = dirty ? 99 : 0; f.noCraft = true; f.bot = { fuelMode: fm }; let sum = 0, k = 0; for (let i = 0; i < n; i++) { R.temp = 0.5; R.wet = 0; tick2(R); if (f.fin) break; if (i >= 60) { sum += f.engT; k++; } } P2.dirty.gap = g0; return k ? sum / k : f.engT; };   /* dirty: always following (gap rule wide open) vs clean air */
       const R1 = mk(); ck('the race knows heat is on and every car starts at 0.5', R1.heat && R1.cars.every(f => f.engT === 0.5));
-      const tSave = run(mk(), 0, 0, 400), tBal = run(mk(), 1, 0, 400), tPush = run(mk(), 2, 0, 400), tDirty = run(mk(), 2, 1, 400);
+      /* 2.21.1: every run starts from the same dice, so only the fuel mode and the air differ (qualifying changes used to shift the races) */
+      const same = (fm, dirty) => { seedRnd(77); return run(mk(), fm, dirty, 400); };
+      const tSave = same(0, 0), tBal = same(1, 0), tPush = same(2, 0), tDirty = same(2, 1);
       ck('fuel mode sets the engine temperature: save < balanced < push < push in dirty air', tSave < tBal && tBal < tPush && tPush < tDirty, { tSave, tBal, tPush, tDirty });
       ck('pushing in dirty air takes the engine past hot', tDirty > P2.heat.hot && tBal < P2.heat.hot, { tDirty, tBal });
       const R2 = mk(), f = R2.p; f.engT = 0.5; const p0 = paceFree(R2, f); f.engT = 1.05; const p1 = paceFree(R2, f);
