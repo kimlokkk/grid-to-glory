@@ -10,7 +10,7 @@ const path = require('node:path');
     await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForTimeout(400);
     const r = await pg.evaluate(() => {
       const out = {};
-      seedRnd(9); S = newProCareer('Rel', 'pace', 7, 'f1');
+      seedRnd(9); S = newProCareer('Rel', 'pace', 7, 'f1'); S.relLog = { t: {} };   /* pre-season testing already logs its failures; this test counts race breakdowns from an empty log */
       out.on = relOn(S) && S.relf.from === S.season;
       const a = S.teams[2], b = S.teams[5], avg = relAvg(S);
       a.car.rel = avg - 6; b.car.rel = avg + 6;

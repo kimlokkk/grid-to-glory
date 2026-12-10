@@ -55,7 +55,7 @@ const path = require('node:path');
       ck('every F1 team has its own badge in the standings tag', S.teams.every(t => /<svg class="tlogo"/.test(tagT(t)) && /aria-label="/.test(tagT(t))));
       ck('a team without a hand-made badge gets one from its initials', /<text[^>]*>NJ<\/text>/.test(teamLogo('Novak Junior Team', '#c0392b', 20)));
       ck('every engine maker, the newcomers too, has a roundel', MFR.pool.concat(['Brennhart', 'Valerio', 'Kaze', 'Lumière']).every(n => /<svg class="mlogo"/.test(mfrLogo(n, 16))));
-      const R9 = mk(); ck('the timing tower shows each team\'s badge', (towerHTML(R9).match(/class="tlogo"/g) || []).length >= 5);
+      const R9 = mk(), fw0 = UI.twFull; UI.twFull = true; const tw9 = towerHTML(R9); UI.twFull = fw0; ck('the timing tower shows each team\'s badge', (tw9.match(/class="tlogo"/g) || []).length >= 5);   /* full tower: the short one is leader + 2 around the player, can be 3 rows */
       { const t = S.teams[2]; ck('a news story about a team shows its badge beside the kicker', /pn-kicker"><i class="tlg"><svg class="tlogo"/.test(pnCard({ n: { id: 1, k: 'world', t: t.id, s: S.season, r: 0 }, st: { kick: 'TECHNICAL', head: 'x', sub: 'y', team: t, col: t.color }, items: [] }, false))); }
       ck('the factory card shows the engine maker\'s roundel', /class="mlogo"/.test(facCardHTML(S.teams[S.drivers[S.pi].team])));
       /* race craft: charge, then attack with everything, then charge again */
