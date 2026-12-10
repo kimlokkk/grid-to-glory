@@ -5459,7 +5459,7 @@ function worldRankCandidate(d){var last=(d.worldHistory||[]).slice(-1)[0];return
 function worldAssign(game,league,drivers,teams,startYear){var N=startYear==null?game.season+1:startYear,previous={},used={},nums={},player=progressionPlayer(game);drivers.forEach(function(d,i){previous[d.uid]=d.teamKey;d.id=i;d.vac=false;d.teamKey=league==='f1'?'f1:'+d.team:teams[d.team].key;if(d.uid===game.playerUid||league===leagueOf(game)&&game.sit&&d.stand){game.pi=i;nums[d.num]=true;}});drivers.forEach(function(d){if(d.uid!==game.playerUid&&!(league===leagueOf(game)&&game.sit&&d.stand)){if(!d.num||nums[d.num]){var n=2;while(nums[n])n++;d.num=n;}nums[d.num]=true;}d.code=mkCode(d.name,used);d.pts=0;d.wins=0;d.pods=0;d.fp=[];d.perf={n:0,s:0};if(d.uid!==game.playerUid&&(!d.con||d.con.end<N||previous[d.uid]!==d.teamKey)){var length=league==='f1'?(d.age>=35||teams[d.team].prestige<=3?1:2+Math.floor(rnd()*2)):1;d.con={len:length,end:N+length-1,pay:league==='f1'?payFor(ovr(d),.75)*(typeof leadPayMul==='function'&&teams[d.team]?leadPayMul(game,teams[d.team])*leadFbPay(game,teams[d.team],d):1):league==='f2'?.6:.1};}});}
 function worldNewSeason(game,log){
  var w=game.world;if(w.advanced===game.season)return;worldPrepareAnnual(game);marketApplyAI(game);game.mkt={s:game.season+1,moves:[],staff:[],gold:null,seen:false};var active=leagueOf(game),views={};['f1','f2','f3'].forEach(function(l){views[l]=worldView(game,l);});
- var player=progressionPlayer(game),retiring={};['f1','f2','f3'].forEach(function(l){var v=views[l];v.drivers.concat(v.reserves).forEach(function(d){if(d.uid===game.playerUid)return;if(l!==active||v.reserves.indexOf(d)>=0)d.age++;if(d.age>=AGEING.retireAt||(l==='f1'&&typeof retWill==='function'&&!RET.off?retWill(game,d,v):l==='f1'&&d.age>=34&&rnd()<.04*(d.age-33))){retiring[d.uid]=true;worldArchive(game,d,'Retired',l);return;}var last=(d.worldHistory||[]).slice(-1)[0];var team=d.team>=0?v.teams[d.team]:null,coaching=team&&team.ops?clamp(.9+team.ops.coaching*.2,.9,1.1):1;drvGrow(d,(last&&last.pos<=3?1.1:1)*coaching*(d.mentor&&d.mentor.season===game.season?1.03:1));d.fb=clamp(Math.round(d.fb+(d.age<30?.6:0)),40,99);});});
+ var player=progressionPlayer(game),retiring={};['f1','f2','f3'].forEach(function(l){var v=views[l];v.drivers.concat(v.reserves).forEach(function(d){if(d.uid===game.playerUid)return;if(l!==active||v.reserves.indexOf(d)>=0)d.age++;if(d.age>=AGEING.retireAt||(l==='f1'&&typeof retWill==='function'&&!RET.off?retWill(game,d,v):l==='f1'&&d.age>=34&&rnd()<.04*(d.age-33))){retiring[d.uid]=true;worldArchive(game,d,'Retired',l);return;}var last=(d.worldHistory||[]).slice(-1)[0];var team=d.team>=0?v.teams[d.team]:null,coaching=team&&team.ops?clamp(.9+team.ops.coaching*.2,.9,1.1):1;var ytg=typeof ytOn==='function'&&ytOn(game)&&l==='f1';if(ytg)ytCeiling(game,d);drvGrow(d,(last&&last.pos<=3?1.1:1)*(ytg?ytGrowMul(game,d):1)*coaching*(d.mentor&&d.mentor.season===game.season?1.03:1));d.fb=clamp(Math.round(d.fb+(d.age<30?.6:0)),40,99);});});
  var taken={},f1=views.f1,kept=[],pool=[];
  f1.drivers.concat(f1.reserves).forEach(function(d){if(retiring[d.uid])return;if(d.uid===game.playerUid||f1.drivers.indexOf(d)>=0&&d.con&&d.con.end>=game.season+1)kept.push(d);else pool.push(d);});
  var candidates=views.f2.drivers.concat(views.f2.reserves).filter(function(d){return d.uid!==game.playerUid&&!retiring[d.uid]&&worldQualifiesF1(d);});pool=pool.concat(candidates);
@@ -11885,8 +11885,15 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.20.1', date: '10 Dec 2026', save: 2 };
+var APEX = { ver: '2.21.0', date: '10 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.21.0', d: 'Young talent: ceilings that move, and the rare generational driver', date: '10 Dec 2026', l: [
+    "Every F1 race now scores each driver twice: against what his car usually achieves, and against his team-mate. At the end of the season, young drivers (25 or under, before their peak) see their ceiling move with that score: up to +3 after a great season, down to -2 after a poor one, never below what they already are. Results can lift a ceiling to 96 at most, and by no more than 6 over a whole career, so nobody runs away from the world.",
+    "Growth also follows the score: a driver who beats his car develops up to 8% faster, one who falls short up to 8% slower. The bonus for a top-three championship finish stays.",
+    "About one new driver in 200 is a generational talent, born with a ceiling of 97 to 99.",
+    "When a young driver's ceiling jumps, the paddock notices: a news story says who did more with his car than anyone expected.",
+    "Tested over 9 careers of 20 seasons, against the same careers without it: the grid's average rating is unchanged (86.1 against 86.0), there are a few more stars rated 92 or more (2.1 against 1.8 in the later seasons), more different champions (7.7 against 7.1 in 20 seasons) and no driver piling up titles as before (the most for one driver: 6.6 on average, against 8.1). Your own driver is not affected: you still grow by training and experience."
+  ] },
   { v: '2.20.1', d: 'Forecast: honest about winters with new rules', date: '10 Dec 2026', l: [
     "When new rules come in next season, the offer card no longer shows a 'most likely' place: in those winters it was off by about 2 places, no better than today's order. It now says the car could land anywhere in the range, with the chance of a top-three car.",
     "The card also says what the team's new car rests on: its technical director, principal, whether it prepared early and its money. A good director and early preparation raise the odds; the rest is luck. Winters without new rules are unchanged."
@@ -23933,4 +23940,78 @@ function fcstRegWhy(S, id) {
   var bits = ['technical director ' + Math.round(r.td) + w(r.td), 'principal ' + Math.round(r.tp) + w(r.tp), r.ready ? 'prepared early' : 'not prepared early', 'money ' + (fund >= 0.15 ? 'above' : fund <= -0.15 ? 'below' : 'about') + ' average'];
   return 'New ' + (f.reg === 'minor' ? 'minor' : 'major') + ' rules next season, so the range is wide. Their new car rests on: ' + bits.join(', ') + '; the rest is luck.';
 }
+'use strict';
+/* ===== Young talent (2.21.0) =====
+   Before: a new driver's ceiling was fixed at birth (72-94; only academy juniors could creep above), and in Pro the only
+   reward for a season was +10% growth for a top-3 championship finish, which mostly paid the drivers in the fastest cars.
+   Now (player: "reward driver ai yang muda kalau overperform kereta, ceiling naik"):
+   1. Every F1 race scores each driver twice: against what his car usually gets (the same yardstick as the driver evaluation),
+      and against his team-mate (ahead or behind, both cars at the flag). A season's score is the mean of the two.
+   2. Young drivers (25 or under, before their peak) move their ceiling with that score: a great season up to +3, a bad one down to -2;
+      at most +6 over a whole career, and never above 96 by results: a 96 prodigy beating his team-mate is expected, not a surprise
+      (sim: Leo Castellani, pot 96, went to 99 and won ~1.5 more titles a career). 97-99 is only for the rare born talent.
+   3. Growth also follows the score: beating the car speeds it (up to +8%), falling short slows it (down to -8%). The +10% for a
+      top-3 championship finish stays (sim: without it the grid had a third fewer 92+ stars).
+   4. A rare generational talent: about 1 new driver in 200 is born with a ceiling of 97-99 (Pro already makes 91-97 for 4%, patch31).
+   Everything is decided by rules and fixed hashes, never by the game's dice, so it does not shift any other random event. */
+var YT = { v: 1, off: false, minN: 8, age: 25, up: [[0.5, 3], [0.3, 2], [0.15, 1]], dn: [[-0.7, -2], [-0.45, -1]], cap: 99, life: 6, upTo: 96, grow: 0.2, growMin: 0.92, growMax: 1.08, gen: 0.005, genLo: 97, genHi: 99 };
+function ytOn(S, yr) { return !!(!YT.off && S && S.mode === 'pro' && S.yt && S.yt.v >= 1 && (yr != null ? yr : S.season) >= S.yt.from && !S.worldAI); }
+function ytMigrate(g, fresh) {
+  if (!g || g.mode !== 'pro' || g.yt) return g;
+  g.yt = { v: YT.v, from: fresh ? (g.season || 1) : (g.season || 1) + 1, s: null, d: {} };
+  return g;
+}
+function ytKey(d) { return d.uid || d.name; }
+/* one race: score every driver against his car and his team-mate */
+function ytRace(S, R) {
+  if (!ytOn(S) || !R || !R.cls || (typeof leagueOf === 'function' && leagueOf(S) !== 'f1')) return;
+  if (S.yt.s !== S.season) { S.yt.s = S.season; S.yt.d = {}; }
+  var rows = R.cls.map(function (x) { return { d: S.drivers[x.car.di], x: x }; }).filter(function (r) { return r.d && r.d.team != null && r.d.team >= 0; });
+  var byTeam = {}; rows.forEach(function (r) { (byTeam[r.d.team] = byTeam[r.d.team] || []).push(r); });
+  rows.forEach(function (r) {
+    var d = r.d, x = r.x, k = ytKey(d), a = S.yt.d[k] || (S.yt.d[k] = [0, 0, 0, 0]);
+    var exp = teamRank(S, d.team) * 1.4 + 1.7, car = x.dnf ? (/mechanical|engine|gearbox|hydraul|power/i.test(String(x.car.dnf || '')) ? null : -0.6) : clamp((exp - x.pos) / 6, -1, 1.5);
+    if (car != null) { a[0]++; a[1] += car; }
+    var mate = (byTeam[d.team] || []).filter(function (o) { return o.d !== d; })[0];
+    if (mate && !x.dnf && !mate.x.dnf) { a[2]++; a[3] += x.pos < mate.x.pos ? 1 : -1; }
+  });
+}
+/* the season's score: half against the car, half against the team-mate (null with too few races) */
+function ytScore(S, d) {
+  var a = S.yt && S.yt.d && S.yt.d[ytKey(d)]; if (!a || a[0] < YT.minN) return null;
+  var car = a[1] / a[0], tm = a[2] >= YT.minN / 2 ? a[3] / a[2] : null;
+  return tm == null ? car : 0.5 * clamp(car, -1, 1) + 0.5 * tm;
+}
+function ytYoung(d) { return d.age <= YT.age && d.age < (d.pk || 28); }
+/* winter: the young driver's ceiling moves with the season (before he grows, so the new ceiling counts this winter) */
+function ytCeiling(S, d) {
+  if (!ytOn(S) || d.pot == null || !ytYoung(d)) return 0;
+  var p = ytScore(S, d); if (p == null) return 0;
+  var dv = 0; YT.up.forEach(function (u) { if (!dv && p >= u[0]) dv = u[1]; }); YT.dn.forEach(function (u) { if (!dv && p <= u[0]) dv = u[1]; });
+  if (!dv) return 0;
+  /* a ceiling can rise at most YT.life in a whole career, so one great young driver does not run away from the world */
+  if (dv > 0) { var had = (d.ytLog || []).reduce(function (a, x) { return a + Math.max(0, x.dv); }, 0); dv = Math.min(dv, YT.life - had, YT.upTo - d.pot); if (dv <= 0) return 0; }
+  var o = typeof rating === 'function' ? rating(d) : ovr(d), old = d.pot;
+  d.pot = clamp(d.pot + dv, Math.max(50, Math.min(old, Math.round(o))), YT.cap);
+  var got = d.pot - old; if (!got) return 0;
+  d.ytLog = (d.ytLog || []).concat([{ s: S.season, p: Math.round(p * 100) / 100, dv: got, pot: d.pot }]).slice(-10);
+  if (got >= 2 && typeof pushNews === 'function') {
+    var t = S.teams[d.team];
+    pushNews(S, { k: 'garage', kick: 'PADDOCK', t: t ? t.id : null, s: S.season + 1, r: 0, head: d.name + ' turns heads', sub: 'At ' + d.age + ', ' + d.name.split(' ').slice(-1)[0] + ' did more with the ' + (t ? t.short : '') + ' car than anyone expected' + (ytMateLine(S, d) ? ', ' + ytMateLine(S, d) : '') + '. Scouts now rate his ceiling higher.' });
+  }
+  return got;
+}
+function ytMateLine(S, d) { var a = S.yt.d[ytKey(d)]; if (!a || a[2] < 4) return ''; var w = Math.round((a[2] + a[3]) / 2); return 'finishing ahead of his team-mate ' + w + ' times in ' + a[2]; }
+/* the growth multiplier that replaces the top-3 bonus */
+function ytGrowMul(S, d) {
+  var p = ytScore(S, d); if (p == null) return 1;
+  return clamp(1 + YT.grow * p, YT.growMin, YT.growMax);
+}
+(function () {
+  if (typeof newProCareer === 'function') { var np0 = newProCareer; newProCareer = function () { var g = np0.apply(this, arguments); try { ytMigrate(g, true); } catch (e) { } return g; }; }
+  if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { ytMigrate(g, false); } catch (e) { } return g; }; }
+  if (typeof finishRace === 'function') { var f0 = finishRace; finishRace = function (S, R) { try { ytRace(S, R); } catch (e) { } return f0.apply(this, arguments); }; }
+  /* the rare generational talent: decided by a hash of the name, so the game's dice are not touched */
+  if (typeof newJunior === 'function') { var nj0 = newJunior; newJunior = function () { var j = nj0.apply(this, arguments); try { if (ytOn(arguments[0]) && j && !(arguments[2] && arguments[2].pot) && hashS(j.name + '|ytgen|' + j.age) < YT.gen) { var np = Math.round(YT.genLo + hashS(j.name + '|ytpot') * (YT.genHi - YT.genLo)); if (np > j.pot) { j.pot = np; j.ytGen = 1; } } } catch (e) { } return j; }; }
+})();
 </script>

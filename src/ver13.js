@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.20.1', date: '10 Dec 2026', save: 2 };
+var APEX = { ver: '2.21.0', date: '10 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.21.0', d: 'Young talent: ceilings that move, and the rare generational driver', date: '10 Dec 2026', l: [
+    "Every F1 race now scores each driver twice: against what his car usually achieves, and against his team-mate. At the end of the season, young drivers (25 or under, before their peak) see their ceiling move with that score: up to +3 after a great season, down to -2 after a poor one, never below what they already are. Results can lift a ceiling to 96 at most, and by no more than 6 over a whole career, so nobody runs away from the world.",
+    "Growth also follows the score: a driver who beats his car develops up to 8% faster, one who falls short up to 8% slower. The bonus for a top-three championship finish stays.",
+    "About one new driver in 200 is a generational talent, born with a ceiling of 97 to 99.",
+    "When a young driver's ceiling jumps, the paddock notices: a news story says who did more with his car than anyone expected.",
+    "Tested over 9 careers of 20 seasons, against the same careers without it: the grid's average rating is unchanged (86.1 against 86.0), there are a few more stars rated 92 or more (2.1 against 1.8 in the later seasons), more different champions (7.7 against 7.1 in 20 seasons) and no driver piling up titles as before (the most for one driver: 6.6 on average, against 8.1). Your own driver is not affected: you still grow by training and experience."
+  ] },
   { v: '2.20.1', d: 'Forecast: honest about winters with new rules', date: '10 Dec 2026', l: [
     "When new rules come in next season, the offer card no longer shows a 'most likely' place: in those winters it was off by about 2 places, no better than today's order. It now says the car could land anywhere in the range, with the chance of a top-three car.",
     "The card also says what the team's new car rests on: its technical director, principal, whether it prepared early and its money. A good director and early preparation raise the odds; the rest is luck. Winters without new rules are unchanged."

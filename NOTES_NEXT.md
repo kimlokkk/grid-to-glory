@@ -247,3 +247,14 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - fcstChip: with reg, sub 'New rules: anywhere in this range' + top-3 share, no mode (reg mode err 1.99 vs now 2.02, mid 1.86; n=90).
 - fcstRegWhy: TD/TP ratings (regRatings), prepared, money vs average; appended to the outlook note in garage46.
 - QA: qa/fcst.js case 8 (forced major next season).
+
+## 2.21.0 (10 Dec 2026): young talent (yt113.js)
+- S.yt {v,from,s,d}: finishRace wrapper ytRace scores each F1 driver per race: car (exp = teamRank*1.4+1.7, clamp((exp-pos)/6,-1,1.5), mech DNF skipped, other DNF -0.6) and team-mate h2h (+1/-1, both finished). ytScore = 0.5*car + 0.5*h2h (n>=8).
+- world21 drvGrow: ytCeiling first (age<=25 and < pk): up [0.5:+3, 0.3:+2, 0.15:+1], down [-0.7:-2, -0.45:-1]; floor = current rating; results never lift above 96 (YT.upTo) nor more than +6 in a career (YT.life). News "X turns heads" for +2/+3. Growth mult = top-3 1.1 x ytGrowMul (1+0.2*score, 0.92-1.08).
+- newJunior wrapper: hashS(name|ytgen|age) < 0.005 -> pot 97-99 (j.ytGen). No game dice used anywhere.
+- Note: Pro juniors come from patch31 (4% 91-97, 18% 85-91, else 66-85), not drv10's 72-94.
+- Sim 9 careers x 20 seasons, ON vs OFF (scratch ytsim.js): runs 1-4 rejected:
+  - run 1 (no caps, top-3 bonus replaced): distinct champs 7.0->6.3, one career 13 titles; cause Leo Castellani (data.js prodigy pot 96) taking +3 -> 99. 
+  - run 3 (upTo 96): drops > rises, grid shrank, 92+ 1.8->1.3. run 4 (fewer drops, +-8%): parity up but 92+ 1.8->1.2 (top-3 bonus was what made stars).
+  - final (top-3 bonus kept): grid mean 86.06 vs 85.95, 92+ late 2.13 vs 1.80, distinct champs 7.7 vs 7.1, most titles 6.6 vs 8.1, Castellani 43 vs 58 titles, car 6-10 best P8.0 vs 8.2, ceiling up 0.82 / down 0.51 per season.
+- QA: qa/yt.js (7).
