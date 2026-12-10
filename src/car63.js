@@ -46,7 +46,7 @@ tgPower = function (t) {
   return '<section class="f1g cp-card tg-power" style="--tc:' + t.color + '"><header class="f1g-h"><span class="f1g-chip">PACE</span><div><small>Grid · aero, engine, chassis</small><h3>Car pace ladder</h3></div><span class="f1g-per"><b>#' + my + '</b><small>OF ' + list.length + '</small></span></header>' +
     '<div class="cp-tabs" role="tablist">' + slides.map(function (x, i) { return '<button class="cp-tab' + (i ? '' : ' on') + '" data-act="cp-go" data-v="' + x.k + '" role="tab">' + x.n + ' <em>#' + x.pos + '</em></button>'; }).join('') + '</div>' +
     '<div class="cp-track">' + slides.map(function (x) { return '<div class="cp-slide" data-k="' + x.k + '">' + x.html + '<p class="f1g-foot">' + x.foot + '</p></div>'; }).join('') + '</div>' +
-    tgHelp('What is car pace?', '<p>The average of Aero, Engine and Chassis: how fast the car is. Swipe or tap a tab to rank the grid by one part. Reliability decides how often the car breaks, not its speed.</p>') + '</section>';
+    tgHelp('What is car pace?', '<p>The average of Aero, Engine and Chassis: how fast the car is. Swipe or tap a tab to rank the grid by one part. Reliability is shown on its own (the last tab and the blueprint), because it decides how often the car breaks, not its speed.</p>') + '</section>';
 };
 (function () {
   if (typeof A === 'undefined' || typeof document === 'undefined') return;
