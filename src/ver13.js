@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.18.0', date: '10 Dec 2026', save: 2 };
+var APEX = { ver: '2.18.1', date: '10 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.18.1', d: 'Smarter engine choice for unreliable cars', date: '10 Dec 2026', l: [
+    "Why: in your S14 save Galli retired four races in a row with breakdowns. Two were bad luck on fresh units, but two came from the engine plan: after a unit failed, it ran a 112% and then a 94% worn unit to save its last free one, because it priced the chance of a breakdown the same for every team and a retirement the same for every driver.",
+    "The engine plan now uses each team's real risk: its reliability rating and a hot engine when the driver pushes at the front. A retirement costs what the driver stands to lose: a lot for a front-runner, little for a car out of the points (this season's points from round 4, the car's pace before that).",
+    "When every plan would stretch a worn unit, it now also weighs a new unit with a grid penalty at the track where passing is easiest. Measured over 36 seasons: mechanical retirements down 14%, races on a unit past 100% wear from 0.9% to 0.1%; grid penalties up from 0.40 to 0.53 a car a season, mostly midfield and back cars, slightly fewer for the top three.",
+    "Your engineer's suggestion on the power unit page uses the same plan; you still choose."
+  ] },
   { v: '2.18.0', d: 'Pre-season testing', date: '10 Dec 2026', l: [
     "Pre-season testing: after the winter builds the new cars, every team spends three days at the first race's circuit before round 1, as in F1. The result is the same on a reload (no new dice).",
     "Mileage matters: a team that covers more laps than the grid's average gives its engineers a head start on the new car (a better setup of their own and sharper driver feedback in practice), worth up to about 4% on the setup in round 1 and gone by round 4. Less mileage costs the same. After major new rules it counts 1.5 times. On average across the grid it is zero, so the cars do not get faster.",
