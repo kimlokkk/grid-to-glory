@@ -225,3 +225,9 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - User save S14R17 replay: S14 off, S15 winter on; regYear 16 so every board wanted a builder; Fairbourne hired Stefan Gruber (builder).
 - QA: qa/tps.js (10).
 - Fix: qual92 row.at shows the last run's minute when the car is sent out again (found by qa/qual92 after the dice order changed).
+
+## 2.19.1 (10 Dec 2026): staff news fixes
+- lead48 TP fill: 'tpre' only when old === p (was a.c.from === a.t.id, which caught ex-drivers of the team: Kenta Arakawa, S15R0 save). A newcomer whose from is the same team gets f = -1.
+- "an all-rounder" in tpsNewsLine and the story pack.
+- Checked on the S15R0 save: tps on from 15, types and chips shown, testing ran, research on from 15 (first package into the S16 car, so no rsp yet), no page errors.
+- Home strip for testing (tstStripHTML, hUtama wrapper in tst110.js): round 0 only; player missed testing in S15 because it was only a news item. qa/tst checks it.

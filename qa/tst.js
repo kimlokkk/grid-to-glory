@@ -30,10 +30,10 @@ const path = require('node:path');
       const f0 = S.tst.r.rows.reduce((x, y) => x + y.fails, 0); const rl = S.regLast; S.regLast = { season: S.season, kind: 'major' }; S.tst.r = null; S.relLog = { t: {} }; tstRun(S);
       out.major = { f0, f1: S.tst.r.rows.reduce((x, y) => x + y.fails, 0), maj: S.tst.r.major }; S.regLast = rl; S.tst.r = null; S.relLog = { t: {} }; tstRun(S);
       /* story pack at round 0 only, and not in the season review */
-      out.pack = /## PRE-SEASON TESTING/.test(storyPackText('latest'));
+      out.pack = /## PRE-SEASON TESTING/.test(storyPackText('latest')); out.strip0 = /tst-strip/.test(tstStripHTML()) && /tst-strip/.test(hUtama());
       for (let i = 0; i < 4; i++) race();
       out.fade = S.teams.every(t => tstSetBonus(S, t) === 0) && !/## PRE-SEASON TESTING/.test(storyPackText('latest'));
-      out.review = !/## PRE-SEASON TESTING/.test(storyPackText('review'));
+      out.review = !/## PRE-SEASON TESTING/.test(storyPackText('review')); out.strip4 = tstStripHTML() === '';
       while (S.round < seasonRounds(S)) race(); endSeason(S); startNewSeason(S, S.drivers[S.pi].team, 1, null, {});
       out.next = S.tst.r && S.tst.r.s === S.season && S.round === 0;
       /* an older save in mid-season: testing from its next season */
@@ -54,6 +54,7 @@ const path = require('node:path');
     ck('new rules bring more stoppages', r.major.f1 > r.major.f0 && r.major.maj, r.major);
     ck('the story pack has the test at round 0', r.pack, r);
     ck('by round 4 the effect is gone and the pack drops the test; never in the season review', r.fade && r.review, r);
+    ck('Home shows a testing strip before round 1 and drops it once racing starts', r.strip0 && r.strip4, r);
     ck('the next season tests again after the winter', r.next, r);
     ck('an older save in mid-season tests from its next season; TST.off switches it off', r.old && r.off, r);
     ck('the news opens the timesheet: every team and your team\'s summary', ui.open && ui.rows >= 10 && ui.you, ui);

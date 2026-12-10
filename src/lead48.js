@@ -393,7 +393,7 @@ function leadMarket(S, N, ord) {
   leadFill(S, N, 'tp', tpPool, tpOpen, rankP).forEach(function (a) {
     var p = a.c.p, old = a.t.dev.tp; p.con = staffCon(S, p.skill, false); p.con.end = N + p.con.len - 1; a.t.dev.tp = p; leadHire(S, p, a.t, N, 'tp');
     if (firedTP[a.t.id]) pushNews(S, { k: 'garage', kick: 'GARAGE', t: a.t.id, s: N, r: 0, head: a.t.name + ' appoint ' + p.name + ' as team principal', sub: p.name + ' replaces ' + firedTP[a.t.id] + '.' + (typeof tpsNewsLine === 'function' ? tpsNewsLine(S, a.t, p, N) : '') });
-    st.push(a.c.from === a.t.id ? { k: 'tpre', n: p.name, t: a.t.id } : { k: 'tp', n: p.name, f: a.c.from, t: a.t.id, old: old ? old.name : '', sty: typeof tpsOn === 'function' && tpsOn(S, N) ? tpsStyle(p) : null, need: typeof tpsOn === 'function' && tpsOn(S, N) ? tpsNeed(S, a.t, N) : null });
+    st.push(old === p ? { k: 'tpre', n: p.name, t: a.t.id } : { k: 'tp', n: p.name, f: a.c.from === a.t.id ? -1 : a.c.from,   /* 2.19.1: a newcomer who once drove for the team is not a re-signing */ t: a.t.id, old: old ? old.name : '', sty: typeof tpsOn === 'function' && tpsOn(S, N) ? tpsStyle(p) : null, need: typeof tpsOn === 'function' && tpsOn(S, N) ? tpsNeed(S, a.t, N) : null });
   });
   tpPool.forEach(function (c) { if (!c.done && c.p.status !== 'retired') { c.p.status = 'free'; pool.tp.push(c.p); } });
   ['td', 'tp'].forEach(function (kind) { if (pool[kind].length > LEADP.pool[kind] + 4) { pool[kind].sort(function (a, b) { return b.skill - a.skill; }); pool[kind].slice(LEADP.pool[kind] + 4).forEach(function (q) { q.status = 'retired'; pool.ret.push({ n: q.name, k: kind, nat: q.nat, age: q.age, s: N, r: leadRating(kind, q.skill) }); }); pool[kind] = pool[kind].slice(0, LEADP.pool[kind] + 4); } });

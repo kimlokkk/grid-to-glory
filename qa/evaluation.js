@@ -7,7 +7,7 @@ const path=require('node:path'),fs=require('node:fs');
  const browser=await chromium.launch(),errors=[];
  try{
   const page=await browser.newPage({viewport:{width:320,height:568}});page.on('pageerror',e=>errors.push(e.message));await page.clock.install();await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);
-  const dir=path.resolve(__dirname,'../../outputs/baseline/saves');
+  const dir=path.resolve(__dirname,'fixtures/baseline/saves');
   const fixtures=fs.readdirSync(dir).filter(f=>f.endsWith('.json')&&f!=='manifest.json').map(f=>JSON.parse(fs.readFileSync(path.join(dir,f),'utf8')));
   const rows=await page.evaluate(fixtures=>{
    const rows=[],check=(name,pass,data)=>rows.push({name,pass:!!pass,data});

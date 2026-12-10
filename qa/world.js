@@ -2,8 +2,8 @@
 const {chromium}=require('playwright');const {assert}=require('./flow');const {pathToFileURL}=require('node:url');const path=require('node:path'),fs=require('node:fs');
 (async()=>{const browser=await chromium.launch(),errors=[];try{
  const page=await browser.newPage({viewport:{width:320,height:568}});page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.text().startsWith('WORLD CHECK'))console.log(m.text());});await page.clock.install();await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);
- const dir=path.resolve(__dirname,'../../outputs/baseline/saves'),fixtures=fs.readdirSync(dir).filter(f=>f.endsWith('.json')&&f!=='manifest.json').map(f=>JSON.parse(fs.readFileSync(path.join(dir,f),'utf8')));
- const legacyPro=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../../outputs/phase4/pro-f1-start.json'),'utf8'));
+ const dir=path.resolve(__dirname,'fixtures/baseline/saves'),fixtures=fs.readdirSync(dir).filter(f=>f.endsWith('.json')&&f!=='manifest.json').map(f=>JSON.parse(fs.readFileSync(path.join(dir,f),'utf8')));
+ const legacyPro=JSON.parse(fs.readFileSync(path.resolve(__dirname,'fixtures/pro-f1-start.json'),'utf8'));
  const rows=await page.evaluate(({fixtures,legacyPro})=>{
   const rows=[],check=(name,pass,data)=>{rows.push({name,pass:!!pass,data});console.log('WORLD CHECK '+(pass?'PASS ':'FAIL ')+name+(pass?'':JSON.stringify(data)));};
   const facts=g=>JSON.stringify([g.season,g.round,g.cal,g.xp,g.career,g.results,g.hist,g.drivers.map(d=>[d.name,d.age,d.team,d.num,...PROGRESSION.stats.map(k=>d[k])])]);

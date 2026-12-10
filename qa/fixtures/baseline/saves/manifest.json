@@ -1,0 +1,12 @@
+{
+ "made": [
+  "01-classic-new.json",
+  "02-classic-mid.json",
+  "03-classic-f1-market.json",
+  "04-classic-reserve.json",
+  "05-classic-junior-new.json",
+  "06-classic-season2.json",
+  "07-classic-season-end.json"
+ ],
+ "note": "built by qa/mkfix.js from the current game, then stripped back to the old save shape"
+}
