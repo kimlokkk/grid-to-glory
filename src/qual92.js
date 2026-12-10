@@ -59,7 +59,7 @@ function qlRun(Q, di, si, tRun, tow, wet, mod, comp) {
       else if (plan.runs === 'mid' && me && pl.mod != null) runs[0].t += pl.mod;
       if (late) { var fr = runs[runs.length - 1]; if (fr.at > 0.8) { fr.t = Infinity; fr.ev = 'abort'; } }
       var ok = runs.filter(function (r) { return isFinite(r.t); }), best = ok.length ? ok.reduce(function (a, r) { return r.t < a.t ? r : a; }) : null;
-      rows.push({ at: at[at.length - 1], comp: me ? plan.comp : null, di: di, t: best ? best.t : Infinity, ev: best ? (runs.length > 1 && runs[1].ev === 'abort' ? 'abort' : best.ev) : 'notime', nt: !best, r1: runs[0], r2: runs[1] || { t: Infinity, ev: null, tl: 0, none: true }, runs: plan.runs, tow: plan.tow });
+      rows.push({ at: runs[runs.length - 1].again ? runs[runs.length - 1].at : at[at.length - 1],   /* 2.19.0: a car sent out again shows the minute of its last run */ comp: me ? plan.comp : null, di: di, t: best ? best.t : Infinity, ev: best ? (runs.length > 1 && runs[1].ev === 'abort' ? 'abort' : best.ev) : 'notime', nt: !best, r1: runs[0], r2: runs[1] || { t: Infinity, ev: null, tl: 0, none: true }, runs: plan.runs, tow: plan.tow });
     });
     if (typeof stewQualiPre === 'function') stewQualiPre(Q, si, rows);
     rows.sort(function (a, b) { return a.t - b.t; });

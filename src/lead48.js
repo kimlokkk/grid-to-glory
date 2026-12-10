@@ -77,14 +77,14 @@ function leadPackage(S, t) {
 }
 function leadTPRating(t) { return leadRating('tp', t.dev.tp.skill); }
 /* does a good principal make the call? chance by rating */
-function leadCall(pair, t) { return rnd() < leadLerp(pair, leadTPRating(t)); }
+function leadCall(pair, t) { return rnd() < leadLerp(pair, (typeof tpsR === 'function' ? tpsR(t, 'r') : leadTPRating(t))); }
 
 /* what the principal and the director each get right, as probabilities (also shown in the story pack) */
 /* chance of picking the best part for a given judgement error (measured: 400 draws over 160 real team states) */
 var LEAD_PC = [[0.05, 0.967], [0.1, 0.935], [0.15, 0.903], [0.2, 0.872], [0.3, 0.813], [0.4, 0.761], [0.5, 0.713], [0.7, 0.633], [1.0, 0.548], [1.3, 0.50]];
 function leadPc(sg) { var T = LEAD_PC; if (sg <= T[0][0]) return T[0][1]; for (var i = 1; i < T.length; i++) if (sg <= T[i][0]) return T[i - 1][1] + (T[i][1] - T[i - 1][1]) * (sg - T[i - 1][0]) / (T[i][0] - T[i - 1][0]); return T[T.length - 1][1]; }
 function leadOdds(S, t) {
-  var tpR = leadRating('tp', t.dev.tp.skill), tdR = leadRating('td', t.dev.td), fb = leadFeedback(S, t);
+  var tpR = typeof tpsR === 'function' ? tpsR(t, 'b', S) : leadRating('tp', t.dev.tp.skill), tdR = leadRating('td', t.dev.td), fb = leadFeedback(S, t);
   var sTP = LEAD.sTP[0] + (LEAD.sTP[1] - LEAD.sTP[0]) * tpR / 100, sTD = clamp((LEAD.sTD[0] + (LEAD.sTD[1] - LEAD.sTD[0]) * tdR / 100) * (1 - (fb - 75) * LEAD.fbSig), 0.04, 1.3);
   var pick = leadPc(sTP), adv = leadPc(sTD), cons = LEAD.consBase - LEAD.consSlope * tpR / 100;
   return { pick: pick, cons: cons, adv: adv, right: (1 - cons) * pick + cons * adv, tpR: tpR, tdR: tdR, fb: fb, sTP: sTP, sTD: sTD };
@@ -152,7 +152,7 @@ function leadFill(S, N, kind, pool, open, rankP) {
     var avail = pool.filter(function (c) { return !c.done; }), prefs = {}, idx = {}, held = {};
     free.forEach(function (id) {
       var sd = judge(S.teams[id]);
-      prefs[id] = avail.map(function (c) { return { c: c, v: rate(c) + gauss() * sd + (c.p.exBond && c.p.exBond[id] ? c.p.exBond[id] : 0) }; })   /* 2.7.2: a team leans towards its own former driver */.sort(function (a, b) { return b.v - a.v; }).map(function (x) { return x.c; });
+      prefs[id] = avail.map(function (c) { return { c: c, v: rate(c) + gauss() * sd + (c.p.exBond && c.p.exBond[id] ? c.p.exBond[id] : 0) + (kind === 'tp' && typeof tpsFit === 'function' ? tpsFit(S, S.teams[id], c.p, N) : 0) }; })   /* 2.7.2: a team leans towards its own former driver */.sort(function (a, b) { return b.v - a.v; }).map(function (x) { return x.c; });
       idx[id] = 0;
     });
     var queue = free.slice();
@@ -259,7 +259,7 @@ function leadStaffHTML(r) {
   var hero = '<section class="pd-driver-hero"><div class="pd-helmet lp-hero-av">' + leadAvatarSVG(p, kind, col, 138) + '</div><div class="pd-identity"><small class="pd-eyebrow">' + esc(status) + '</small><h2>' + esc(p.name) + '</h2><p>' + flagE(p.nat) + ' ' + esc(natName(p.nat)) + ' <span>· Age ' + p.age + '</span></p>' + (t ? '<button class="pd-team-link" ' + pdTeamLink(t, leagueOf(S)) + '>' + esc(t.name) + ' ↗</button>' : '<span class="lp-free">Available to hire</span>') + '</div><div class="pd-rating"><b>' + rt + '</b><small>RATING</small></div></section>';
   var phase = leadPhase(p), bio = first + ' is a ' + p.age + '-year-old ' + role.toLowerCase() + ' from ' + natName(p.nat) + '. ' +
     (phase === 'Rising talent' ? 'Still improving; the best years should come around age ' + p.peak + '. ' : phase === 'Veteran' ? 'Past the peak years now: experience counts for more than new ideas. ' : 'At the height of a career. ') +
-    (p.exd ? 'A former F1 driver: ' + p.exd.st + ' starts, ' + p.exd.w + ' wins' + (p.exd.ti ? ', ' + p.exd.ti + ' world title' + (p.exd.ti === 1 ? '' : 's') : '') + (p.exd.tm ? ', last raced for ' + p.exd.tm : '') + '. ' : '') + (kind === 'tp' ? (p.amb >= 2 ? 'Bold: sets high targets and pushes development hard.' : p.amb <= 0 ? 'Cautious: protects the budget and the team’s position.' : 'Balanced: steady targets and steady spending.') : ((p.over || 0) >= 2 ? 'Has been overruled ' + p.over + ' times recently and may not stay quiet.' : 'Leads the factory and advises the principal on each upgrade.'));
+    (p.exd ? 'A former F1 driver: ' + p.exd.st + ' starts, ' + p.exd.w + ' wins' + (p.exd.ti ? ', ' + p.exd.ti + ' world title' + (p.exd.ti === 1 ? '' : 's') : '') + (p.exd.tm ? ', last raced for ' + p.exd.tm : '') + '. ' : '') + (kind === 'tp' && typeof tpsOn === 'function' && tpsOn(S, tpsYear(S)) ? 'A ' + TPS_NAME[tpsStyle(p)].toLowerCase() + ': ' + TPS_WHAT[tpsStyle(p)] + '. ' : '') + (kind === 'tp' ? (p.amb >= 2 ? 'Bold: sets high targets and pushes development hard.' : p.amb <= 0 ? 'Cautious: protects the budget and the team’s position.' : 'Balanced: steady targets and steady spending.') : ((p.over || 0) >= 2 ? 'Has been overruled ' + p.over + ' times recently and may not stay quiet.' : 'Leads the factory and advises the principal on each upgrade.'));
   var tags = '<div class="pd-tags"><span>' + phase + '</span>' + (kind === 'tp' ? '<span>' + tpStyle(p.amb) + ' approach</span>' : '<span>Factory leader</span>') + '<span>Loyalty ' + (p.loy >= 0.66 ? 'high' : p.loy <= 0.33 ? 'low' : 'normal') + '</span>' + (phase === 'Rising talent' ? '<span>Potential ' + leadStars(p) + '</span>' : '') + '</div>';
   var overview = pdPanel(role, 'Meet ' + first, '<p>' + esc(bio) + '</p>' + tags + pdStats([['Seasons', leadSeasons(p)], ['Teams', leadTeams(p)], ['Rating', rt]]));
   if (kind === 'td') overview += pdPanel('In the factory', 'Upgrade odds', pdStats([['Big hit', Math.round(leadLerp(LEAD.hit, ri) * 100) + '%'], ['Miss', Math.round(leadLerp(LEAD.miss, ri) * 100) + '%'], ['Failures', 'x' + leadLerp(LEAD.failTD, ri).toFixed(2)]]) + '<p class="pd-note">Chances for each package, never a certainty. A big hit adds about ' + Math.round((LEAD.hitMul - 1) * 100) + '% to the gain; a miss keeps only ' + Math.round(LEAD.missMul * 100) + '%.</p>');
@@ -385,15 +385,15 @@ function leadMarket(S, N, ord) {
       leadRelease(S, p, N, true); tpPool.push({ p: p, from: t.id }); tpOpen[t.id] = 1; firedTP[t.id] = p.name; st.push({ k: 'tpfire', n: p.name, t: t.id, fee: fee }); return;
     }
     if (p.con.end >= N) return;
-    if (rnd() < LEAD.keepTP) { p.con = staffCon(S, p.skill, false); p.con.end = N + p.con.len - 1; st.push({ k: 'tpre', n: p.name, t: t.id }); }
+    if (rnd() < LEAD.keepTP * (typeof tpsKeep === 'function' ? tpsKeep(S, t, p, N) : 1)) {   /* 2.19: a principal who no longer fits the team's need is kept less often (tps111.js) */ p.con = staffCon(S, p.skill, false); p.con.end = N + p.con.len - 1; st.push({ k: 'tpre', n: p.name, t: t.id }); }
     else { leadRelease(S, p, N, false); tpPool.push({ p: p, from: t.id }); tpOpen[t.id] = 1; }
   });
   var vacT = Object.keys(tpOpen).length;
   while (tpPool.length < Math.max(LEADP.pool.tp, vacT + 3)) tpPool.push({ p: leadNewPerson(S, 'tp', used, false), from: -1 });
   leadFill(S, N, 'tp', tpPool, tpOpen, rankP).forEach(function (a) {
     var p = a.c.p, old = a.t.dev.tp; p.con = staffCon(S, p.skill, false); p.con.end = N + p.con.len - 1; a.t.dev.tp = p; leadHire(S, p, a.t, N, 'tp');
-    if (firedTP[a.t.id]) pushNews(S, { k: 'garage', kick: 'GARAGE', t: a.t.id, s: N, r: 0, head: a.t.name + ' appoint ' + p.name + ' as team principal', sub: p.name + ' replaces ' + firedTP[a.t.id] + '.' });
-    st.push(a.c.from === a.t.id ? { k: 'tpre', n: p.name, t: a.t.id } : { k: 'tp', n: p.name, f: a.c.from, t: a.t.id, old: old ? old.name : '' });
+    if (firedTP[a.t.id]) pushNews(S, { k: 'garage', kick: 'GARAGE', t: a.t.id, s: N, r: 0, head: a.t.name + ' appoint ' + p.name + ' as team principal', sub: p.name + ' replaces ' + firedTP[a.t.id] + '.' + (typeof tpsNewsLine === 'function' ? tpsNewsLine(S, a.t, p, N) : '') });
+    st.push(a.c.from === a.t.id ? { k: 'tpre', n: p.name, t: a.t.id } : { k: 'tp', n: p.name, f: a.c.from, t: a.t.id, old: old ? old.name : '', sty: typeof tpsOn === 'function' && tpsOn(S, N) ? tpsStyle(p) : null, need: typeof tpsOn === 'function' && tpsOn(S, N) ? tpsNeed(S, a.t, N) : null });
   });
   tpPool.forEach(function (c) { if (!c.done && c.p.status !== 'retired') { c.p.status = 'free'; pool.tp.push(c.p); } });
   ['td', 'tp'].forEach(function (kind) { if (pool[kind].length > LEADP.pool[kind] + 4) { pool[kind].sort(function (a, b) { return b.skill - a.skill; }); pool[kind].slice(LEADP.pool[kind] + 4).forEach(function (q) { q.status = 'retired'; pool.ret.push({ n: q.name, k: kind, nat: q.nat, age: q.age, s: N, r: leadRating(kind, q.skill) }); }); pool[kind] = pool[kind].slice(0, LEADP.pool[kind] + 4); } });
@@ -406,10 +406,10 @@ function leadShelve(S, t, ranks, round, last) {
   if (last || t.dev.banked) return false;
   var behind = round >= seasonMilestone(S, 7) && ranks[t.id] - t.dev.target >= 3;
   var rulesNext = typeof leadRulesNext === 'function' && leadRulesNext(S) && round >= seasonMilestone(S, 5);
-  if (rulesNext && !t.dev.regDecided) { t.dev.regDecided = true; t.dev.regReady = rnd() < leadLerp(LEAD.regAlert, leadTPRating(t)); if (t.dev.regReady) return true; }
+  if (rulesNext && !t.dev.regDecided) { t.dev.regDecided = true; t.dev.regReady = rnd() < leadLerp(LEAD.regAlert, (typeof tpsR === 'function' ? tpsR(t, 'b') : leadTPRating(t))); if (t.dev.regReady) return true; }
   if (behind) return leadCall(LEAD.stopRight, t);
   /* a weak principal sometimes pulls the plug when he should not */
-  return round >= seasonMilestone(S, 7) && rnd() < leadLerp(LEAD.stopFalse, leadTPRating(t)) * 0.05;
+  return round >= seasonMilestone(S, 7) && rnd() < leadLerp(LEAD.stopFalse, (typeof tpsR === 'function' ? tpsR(t, 'r') : leadTPRating(t))) * 0.05;
 }
 /* new rules next season, either a major or a minor change */
 function leadRulesNext(S) { return S.regYear === S.season + 1 || (S.mode === 'pro' && S.regMinor === S.season + 1); }
@@ -418,8 +418,8 @@ function leadRulesNext(S) { return S.regYear === S.season + 1 || (S.mode === 'pr
 function leadCapMul(t, N, tr) { return 1 + leadLerp(LEAD.capBias, tr) + leadLerp(LEAD.capSd, tr) * hgauss(t.id + '|cap|' + N); }
 
 /* Pro market: how the principal sees a driver (error in OVR points, same for a given team and driver every time) and what he pays him */
-function leadEye(g, t, d) { return leadOn(g, g.season + 1) && t.dev && t.dev.tp ? leadLerp(LEAD.eyeOvr, leadTPRating(t)) * hgauss(t.id + '|' + (d.uid || d.name) + '|' + g.season) : 0; }
-function leadPayMul(g, t) { return leadOn(g, g.season + 1) && t.dev && t.dev.tp ? leadLerp(LEAD.payMul, leadTPRating(t)) : 1; }
+function leadEye(g, t, d) { return leadOn(g, g.season + 1) && t.dev && t.dev.tp ? leadLerp(LEAD.eyeOvr, tpsR(t, 'r', g)) * hgauss(t.id + '|' + (d.uid || d.name) + '|' + g.season) : 0; }
+function leadPayMul(g, t) { return leadOn(g, g.season + 1) && t.dev && t.dev.tp ? leadLerp(LEAD.payMul, tpsR(t, 'r', g)) : 1; }
 
 /* Economy: prize money and sponsor bonuses paid after each round, on the standings as they are. Called once per round from devInSeason. */
 function leadIncome(S, round) {
@@ -433,7 +433,7 @@ function leadIncome(S, round) {
 }
 /* winter package size: smaller than before; a good principal gets it about right and builds more when new rules are coming */
 function leadWinterSize(S, t) {
-  var tr = leadTPRating(t), err = leadLerp(LEAD.winterErr, tr) * hgauss(t.id + '|win|' + S.season), mul = 1 + err;
+  var tr = (typeof tpsR === 'function' ? tpsR(t, 'b') : leadTPRating(t)), err = leadLerp(LEAD.winterErr, tr) * hgauss(t.id + '|win|' + S.season), mul = 1 + err;
   if (leadRulesNext(S) && t.dev.regReady) mul *= 1.3;
   return LEAD.winterSize * clamp(mul, 0.6, 1.6);
 }
@@ -446,11 +446,11 @@ function leadPlan(g, t) {
 }
 /* what the principal is willing to spend on his two drivers next season */
 function leadDriverBudget(g, t) {
-  var rev = t.fin && t.fin.rev ? t.fin.rev : 140, share = LEAD.budShare[leadPlan(g, t)] || 0.26, tr = leadTPRating(t);
+  var rev = t.fin && t.fin.rev ? t.fin.rev : 140, share = LEAD.budShare[leadPlan(g, t)] || 0.26, tr = tpsR(t, 'b', g);
   return rev * share * clamp(1 + leadLerp(LEAD.budErr, tr) * hgauss(t.id + '|bud|' + g.season), 0.6, 1.4);
 }
-function leadFbPay(g, t, d) { return leadOn(g, g.season + 1) && t && t.dev && t.dev.tp ? 1 + Math.max(0, (Number.isFinite(d.fb) ? d.fb : 70) - 70) * LEAD.payFb * leadTPRating(t) / 100 : 1; }
-function leadFit(g, t, d) { return leadOn(g, g.season + 1) && t.dev && t.dev.tp ? LEAD.fitFb * leadTPRating(t) / 100 * ((Number.isFinite(d.fb) ? d.fb : 70) - 70) : 0; }
+function leadFbPay(g, t, d) { return leadOn(g, g.season + 1) && t && t.dev && t.dev.tp ? 1 + Math.max(0, (Number.isFinite(d.fb) ? d.fb : 70) - 70) * LEAD.payFb * tpsR(t, 'r', g) / 100 : 1; }
+function leadFit(g, t, d) { return leadOn(g, g.season + 1) && t.dev && t.dev.tp ? LEAD.fitFb * tpsR(t, 'r', g) / 100 * ((Number.isFinite(d.fb) ? d.fb : 70) - 70) : 0; }
 /* the best candidate he can afford inside the budget (pool is already sorted best first); null when none fits */
 function leadPickAffordable(g, t, pool, here) {
   if (!leadOn(g, g.season + 1) || !t.dev || !t.dev.tp) return null;

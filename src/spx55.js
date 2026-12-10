@@ -14,7 +14,7 @@ var SPX_BRANDS = [
 function spxOn(S) { return !!(S && S.mode === 'pro' && S.spx && S.spx.v >= 1 && S.season >= S.spx.from && S.teams && S.teams[0] && !S.teams[0].spec && (typeof leagueOf !== 'function' || leagueOf(S) === 'f1')); }
 function spxMigrate(S) { if (!S || S.mode !== 'pro' || S.spx || !S.teams) return; S.spx = { v: SPX.v, from: (S.round || 0) === 0 ? S.season : S.season + 1 }; if ((S.round || 0) === 0) { spxBackInit(S); spxWinter(S, true); spxFinSync(S); } }
 function spxTotal(t) { return SPX.base + SPX.perPres * (t.prestige || 5); }
-function spxTP(t) { return t.dev && t.dev.tp && typeof leadTPRating === 'function' ? SPX.tpPay[0] + (SPX.tpPay[1] - SPX.tpPay[0]) * leadTPRating(t) / 100 : 1; }
+function spxTP(t) { return t.dev && t.dev.tp && typeof leadTPRating === 'function' ? SPX.tpPay[0] + (SPX.tpPay[1] - SPX.tpPay[0]) * (typeof tpsR === 'function' ? tpsR(t, 'r') : leadTPRating(t)) / 100 : 1; }
 function spxFame(S, t) { var me = S.drivers[S.pi]; if (!me || me.team !== t.id || typeof fameOf !== 'function') return 1; var f = fameOf(S); return 1 + SPX.fame * clamp(f, 0, 100) / 100; }
 function spxUsed(S) { var u = {}; S.teams.forEach(function (t) { var p = t.spxP; if (!p) return; if (p.title) u[p.title.n] = 1; (p.partners || []).forEach(function (x) { u[x.n] = 1; }); }); return u; }
 /* a brand for a slot: top brands go to prestigious teams, smaller ones fill the rest; no brand on two cars */

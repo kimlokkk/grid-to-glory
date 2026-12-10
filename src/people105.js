@@ -22,18 +22,18 @@ function pplTrajectory(S, t, N) {
   var v = last && prev ? clamp((prev.pos - last.pos) / 4, -1, 1) : 0;
   if (t.tko && t.tko.left > 0) v += 0.5;                                                     /* new owners, new money */
   var rulesSoon = S.regYear != null && S.regYear - N <= 1;
-  if (rulesSoon && t.dev && t.dev.tp && typeof leadTPRating === 'function') v += 0.3 * (leadTPRating(t) - 50) / 50;   /* a principal who prepares for the new rules sells the project */
+  if (rulesSoon && t.dev && t.dev.tp && typeof leadTPRating === 'function') v += 0.3 * ((typeof tpsR === 'function' ? tpsR(t, 'b') : leadTPRating(t)) - 50) / 50;   /* a principal who prepares for the new rules sells the project */
   return clamp(v, -1, 1);
 }
 /* what a candidate thinks of a team's offer: the old score, with less weight on the current rank, plus the principal's pull and the trajectory */
 function pplScore(base, S, t, rankP, n, N) {
-  var rk = 1 - (rankP - 1) / Math.max(1, n - 1), tpR = t.dev && t.dev.tp && typeof leadTPRating === 'function' ? leadTPRating(t) : 50;
+  var rk = 1 - (rankP - 1) / Math.max(1, n - 1), tpR = t.dev && t.dev.tp && typeof leadTPRating === 'function' ? (typeof tpsR === 'function' ? tpsR(t, 'b') : leadTPRating(t)) : 50;
   return base - (0.35 - PPL.rankW) * rk + PPL.pull * (tpR - 50) / 50 + PPL.traj * pplTrajectory(S, t, N);
 }
 /* the team that goes hunting for a director in the winter: its principal's rating decides, prestige only breaks ties */
 function pplHunterOrder(S, list) {
   if (!pplOn(S, S.season + 1)) return list.sort(function (a, b) { return b.prestige - a.prestige; });
-  return list.sort(function (a, b) { return (leadTPRating(b) + b.prestige) - (leadTPRating(a) + a.prestige); });
+  return list.sort(function (a, b) { return ((typeof tpsR === 'function' ? tpsR(b, 'b') : leadTPRating(b)) + b.prestige) - ((typeof tpsR === 'function' ? tpsR(a, 'b') : leadTPRating(a)) + a.prestige); });
 }
 (function () {
   if (typeof leadFill === 'function') { var f0 = leadFill; leadFill = function (S, N, kind) { var k0 = PPL.kind; PPL.kind = kind; try { return f0.apply(this, arguments); } finally { PPL.kind = k0; } }; }

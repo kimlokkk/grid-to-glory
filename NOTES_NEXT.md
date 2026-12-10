@@ -214,3 +214,14 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Story pack (season pack only, not the review pack, which is 18.9K for seed 12): t.dev.rsp {s: car season, sp, got, brk} from rshPackage; stTeam adds "research into this car +x pace (aero a%, chassis c%)" and "out of money: unpaid work moved to the S(n+1) car"; tkoPackText adds "Power unit rule" (pu81) and "Research rule" (research106). qa/pusmart checks both rules.
 - Review pack full length (player: "tak masuk neraka kalau lebih 20K"; they feed it to an AI to write the story). ST.reviewCompact false (true restores the short lines); QA caps (awards, og) 20K -> 40K as a fence. Seed 12: 18,949 -> 22,613 characters with the rules.
 - KPI seeds 1-16, 2.18.0 (spkpi) -> 2.18.1 PU planner (pukpi): slow-car WCC 5% -> 8%, champions 3.1 -> 3.5, car share 62% -> 63%, bottom-half to top 3 8% -> 10%, takeovers 0.56 -> 0.50, rookie 17.6 -> 18.0. All inside the sample noise seen before (slow-car WCC has read 5-10% on unchanged builds).
+
+## 2.19.0 (10 Dec 2026): principal types, boards hire by need (tps111.js)
+- `tpsStyle(p)`: builder / racer / bal from `hashS('tpsty|'+name)` (35/35/30), stored in `p.sty`. Not the `amb` target style.
+- `tpsR(t, 'b'|'r', g)`: leadTPRating +-TPS.k (10). Builder side: leadOdds tpR, regAlert (lead48, research106), winterErr, budget share, people105 pull/buy-out order, research tr, tpdTPR, mkt12 planMiss. Racer side: leadCall (stopRight), stopFalse, dev2 timing (devThresholdLead, timeSd), aipit aipQ, leadEye, leadPayMul, leadFbPay, leadFit, market22 cap, mkt12 mktScore, spxTP. Chain gain uses raw skill.
+- `tpsNeed(S,t,N)`: racer if pace rank <= 3 and regYear-N > 1; builder if rules within 1 year, rank >= 6, TD rating < 45, or fac lvl < mean-1.
+- leadFill prefs + `tpsFit` (+8 fit, -4 opposite, 0 all-rounder). Renewal `rnd() < keepTP * tpsKeep` (0.6 mismatch); same rnd count as before.
+- Gate `S.tps = {v, from}`; migrate always from season+1; `tpsYear(S)` treats end-of-season as next season, so the winter uses it.
+- KPI 16x15 off/on (same build): slow-car WCC 8->11% (noise band), champions 3.5->3.8, car share 63->61, mobility 10->12, takeovers 0.50->0.69, rookie 18.0->17.8.
+- User save S14R17 replay: S14 off, S15 winter on; regYear 16 so every board wanted a builder; Fairbourne hired Stefan Gruber (builder).
+- QA: qa/tps.js (10).
+- Fix: qual92 row.at shows the last run's minute when the car is sent out again (found by qa/qual92 after the dice order changed).
