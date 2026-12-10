@@ -433,13 +433,14 @@ function rgOutlookHTML(id) {
   var order = S.teams.map(function (t) { return { id: t.id, v: teamPace(t) }; }).sort(function (a, b) { return b.v - a.v; });
   var pos = '<span class="rg-field" aria-hidden="true">' + order.map(function (x) { return '<i class="' + (x.id === id ? 'me' : '') + '"></i>'; }).join('') + '</span>';
   var chips = [['Trend', has ? (cls === 'up' ? '▲ ' : cls === 'dn' ? '▼ ' : '') + rgSgn(rgR1(o.d)) : '–', cls, has ? (o.dr ? (o.dr > 0 ? 'Up ' : 'Down ') + Math.abs(o.dr) + (Math.abs(o.dr) > 1 ? ' places' : ' place') : 'Same place') + ' since winter' : 'From the next race']];
+  var fc = null; try { fc = typeof fcstChip === 'function' ? fcstChip(S, id) : null; } catch (e) { } if (fc) chips.push(fc);   /* 2.20: where this car is likely to start next season (fcst112.js) */
   if (o.fin) chips.push(['Money', o.fin.txt, o.fin.k === 'bad' ? 'dn' : o.fin.k === 'good' || o.fin.k === 'cap' ? 'up' : '', 'Budget status']);
   if (o.warn) chips.push(['New rules', RG_BANDS[o.warn.band].l, o.warn.band === 'exposed' || o.warn.band === 'watch' ? 'dn' : o.warn.band === 'steady' ? '' : 'up', RG_BANDS[o.warn.band].t]);
   if (o.tg) chips.push(['Board target', 'P' + o.tg, '', 'In the constructors’']);
   return '<div class="rg-out" aria-label="Team outlook"><div class="rg-out-h"><div><small>Team outlook</small><b>P' + o.rank + '</b><i>of ' + o.n + ' on car pace</i></div>' + pos + '</div>' + rgSpark(ser) +
     '<div class="rg-out-g">' + chips.map(function (c) { return '<div class="' + c[2] + '"><small>' + c[0] + '</small><b>' + c[1] + '</b><span>' + c[3] + '</span></div>'; }).join('') + '</div>' +
     (o.tags.length ? '<div class="rg-tags">' + o.tags.map(function (x) { return '<u class="' + x[1] + '">' + x[0] + '</u>'; }).join('') + '</div>' : '') +
-    '<p class="rg-out-n">Cars are rebuilt every winter, so this is today’s picture, not a promise.</p></div>';
+    '<p class="rg-out-n">' + (fc ? 'Next season: the coming winter played ' + FCS.n + ' times (staff market, upgrades, research' + (o.warn ? ', new rules' : '') + '). The range covers 8 winters in 10; it is a forecast, not a promise.' : 'Cars are rebuilt every winter, so this is today’s picture, not a promise.') + '</p></div>';
 }
 (function () {
   var oc0 = typeof offerCardHTML === 'function' ? offerCardHTML : null;
