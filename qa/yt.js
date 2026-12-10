@@ -27,7 +27,7 @@ const path = require('node:path');
       out.ceil = { gb, wb, ob, c: c.pot, c2: c2.pot, lo: lo.pot >= Math.round(rating(ds[1])) };
       out.ceilOk = gb === 3 && wb === -2 && ob === 0 && c.pot === 96 && c2.pot === 98 && out.ceil.lo;
       out.news = S.news.some(n => /turns heads/.test(n.head || ''));
-      const m = [ytGrowMul(S, g), ytGrowMul(S, w)]; out.grow = m[0] > 1 && m[0] <= 1.12 && m[1] < 1 && m[1] >= 0.88;
+      const m = [ytGrowMul(S, g), ytGrowMul(S, w)]; out.grow = m[0] > 1 && m[0] <= 1.08 && m[1] < 1 && m[1] >= 0.92;
       /* the winter runs clean */
       endSeason(S); startNewSeason(S, S.drivers[S.pi].team, 1, null, {}); out.winter = S.round === 0;
       /* the rare talent: about 1 in 200 new drivers, 95-99; none with the feature off; the dice stream unchanged */
@@ -43,7 +43,7 @@ const path = require('node:path');
     ck('every race scores each driver against his car and his team-mate (the two team-mates mirror)', r.scored && r.mirror, r);
     ck('young ceiling: great season +3, bad season -2, never below today\'s rating, 31-year-old untouched, results lift it to 96 at most', r.ceilOk, r.ceil);
     ck('a big jump makes the news', r.news, r);
-    ck('growth: beating the car speeds growth (max +12%), falling short slows it (max -12%)', r.grow, r);
+    ck('growth: beating the car speeds growth (max +8%), falling short slows it (max -8%)', r.grow, r);
     ck('the winter runs with it on', r.winter, r);
     ck('about 1 new driver in 200 is a 97-99 talent; none above 97 with it off; the game\'s dice are not touched', r.genOk, r.gen);
   } catch (e) { errors.push(String(e && e.stack || e)); }
