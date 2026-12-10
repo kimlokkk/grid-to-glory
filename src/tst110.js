@@ -76,12 +76,12 @@ function tstNews(S, r) {
 function tstModal() {
   var r = S.tst && S.tst.r; if (!r || r.s !== S.season) return;
   var me = S.drivers[S.pi] ? S.drivers[S.pi].team : -1, top = r.rows[0].best, cn = circuitFor(S, r.ci).name, mx = Math.max.apply(null, r.rows.map(function (x) { return x.laps; }));
-  var PL = { bold: 'Low fuel, headline laps', mid: 'Mixed programme', calm: 'Long runs, heavy fuel' };
+  var PL = { bold: 'Low fuel', mid: 'Mixed', calm: 'Long runs' };
   var rows = r.rows.map(function (x, i) {
     var t = S.teams[x.t], d = x.di != null ? S.drivers[x.di] : null;
-    return '<tr class="' + (x.t === me ? 'me' : '') + '" style="--tc:' + t.color + '"><td class="mono dim">' + (i + 1) + '</td><td><b>' + esc(t.short) + '</b> <span class="dim">' + (d ? esc(lastName(d)) : '') + '</span><small class="tst-plan">' + PL[x.plan] + '</small></td>' +
-      '<td class="r mono tst-best">' + fmtT(x.best) + '<small class="dim">Day ' + x.day + '</small></td><td class="r mono dim">' + (i ? '+' + (x.best - top).toFixed(3) : '') + '</td>' +
-      '<td class="tst-laps"><i style="width:' + Math.round(x.laps / mx * 100) + '%"></i><span class="mono">' + x.laps + '</span>' + (x.fails ? '<em class="tst-stop' + (x.fails >= 2 ? ' bad' : '') + '">' + x.fails + ' stop' + (x.fails === 1 ? '' : 's') + '</em>' : '') + '</td></tr>';
+    return '<tr class="' + (x.t === me ? 'me' : '') + '" style="--tc:' + t.color + '"><td class="mono dim">' + (i + 1) + '</td><td><b>' + esc(t.short) + '</b> <span class="dim">' + (d ? esc(lastName(d)) : '') + '</span><small class="tst-plan">' + PL[x.plan] + (x.fails ? ' · <em class="tst-stop' + (x.fails >= 2 ? ' bad' : '') + '">' + x.fails + ' stop' + (x.fails === 1 ? '' : 's') + '</em>' : '') + '</small></td>' +
+      '<td class="r mono tst-best">' + fmtT(x.best) + (x.day < TST.days ? '<small class="dim">Day ' + x.day + '</small>' : '') + '</td><td class="r mono dim">' + (i ? '+' + (x.best - top).toFixed(3) : '') + '</td>' +
+      '<td class="tst-laps"><i style="width:' + Math.round(x.laps / mx * 100) + '%"></i><span class="mono">' + x.laps + '</span></td></tr>';
   }).join('');
   var mine = tstRow(S, me), yours = '';
   if (mine) {
@@ -97,7 +97,7 @@ function tstModal() {
   showModal('<article class="pn-article tst-art" style="--tc:' + col + '"><header class="pd-top"><span>PRE-SEASON TESTING / SEASON ' + r.s + '</span><button class="pd-close" data-act="mclose" aria-label="Close testing">✕</button></header>' +
     '<div class="tst-hero"><small class="tst-eye">' + esc(cn) + ' · ' + TST.days + ' days' + (r.major ? ' · new rules' : r.minor ? ' · rule update' : '') + '</small><h2>Testing timesheet</h2><p>Fuel loads hide the real order. Mileage is what counts.</p></div>' +
     '<div class="tst-body">' + yours + '<div class="tst-card"><div class="tst-wrap"><table class="tst-ts"><thead><tr><th></th><th>Team</th><th class="r">Best</th><th class="r">Gap</th><th>Laps</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-    '<p class="tst-key"><b>Low fuel</b> chases a headline lap. <b>Long runs</b> can hide a quick car.</p></div></div></article>');
+    '<p class="tst-key"><b>Low fuel</b> chases a headline lap. <b>Long runs</b> can hide a quick car. Best laps are from day ' + TST.days + ' unless marked.</p></div></div></article>');
 }
 (function () {
   if (typeof newsStory === 'function') { var nv0 = newsStory; newsStory = function (n, game) { if (n && n.k === 'test') { var G = game || S, t = G && G.teams ? G.teams[n.t] : null; return { kick: 'PRE-SEASON TESTING', kc: 'k-gar', col: t ? t.color : '#888', team: t || null, head: n.head, sub: n.sub }; } return nv0.apply(this, arguments); }; }
