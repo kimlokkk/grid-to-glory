@@ -277,3 +277,7 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - defCost: for each car with gB < 1 s: k = (1 - gB) x threat (clamp(0.5 + (pF - behind.pA)/0.4, 0, 1)) x track (clamp((1.15 - ot)/0.6, 0.3, 1.1)) x 0.5 for team-mates; pA += 0.45 k; defW = 1 + 0.08 k/1.1. Off under SC, lap 1, held cars.
 - Sim 12 seasons same dice (scratch defsim.js / defprobe.js): OFF / 0.25 / 0.45 / 0.6: passes 44.8 / 46.7 / 48.7 / 49.4, contacts 2.30 / 2.44 / 2.59 / 3.02, pole wins .51 / .55 / .50 / .47. Loss per car per race 0.56 s (0.25) / 1.05 s (0.45, worst 2.25, winner 0.32). 0.6 rejected for contacts (+31%).
 - QA: qa/def.js (6).
+
+## 2.23.1 (11 Dec 2026): defending track factor steeper
+- defTrack = clamp((1.0 - ot)/0.45, 0.1, 1.1) (was (1.15 - ot)/0.6, 0.3-1.1). Loss per car per race (4 seasons, scratch deftrk.js): Monte Albrecht (ot .95) 0.48 -> 0.15 s, ot .88 tracks 0.66 -> 0.33, ot .72 0.88 -> 0.73, ot .58 and .40 unchanged (~1.1).
+- Not changed (noted): clean passes at Monte Albrecht are still ~15-25 a race, more than a real Monaco.

@@ -6,7 +6,7 @@
 var DEF = { v: 1, off: false, gap: 1.0, pace: 0.45, wear: 0.08, mate: 0.5, lap: 2 };
 function defOn(S, yr) { return !!(S && S.def115 && !DEF.off && (yr != null ? yr : S.season) >= S.def115.from); }
 /* threat from the track: ot is how hard passing is (0.45 easy to 0.95 street) */
-function defTrack(c) { return clamp((1.15 - (c.ot == null ? 0.6 : c.ot)) / 0.6, 0.3, 1.1); }
+function defTrack(c) { return clamp((1.0 - (c.ot == null ? 0.6 : c.ot)) / 0.45, 0.1, 1.1); }   /* 2.23.1: steeper; a Monaco-type street track (ot 0.95) about 0.1, a ot 0.88 track 0.27 */
 /* called by tick2 after every car's pace is set: trk is in race order (leader first) */
 function defCost(R, trk) {
   var D = DEF, kt = defTrack(R.c);

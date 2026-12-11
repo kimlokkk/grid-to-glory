@@ -29,7 +29,7 @@ const path = require('node:path');
     ck('new careers have the rule from the first season', r.flag, r);
     ck('defending a quicker car 0.2 s behind costs time (0.2-0.45 s/lap at an open track)', r.close > 0.2 && r.close <= 0.45, r);
     ck('no cost with the attacker more than a second back, under the safety car or when the car behind is slower', r.far === 0 && r.sc === 0 && r.slow === 0, r);
-    ck('less at a street circuit, half between team-mates', r.street < r.close * 0.5 && Math.abs(r.mate - r.close / 2) < 1e-9, r);
+    ck('almost nothing at a street circuit (under a fifth), half between team-mates', r.street < r.close * 0.2 && Math.abs(r.mate - r.close / 2) < 1e-9, r);
     ck('defending wears the tyres a little faster (at most 8%)', r.wear > 1 && r.wear <= 1.08, r);
     ck('six races run with the rule on and off; both stay believable (20-80 passes a race, contacts under 5)', [r.on, r.off].every(x => x.n > 60 && x.p / 6 >= 20 && x.p / 6 <= 80 && x.c / 6 < 5), r);
   } catch (e) { errors.push(String(e && e.stack || e)); }
