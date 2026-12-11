@@ -399,6 +399,7 @@ function makeRace2(S, ci, gridIds, o) {
   var qq = P2._q; P2._q = null;
   R.temp = o.temp != null ? o.temp : (qq ? qq.temp : (P2.v3 ? rnd() : 0.5));
   R.heat = typeof heatOn === 'function' && heatOn(S) && !o.noHeat;
+  R.def = typeof defOn === 'function' && defOn(S) && !o.noDef;
   R.setup = o.setup || (qq ? qq.setup : {});
   R.w = o.weather || genWeather2(c, L); R.wet = R.w.start < 0 ? R.w.int * 0.9 : 0;
   gridIds.forEach(function (di, i) {
@@ -581,6 +582,7 @@ function tick2(R) {
     if (R.sc === 'VSC') f.pA = c.base * P2.vscSpeed;   /* 2.9.3: every car runs the same VSC delta, so the gaps stay as they were (was 1.4 x the car's own pace) */
     else if (R.sc === 'SC') f.pA = c.base * P2.scSpeed * ((f.gA > 0.85 && f.gA < 90 && scQueued(R, f)) ? 0.8 : 1);   /* 2.16.6: close up to the 0.8 s queue from any gap (was only from 1.5 s, so a car 0.8-1.5 s back after a stop stayed there) */
   });
+  if (R.def) defCost(R, trk);
   /* gerakan */
   act.forEach(function (f) {
     f.sPrev = f.s; f.pitFresh = 0; f.waitT = 0;
@@ -589,7 +591,7 @@ function tick2(R) {
     if (tm <= 0) return;
     var boosting = f.atk > 0 && !R.sc;
     var scW = R.sc === 'SC' ? 0.3 : R.sc === 'VSC' ? 0.55 : 1, scF = R.sc === 'SC' ? 0.45 : R.sc === 'VSC' ? 0.7 : 1;
-    var wm = P2.push.wear[R.sc ? 1 : f.push] * (1 + Math.max(0, tyreHeat(f) - 0.78) * 2) * (1 + P2.dirty.wear * f.dirty) * (boosting ? P2.atk.wear : 1) * scW;
+    var wm = P2.push.wear[R.sc ? 1 : f.push] * (1 + Math.max(0, tyreHeat(f) - 0.78) * 2) * (1 + P2.dirty.wear * f.dirty) * (f.defW || 1) * (boosting ? P2.atk.wear : 1) * scW;
     var fm = P2.fuel.use[R.sc ? 1 : raceMode(f, 'fuelMode')] * (boosting ? 1.05 : 1) * scF;
     var enr = P2.energy.charge[R.sc ? 0 : raceMode(f, 'energyMode')]; if (boosting && enr > 0) enr = 0; if (R.sc) enr = enr > 0 ? enr * 1.3 : enr * 0.15;
     function drive(distance) {
