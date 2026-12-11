@@ -23,6 +23,11 @@ const path = require('node:path');
       /* engineer: the read of the weak links carries 0.6 of the error */
       const truth = tpdGaps(S, t), err = () => { const s = offRead(S, t); return TPD_LINKS.reduce((a, k) => a + Math.abs(Math.log(s[k] / ((truth[k] + 0.05) * TPD.C[k]))), 0); };
       const eb = err(); S.mgr.bg = 'eng'; const ee = err(); S.mgr.bg = 'biz'; o.eng = { eb, ee, ratio: ee / eb };
+      /* the board sets the target: car rank, -1 place for prestige 8+, +1 for 3 or less; the principal's ambition does not count */
+      { const amb0 = t.dev.tp.amb, p0 = t.prestige, bd0 = S.mgr.bd, tg0 = t.dev.target; S.mgr.bd = null; const pr = powerRank(S)[t.id], res = [];
+        [[5, 0], [9, 3], [8.5, -2], [2, 1]].forEach(([p, a]) => { t.prestige = p; t.dev.tp.amb = a; setTargets(S); res.push(t.dev.target); });
+        o.tgt = { pr, res, want: [pr, Math.max(1, pr - 1), Math.max(1, pr - 1), Math.min(10, pr + 1)] };
+        t.dev.tp.amb = amb0; t.prestige = p0; S.mgr.bd = bd0; t.dev.target = tg0; }
       /* the season: no dice; a contract that ends is kept on good patience */
       t.dev.tp.con.end = S.season; S.mgr.pat = 80;
       while (S.round < seasonRounds(S)) mgrRace(S); endSeason(S); startNewSeason(S, null, null);
@@ -38,6 +43,7 @@ const path = require('node:path');
     ck('a harder target before round 1: one place up, money now (6 + 3 for business), once a season', r.ask && !r.ask2 && r.askRes.tg === r.askRes.tg0 - 1 && r.askRes.fund === 9, r);
     ck('the board card shows target, owner and money', r.card, r);
     ck('backgrounds: business sponsors +12% (own team only), driver +6 appeal, engineer reads with 0.6 of the error', Math.abs(r.spon.ratio - 1.12) < 0.02 && r.spon.other && r.drv && Math.abs(r.eng.ratio - 0.6) < 0.01, [r.spon, r.drv, r.eng]);
+    ck('the board sets the target from car rank and prestige, not the principal\'s ambition', JSON.stringify(r.tgt.res) === JSON.stringify(r.tgt.want), r.tgt);
     ck('a contract that ends on good patience is renewed by rule', r.kept.team && r.kept.end >= r.kept.s + 1 && r.kept.renew && r.kept.log === 1, r.kept);
     ck('a bad season on low patience: sacked by rule, back in the pool, the world is valid', !r.out.team && r.out.stage === 'pool' && r.out.sacked && r.out.pat === 0 && r.out.valid, r.out);
   } catch (e) { errors.push(String(e && e.stack || e)); }

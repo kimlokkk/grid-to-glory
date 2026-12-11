@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.30.0', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.31.0', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.31.0', d: 'Manager career: the board sets the target', date: '11 Dec 2026', l: [
+    'Your team\'s target now comes from the board: where the car ranks, one place higher at a big team (prestige 8+), one lower at a small one (3 or less).',
+    'Your own ambition no longer moves it. Ask for a harder target before round 1 if you want one; that deal holds for the season.',
+    'Fewer principals lose their job for finishing where the car deserved (sims: 7 of 183 team-seasons, was 17 of 157).'] },
   { v: '2.30.0', d: 'Manager career: the principal\'s story', date: '11 Dec 2026', l: [
     "The story pack has a manager edition: 'Me, the team principal' with your background, rating, reputation, contract, the board's target and the owner's patience, the office calls, your driver deals, your pit wall calls race by race, and every season you have had.",
     "Your record as principal (seasons, teams, constructors' and drivers' titles in your cars, wins, podiums, best place, and how far you lifted a team) is kept apart from your driving record and shows on the manager screen.",

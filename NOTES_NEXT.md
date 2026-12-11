@@ -355,3 +355,10 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - leadMarket wrapper (outermost): REVIEW news each winter (place vs target, wins, patience).
 - Found: the drv background has amb 2, so the board target is car rank - 2 (a third-best car gets P1): patience -16 a year while finishing P3. Same rule as AI principals; flagged to the player, not changed.
 - QA: qa/stp.js (6).
+
+## 2.31.0 (11 Dec 2026): the board sets the player's target (brd119.js)
+- `brdTarget(S,t)` = powerRank − 1 (prestige ≥ 8) / + 1 (prestige ≤ 3), clamp 1–10. A setTargets wrapper applies it to the player's team only; tp.amb is ignored there. AI teams still use rank − amb (changing them needs its own sim).
+- A brdAsk deal (`S.mgr.bd`) is re-applied if setTargets runs again in the same season, but not in the winter market (S.season is still the old year then, so the check is `S.round < seasonRounds(S)`).
+- mgrAccept / mgrTakeOpen set the board target straight away at round 0.
+- Sims (6 seeds × 8 seasons), player out (sacked + not kept): eng 0/48 (was 2/44), biz 1/48 (3/44), drv 3/43 (5/35), eng always asking harder 3/42 (7/34).
+- QA: qa/brd.js 8 checks (new: target from rank and prestige whatever the ambition).
