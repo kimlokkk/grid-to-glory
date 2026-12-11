@@ -277,3 +277,10 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - defCost: for each car with gB < 1 s: k = (1 - gB) x threat (clamp(0.5 + (pF - behind.pA)/0.4, 0, 1)) x track (clamp((1.15 - ot)/0.6, 0.3, 1.1)) x 0.5 for team-mates; pA += 0.45 k; defW = 1 + 0.08 k/1.1. Off under SC, lap 1, held cars.
 - Sim 12 seasons same dice (scratch defsim.js / defprobe.js): OFF / 0.25 / 0.45 / 0.6: passes 44.8 / 46.7 / 48.7 / 49.4, contacts 2.30 / 2.44 / 2.59 / 3.02, pole wins .51 / .55 / .50 / .47. Loss per car per race 0.56 s (0.25) / 1.05 s (0.45, worst 2.25, winner 0.32). 0.6 rejected for contacts (+31%).
 - QA: qa/def.js (6).
+
+## 2.23.1 (11 Dec 2026): defending track factor steeper
+- defTrack = clamp((1.0 - ot)/0.45, 0.1, 1.1) (was (1.15 - ot)/0.6, 0.3-1.1). Loss per car per race (4 seasons, scratch deftrk.js): Monte Albrecht (ot .95) 0.48 -> 0.15 s, ot .88 tracks 0.66 -> 0.33, ot .72 0.88 -> 0.73, ot .58 and .40 unchanged (~1.1).
+- Not changed (noted): clean passes at Monte Albrecht are still ~15-25 a race, more than a real Monaco.
+- Train relief: DEF.train 0.5: a defender whose attacker is itself under threat (th[i+1] > 0) pays half. Sim 6 seasons (scratch train.js, lap samples, trains = 3+ cars each < 1 s): trains per sample OFF 1.63 / train 1 1.60 / 0.5 1.58 / 0.25 1.63; longest 3.85 / 3.82 / 3.87 / 3.95. No snowball either way; 0.5 kept for the logic.
+- Intent (defIntent): threat x 1 if behind car atk > 0, craft.ph 'attack', or (no craft) push 2 / energyMode 2; x DEF.follow 0.35 if following (craft 'charge' or normal modes); 0 for a team-mate under a hold order (R.toHold[team]). Sim 6 seasons: loss per car 1.05 -> 0.65 s (open 0.8, street 0.2, winner 0.21); passes 46.9 vs 44.9 off, contacts 2.52 vs 2.14, trains 1.61 vs 1.63, longest 3.97 vs 3.85.
+- QA: qa/def.js (8).

@@ -11887,8 +11887,13 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.23.0', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.23.1', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.23.1', d: 'Defending: almost nothing to cover at a street circuit', date: '11 Dec 2026', l: [
+    "At a Monaco-type street circuit there is nowhere to pass, so the car in front hardly needs to cover the line: defending there now costs about 0.15 s a race on average (was 0.5 s), at the tight 0.88 tracks about 0.3 s (was 0.65 s). Open tracks are unchanged (about 1.1 s a race).",
+    "In a train, a car that is itself under attack cannot commit fully to the car ahead, so that car covers half as much. Tested over 6 seasons: trains do not snowball with the defending rule (about 1.6 trains of three or more at any moment, the longest about 4 cars, with or without it).",
+    "The car in front now reads what the car behind is doing. One that is attacking (an AI in its attack phase, the overtake boost, tyres pushed or the battery deployed) gets the line fully covered; one only following (charging the battery, cooling the engine, saving tyres) is still watched but costs about a third as much; a team-mate told to hold position costs nothing. On average a car now loses about 0.65 s a race defending (about 0.8 s at open tracks, 0.2 s at a street circuit)."
+  ] },
   { v: '2.23.0', d: 'Defending costs time too', date: '11 Dec 2026', l: [
     "Until now only the car behind lost time in a fight (dirty air); the car in front lost nothing. Now a car with a quicker car within a second behind covers the line, brakes early and exits corners slower: up to 0.45 s a lap when the attacker is right on its gearbox, less at tracks where passing is hard (a street circuit needs little defending), half against a team-mate, and nothing when the car behind is slower or under the safety car. Defending also wears the tyres up to 8% faster.",
     "The domino effect: two cars fighting both slow down, so the car behind them closes in and the leader escapes. Over a race a car loses about 1 s defending on average (the worst about 2 s); a winner loses about 0.3 s.",
@@ -24127,19 +24132,32 @@ function stfRookie(S, p, x) {
    is bigger when the attacker is quicker (DRS included) and on tracks where passing is possible (no need to cover the line at a
    street circuit), and is halved between team-mates. Defending also wears the tyres a little faster. The domino effect: a pair in
    a fight runs slower, so the car behind them closes in, and the leader escapes a train. ===== */
-var DEF = { v: 1, off: false, gap: 1.0, pace: 0.45, wear: 0.08, mate: 0.5, lap: 2 };
+var DEF = { v: 1, off: false, gap: 1.0, pace: 0.45, wear: 0.08, mate: 0.5, lap: 2, train: 0.5, follow: 0.35 };
 function defOn(S, yr) { return !!(S && S.def115 && !DEF.off && (yr != null ? yr : S.season) >= S.def115.from); }
 /* threat from the track: ot is how hard passing is (0.45 easy to 0.95 street) */
-function defTrack(c) { return clamp((1.15 - (c.ot == null ? 0.6 : c.ot)) / 0.6, 0.3, 1.1); }
+function defTrack(c) { return clamp((1.0 - (c.ot == null ? 0.6 : c.ot)) / 0.45, 0.1, 1.1); }   /* 2.23.1: steeper; a Monaco-type street track (ot 0.95) about 0.1, a ot 0.88 track 0.27 */
+/* what the car behind is doing: attacking (AI attack phase, overtake boost, pushing tyres or deploying) = 1; following close
+   to charge the battery, cool the engine or save tyres = DEF.follow (it is still there with DRS, so the line is half covered);
+   a team-mate told to hold position = 0 */
+function defIntent(R, n, f) {
+  if (n.t === f.t && R.toHold && R.toHold[n.team]) return 0;
+  if (n.atk > 0) return 1;
+  if (n.craft) return n.craft.ph === 'attack' ? 1 : DEF.follow;
+  return n.push === 2 || n.energyMode === 2 ? 1 : DEF.follow;
+}
 /* called by tick2 after every car's pace is set: trk is in race order (leader first) */
 function defCost(R, trk) {
-  var D = DEF, kt = defTrack(R.c);
+  var D = DEF, kt = defTrack(R.c), th = [];
   for (var i = 0; i < trk.length; i++) {
-    var f = trk[i], n = trk[i + 1]; f.defW = 1; f.defk = 0;
+    var f = trk[i], n = trk[i + 1]; f.defW = 1; f.defk = 0; th[i] = 0;
     if (!n || R.sc || f.lap < D.lap || f.gB >= D.gap || n.hold > 0 || f.hold > 0) continue;
-    var adv = f.pF - n.pA, thr = clamp(0.5 + adv / 0.4, 0, 1);   /* attacker quicker (or on DRS): full threat; clearly slower: none */
-    if (thr <= 0) continue;
-    var k = (1 - f.gB / D.gap) * thr * kt * (f.t === n.t ? D.mate : 1);
+    th[i] = clamp(0.5 + (f.pF - n.pA) / 0.4, 0, 1) * defIntent(R, n, f);   /* attacker quicker (or on DRS) and attacking: full threat; clearly slower: none */
+  }
+  for (i = 0; i < trk.length; i++) {
+    if (!(th[i] > 0)) continue;
+    f = trk[i]; n = trk[i + 1];
+    /* in a train the attacker is itself being attacked: it cannot commit fully, so the car ahead covers less */
+    var k = (1 - f.gB / D.gap) * th[i] * (th[i + 1] > 0 ? D.train : 1) * kt * (f.t === n.t ? D.mate : 1);
     f.defk = k; f.pA += D.pace * k; f.defW = 1 + D.wear * k / 1.1;
   }
 }
