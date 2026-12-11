@@ -294,3 +294,4 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Sim (scratch mgr1.js, champion profile age 38, 15 seasons, 9 titles, 60 wins): first offer after 1-9 winters in the pool (seeds 3-7: S7, S5, S8, S12, S4), mostly the home team (bond 20); rating 71-79; seed 7: KAZ S4-S8, released, KAZ again S10, decline after 50.
 - Open for 3.0-b: rep fades x0.85 a winter while waiting (long waits); the player cannot choose re-signing; one offer at a time (leadFill matching).
 - QA: qa/mgr.js (11).
+- Rep fade only when hired (stf114 leadAgeP wrapper: p.status !== 'free'), for everyone. Champion-profile sim 8 seeds: winters in pool before the first offer 3,0,4,2,0,5,1,1 (avg 2.0; was ~4.6 with fade); offers now also from VOL / FAI (not only the bond team).
