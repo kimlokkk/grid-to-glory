@@ -337,3 +337,11 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Sim (scratch pwsim.js, 6 seeds, one season): back teams auto 9.5 pts, wall-no-calls 7.5, heuristic 14.8, always push 5.2. Midfield (power 5th/6th) auto 172, heuristic 140, heuristic without orders 134, orders only 192.
 - Next (3.0-c2): qualifying run timing, practice programme per car; UI pass for race graphics.
 - QA: qa/pw.js (7).
+
+## 2.29.0 (11 Dec 2026): Manager 3.0-c2, weekend plan (wk121.js)
+- S.mgr.wk {s, r, prog{uid: quali|race}, ql{uid: {runs: two|mid|late|auto, tow}}}; reset when the round changes (wkState).
+- qkInit wrapper (outer to set91): Q.base[d.id].t += WK.prog[p].q, Q.setupD[d.id] += WK.prog[p].r (quali -0.036/+0.018, race +0.024/-0.030).
+- qlAiPlan wrapper: the player's runs (two -> 2, mid -> 'mid' in Q1/Q2 else 2, late -> 1) and tow for his cars; Q.wkLog.
+- Applies to both the pit wall race (pwStart -> qualiGrid2) and the engineers' race (mgrRace).
+- Paired sim (scratch wkpair.js, mid team, 3 seasons x 22 x 2 reps): grid auto 11.33, quali 10.93, race 11.58, mid 11.62, late 12.88, two 11.26; pts/car/race 2.58-2.84 (noise ~0.1).
+- QA: qa/wk.js (4).

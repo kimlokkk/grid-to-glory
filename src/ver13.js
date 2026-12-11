@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.28.0', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.29.0', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.29.0', d: 'Manager career: the weekend plan', date: '11 Dec 2026', l: [
+    "A Weekend plan card for both of your cars before each race, used whether you run the race from the pit wall or let the engineers run it.",
+    "Practice: Auto (the engineers' setup), One-lap trim (about 0.036 s quicker in qualifying, 0.018 s slower in the race) or Long runs (0.024 s slower in qualifying, 0.03 s quicker in the race).",
+    "Qualifying: Auto, two runs (a banker then the final), one run mid-session (saves a soft set for the race, a slower track; Q1 and Q2), or one late run (the fastest track, but a yellow in the last minute leaves no time). The tow on or off. The same rules every team runs under.",
+    "The plan is for that round; the next round starts on Auto.",
+    "Tested paired (same races, same seeds) on a midfield team: average grid Auto 11.3, one-lap trim 10.9, long runs 11.6, mid-session 11.6, one late run 12.9; points per car per race within 2.6 to 2.8 for all. A choice for the track, not a shortcut."
+  ] },
   { v: '2.28.0', d: 'Manager career: the pit wall, first step', date: '11 Dec 2026', l: [
     "Once you run a team, each race can be run from the pit wall: Next race · at the pit wall. Or let the engineers run it as before.",
     "The race runs until something needs a call: a safety car, rain or a drying track, a car's tyres going off, a retirement, or your two cars running nose to tail. Then you decide, or run on: to the next call, five laps, or to the flag.",
