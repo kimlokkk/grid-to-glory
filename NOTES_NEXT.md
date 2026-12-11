@@ -382,6 +382,7 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Replaces `vMwRace`/`mwPaint` from mwk125 by assignment (no new duplicate globals). Fixed full-viewport `.mwr` layout; landscape grid under 560px height.
 - New actions: mw-cyc (cycle a mode auto→save→std→attack), mw-pick (tyre picker), mw-cb (answer a call: both/one/stay/to/ok, tyre from `mwrSug`), mw-sheet (menu), mw-noop. mw-go now waits 2.6 s for the lights unless you act first.
 - Light theme like the driver race (user asked for it over the dark draft): reuses `.rfull`, `.lapno`, `.rmapc`, the rm-* map classes, `raceWeatherHTML` (with a stand-in `R.p`) and the `.frad` radio card. Also replaces `mwDraw` (labels of the two cars kept apart, lap progress bar).
+- Pit wall sheet in src/mwp127.js (replaces `mwrSheet`, key via `mwpKey`): tabs strat/ord/tim/rad, actions mw-shtab, mw-tw, mw-plap (next stop ±1 lap, kept before the stop after it and the last two laps), mw-pcomp (cycle S/M/H, or I/W in the wet). Stints recorded by a `mwTick` wrapper in `M.stints`.
 - Next: bring practice, qualifying, strategy and result to the same driver-race look.
 
 ## 2.35.0 (11 Dec 2026): manager race weekend, step 1 of MANAGER-DESIGN.md (mwk125.js)

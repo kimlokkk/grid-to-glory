@@ -186,7 +186,7 @@ mwPaint = function (S, M, full) {
   var cb = mwrCall(S, M); if (full || M._cb !== cb) { M._cb = cb; el('mw-callbox').innerHTML = cb; }
   var ov = R.done && M.step === 'race' ? '<div class="mwr-done"><div class="cf"></div><b>CHEQUERED FLAG</b><button class="btn pri" data-act="mw-res">See the result</button></div>' : '';
   if (full || M._ov !== ov) { M._ov = ov; el('mwr-ov').innerHTML = ov; }
-  var shk = (M.sheet || '') + M.radio.length + R.pw.to + M.auto + (M.toMsg || ''); if (full || M._sh !== shk) { M._sh = shk; el('mwr-sheet').innerHTML = M.sheet ? mwrSheet(S, M) : ''; }
+  var shk = typeof mwpKey === 'function' ? mwpKey(S, M) : (M.sheet || '') + M.radio.length + R.pw.to + M.auto + (M.toMsg || ''); if (full || M._sh !== shk) { M._sh = shk; el('mwr-sheet').innerHTML = M.sheet ? mwrSheet(S, M) : ''; }
   var rl = M.radio.length; if (full || M._rl !== rl) { M._rl = rl; el('mw-radio').innerHTML = mwrRadioCard(S, M, M.radio[rl - 1], false); }
   if (!full && now - (M._pt || 0) < 250) return; M._pt = now;
   var wk = Math.floor(R.lap) + '|' + (R.wet > PW.wet ? 1 : 0) + '|' + Math.round(R.wet * 10); if (full || M._wk !== wk) { M._wk = wk; el('mwr-wx').innerHTML = mwrWx(R); }
