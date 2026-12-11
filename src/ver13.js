@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.29.0', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.30.0', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.30.0', d: 'Manager career: the principal\'s story', date: '11 Dec 2026', l: [
+    "The story pack has a manager edition: 'Me, the team principal' with your background, rating, reputation, contract, the board's target and the owner's patience, the office calls, your driver deals, your pit wall calls race by race, and every season you have had.",
+    "Your record as principal (seasons, teams, constructors' and drivers' titles in your cars, wins, podiums, best place, and how far you lifted a team) is kept apart from your driving record and shows on the manager screen.",
+    "The Hall of Fame keeps principals beside drivers, with a legacy score.",
+    "Every winter the paddock reviews your season: the place against the target, the wins, and the owner's patience."
+  ] },
   { v: '2.29.0', d: 'Manager career: the weekend plan', date: '11 Dec 2026', l: [
     "A Weekend plan card for both of your cars before each race, used whether you run the race from the pit wall or let the engineers run it.",
     "Practice: Auto (the engineers' setup), One-lap trim (about 0.036 s quicker in qualifying, 0.018 s slower in the race) or Long runs (0.024 s slower in qualifying, 0.03 s quicker in the race).",
