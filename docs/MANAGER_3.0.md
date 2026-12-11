@@ -148,7 +148,7 @@ Decision: apply it to ex-drivers who join from now on (a feature flag `{v, from}
 
 | Stage | Contents | Balance check |
 |---|---|---|
-| **3.0-a: the switch** | Retire → gap → pool → offers → accept. Manager mode start with backgrounds. Principal rating and reputation (section 2). The player's team plays itself through the season (AI decisions) so the loop works end to end. | 20-season simulations: how long until the first offer; which teams hire him; whether the rating grows believably. |
+| **3.0-a: the switch** (built in 2.22.0 ratings and 2.24.0 the switch; the fresh Manager-mode start with backgrounds still to do) | Retire → gap → pool → offers → accept. Manager mode start with backgrounds. Principal rating and reputation (section 2). The player's team plays itself through the season (AI decisions) so the loop works end to end. | 20-season simulations: how long until the first offer; which teams hire him; whether the rating grows believably. |
 | **3.0-b: the office** | Winter decisions: drivers, director, staff, development plan, money, sponsors, board target. Between-race upgrade timing and focus. | The player-run team with "average" choices performs like an AI team with the same rating. |
 | **3.0-c: the pit wall** | Two-car race control, qualifying timing, practice programme, team orders, pause-on-event. | Two-car control does not let a perfect player win far beyond the car (the same "believable, not 100% realistic" line). |
 | **3.0-d: story and polish** | Manager story pack, media and interviews as principal, Hall of Fame, QA, tutorial. | A full QA pass. |

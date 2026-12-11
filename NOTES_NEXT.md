@@ -284,3 +284,13 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Train relief: DEF.train 0.5: a defender whose attacker is itself under threat (th[i+1] > 0) pays half. Sim 6 seasons (scratch train.js, lap samples, trains = 3+ cars each < 1 s): trains per sample OFF 1.63 / train 1 1.60 / 0.5 1.58 / 0.25 1.63; longest 3.85 / 3.82 / 3.87 / 3.95. No snowball either way; 0.5 kept for the logic.
 - Intent (defIntent): threat x 1 if behind car atk > 0, craft.ph 'attack', or (no craft) push 2 / energyMode 2; x DEF.follow 0.35 if following (craft 'charge' or normal modes); 0 for a team-mate under a hold order (R.toHold[team]). Sim 6 seasons: loss per car 1.05 -> 0.65 s (open 0.8, street 0.2, winner 0.21); passes 46.9 vs 44.9 off, contacts 2.52 vs 2.14, trains 1.61 vs 1.63, longest 3.97 vs 3.85.
 - QA: qa/def.js (8).
+
+## 2.24.0 (11 Dec 2026): Manager 3.0-a step 2, the switch (mgr116.js)
+- No player car: S.pi = -1; the retired driver is S.bench and a ghost in S.drivers[-1] (array property: not in forEach/length/JSON; rebuilt by mgrGhost on migrate, races, season calls). S.sit {mgr:1} so player-only systems stand aside; S.rd null; ghost fb 70.
+- finishRace (career.js): P falls back to a ghost result when no car isP and S.pi < 0.
+- mgrEnter (retire screen button 'mgr-enter', season over, F1): careerRetire + HoF, careerStandIn replacement (con ends this season), worldArchive with x.tp = -1 (no AI ex-TP), S.mgr {stage gap, since N+1, joinAt N+2, record}, playerRetired false, contract 99.
+- Wrappers: applyAnnualChange / careerRetirementDue off in mgr; endSeason runs the world's chain with S.sit null, drops the ghost hist row, records S.mgr.hist, endDone guard; startNewSeason keeps the ghost; leadMarket pre: join pool at joinAt (mgrMakePerson: stfRookie, rep, exBond +3/season +5/title max 20, me:1), idle 0; post: restore if the pool trim dropped him (age retire = done), offer when a new team holds him (m.offer), back to pool when released.
+- mgrAccept / mgrDecline (decline: release, best free pool TP hired instead). vMgr replaces hub/season/retire screens while mgrOn.
+- Sim (scratch mgr1.js, champion profile age 38, 15 seasons, 9 titles, 60 wins): first offer after 1-9 winters in the pool (seeds 3-7: S7, S5, S8, S12, S4), mostly the home team (bond 20); rating 71-79; seed 7: KAZ S4-S8, released, KAZ again S10, decline after 50.
+- Open for 3.0-b: rep fades x0.85 a winter while waiting (long waits); the player cannot choose re-signing; one offer at a time (leadFill matching).
+- QA: qa/mgr.js (11).

@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.23.1', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.24.0', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.24.0', d: 'Manager career, first step: from the cockpit to the pit wall', date: '11 Dec 2026', l: [
+    "When your driver retires at the end of an F1 season, the retire screen now offers a new chapter in the same world: become a team principal.",
+    "You take one winter away while the world races a season without you. Then you join the list of principal candidates like anyone else: a rookie principal (rated from your feedback, consistency and seasons in F1, not your titles), with your titles and wins as reputation and a tie to every team you raced for. Teams that need a principal choose from the list every winter; when one picks you, you can accept or turn it down and wait.",
+    "As principal, the team runs on your rating and style for now: development, staff and race calls are made the way any principal of your rating would make them. Your rating moves with the team's results every winter, and like any principal you can be let go in the winter. Running the team yourself (the office) and the pit wall come in the next steps.",
+    "Tested over 5 worlds with a nine-time champion's record: the first offer came after 1 to 9 winters in the list (most often from the team he raced for), a rookie rating of about 71-78, and sackings and returns follow the same rules as everyone else."
+  ] },
   { v: '2.23.1', d: 'Defending: almost nothing to cover at a street circuit', date: '11 Dec 2026', l: [
     "At a Monaco-type street circuit there is nowhere to pass, so the car in front hardly needs to cover the line: defending there now costs about 0.15 s a race on average (was 0.5 s), at the tight 0.88 tracks about 0.3 s (was 0.65 s). Open tracks are unchanged (about 1.1 s a race).",
     "In a train, a car that is itself under attack cannot commit fully to the car ahead, so that car covers half as much. Tested over 6 seasons: trains do not snowball with the defending rule (about 1.6 trains of three or more at any moment, the longest about 4 cars, with or without it).",

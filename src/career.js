@@ -73,6 +73,7 @@ function finishRace(S, R, mg) {
     if (typeof drvPerf === 'function') drvPerf(S, d, x);
   });
   var P = R.cls.filter(function (x) { return x.car.isP; })[0];
+  if (!P && S.pi < 0) { var gh = S.drivers[S.pi] || {}; P = { car: { d: gh, di: -1, grid: 0, dnf: null, team: gh.team, isP: false }, pos: 0, dnf: false, pts: 0, ghost: 1 }; }   /* 3.0 manager mode: no player car */
   S.live = null;
   /* rekod keputusan penuh (nama disimpan sebab slot pemandu boleh diganti musim depan) */
   S.rr = S.rr || [];
