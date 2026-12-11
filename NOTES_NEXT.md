@@ -326,3 +326,22 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Sim (scratch brdsim.js, open[sd%2], 8 seasons, 6 seeds): out per team-season eng 2/44, biz 3/44, drv 5/35, eng always harder 7/34. AI sack rate 2.5-4.2% per team-season. drvsim 'best': drv bg yes 22/160 asks (14%), team driver ovr 83.4, WCC 7.71; eng 24/254 (9%), 82.1, 8.25.
 - Not yet: owner money beyond the fund, sponsor talks by the player, events between races.
 - QA: qa/brd.js (7).
+
+## 2.28.0 (11 Dec 2026): Manager 3.0-c1, pit wall (pw120.js)
+- pwStart: makeRace2 + qualiGrid2 + engineerLap for all; R.pw {team, to, log, seen, sc, wet, ord}; toRaceInit then R.toSt[team] = {mode:'free'} (no AI orders for the player's team).
+- pwSet = setRaceMode (bot); pwBox: pitReq + plan [] + why 'wall' (the engine pits any car with pitReq at entry; no pitOk for non-player cars); pwStay: pitReq null + noPitUntil lap+2.
+- pwOrder: hold = R.toHold[team]; free = delete; swap = toDoSwap(S, R, behind, ahead, 'team') if adjacent, same lap, within 2 s; pwObeys refuses when the car ahead is age >= 30, ovr >= the other, ahead in the standings.
+- pwRun(R, maxLaps): tick2 until sc (start), rain/dry (R.wet crosses 0.2), tyre (health < 0.22 once per stint, no pitReq), dnf, mates (adjacent, same lap, < 1.0 s, lap >= 3, once per 5 laps), end. About 3.3 calls a race.
+- pwFinish: as runRace2 tail + sitRace's finishRace; S.mgr.pw {races, calls}.
+- Screen 'pw' (vPw) in memory (UI.pwR); hub button pw-go replaces Next race (mgr-race kept as the engineers' race).
+- Sim (scratch pwsim.js, 6 seeds, one season): back teams auto 9.5 pts, wall-no-calls 7.5, heuristic 14.8, always push 5.2. Midfield (power 5th/6th) auto 172, heuristic 140, heuristic without orders 134, orders only 192.
+- Next (3.0-c2): qualifying run timing, practice programme per car; UI pass for race graphics.
+- QA: qa/pw.js (7).
+
+## 2.29.0 (11 Dec 2026): Manager 3.0-c2, weekend plan (wk121.js)
+- S.mgr.wk {s, r, prog{uid: quali|race}, ql{uid: {runs: two|mid|late|auto, tow}}}; reset when the round changes (wkState).
+- qkInit wrapper (outer to set91): Q.base[d.id].t += WK.prog[p].q, Q.setupD[d.id] += WK.prog[p].r (quali -0.036/+0.018, race +0.024/-0.030).
+- qlAiPlan wrapper: the player's runs (two -> 2, mid -> 'mid' in Q1/Q2 else 2, late -> 1) and tow for his cars; Q.wkLog.
+- Applies to both the pit wall race (pwStart -> qualiGrid2) and the engineers' race (mgrRace).
+- Paired sim (scratch wkpair.js, mid team, 3 seasons x 22 x 2 reps): grid auto 11.33, quali 10.93, race 11.58, mid 11.62, late 12.88, two 11.26; pts/car/race 2.58-2.84 (noise ~0.1).
+- QA: qa/wk.js (4).

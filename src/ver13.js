@@ -1,6 +1,21 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.27.0', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.29.0', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.29.0', d: 'Manager career: the weekend plan', date: '11 Dec 2026', l: [
+    "A Weekend plan card for both of your cars before each race, used whether you run the race from the pit wall or let the engineers run it.",
+    "Practice: Auto (the engineers' setup), One-lap trim (about 0.036 s quicker in qualifying, 0.018 s slower in the race) or Long runs (0.024 s slower in qualifying, 0.03 s quicker in the race).",
+    "Qualifying: Auto, two runs (a banker then the final), one run mid-session (saves a soft set for the race, a slower track; Q1 and Q2), or one late run (the fastest track, but a yellow in the last minute leaves no time). The tow on or off. The same rules every team runs under.",
+    "The plan is for that round; the next round starts on Auto.",
+    "Tested paired (same races, same seeds) on a midfield team: average grid Auto 11.3, one-lap trim 10.9, long runs 11.6, mid-session 11.6, one late run 12.9; points per car per race within 2.6 to 2.8 for all. A choice for the track, not a shortcut."
+  ] },
+  { v: '2.28.0', d: 'Manager career: the pit wall, first step', date: '11 Dec 2026', l: [
+    "Once you run a team, each race can be run from the pit wall: Next race · at the pit wall. Or let the engineers run it as before.",
+    "The race runs until something needs a call: a safety car, rain or a drying track, a car's tyres going off, a retirement, or your two cars running nose to tail. Then you decide, or run on: to the next call, five laps, or to the flag.",
+    "For each car: Auto (the engineer), Save, Normal or Push; box now on the tyre of your choice; or stay out for two more laps. The car still runs on the driver's own skill.",
+    "Team orders: let them race, hold position, or swap. The AI no longer gives orders for your team. A swap is refused, by rule, when the driver ahead is the senior man: 30 or older, rated at least as high, and ahead in the championship.",
+    "Tested over 6 worlds x 22 races: a midfield team scored 172 points on the engineers alone; well-judged team orders took it to 192; crude tyre and push calls lost points (140). Always pushing loses points. The pit wall rewards judgement, it does not beat the car.",
+    "Plain screen for now (the race graphics come with the UI pass). A reload mid-race starts the race again from the grid. Qualifying and practice calls come next."
+  ] },
   { v: '2.27.0', d: 'Manager career: the board and the money', date: '11 Dec 2026', l: [
     "The owner's patience (0 to 100) now decides your job, by rule, with no dice. Every winter it moves with your constructors' place against the board's target: +8 for each place better (up to +16), -8 for each place worse (down to -40), and -8 more when the team is deep in debt.",
     "At 0 you are sacked. When your contract ends you are kept at 35 or more (3 more years at 70 or more), otherwise the owner looks elsewhere. Below 30 the paddock hears that the owner is losing patience.",
