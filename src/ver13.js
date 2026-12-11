@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.22.0', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.23.0', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.23.0', d: 'Defending costs time too', date: '11 Dec 2026', l: [
+    "Until now only the car behind lost time in a fight (dirty air); the car in front lost nothing. Now a car with a quicker car within a second behind covers the line, brakes early and exits corners slower: up to 0.45 s a lap when the attacker is right on its gearbox, less at tracks where passing is hard (a street circuit needs little defending), half against a team-mate, and nothing when the car behind is slower or under the safety car. Defending also wears the tyres up to 8% faster.",
+    "The domino effect: two cars fighting both slow down, so the car behind them closes in and the leader escapes. Over a race a car loses about 1 s defending on average (the worst about 2 s); a winner loses about 0.3 s.",
+    "Tested over 12 seasons on the same dice: about 9% more clean passes (49 against 45 a race), slightly more contact (2.6 against 2.3 a race), pole still wins about half the races and the spread of the field is unchanged. Your own saves get it from next season; new careers at once."
+  ] },
   { v: '2.22.0', d: 'Principals and technical directors answer to results', date: '11 Dec 2026', l: [
     "Until now a technical director or team principal only rose and fell with age. Now, every winter, the season's results move their rating too. A technical director is judged on how many places the team's car gained in pace over the year, plus, in a season with new rules, how far the new car landed above the old one. A principal is judged on how far the team finished in the constructors' table above where its car usually ran, plus part of the car's progress.",
     "The move is at most 2.5 points a winter. Because one team's gain is another's loss, the world does not inflate: tested over 9 careers of 20 seasons, the average technical director is rated the same with or without it.",

@@ -271,3 +271,9 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - stfRookie for ex-drivers joining from now on (exTPJoin wrapper): base 28 + feedback/consistency/seasons, 20-50 internal (Hakim profile ~70 shown). Existing ex-driver TPs kept as legends.
 - Sim 9 careers x 20 seasons ON vs OFF (scratch stfsim.js): TD mean late 83.3 vs 83.0, TP mean late 80.9 vs 87.2 (OFF inflated by ex-drivers at 90), tdCorr -0.39 vs -0.29, tpCorr -0.29 vs -0.21, ex-driver TPs late 4.9 rated 79 vs 6.1 rated 90, driver grid mean 87.0 vs 87.1, distinct champs 7.4 vs 7.3, most titles 6.8 vs 7.7.
 - QA: qa/stf.js (7).
+
+## 2.23.0 (11 Dec 2026): defending costs time (def115.js)
+- DEF {gap 1.0, pace 0.45, wear 0.08, mate 0.5, lap 2}; S.def115 {from}. engine2: R.def flag in makeRace2; tick2 calls defCost(R, trk) after pace, before movement; wear line x f.defW.
+- defCost: for each car with gB < 1 s: k = (1 - gB) x threat (clamp(0.5 + (pF - behind.pA)/0.4, 0, 1)) x track (clamp((1.15 - ot)/0.6, 0.3, 1.1)) x 0.5 for team-mates; pA += 0.45 k; defW = 1 + 0.08 k/1.1. Off under SC, lap 1, held cars.
+- Sim 12 seasons same dice (scratch defsim.js / defprobe.js): OFF / 0.25 / 0.45 / 0.6: passes 44.8 / 46.7 / 48.7 / 49.4, contacts 2.30 / 2.44 / 2.59 / 3.02, pole wins .51 / .55 / .50 / .47. Loss per car per race 0.56 s (0.25) / 1.05 s (0.45, worst 2.25, winner 0.32). 0.6 rejected for contacts (+31%).
+- QA: qa/def.js (6).

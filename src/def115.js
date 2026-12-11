@@ -1,0 +1,26 @@
+/* ===== 2.23.0: defending costs time. A car holding off an attacker takes the inside line, brakes early and leaves corners slower,
+   so it loses time as well as the car chasing it (which already loses time in dirty air). The cost grows as the attacker closes,
+   is bigger when the attacker is quicker (DRS included) and on tracks where passing is possible (no need to cover the line at a
+   street circuit), and is halved between team-mates. Defending also wears the tyres a little faster. The domino effect: a pair in
+   a fight runs slower, so the car behind them closes in, and the leader escapes a train. ===== */
+var DEF = { v: 1, off: false, gap: 1.0, pace: 0.45, wear: 0.08, mate: 0.5, lap: 2 };
+function defOn(S, yr) { return !!(S && S.def115 && !DEF.off && (yr != null ? yr : S.season) >= S.def115.from); }
+/* threat from the track: ot is how hard passing is (0.45 easy to 0.95 street) */
+function defTrack(c) { return clamp((1.15 - (c.ot == null ? 0.6 : c.ot)) / 0.6, 0.3, 1.1); }
+/* called by tick2 after every car's pace is set: trk is in race order (leader first) */
+function defCost(R, trk) {
+  var D = DEF, kt = defTrack(R.c);
+  for (var i = 0; i < trk.length; i++) {
+    var f = trk[i], n = trk[i + 1]; f.defW = 1; f.defk = 0;
+    if (!n || R.sc || f.lap < D.lap || f.gB >= D.gap || n.hold > 0 || f.hold > 0) continue;
+    var adv = f.pF - n.pA, thr = clamp(0.5 + adv / 0.4, 0, 1);   /* attacker quicker (or on DRS): full threat; clearly slower: none */
+    if (thr <= 0) continue;
+    var k = (1 - f.gB / D.gap) * thr * kt * (f.t === n.t ? D.mate : 1);
+    f.defk = k; f.pA += D.pace * k; f.defW = 1 + D.wear * k / 1.1;
+  }
+}
+(function () {
+  if (typeof newProCareer === 'function') { var n0 = newProCareer; newProCareer = function () { var g = n0.apply(this, arguments); try { if (g && g.mode === 'pro' && !g.def115) g.def115 = { from: g.season || 1 }; } catch (e) { } return g; }; }
+  if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { if (g && g.mode === 'pro' && !g.def115) g.def115 = { from: (g.round || 0) === 0 ? (g.season || 1) : (g.season || 1) + 1 }; } catch (e) { } return g; }; }
+  if (typeof tkoPackText === 'function') { var tp0 = tkoPackText; tkoPackText = function (S) { var t = tp0.apply(this, arguments); try { if (defOn(S)) t += (t ? '\n' : '') + 'Defending rule: a car with a quicker car within a second behind loses up to ' + DEF.pace + ' s a lap covering the line (less at tracks where passing is hard, half against a team-mate) and wears its tyres up to ' + Math.round(DEF.wear * 100) + '% faster; the car chasing still loses time in dirty air, so a fight slows both and the cars behind close in.'; } catch (e) { } return t; }; }
+})();
