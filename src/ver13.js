@@ -2,7 +2,8 @@
 var APEX = { ver: '2.23.1', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
   { v: '2.23.1', d: 'Defending: almost nothing to cover at a street circuit', date: '11 Dec 2026', l: [
-    "At a Monaco-type street circuit there is nowhere to pass, so the car in front hardly needs to cover the line: defending there now costs about 0.15 s a race on average (was 0.5 s), at the tight 0.88 tracks about 0.3 s (was 0.65 s). Open tracks are unchanged (about 1.1 s a race)."
+    "At a Monaco-type street circuit there is nowhere to pass, so the car in front hardly needs to cover the line: defending there now costs about 0.15 s a race on average (was 0.5 s), at the tight 0.88 tracks about 0.3 s (was 0.65 s). Open tracks are unchanged (about 1.1 s a race).",
+    "In a train, a car that is itself under attack cannot commit fully to the car ahead, so that car covers half as much. Tested over 6 seasons: trains do not snowball with the defending rule (about 1.6 trains of three or more at any moment, the longest about 4 cars, with or without it)."
   ] },
   { v: '2.23.0', d: 'Defending costs time too', date: '11 Dec 2026', l: [
     "Until now only the car behind lost time in a fight (dirty air); the car in front lost nothing. Now a car with a quicker car within a second behind covers the line, brakes early and exits corners slower: up to 0.45 s a lap when the attacker is right on its gearbox, less at tracks where passing is hard (a street circuit needs little defending), half against a team-mate, and nothing when the car behind is slower or under the safety car. Defending also wears the tyres up to 8% faster.",

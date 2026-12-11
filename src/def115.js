@@ -3,19 +3,23 @@
    is bigger when the attacker is quicker (DRS included) and on tracks where passing is possible (no need to cover the line at a
    street circuit), and is halved between team-mates. Defending also wears the tyres a little faster. The domino effect: a pair in
    a fight runs slower, so the car behind them closes in, and the leader escapes a train. ===== */
-var DEF = { v: 1, off: false, gap: 1.0, pace: 0.45, wear: 0.08, mate: 0.5, lap: 2 };
+var DEF = { v: 1, off: false, gap: 1.0, pace: 0.45, wear: 0.08, mate: 0.5, lap: 2, train: 0.5 };
 function defOn(S, yr) { return !!(S && S.def115 && !DEF.off && (yr != null ? yr : S.season) >= S.def115.from); }
 /* threat from the track: ot is how hard passing is (0.45 easy to 0.95 street) */
 function defTrack(c) { return clamp((1.0 - (c.ot == null ? 0.6 : c.ot)) / 0.45, 0.1, 1.1); }   /* 2.23.1: steeper; a Monaco-type street track (ot 0.95) about 0.1, a ot 0.88 track 0.27 */
 /* called by tick2 after every car's pace is set: trk is in race order (leader first) */
 function defCost(R, trk) {
-  var D = DEF, kt = defTrack(R.c);
+  var D = DEF, kt = defTrack(R.c), th = [];
   for (var i = 0; i < trk.length; i++) {
-    var f = trk[i], n = trk[i + 1]; f.defW = 1; f.defk = 0;
+    var f = trk[i], n = trk[i + 1]; f.defW = 1; f.defk = 0; th[i] = 0;
     if (!n || R.sc || f.lap < D.lap || f.gB >= D.gap || n.hold > 0 || f.hold > 0) continue;
-    var adv = f.pF - n.pA, thr = clamp(0.5 + adv / 0.4, 0, 1);   /* attacker quicker (or on DRS): full threat; clearly slower: none */
-    if (thr <= 0) continue;
-    var k = (1 - f.gB / D.gap) * thr * kt * (f.t === n.t ? D.mate : 1);
+    th[i] = clamp(0.5 + (f.pF - n.pA) / 0.4, 0, 1);   /* attacker quicker (or on DRS): full threat; clearly slower: none */
+  }
+  for (i = 0; i < trk.length; i++) {
+    if (!(th[i] > 0)) continue;
+    f = trk[i]; n = trk[i + 1];
+    /* in a train the attacker is itself being attacked: it cannot commit fully, so the car ahead covers less */
+    var k = (1 - f.gB / D.gap) * th[i] * (th[i + 1] > 0 ? D.train : 1) * kt * (f.t === n.t ? D.mate : 1);
     f.defk = k; f.pA += D.pace * k; f.defW = 1 + D.wear * k / 1.1;
   }
 }

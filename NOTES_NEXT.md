@@ -281,3 +281,4 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 ## 2.23.1 (11 Dec 2026): defending track factor steeper
 - defTrack = clamp((1.0 - ot)/0.45, 0.1, 1.1) (was (1.15 - ot)/0.6, 0.3-1.1). Loss per car per race (4 seasons, scratch deftrk.js): Monte Albrecht (ot .95) 0.48 -> 0.15 s, ot .88 tracks 0.66 -> 0.33, ot .72 0.88 -> 0.73, ot .58 and .40 unchanged (~1.1).
 - Not changed (noted): clean passes at Monte Albrecht are still ~15-25 a race, more than a real Monaco.
+- Train relief: DEF.train 0.5: a defender whose attacker is itself under threat (th[i+1] > 0) pays half. Sim 6 seasons (scratch train.js, lap samples, trains = 3+ cars each < 1 s): trains per sample OFF 1.63 / train 1 1.60 / 0.5 1.58 / 0.25 1.63; longest 3.85 / 3.82 / 3.87 / 3.95. No snowball either way; 0.5 kept for the logic.
