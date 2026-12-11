@@ -345,3 +345,13 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Applies to both the pit wall race (pwStart -> qualiGrid2) and the engineers' race (mgrRace).
 - Paired sim (scratch wkpair.js, mid team, 3 seasons x 22 x 2 reps): grid auto 11.33, quali 10.93, race 11.58, mid 11.62, late 12.88, two 11.26; pts/car/race 2.58-2.84 (noise ~0.1).
 - QA: qa/wk.js (4).
+
+## 2.30.0 (11 Dec 2026): Manager 3.0-d1, the principal's story (st122.js)
+- spPlayer wrapper -> spManager in manager mode; storyPackText: '## MY DRIVER' -> '## ME, THE TEAM PRINCIPAL', drops 'Your mastery here' and 'Power units: not recorded for you' lines.
+- mgrSeasonRec wrapper: w, pd (team), wdc/wdcN (champion drove for the team).
+- stpLegacy: seasons as TP, teams, wcc, wdc, wins, pods, best, lift (best climb at one team); score = 100 wcc + 40 wdc + 3 wins + pods + 2 seasons + 8 lift.
+- Hall: localStorage 'gtg-hall-tp-v1' (top 50 by score), upserted at every manager endSeason; careerHallHTML appends a Principals card.
+- pwFinish wrapper: S.mgr.pwLog [{s, r, t}] (last 40), one line of calls a race.
+- leadMarket wrapper (outermost): REVIEW news each winter (place vs target, wins, patience).
+- Found: the drv background has amb 2, so the board target is car rank - 2 (a third-best car gets P1): patience -16 a year while finishing P3. Same rule as AI principals; flagged to the player, not changed.
+- QA: qa/stp.js (6).
