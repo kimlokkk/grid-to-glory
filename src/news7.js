@@ -36,6 +36,7 @@ function newsStory(n, game) {
       var playerRow = record && record.c.filter(function (r) { return r[5]; })[0];
       var player = (n.driver || (playerRow && playerRow[0]) || game.drivers[game.pi].name).split(' ').slice(-1)[0];
       var you = n.reserve ? ' Stand-in ' + player + (n.me ? ' finished P' + n.me + '.' : ' failed to finish.') : n.me ? (n.me <= 3 ? '' : ' ' + player + ' finished P' + n.me + '.') : ' ' + player + ' failed to finish.';
+      var mgrLine = typeof uiMgrRaceLine === 'function' ? uiMgrRaceLine(game, n) : null; if (mgrLine != null) you = mgrLine;
       var podium = names.length >= 3 ? names[1] + ' and ' + names[2] + ' complete the podium.' : names.length === 2 ? names[1] + ' finishes second.' : '';
       var championship = '';
       /* Old articles without a snapshot can recover race names, but must not invent historical standings. */

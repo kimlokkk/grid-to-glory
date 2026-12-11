@@ -98,3 +98,20 @@ function brdCardHTML() {
   A['brd-ask'] = function (d) { if (!brdTeam(S)) return; brdAsk(S, +d.v); save(); render(); };
   if (typeof vMgr === 'function') { var v0 = vMgr; vMgr = function () { var h = v0.apply(this, arguments); try { var c = brdCardHTML(); if (c) h = h.replace('<div class="card"><h3 style="margin-bottom:8px">Constructors</h3>', c + '<div class="card"><h3 style="margin-bottom:8px">Constructors</h3>'); } catch (e) { } return h; }; }
 })();
+/* 2.30.1: the board sets the target, not the principal. For the player's team: the car's power rank, one place higher for a
+   team of prestige 8+ (it expects more), one lower for prestige 3 or less. The principal's ambition no longer counts; the
+   player shows his ambition by asking for a harder target before round 1 (brdAsk), which is kept if targets are set again. */
+BRD.pres = { hi: 8, lo: 3 };
+function brdTarget(S, t) { var pr = powerRank(S)[t.id], p = t.prestige || 5; return clamp(pr - (p >= BRD.pres.hi ? 1 : p <= BRD.pres.lo ? -1 : 0), 1, 10); }
+(function () {
+  if (typeof setTargets === 'function') { var s0 = setTargets; setTargets = function (S) {
+    var r = s0.apply(this, arguments);
+    try { if (S && S.mgr && S.teams) S.teams.forEach(function (t) { if (!(t.dev && t.dev.tp && t.dev.tp.me)) return; var tg = brdTarget(S, t), b = S.mgr.bd;
+      if (b && b.s === S.season && b.adj && S.round < seasonRounds(S)) tg = clamp(tg + b.adj, 1, 10);   /* an agreed target holds for the rest of that season only (in the winter market S.season is still the old year) */
+      t.dev.target = tg; }); } catch (e) { }
+    return r;
+  }; }
+  var fresh = function (S) { try { var t = typeof mgrTeam === 'function' ? mgrTeam(S) : null; if (t && t.dev && t.dev.tp && t.dev.tp.me && S.round === 0) t.dev.target = brdTarget(S, t); } catch (e) { } };
+  if (typeof mgrAccept === 'function') { var a1 = mgrAccept; mgrAccept = function (S) { var r = a1.apply(this, arguments); if (r) fresh(S); return r; }; }
+  if (typeof mgrTakeOpen === 'function') { var o1 = mgrTakeOpen; mgrTakeOpen = function (S) { var r = o1.apply(this, arguments); fresh(S); return r; }; }
+})();
