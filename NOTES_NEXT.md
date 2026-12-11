@@ -307,3 +307,12 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Sim (scratch offsim.js, weakest team, 4 seasons, 6 seeds, avg WCC / last): auto 7.79 / 6.50, td 7.95 / 8.00, aero 8.86 / 9.17 (84% overrules), rs now 9.29 / 9.00, rs next 7.95 / 8.00, inv staff / fac = auto (no money over the cap at the back).
 - To do in the UI pass: say when there is no money to invest; a full office screen.
 - QA: qa/off.js (6).
+
+## 2.26.0 (11 Dec 2026): Manager 3.0-b2, the office, drivers (drv118.js)
+- drvTeam = offTeam. State S.mgr.off.drv {s, deal{uid:{k,t,y,pay}}, out{uid:{fee}}, ans, lvl}, reset each season; log in S.mgr.off.dlog.
+- Answer (drvAnswer, deterministic hgauss uid|team|season): appeal = (11-pos)*6 + prestige*2.5 + pay app (0/12/22) + min(12, 0.3*rep) + 10 if renewing + 8*hgauss; demand = max((ovr-72)*3.2 (+6 young high pot), 0.6*appeal of his own F1 team). pos = constructors by points (by teamPower before any points). Age >= 35: one year only.
+- Pay = payFor(ovr, 0.75) * leadPayMul * 1/1.3/1.6. Board: next-season driver pay <= leadDriverBudget * 1.1. Seats: contracts running on + deals - releases <= 2.
+- worldNewSeason wrapper: releases (fee 0.5 x pay x years after this one, con.end = season, _drvOut), renewals (con extended), signings (_drvSign). leadPickAffordable wrapper: the player's team takes its signing first; other teams skip signed men; the team skips men it released. After: negotiated contracts set, news, marks removed.
+- Sim (scratch drvsim.js, weakest team from fresh eng, 4 seasons, 6 seeds, WCC / team driver ovr): auto 7.85 / 80.1, renew all 8.41 / 77.5, best (sign best who agrees, replace weaker) 7.42 / 82.7, young 8.05 / 80.2. 'best' with drv background 7.80, biz 8.50 (noise; yes rate ~10% of asks for top drivers).
+- Not yet: academy picks, buying out a driver under contract, drivers asking the player first, money beyond the driver budget (3.0-b3).
+- QA: qa/drv.js (7).

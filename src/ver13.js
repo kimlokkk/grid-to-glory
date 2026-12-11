@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.25.0', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.26.0', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.26.0', d: 'Manager career: the office, drivers', date: '11 Dec 2026', l: [
+    "The office now has a Drivers card. Renew a driver in his last year for 1 to 3 years, let him go, or release one with time left (his contract is paid off, half of what is left).",
+    "Sign a driver whose contract ends at another team, an F1 reserve, or an F2 driver ready for F1, if you have a free seat for next season. Pick the pay: fair, +30% or +60%. The board will not go much over the driver budget.",
+    "The driver answers at once, by rule: your team's place and prestige, your reputation, and the pay against what a driver of his rating expects. A good driver at a good team would rather stay. The same offer always gets the same answer.",
+    "Deals happen in the winter market. Any seat you leave open is filled by your own judgement as principal, as before.",
+    "Tested on the weakest team over 4 seasons and 6 worlds, average constructors' place: Auto 7.9, renew everyone 8.4, sign the best who will come and replace weaker drivers 7.4. Most top drivers turn down a back-of-the-grid team."
+  ] },
   { v: '2.25.0', d: 'Manager career: the office, technical side', date: '11 Dec 2026', l: [
     "Once you run a team, the manager screen has an office. Every lever starts on Auto, which is your own judgement as principal with the error your rating carries; pick one to make the call yourself. Each replaces exactly the call the AI principal would make for your team, with the same consequences.",
     "Each upgrade goes to: Auto, follow the technical director, or a part of your choice (no engine for a customer team). Overrule a director who was right too often and he may walk out, as with any principal.",
