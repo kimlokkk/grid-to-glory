@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.31.0', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.32.0', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.32.0', d: 'Manager career: a tidier office', date: '11 Dec 2026', l: [
+    'The manager screen has tabs: Home, Office, Drivers, Race and Board. The race buttons and a status strip (target, place now, the owner\'s patience as a bar, cash, contract) stay on every tab.',
+    'The pit wall shows a lap bar and the running order: the top ten and your cars, with tyres and the gap to the leader.',
+    'The office tells you when there is no money outside the cost cap to send anywhere.',
+    'A manager save on the main menu shows you as team principal with the team\'s place and the next race.',
+    'Race reports in a manager career say where your two cars finished.'] },
   { v: '2.31.0', d: 'Manager career: the board sets the target', date: '11 Dec 2026', l: [
     'Your team\'s target now comes from the board: where the car ranks, one place higher at a big team (prestige 8+), one lower at a small one (3 or less).',
     'Your own ambition no longer moves it. Ask for a harder target before round 1 if you want one; that deal holds for the season.',

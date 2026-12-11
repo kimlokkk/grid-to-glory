@@ -362,3 +362,10 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - mgrAccept / mgrTakeOpen set the board target straight away at round 0.
 - Sims (6 seeds × 8 seasons), player out (sacked + not kept): eng 0/48 (was 2/44), biz 1/48 (3/44), drv 3/43 (5/35), eng always asking harder 3/42 (7/34).
 - QA: qa/brd.js 8 checks (new: target from rank and prestige whatever the ambition).
+
+## 2.32.0 (11 Dec 2026): manager UI pass (ui123.js)
+- vMgr wrapper splits the finished hub HTML into tabs (UI.mgrTab: home/office/drivers/race/board) by each card's h3 text (uiMgrTabOf). The header card shows on Home only; the status strip, tab bar and race buttons on every tab. New cards land on Home unless uiMgrTabOf learns their title.
+- uiNoMoney: note under the winter-money row when t.fin.fund <= FIN.cap (tpdWinter only has money above the cap, apart from the board's divert).
+- vPw wrapper adds uiPwOrder (lap bar, top 10 + own cars, tyre ring, gap to leader summed from gA).
+- vMenu wrapper rewrites the career block for manager saves (pi < 0). news7 race report: `uiMgrRaceLine` replaces the stand-in/driver line in manager careers.
+- qa/wk.js and qa/stp.js now pick their tab before reading the hub. QA: qa/mui.js (8).
