@@ -1,6 +1,14 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.24.0', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.25.0', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.25.0', d: 'Manager career: the office, technical side', date: '11 Dec 2026', l: [
+    "Once you run a team, the manager screen has an office. Every lever starts on Auto, which is your own judgement as principal with the error your rating carries; pick one to make the call yourself. Each replaces exactly the call the AI principal would make for your team, with the same consequences.",
+    "Each upgrade goes to: Auto, follow the technical director, or a part of your choice (no engine for a customer team). Overrule a director who was right too often and he may walk out, as with any principal.",
+    "Next year's car: Auto, this year first, balanced, next year, or all in (writes the year off). The share moves at the usual pace.",
+    "Winter money outside the cost cap: Auto, a better director's salary, facilities or staff. A team below the cost cap has little or nothing to spend here. Your read of the weak links (director, staff, facilities) is shown, with your rating's error.",
+    "Technical director: keep him, or replace him in the winter with a personal call to a candidate from the pool. His contract is paid off (half of what is left), and the candidate still picks the best offer.",
+    "Tested on the weakest team over 4 seasons and 6 worlds, average constructors' place: Auto 7.8, follow the director 8.0, every upgrade on aero 8.9 (84% of calls against the director), this year's car first 9.3, next year's car 8.0. A bad call costs you; nothing beats Auto for free."
+  ] },
   { v: '2.24.0', d: 'Manager career, first step: from the cockpit to the pit wall', date: '11 Dec 2026', l: [
     "When your driver retires at the end of an F1 season, the retire screen now offers a new chapter in the same world: become a team principal.",
     "You take one winter away while the world races a season without you. Then you join the list of principal candidates like anyone else: a rookie principal (rated from your feedback, consistency and seasons in F1, not your titles), with your titles and wins as reputation and a tie to every team you raced for. Teams that need a principal choose from the list every winter; when one picks you, you can accept or turn it down and wait.",

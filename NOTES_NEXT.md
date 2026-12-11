@@ -296,3 +296,14 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - QA: qa/mgr.js (11).
 - Rep fade only when hired (stf114 leadAgeP wrapper: p.status !== 'free'), for everyone. Champion-profile sim 8 seeds: winters in pool before the first offer 3,0,4,2,0,5,1,1 (avg 2.0; was ~4.6 with fade); offers now also from VOL / FAI (not only the bond team).
 - Fresh Manager mode (mgr116.js MGRBG eng/drv/biz): mgrNewCareer = newProCareer + mgrFresh (ghost, stage pool, mgrFreshPerson: stfRookie with bg fb/cons/ns, +4 internal for eng, rep raw 12/40/12, amb 0/2/1), S.mgr.open = 2 weakest teamPower; mgrTakeOpen releases the team's TP to the pool and hires the player; mgrWaitOpen. Menu button 'mgr-new', screen 'mgrnew'. Sim 3 seeds each: start eng 69 / drv 66 / biz 62 on screen, opens RID + KAZ, 72-75 after 4 seasons; waiting with low reputation: no offer in 4 winters. Background edges deferred to 3.0-b.
+
+## 2.25.0 (11 Dec 2026): Manager 3.0-b1, the office, technical side (off117.js)
+- offTeam(S) = the player's team (stage tp, no pending offer). S.mgr.off {part, rs, inv, td, log, n, over}.
+- leadPickPart wrapper: player part (or 'td' = advice) replaces the principal's own pick; leadOverrule when against the director (advice === best -> tdp.over++). Engine skipped for customers.
+- rshShare wrapper: research target now RSH.base / bal 0.35 / next 0.6 / all 1.0, moved by RSH.step, write-off at RSH.wo.
+- tpdDiag wrapper: dx.k = the player's link, seen dominant, dx.right against the truth. offRead: the read shown with the rating's error, fixed per season (hgauss).
+- leadMarket wrapper (outermost): TD replace = fee 0.5 x pay x years left, con.end N-1, fired N (no re-offer); personal call = exBond[t] += 60 for the market, removed after; log; td cleared.
+- mgrFresh builds the first staff pool (8 TD, 6 TP) so candidates exist in season 1.
+- Sim (scratch offsim.js, weakest team, 4 seasons, 6 seeds, avg WCC / last): auto 7.79 / 6.50, td 7.95 / 8.00, aero 8.86 / 9.17 (84% overrules), rs now 9.29 / 9.00, rs next 7.95 / 8.00, inv staff / fac = auto (no money over the cap at the back).
+- To do in the UI pass: say when there is no money to invest; a full office screen.
+- QA: qa/off.js (6).

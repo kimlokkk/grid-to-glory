@@ -214,7 +214,12 @@ function mgrFresh(S, bg, nat) {
     fb: 70, cons: 70, ns: 0, w: 0, ti: 0, starts: 0, pods: 0, sh: [], hist: [], offer: null, open: null, log: [], endDone: null };
   S.bench = p; S.sit = { s: N, team: home, focus: 'pace', mgr: 1 }; S.playerRetired = false; S.contract = 99; S.offers = null; S.fired = null; if (S.market8) S.market8.window = null;
   S.hist = []; S.career9 = S.career9 || {}; 
-  var me = mgrFreshPerson(S, S.mgr); leadPool(S).tp.push(me);
+  var pool = leadPool(S);
+  if (pool.fresh) {   /* the first pool, as the first winter would build it, so there are candidates to look at from day one */
+    var used = {}; S.teams.forEach(function (t) { if (t.dev.tdp) used[t.dev.tdp.name] = 1; if (t.dev.tp) used[t.dev.tp.name] = 1; });
+    pool.fresh = false; for (var q0 = 0; q0 < 8; q0++) pool.td.push(leadNewPerson(S, 'td', used, true)); for (var q1 = 0; q1 < 6; q1++) pool.tp.push(leadNewPerson(S, 'tp', used, true));
+  }
+  var me = mgrFreshPerson(S, S.mgr); pool.tp.push(me);
   /* the two weakest teams want to talk */
   S.mgr.open = S.teams.slice().sort(function (a, b) { return teamPower(a) - teamPower(b); }).slice(0, 2).map(function (t) { return t.id; });
   mgrGhost(S);
