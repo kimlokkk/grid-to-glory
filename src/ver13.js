@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.35.0', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.36.0', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.36.0', d: 'Race weekend: the live race on one screen', date: '11 Dec 2026', l: [
+    'The live race now fits one phone screen with no scrolling: lap and flag on top, the circuit, a timing strip around your cars, the radio line, and both your drivers side by side.',
+    'Each driver card: position (flashes green or red when it changes), gaps, a tyre ring that empties as the tyre wears, fuel, battery, and tap-to-change pace, ERS and fuel modes. BOX opens a tyre picker.',
+    'The big calls (safety car, rain, worn tyres, team orders, a retirement) come up over the map with the answers as buttons, and the race waits for you.',
+    'The menu holds team orders, the full radio, the full running order, stops on or off, and letting the engineers finish.',
+    'Dark pit-wall look in your team colour, five red lights at the start, the border turns yellow under the safety car and blue in the rain, a chequered flag at the end. Turn the phone sideways for map on the left, cars on the right.'
+  ] },
   { v: '2.35.0', d: 'Manager career: the race weekend', date: '11 Dec 2026', l: [
     'Race weekend for both your cars, from practice to the flag, in place of the old pit wall cards.',
     'Practice: three sessions. Each car has its three setup sliders; after each run the driver tells you which way each slider should go and how sure he is, with a timing sheet for the whole field.',

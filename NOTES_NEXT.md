@@ -378,6 +378,11 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.36.0 (11 Dec 2026): one-screen live race (mwr126.js)
+- Replaces `vMwRace`/`mwPaint` from mwk125 by assignment (no new duplicate globals). Fixed full-viewport `.mwr` layout; landscape grid under 560px height.
+- New actions: mw-cyc (cycle a mode auto→save→std→attack), mw-pick (tyre picker), mw-cb (answer a call: both/one/stay/to/ok, tyre from `mwrSug`), mw-sheet (menu), mw-noop. mw-go now waits 2.6 s for the lights unless you act first.
+- Only the practice/quali/strategy/result screens are still on the light theme: next step is to bring them to the same look.
+
 ## 2.35.0 (11 Dec 2026): manager race weekend, step 1 of MANAGER-DESIGN.md (mwk125.js)
 - `UI.mw` holds the weekend (in memory; only the weather is saved in `S.mgr.mww`, so a reload restarts from practice with the same forecast).
 - Practice: sliders per car (set91 `setEngSliders` start), feedback from `setAcc`/`setZ`, programme via wk121 `wkSetProg`. A qkInit wrapper rescores the player's two cars from the sliders (base time, setupD, setupW, setPct).

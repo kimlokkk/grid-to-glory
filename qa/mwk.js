@@ -32,7 +32,7 @@ const path = require('node:path');
       A['mw-plan']({ v: ids[0] + '|eng' }); o.back = f.comp === f.mwEng.comp && f.plan.length === f.mwEng.plan.length;
       /* race: runs to a call, a box order works, then the flag */
       A['mw-go'](); if (UI.mwRaf) { cancelAnimationFrame(UI.mwRaf); UI.mwRaf = 0; } M.run.pause = true;
-      A['mw-next'](); o.race = { lap: R.lap > 1, radio: M.radio.length >= 2, map: !!document.querySelector('.app svg'), tower: /Timing/i.test(txt()) };
+      A['mw-next'](); o.race = { lap: R.lap > 1, radio: M.radio.length >= 2, map: !!document.querySelector('.app svg'), tower: document.querySelectorAll('#mw-tower .mwr-row').length >= 4 };
       const g = R.cars.find(x => x.di === ids[1] && !x.dnf && !x.fin); if (g) { A['mw-box']({ v: ids[1] + '|M' }); o.box = g.pitReq === 'M' || g.pitComp === 'M' || /box box/.test(M.radio.slice(-1)[0].t); } else o.box = true;
       A['mw-fin'](); o.res = { step: M.step === 'res', round: S.round === rn + 1, page: /Result|Classification/i.test(txt()) };
       A['mw-done'](); o.back2 = UI.screen === 'hub' && !UI.mw;
