@@ -11895,7 +11895,8 @@ var CHANGELOG = [
     "You take one winter away while the world races a season without you. Then you join the list of principal candidates like anyone else: a rookie principal (rated from your feedback, consistency and seasons in F1, not your titles), with your titles and wins as reputation and a tie to every team you raced for. Teams that need a principal choose from the list every winter; when one picks you, you can accept or turn it down and wait.",
     "As principal, the team runs on your rating and style for now: development, staff and race calls are made the way any principal of your rating would make them. Your rating moves with the team's results every winter, and like any principal you can be let go in the winter. Running the team yourself (the office) and the pit wall come in the next steps.",
     "Tested over 5 worlds with a nine-time champion's record: the first offer came after 0 to 5 winters in the list (2 on average; most often from the team he raced for or a team that values a big name), a rookie rating of about 71-78, and sackings and returns follow the same rules as everyone else.",
-    "A racing reputation no longer fades while a former driver waits for a team; it starts to fade once he is in a job and judged on his work as principal (this applies to every former driver, not only you)."
+    "A racing reputation no longer fades while a former driver waits for a team; it starts to fade once he is in a job and judged on his work as principal (this applies to every former driver, not only you).",
+    "New: a Manager career from the main menu, with no driving career. Choose a background: former engineer (a slightly higher rookie rating), former driver (some reputation) or business and commercial. The two teams at the back of the grid want to talk; take one (its principal makes way) or wait in the pool for the winter. Each background's own edge (with the technical staff, drivers or sponsors) comes with the office in the next step."
   ] },
   { v: '2.23.1', d: 'Defending: almost nothing to cover at a street circuit', date: '11 Dec 2026', l: [
     "At a Monaco-type street circuit there is nowhere to pass, so the car in front hardly needs to cover the line: defending there now costs about 0.15 s a race on average (was 0.5 s), at the tight 0.88 tracks about 0.3 s (was 0.65 s). Open tracks are unchanged (about 1.1 s a race).",
@@ -24362,5 +24363,81 @@ function vMgr() {
   if (typeof render === 'function') { var r0 = render; render = function () { if (S && mgrOn(S) && ['hub', 'wk', 'season', 'retire', 'review'].indexOf(UI.screen) >= 0) { applyTheme(); $app.innerHTML = '<div class="app">' + vMgr() + '</div>'; return; } return r0.apply(this, arguments); }; }
   /* the retire screen offers the new career */
   if (typeof vRetire === 'function') { var v0 = vRetire; vRetire = function () { var h = v0.apply(this, arguments); try { if (S && S.mode === 'pro' && !S.mgr && leagueOf(S) === 'f1' && S.round >= seasonRounds(S) && S.lead) h = h.replace('<div class="card stack"><h3>Next chapter · same world</h3>', '<div class="card stack"><h3>Next chapter · team principal</h3><p>Take a year away, then join the list of principal candidates in this same world. You start as a rookie principal; your titles and wins become reputation, and the teams you raced for remember you.</p><button class="btn pri" data-act="mgr-enter">Become a team principal</button></div><div class="card stack"><h3>Next chapter · same world</h3>'); } catch (e) { } return h; }; }
+})();
+
+/* ===== 3.0-a: a fresh Manager career (no driving career). The player picks a background; he starts in the pool as a rookie
+   principal and the two teams at the back of the grid want to talk (they would replace their principal for him). ===== */
+var MGRBG = {
+  eng: { n: 'Former engineer', d: 'Came up through a design office. Rookie rating a little higher; low reputation.', r: 4, rep: 12, fb: 85, cons: 75, ns: 0, amb: 0 },
+  drv: { n: 'Former driver', d: 'A mid-level racing career. Rookie rating; some reputation (drivers know the name).', r: 0, rep: 40, fb: 75, cons: 75, ns: 6, amb: 2 },
+  biz: { n: 'Business and commercial', d: 'Ran sponsorship and money for a team. Rookie rating; low reputation.', r: 0, rep: 12, fb: 70, cons: 80, ns: 0, amb: 1 }
+};
+function mgrFreshPerson(S, m) {
+  var B = MGRBG[m.bg] || MGRBG.biz;
+  var p = { gen: 1, me: 1, name: m.name, nat: m.nat, age: m.age, skill: 0, loy: 0.8, pot: 0, peak: Math.max(m.age + 4, LEADP.peak.tp), status: 'free', hist: [], idle: 0, amb: B.amb, bg: m.bg,
+    exd: { ns: B.ns, st: B.ns * 20, w: 0, ti: 0, tm: '', uid: null, sh: [], pods: 0 }, exBond: {}, exTeam: null };
+  if (typeof stfRookie === 'function') stfRookie(S, p, { fb: B.fb, cons: B.cons }); else { p.skill = leadMul('tp', 40); p.pot = 70; }
+  var r = leadRating('tp', p.skill) + B.r; p.skill = leadMul('tp', r); p.pot = Math.max(p.pot, Math.round(r) + 10);
+  p.rep = B.rep; p.rookie = 1;
+  if (typeof leadPerson === 'function') leadPerson(S, p, 'tp', null);
+  return p;
+}
+function mgrFresh(S, bg, nat) {
+  if (!S || S.mode !== 'pro' || leagueOf(S) !== 'f1' || S.mgr) return false;
+  var p = S.drivers[S.pi], home = p.team, N = S.season;
+  var rep = careerStandIn(S, home); rep.stand = false; rep.con = { len: 1, end: N, pay: 0.5 }; rep.id = S.pi; S.drivers[S.pi] = rep;
+  p.id = -1; p.age = 38; if (nat) p.nat = nat;
+  S.mgr = { v: 1, fresh: 1, bg: MGRBG[bg] ? bg : 'biz', stage: 'pool', since: N, joinAt: N, name: p.name, uid: p.uid, nat: p.nat, age: 38, home: home,
+    fb: 70, cons: 70, ns: 0, w: 0, ti: 0, starts: 0, pods: 0, sh: [], hist: [], offer: null, open: null, log: [], endDone: null };
+  S.bench = p; S.sit = { s: N, team: home, focus: 'pace', mgr: 1 }; S.playerRetired = false; S.contract = 99; S.offers = null; S.fired = null; if (S.market8) S.market8.window = null;
+  S.hist = []; S.career9 = S.career9 || {}; 
+  var me = mgrFreshPerson(S, S.mgr); leadPool(S).tp.push(me);
+  /* the two weakest teams want to talk */
+  S.mgr.open = S.teams.slice().sort(function (a, b) { return teamPower(a) - teamPower(b); }).slice(0, 2).map(function (t) { return t.id; });
+  mgrGhost(S);
+  pushNews(S, { k: 'garage', kick: 'PADDOCK', s: N, r: 0, head: p.name + ' wants to run a Formula 1 team', sub: MGRBG[S.mgr.bg].n + '. ' + S.mgr.open.map(function (id) { return S.teams[id].name; }).join(' and ') + ' want to talk.' });
+  return true;
+}
+/* take one of the opening offers: the team lets its principal go and appoints the player */
+function mgrTakeOpen(S, tid) {
+  var m = S.mgr; if (!mgrOn(S) || !m.open || m.open.indexOf(tid) < 0) return false;
+  var t = S.teams[tid], me = mgrPerson(S), N = S.season, pool = leadPool(S), old = t.dev.tp;
+  if (!t || !me) return false;
+  if (old && !old.me) { leadRelease(S, old, N, false); old.status = 'free'; old.idle = 0; pool.tp.push(old); }
+  pool.tp = pool.tp.filter(function (q) { return q !== me; });
+  me.con = staffCon(S, me.skill, false); me.con.end = N + me.con.len - 1; t.dev.tp = me; leadHire(S, me, t, N, 'tp');
+  m.open = null; m.stage = 'tp'; m.log.push({ s: N, k: 'in', t: t.id }); mgrGhost(S);
+  pushNews(S, { k: 'garage', kick: 'GARAGE', t: t.id, s: N, r: 0, head: m.name + ' named team principal of ' + t.name, sub: (old ? old.name + ' makes way. ' : '') + 'A first job on the pit wall.' });
+  return true;
+}
+function mgrWaitOpen(S) { if (!mgrOn(S) || !S.mgr.open) return false; S.mgr.open = null; mgrGhost(S); return true; }
+function mgrNewCareer(name, bg, nat) {
+  var g = newProCareer(name, 'pace', 7, 'f1'); if (!mgrFresh(g, bg, nat)) return null; return g;
+}
+function vMgrNew() {
+  var bg = UI.mgrBg || 'eng', sv = typeof loadSave === 'function' ? loadSave() : null;
+  var h = '<div class="top"><div class="brand">Grid to <b>Glory</b></div><div class="meta"><button class="btn sm" data-act="menu">Menu</button></div></div><div class="stack">';
+  h += '<div class="card stack"><h2>Manager career</h2><p class="dim" style="margin:0">Run a Formula 1 team. You start as a rookie principal; two teams at the back of the grid want to talk.</p>';
+  h += '<input type="text" id="mgr-name" maxlength="36" placeholder="Your name" aria-label="Your name" value="' + esc(UI.mgrName || '') + '"></div>';
+  h += '<div class="card stack"><h3>Background</h3>' + Object.keys(MGRBG).map(function (k) { var B = MGRBG[k]; return '<button class="btn wide ' + (bg === k ? 'pri' : '') + '" data-act="mgr-bg" data-v="' + k + '" style="text-align:left"><b>' + B.n + '</b><br><small>' + B.d + '</small></button>'; }).join('') + '</div>';
+  h += '<button class="btn pri wide" data-act="mgr-new-go">' + (sv && UI.mgrSure ? 'Start: this replaces your current save' : 'Start') + '</button>';
+  return h + '</div>';
+}
+(function () {
+  if (typeof A === 'undefined') return;
+  A['mgr-new'] = function () { UI.mgrSure = false; UI.screen = 'mgrnew'; render(); };
+  A['mgr-bg'] = function (d) { var el = document.getElementById('mgr-name'); if (el) UI.mgrName = el.value; if (MGRBG[d.v]) UI.mgrBg = d.v; render(); };
+  A['mgr-new-go'] = function () {
+    var el = document.getElementById('mgr-name'), name = el && el.value.trim(); if (!name || name.length < 2) { toast('Enter your name.'); return; }
+    UI.mgrName = name; if (loadSave() && !UI.mgrSure) { UI.mgrSure = true; render(); return; }
+    seedRnd(Math.floor(Math.random() * 1e9)); var g = mgrNewCareer(name, UI.mgrBg || 'eng'); if (!g) { toast('Could not start the career.'); return; }
+    S = g; UI.mgrSure = false; save(); if (typeof closeModal === 'function') closeModal(); UI.screen = 'hub'; render();
+  };
+  A['mgr-take'] = function (d) { if (mgrTakeOpen(S, +d.v)) { save(); render(); } };
+  A['mgr-wait'] = function () { if (mgrWaitOpen(S)) { save(); render(); } };
+  if (typeof render === 'function') { var r1 = render; render = function () { if (UI.screen === 'mgrnew') { applyTheme(); $app.innerHTML = '<div class="app">' + vMgrNew() + '</div>'; return; } return r1.apply(this, arguments); }; }
+  if (typeof vMenu === 'function') { var vm0 = vMenu; vMenu = function () { var h = vm0.apply(this, arguments); return h.replace('</div><nav class="mm44-tools"', '<button class="btn mm44-secondary" data-act="mgr-new">Manager career <span>+</span></button></div><nav class="mm44-tools"'); }; }
+  /* the opening offers on the manager screen */
+  if (typeof vMgr === 'function') { var vg0 = vMgr; vMgr = function () { var h = vg0.apply(this, arguments); var m = S.mgr; if (m && m.open) { var card = '<div class="card stack"><h3>Two teams want to talk</h3><p class="dim" style="margin:0">They sit at the back of the grid and would make way for a new principal. Take one, or wait in the pool for next winter.</p>' + m.open.map(function (id) { var t = S.teams[id]; return '<button class="btn wide" data-act="mgr-take" data-v="' + id + '">' + tagT(t) + ' ' + esc(t.name) + '</button>'; }).join('') + '<button class="btn wide" data-act="mgr-wait">Wait in the pool</button></div>'; h = h.replace('<div class="card"><h3 style="margin-bottom:8px">Constructors</h3>', card + '<div class="card"><h3 style="margin-bottom:8px">Constructors</h3>'); h = h.replace('<button class="btn pri wide" data-act="mgr-race">Next race</button><button class="btn wide" data-act="mgr-ff">Skip to end of season</button>', ''); } return h; }; }
 })();
 </script>

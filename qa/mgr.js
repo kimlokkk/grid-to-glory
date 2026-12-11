@@ -35,6 +35,12 @@ const path = require('node:path');
       const T = migrate(JSON.parse(JSON.stringify(S))); o.reload = T.pi === -1 && T.drivers[-1] && T.drivers[-1].name === 'QA Legend' && !!mgrPerson(T);
       UI.screen = 'hub'; render(); const html = document.getElementById('app').innerHTML; o.screen = /Manager career/.test(html) && /QA Legend/.test(html);
       o.hist = S.mgr.hist.length; o.firstRec = S.mgr.hist[0] && S.mgr.hist[0].s;
+      /* fresh Manager career: backgrounds, the two weakest teams want to talk */
+      o.fresh = {}; ['eng', 'drv', 'biz'].forEach(bg => { seedRnd(11); S = mgrNewCareer('QA ' + bg, bg); closeModal(); const me = mgrPerson(S), weak = S.teams.slice().sort((a, b) => teamPower(a) - teamPower(b)).slice(0, 2).map(t => t.id);
+        o.fresh[bg] = { r: leadR('tp', me), rep: stfRep(S, me), open: S.mgr.open, weak, pi: S.pi, n: S.drivers.length, inGrid: S.drivers.some(d => d.name === 'QA ' + bg) }; });
+      const old = S.teams[S.mgr.open[0]].dev.tp; mgrTakeOpen(S, S.mgr.open[0]); o.take = { t: mgrTeam(S) && mgrTeam(S).id === o.fresh.biz.open[0], oldPool: leadPool(S).tp.indexOf(old) >= 0, stage: S.mgr.stage };
+      while (S.round < seasonRounds(S)) mgrRace(S); endSeason(S); o.freshWinter = startNewSeason(S, null, null) && S.mgr.hist.length === 1;
+      UI.screen = 'menu'; render(); o.menuBtn = /data-act="mgr-new"/.test(document.getElementById('app').innerHTML);
       return o;
     });
     ck('the new career is offered on the retire screen once the season is over, not before', r.button && r.early === false && r.enter, r);
@@ -48,6 +54,10 @@ const path = require('node:path');
     ck('six winters with no errors; a record per manager season, the last driving season not counted twice', r.hist === 5 && r.firstRec === 2, [r.hist, r.firstRec]);
     ck('save and load keep the ghost and the principal', r.reload, r);
     ck('the manager screen shows the career', r.screen, r);
+    ck('fresh Manager career on the menu; no driver for the player', r.menuBtn && ['eng', 'drv', 'biz'].every(k => r.fresh[k].pi === -1 && r.fresh[k].n === 20 && !r.fresh[k].inGrid), r.fresh);
+    ck('backgrounds: rookie band (60-72 on screen), engineer highest rating, former driver highest reputation', ['eng', 'drv', 'biz'].every(k => r.fresh[k].r >= 60 && r.fresh[k].r <= 72) && r.fresh.eng.r > r.fresh.biz.r && r.fresh.drv.rep > r.fresh.eng.rep, r.fresh);
+    ck('the two weakest teams want to talk; taking one moves its principal to the pool', JSON.stringify(r.fresh.eng.open.slice().sort()) === JSON.stringify(r.fresh.eng.weak.slice().sort()) && r.take.t && r.take.oldPool && r.take.stage === 'tp', [r.fresh.eng, r.take]);
+    ck('a fresh career plays a season and its winter', r.freshWinter, r);
   } catch (e) { errors.push(String(e && e.stack || e)); }
   rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d).slice(0, 400))));
   console.log('RESULT ' + rows.filter(r => r.p).length + '/' + rows.length); console.log('ERRS ' + JSON.stringify(errors)); await browser.close();
