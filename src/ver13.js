@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.33.0', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.34.0', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.34.0', d: 'Manager career: the team HQ', date: '11 Dec 2026', l: [
+    'The manager screen is now a team HQ with a bottom bar: HQ, Car, Drivers, Staff and Money.',
+    'HQ: the next race (race weekend or simulate), your place against the target, the owner\'s patience, cash, your drivers, the car project and the inbox.',
+    'Car: each part against the best on the grid, the current upgrade package as a bar, and a new call: bring packages early, standard, or wait for a big one (early ones fail more often, big ones are worth more). You can also shelve this year\'s work for next year\'s car.',
+    'Drivers: your two drivers with renew and release, and the market as a list with one Offer button (pay and years set once at the top).',
+    'Staff: you and your technical director with ratings, the director market, staff and the three facilities, and winter money.',
+    'Money: cash, budget against the cost cap, sponsors and the board.'] },
   { v: '2.33.0', d: 'Tight tracks are hard to pass on', date: '11 Dec 2026', l: [
     'On the tight street tracks a faster car stuck behind could still get by sooner or later, because it tried every lap. Each attempt there is now harder.',
     'Tested over 12 seasons: Monte Albrecht about 11 clean passes a race (was 22), Duinveld and Senja Marina 13 to 18 (were 22 to 27), the medium tracks a little fewer, the open tracks unchanged. Contacts and retirements are unchanged.',

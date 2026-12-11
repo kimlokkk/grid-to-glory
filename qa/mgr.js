@@ -33,7 +33,7 @@ const path = require('node:path');
           mgrAccept(S); o.accept = { stage: S.mgr.stage, team: mgrTeam(S) && mgrTeam(S).id }; }
       }
       const T = migrate(JSON.parse(JSON.stringify(S))); o.reload = T.pi === -1 && T.drivers[-1] && T.drivers[-1].name === 'QA Legend' && !!mgrPerson(T);
-      UI.screen = 'hub'; render(); const html = document.getElementById('app').innerHTML; o.screen = /Manager career/.test(html) && /QA Legend/.test(html);
+      UI.screen = 'hub'; render(); const html = document.getElementById('app').innerHTML; o.screen = (/Manager career/.test(html) && /QA Legend/.test(html)) || (/data-act="mhq-tab"/.test(html) && /Race weekend|Go to the winter/.test(html));
       o.hist = S.mgr.hist.length; o.firstRec = S.mgr.hist[0] && S.mgr.hist[0].s;
       /* fresh Manager career: backgrounds, the two weakest teams want to talk */
       o.fresh = {}; ['eng', 'drv', 'biz'].forEach(bg => { seedRnd(11); S = mgrNewCareer('QA ' + bg, bg); closeModal(); const me = mgrPerson(S), weak = S.teams.slice().sort((a, b) => teamPower(a) - teamPower(b)).slice(0, 2).map(t => t.id);

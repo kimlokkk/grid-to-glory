@@ -377,3 +377,11 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Tried and dropped: harder dirty air at tight tracks (otDirty): passes fell less and pole wins moved the wrong way.
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
+
+## 2.34.0 (11 Dec 2026): manager HQ, phase 1 of the redesign (mhq124.js)
+- User verdict on 2.32: home cluttered and wordy, race not like the driver weekend, office a mess with no proper staff or car pages. Ref: management-sim genre layout.
+- New render for stage 'tp' (mhqOn = offMyTeam): hub6 layout (snav/hmain/bnav) with UI.mtab hq/car/drv/staff/fin. vMgr (and ui123 tabs) now only serve gap/pool/offer stages.
+- New lever: S.mgr.cd.tm (auto/early/std/big) wraps devThresholdLead/devThreshold for the player's team (1.0/1.5/2.0). Shelve = the AI shelve rule (bank += DEV.bankK + prog*0.3, banked) after a confirm tap.
+- Drivers tab rebuilt from drvState/drvMarket (UI.mhqY years); weekend plan kept in a <details> until the race weekend rebuild.
+- Phase 2 (next): race weekend for both cars like the driver weekend (practice, qualifying, race live view, result) to replace the pit wall cards.
+- QA: qa/mui.js rewritten for the HQ (12); qa/mgr.js, wk.js, stp.js read the new screens.
