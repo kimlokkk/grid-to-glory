@@ -76,7 +76,7 @@ function stfRookie(S, p, x) {
   /* the age curve first, then the season's nudge; reputation fades */
   if (typeof leadAgeP === 'function') { var a0 = leadAgeP; leadAgeP = function (p, kind, N) {
     var r = a0.apply(this, arguments);
-    try { if (typeof S !== 'undefined' && stfOn(S, N)) { if (p.rep) p.rep = Math.round(p.rep * STF.repFade * 10) / 10; r = stfNudge(S, p, kind, r); } } catch (e) { }
+    try { if (typeof S !== 'undefined' && stfOn(S, N)) { if (p.rep && p.status !== 'free') p.rep = Math.round(p.rep * STF.repFade * 10) / 10; r = stfNudge(S, p, kind, r); } } catch (e) { }
     return r; }; }
   /* former drivers who join from now on: rookie principals with a reputation */
   if (typeof exTPJoin === 'function') { var x0 = exTPJoin; exTPJoin = function (S, N) {

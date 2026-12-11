@@ -284,3 +284,36 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Train relief: DEF.train 0.5: a defender whose attacker is itself under threat (th[i+1] > 0) pays half. Sim 6 seasons (scratch train.js, lap samples, trains = 3+ cars each < 1 s): trains per sample OFF 1.63 / train 1 1.60 / 0.5 1.58 / 0.25 1.63; longest 3.85 / 3.82 / 3.87 / 3.95. No snowball either way; 0.5 kept for the logic.
 - Intent (defIntent): threat x 1 if behind car atk > 0, craft.ph 'attack', or (no craft) push 2 / energyMode 2; x DEF.follow 0.35 if following (craft 'charge' or normal modes); 0 for a team-mate under a hold order (R.toHold[team]). Sim 6 seasons: loss per car 1.05 -> 0.65 s (open 0.8, street 0.2, winner 0.21); passes 46.9 vs 44.9 off, contacts 2.52 vs 2.14, trains 1.61 vs 1.63, longest 3.97 vs 3.85.
 - QA: qa/def.js (8).
+
+## 2.24.0 (11 Dec 2026): Manager 3.0-a step 2, the switch (mgr116.js)
+- No player car: S.pi = -1; the retired driver is S.bench and a ghost in S.drivers[-1] (array property: not in forEach/length/JSON; rebuilt by mgrGhost on migrate, races, season calls). S.sit {mgr:1} so player-only systems stand aside; S.rd null; ghost fb 70.
+- finishRace (career.js): P falls back to a ghost result when no car isP and S.pi < 0.
+- mgrEnter (retire screen button 'mgr-enter', season over, F1): careerRetire + HoF, careerStandIn replacement (con ends this season), worldArchive with x.tp = -1 (no AI ex-TP), S.mgr {stage gap, since N+1, joinAt N+2, record}, playerRetired false, contract 99.
+- Wrappers: applyAnnualChange / careerRetirementDue off in mgr; endSeason runs the world's chain with S.sit null, drops the ghost hist row, records S.mgr.hist, endDone guard; startNewSeason keeps the ghost; leadMarket pre: join pool at joinAt (mgrMakePerson: stfRookie, rep, exBond +3/season +5/title max 20, me:1), idle 0; post: restore if the pool trim dropped him (age retire = done), offer when a new team holds him (m.offer), back to pool when released.
+- mgrAccept / mgrDecline (decline: release, best free pool TP hired instead). vMgr replaces hub/season/retire screens while mgrOn.
+- Sim (scratch mgr1.js, champion profile age 38, 15 seasons, 9 titles, 60 wins): first offer after 1-9 winters in the pool (seeds 3-7: S7, S5, S8, S12, S4), mostly the home team (bond 20); rating 71-79; seed 7: KAZ S4-S8, released, KAZ again S10, decline after 50.
+- Open for 3.0-b: rep fades x0.85 a winter while waiting (long waits); the player cannot choose re-signing; one offer at a time (leadFill matching).
+- QA: qa/mgr.js (11).
+- Rep fade only when hired (stf114 leadAgeP wrapper: p.status !== 'free'), for everyone. Champion-profile sim 8 seeds: winters in pool before the first offer 3,0,4,2,0,5,1,1 (avg 2.0; was ~4.6 with fade); offers now also from VOL / FAI (not only the bond team).
+- Fresh Manager mode (mgr116.js MGRBG eng/drv/biz): mgrNewCareer = newProCareer + mgrFresh (ghost, stage pool, mgrFreshPerson: stfRookie with bg fb/cons/ns, +4 internal for eng, rep raw 12/40/12, amb 0/2/1), S.mgr.open = 2 weakest teamPower; mgrTakeOpen releases the team's TP to the pool and hires the player; mgrWaitOpen. Menu button 'mgr-new', screen 'mgrnew'. Sim 3 seeds each: start eng 69 / drv 66 / biz 62 on screen, opens RID + KAZ, 72-75 after 4 seasons; waiting with low reputation: no offer in 4 winters. Background edges deferred to 3.0-b.
+
+## 2.25.0 (11 Dec 2026): Manager 3.0-b1, the office, technical side (off117.js)
+- offTeam(S) = the player's team (stage tp, no pending offer). S.mgr.off {part, rs, inv, td, log, n, over}.
+- leadPickPart wrapper: player part (or 'td' = advice) replaces the principal's own pick; leadOverrule when against the director (advice === best -> tdp.over++). Engine skipped for customers.
+- rshShare wrapper: research target now RSH.base / bal 0.35 / next 0.6 / all 1.0, moved by RSH.step, write-off at RSH.wo.
+- tpdDiag wrapper: dx.k = the player's link, seen dominant, dx.right against the truth. offRead: the read shown with the rating's error, fixed per season (hgauss).
+- leadMarket wrapper (outermost): TD replace = fee 0.5 x pay x years left, con.end N-1, fired N (no re-offer); personal call = exBond[t] += 60 for the market, removed after; log; td cleared.
+- mgrFresh builds the first staff pool (8 TD, 6 TP) so candidates exist in season 1.
+- Sim (scratch offsim.js, weakest team, 4 seasons, 6 seeds, avg WCC / last): auto 7.79 / 6.50, td 7.95 / 8.00, aero 8.86 / 9.17 (84% overrules), rs now 9.29 / 9.00, rs next 7.95 / 8.00, inv staff / fac = auto (no money over the cap at the back).
+- To do in the UI pass: say when there is no money to invest; a full office screen.
+- QA: qa/off.js (6).
+
+## 2.26.0 (11 Dec 2026): Manager 3.0-b2, the office, drivers (drv118.js)
+- drvTeam = offTeam. State S.mgr.off.drv {s, deal{uid:{k,t,y,pay}}, out{uid:{fee}}, ans, lvl}, reset each season; log in S.mgr.off.dlog.
+- Answer (drvAnswer, deterministic hgauss uid|team|season): appeal = (11-pos)*6 + prestige*2.5 + pay app (0/12/22) + min(12, 0.3*rep) + 10 if renewing + 8*hgauss; demand = max((ovr-72)*3.2 (+6 young high pot), 0.6*appeal of his own F1 team). pos = constructors by points (by teamPower before any points). Age >= 35: one year only.
+- Pay = payFor(ovr, 0.75) * leadPayMul * 1/1.3/1.6. Board: next-season driver pay <= leadDriverBudget * 1.1. Seats: contracts running on + deals - releases <= 2.
+- worldNewSeason wrapper: releases (fee 0.5 x pay x years after this one, con.end = season, _drvOut), renewals (con extended), signings (_drvSign). leadPickAffordable wrapper: the player's team takes its signing first; other teams skip signed men; the team skips men it released. After: negotiated contracts set, news, marks removed.
+- Sim (scratch drvsim.js, weakest team from fresh eng, 4 seasons, 6 seeds, WCC / team driver ovr): auto 7.85 / 80.1, renew all 8.41 / 77.5, best (sign best who agrees, replace weaker) 7.42 / 82.7, young 8.05 / 80.2. 'best' with drv background 7.80, biz 8.50 (noise; yes rate ~10% of asks for top drivers).
+- Not yet: academy picks, buying out a driver under contract, drivers asking the player first, money beyond the driver budget (3.0-b3).
+- QA: qa/drv.js (7).
+- Fix: off117 named its helper offTeam, which overwrote con14's offTeam(o) (the offer card's team) and broke the reserve-year, Garage Watch and monkey runs. Renamed offMyTeam; the duplicate-function check in qa/all.sh caught it.

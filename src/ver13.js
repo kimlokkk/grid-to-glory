@@ -1,6 +1,29 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.23.1', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.26.0', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.26.0', d: 'Manager career: the office, drivers', date: '11 Dec 2026', l: [
+    "The office now has a Drivers card. Renew a driver in his last year for 1 to 3 years, let him go, or release one with time left (his contract is paid off, half of what is left).",
+    "Sign a driver whose contract ends at another team, an F1 reserve, or an F2 driver ready for F1, if you have a free seat for next season. Pick the pay: fair, +30% or +60%. The board will not go much over the driver budget.",
+    "The driver answers at once, by rule: your team's place and prestige, your reputation, and the pay against what a driver of his rating expects. A good driver at a good team would rather stay. The same offer always gets the same answer.",
+    "Deals happen in the winter market. Any seat you leave open is filled by your own judgement as principal, as before.",
+    "Tested on the weakest team over 4 seasons and 6 worlds, average constructors' place: Auto 7.9, renew everyone 8.4, sign the best who will come and replace weaker drivers 7.4. Most top drivers turn down a back-of-the-grid team."
+  ] },
+  { v: '2.25.0', d: 'Manager career: the office, technical side', date: '11 Dec 2026', l: [
+    "Once you run a team, the manager screen has an office. Every lever starts on Auto, which is your own judgement as principal with the error your rating carries; pick one to make the call yourself. Each replaces exactly the call the AI principal would make for your team, with the same consequences.",
+    "Each upgrade goes to: Auto, follow the technical director, or a part of your choice (no engine for a customer team). Overrule a director who was right too often and he may walk out, as with any principal.",
+    "Next year's car: Auto, this year first, balanced, next year, or all in (writes the year off). The share moves at the usual pace.",
+    "Winter money outside the cost cap: Auto, a better director's salary, facilities or staff. A team below the cost cap has little or nothing to spend here. Your read of the weak links (director, staff, facilities) is shown, with your rating's error.",
+    "Technical director: keep him, or replace him in the winter with a personal call to a candidate from the pool. His contract is paid off (half of what is left), and the candidate still picks the best offer.",
+    "Tested on the weakest team over 4 seasons and 6 worlds, average constructors' place: Auto 7.8, follow the director 8.0, every upgrade on aero 8.9 (84% of calls against the director), this year's car first 9.3, next year's car 8.0. A bad call costs you; nothing beats Auto for free."
+  ] },
+  { v: '2.24.0', d: 'Manager career, first step: from the cockpit to the pit wall', date: '11 Dec 2026', l: [
+    "When your driver retires at the end of an F1 season, the retire screen now offers a new chapter in the same world: become a team principal.",
+    "You take one winter away while the world races a season without you. Then you join the list of principal candidates like anyone else: a rookie principal (rated from your feedback, consistency and seasons in F1, not your titles), with your titles and wins as reputation and a tie to every team you raced for. Teams that need a principal choose from the list every winter; when one picks you, you can accept or turn it down and wait.",
+    "As principal, the team runs on your rating and style for now: development, staff and race calls are made the way any principal of your rating would make them. Your rating moves with the team's results every winter, and like any principal you can be let go in the winter. Running the team yourself (the office) and the pit wall come in the next steps.",
+    "Tested over 5 worlds with a nine-time champion's record: the first offer came after 0 to 5 winters in the list (2 on average; most often from the team he raced for or a team that values a big name), a rookie rating of about 71-78, and sackings and returns follow the same rules as everyone else.",
+    "A racing reputation no longer fades while a former driver waits for a team; it starts to fade once he is in a job and judged on his work as principal (this applies to every former driver, not only you).",
+    "New: a Manager career from the main menu, with no driving career. Choose a background: former engineer (a slightly higher rookie rating), former driver (some reputation) or business and commercial. The two teams at the back of the grid want to talk; take one (its principal makes way) or wait in the pool for the winter. Each background's own edge (with the technical staff, drivers or sponsors) comes with the office in the next step."
+  ] },
   { v: '2.23.1', d: 'Defending: almost nothing to cover at a street circuit', date: '11 Dec 2026', l: [
     "At a Monaco-type street circuit there is nowhere to pass, so the car in front hardly needs to cover the line: defending there now costs about 0.15 s a race on average (was 0.5 s), at the tight 0.88 tracks about 0.3 s (was 0.65 s). Open tracks are unchanged (about 1.1 s a race).",
     "In a train, a car that is itself under attack cannot commit fully to the car ahead, so that car covers half as much. Tested over 6 seasons: trains do not snowball with the defending rule (about 1.6 trains of three or more at any moment, the longest about 4 cars, with or without it).",
