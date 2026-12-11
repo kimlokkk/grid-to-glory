@@ -264,3 +264,10 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Measured on the S15R19 save, 400 weekends: top-5-expected out before Q3 9.6% (old) / 4.8% (no mid at all) / 6.2% (gap 0.45) / 5.3% (gap 0.6). Fontaine post-break: R13 and R18 out in Q2 on a mid run, R12 traffic (0.56 s) on the final run.
 - Possible later: the first of two runs carries 0.315 s of evolution, so it rarely matters; a traffic-hit final run leaves no banker (real teams' banker laps are closer).
 - QA: qa/qmid.js (2).
+
+## 2.22.0 (11 Dec 2026): staff ratings answer to results (stf114.js), Manager 3.0-a part 1
+- STF {k 1.2, max 5, regK 0.7, tpDev 0.5, potCap 96}: S.stf {v,from,prev,snap}. Snapshot before winter, leadAgeP wrapper nudges after the age step: td = start-end pace rank + 0.7*(prevEnd-start) in a regs season; tp = (avg pace rank - WCC) + 0.5*dev. d = clamp(1.2*score, +-5) internal (+-2.5 on screen); rating over pot lifts pot (max 96). p.stfLog.
+- Reputation: titles*10 + min(wins,60)*0.5 + seasons*1.5, x0.12 capped 12, added to leadFill prefs; fades x0.85 a winter.
+- stfRookie for ex-drivers joining from now on (exTPJoin wrapper): base 28 + feedback/consistency/seasons, 20-50 internal (Hakim profile ~70 shown). Existing ex-driver TPs kept as legends.
+- Sim 9 careers x 20 seasons ON vs OFF (scratch stfsim.js): TD mean late 83.3 vs 83.0, TP mean late 80.9 vs 87.2 (OFF inflated by ex-drivers at 90), tdCorr -0.39 vs -0.29, tpCorr -0.29 vs -0.21, ex-driver TPs late 4.9 rated 79 vs 6.1 rated 90, driver grid mean 87.0 vs 87.1, distinct champs 7.4 vs 7.3, most titles 6.8 vs 7.7.
+- QA: qa/stf.js (7).
