@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.32.0', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.33.0', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.33.0', d: 'Tight tracks are hard to pass on', date: '11 Dec 2026', l: [
+    'On the tight street tracks a faster car stuck behind could still get by sooner or later, because it tried every lap. Each attempt there is now harder.',
+    'Tested over 12 seasons: Monte Albrecht about 11 clean passes a race (was 22), Duinveld and Senja Marina 13 to 18 (were 22 to 27), the medium tracks a little fewer, the open tracks unchanged. Contacts and retirements are unchanged.',
+    'Qualifying matters more at those three tracks.'] },
   { v: '2.32.0', d: 'Manager career: a tidier office', date: '11 Dec 2026', l: [
     'The manager screen has tabs: Home, Office, Drivers, Race and Board. The race buttons and a status strip (target, place now, the owner\'s patience as a bar, cash, contract) stay on every tab.',
     'The pit wall shows a lap bar and the running order: the top ten and your cars, with tyres and the gap to the leader.',

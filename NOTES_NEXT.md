@@ -369,3 +369,11 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - vPw wrapper adds uiPwOrder (lap bar, top 10 + own cars, tyre ring, gap to leader summed from gA).
 - vMenu wrapper rewrites the career block for manager saves (pi < 0). news7 race report: `uiMgrRaceLine` replaces the stand-in/driver line in manager careers.
 - qa/wk.js and qa/stp.js now pick their tab before reading the hub. QA: qa/mui.js (8).
+
+## 2.33.0 (11 Dec 2026): tight tracks are hard to pass on (engine2.js)
+- attemptPass gets `- P2.otHi * otHard(c)`; otHard = clamp(ot - 0.6, 0, 0.35)/0.35 (0 at ot 0.6 or less, 0.34 at 0.72, 0.8 at 0.88, 1 at 0.95). P2.otHi = 1.0.
+- Why: a car stuck behind attempts at every zone crossing, so even a low chance per attempt summed to ~22 clean passes at Monte Albrecht (open tracks ~49).
+- Sims (scratch otsim.js, 12 seasons) clean passes per race: Monte 21.8 -> 11.1, Duinveld 27.2 -> 18.0, Senja 21.9 -> 13.3, ot 0.72 tracks down ~15%, ot <= 0.6 tracks 48.9 -> 49.5. Failed attempts go up (133 -> 170 at Monte) but contacts (6.4 -> 6.3) and DNFs (2.1 -> 1.9) do not. Pole wins at Monte 63% -> 75% (8 seasons).
+- Tried and dropped: harder dirty air at tight tracks (otDirty): passes fell less and pole wins moved the wrong way.
+- Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
+- QA: qa/ot.js (2).

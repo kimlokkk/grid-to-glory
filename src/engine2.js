@@ -20,7 +20,7 @@ var P2 = {
   slip: { gap: 1.0, pace: 0.12 },
   warm: { S: [0.45, 0.7], M: [0.55, 1.0], H: [0.85, 1.6] },
   fuelPer: 0.032, fuel0: 1.035, cliffK: 0.26, cliffP: 1.4, wearE: 1.38, pitS: 0.557, lifeScale: 1,
-  minGap: 0.30, passK: 1.3, gridGap: 0.45, otK: 5.2, advK: 1.6, lap1: 0.35, stopTraffic: 3.0, planWear: 1.12, carK: 0.045, drvK: 0.018, qNoise: 0.14, v3: true, specK: 0.4, setupK: 0.15, tempK: 0.30, qSpread: 4, fcErrAI: 2.2, fcErrEng: 1.0, mechK: 0.00007, scMech: 0.2, scCrash: 0.5, vscSpin: 0.05, mistK: 0.0065, mistV: 2, mistK2: 0.0016, mistF: 0.3, mistC: 20, mistP: 1.6, lapNz: 0.30, errK: 0.005, lapNzK: 250, crashPerSpin: 0.09, contactDNF: 0.12, scSpeed: 1.5, vscSpeed: 1.4, engNoise: 0.5, aiNoise: 1.8, ko: true, brain: 2, posVal: 1.5, ucGap: 2.5, ucH: 0.5, ucNeed: 1.0, ucWin: 3, scMargin: 4, wxMargin: 2.5, brNz: 1.2, brHyst: 0.3, aiV: { tyreSave: 1, chase: 0, chaseGap: 1.2, defend: 0, save: 0, finish: 1 }
+  minGap: 0.30, passK: 1.3, gridGap: 0.45, otK: 5.2, otHi: 1.0, advK: 1.6, lap1: 0.35, stopTraffic: 3.0, planWear: 1.12, carK: 0.045, drvK: 0.018, qNoise: 0.14, v3: true, specK: 0.4, setupK: 0.15, tempK: 0.30, qSpread: 4, fcErrAI: 2.2, fcErrEng: 1.0, mechK: 0.00007, scMech: 0.2, scCrash: 0.5, vscSpin: 0.05, mistK: 0.0065, mistV: 2, mistK2: 0.0016, mistF: 0.3, mistC: 20, mistP: 1.6, lapNz: 0.30, errK: 0.005, lapNzK: 250, crashPerSpin: 0.09, contactDNF: 0.12, scSpeed: 1.5, vscSpeed: 1.4, engNoise: 0.5, aiNoise: 1.8, ko: true, brain: 2, posVal: 1.5, ucGap: 2.5, ucH: 0.5, ucNeed: 1.0, ucWin: 3, scMargin: 4, wxMargin: 2.5, brNz: 1.2, brHyst: 0.3, aiV: { tyreSave: 1, chase: 0, chaseGap: 1.2, defend: 0, save: 0, finish: 1 }
 };
 
 /* angka tayar v2 (dilaras untuk race 15 hingga 25 lap) */
@@ -498,6 +498,9 @@ function incidents(R, trk) {
 /* ---------- pintasan ---------- */
 /* 2.15: who is readier for the move, not only whether the attacker has some battery. Battery against battery (the defender can deploy
    too), a hot engine down on straight-line power, overheated tyres sliding out of the corner before the straight. */
+/* 2.33: a tight track is harder to pass on than the straight ot line says: a car stuck behind tries every lap, so a small chance
+   still added up to ~22 clean passes a race at Monte Albrecht. otHi is an extra penalty per attempt, 0 up to ot 0.6, full at 0.95. */
+function otHard(c) { return clamp(((c && c.ot) || 0.5) - 0.6, 0, 0.35) / 0.35; }
 function passReady(b, a) {
   var k = P2.ready, hot = P2.heat.hot, ov = function (f) { return Math.max(0, tyreHeat(f) - 0.78); }, eh = function (f) { return Math.max(0, (f.engT == null ? 0.5 : f.engT) - hot); };
   return k.base + k.en * ((b.en || 0) - (a.en || 0)) - k.eng * (eh(b) - eh(a)) - k.ty * (ov(b) - ov(a));
@@ -505,7 +508,7 @@ function passReady(b, a) {
 function attemptPass(R, b, a, z) {
   var c = R.c, adv = a.pF - b.pF;
   var s = adv * P2.advK + (b.a.attack - a.a.defend) / 32 + (b.a.risk - 50) / 55 + (b.lap <= 1 ? (b.a.start - a.a.start) / 25 : 0) + (R.restartT > 0 ? (b.a.restart - a.a.restart) / 22 : 0) + (b.drs ? 0.55 : 0) + (b.atk > 0 ? 0.6 : 0) - (a.atk > 0 ? 0.5 : 0)
-    + (R.heat && !P2.ready.off ? passReady(b, a) : (b.en > 0.3 ? 0.15 : 0)) - c.ot * (P2.otK - 1.4 * z.q) + ((b.lap <= 1 || R.restartT > 0) ? P2.lap1 : 0) - (a.energyMode === 2 && a.en > 0.2 ? 0.2 : 0)
+    + (R.heat && !P2.ready.off ? passReady(b, a) : (b.en > 0.3 ? 0.15 : 0)) - c.ot * (P2.otK - 1.4 * z.q) - P2.otHi * otHard(c) + ((b.lap <= 1 || R.restartT > 0) ? P2.lap1 : 0) - (a.energyMode === 2 && a.en > 0.2 ? 0.2 : 0)
     + (b.mgAtk || 0) - (a.mgDef || 0) + (b.lap <= 1 ? (b.l1b || 0) - (a.l1b || 0) : 0) + (R.restartT > 0 ? (b.rsb || 0) - (a.rsb || 0) : 0);
   b.mgAtk = 0; a.mgDef = 0;
   var p = 1 / (1 + Math.exp(-s * P2.passK));
