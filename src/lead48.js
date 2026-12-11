@@ -152,7 +152,7 @@ function leadFill(S, N, kind, pool, open, rankP) {
     var avail = pool.filter(function (c) { return !c.done; }), prefs = {}, idx = {}, held = {};
     free.forEach(function (id) {
       var sd = judge(S.teams[id]);
-      prefs[id] = avail.map(function (c) { return { c: c, v: rate(c) + gauss() * sd + (c.p.exBond && c.p.exBond[id] ? c.p.exBond[id] : 0) + (kind === 'tp' && typeof tpsFit === 'function' ? tpsFit(S, S.teams[id], c.p, N) : 0) }; })   /* 2.7.2: a team leans towards its own former driver */.sort(function (a, b) { return b.v - a.v; }).map(function (x) { return x.c; });
+      prefs[id] = avail.map(function (c) { return { c: c, v: rate(c) + gauss() * sd + (c.p.exBond && c.p.exBond[id] ? c.p.exBond[id] : 0) + (kind === 'tp' && typeof tpsFit === 'function' ? tpsFit(S, S.teams[id], c.p, N) : 0) + (typeof stfRep === 'function' ? stfRep(S, c.p) : 0) }; })   /* 2.7.2: a team leans towards its own former driver */.sort(function (a, b) { return b.v - a.v; }).map(function (x) { return x.c; });
       idx[id] = 0;
     });
     var queue = free.slice();
