@@ -378,6 +378,13 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.35.0 (11 Dec 2026): manager race weekend, step 1 of MANAGER-DESIGN.md (mwk125.js)
+- `UI.mw` holds the weekend (in memory; only the weather is saved in `S.mgr.mww`, so a reload restarts from practice with the same forecast).
+- Practice: sliders per car (set91 `setEngSliders` start), feedback from `setAcc`/`setZ`, programme via wk121 `wkSetProg`. A qkInit wrapper rescores the player's two cars from the sliders (base time, setupD, setupW, setPct).
+- Qualifying: `qkSession` x3, run plan and tow via wk121 `wkSetQl`. Race: `makeRace2` + pit wall helpers (pwSet/pwBox/pwStay/pwOrder/pwFinish); strategy options from `lossAt`/`plannedWear` (`mwPlans`), pick sets `f.comp`/`f.plan`.
+- Live loop: requestAnimationFrame, partial repaint by id; `mw-next` runs to the next call. The HQ button now opens `mw-go0`; `pw-go` still exists but nothing links to it. Weekend plan card removed from the Drivers tab.
+- QA: qa/mwk.js (17 checks). qa/mui.js, pw.js, wk.js point at the new button.
+
 ## 2.34.0 (11 Dec 2026): manager HQ, phase 1 of the redesign (mhq124.js)
 - User verdict on 2.32: home cluttered and wordy, race not like the driver weekend, office a mess with no proper staff or car pages. Ref: management-sim genre layout.
 - New render for stage 'tp' (mhqOn = offMyTeam): hub6 layout (snav/hmain/bnav) with UI.mtab hq/car/drv/staff/fin. vMgr (and ui123 tabs) now only serve gap/pool/offer stages.

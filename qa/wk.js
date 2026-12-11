@@ -11,7 +11,7 @@ const path = require('node:path');
       const o = {};
       seedRnd(3); S = mgrNewCareer('QA Weekend', 'eng'); closeModal(); o.none = !wkSetProg(S, 'x', 'quali');
       mgrTakeOpen(S, S.mgr.open[0]); const t = mgrTeam(S), my = S.drivers.filter(d => d.team === t.id), d = my[0], other = S.drivers.find(x => x.team !== t.id);
-      UI.screen = 'hub'; UI.mgrTab = 'race'; UI.mtab = 'drv'; render(); const txt = document.querySelector('.app').textContent; o.card = /weekend plan/i.test(txt) && my.every(x => txt.toLowerCase().includes(x.name.toLowerCase()));
+      UI.screen = 'hub'; UI.mtab = 'hq'; render(); A['mw-go0'](); const txt = document.querySelector('.app').textContent; UI.mw = null; UI.screen = 'hub'; o.card = /Programme/.test(txt) && my.every(x => txt.toLowerCase().includes(x.name.toLowerCase()));
       const ci = S.cal[S.round], q = p => { wkSetProg(S, d.uid, p); seedRnd(9); const Q = qkInit(S, ci, 0); return { b: Q.base[d.id].t, s: Q.setupD[d.id], ob: Q.base[other.id].t }; };
       const a = q('auto'), qq = q('quali'), rr = q('race');
       o.prog = { q: +(qq.b - a.b).toFixed(3), qr: +(qq.s - a.s).toFixed(3), r: +(rr.b - a.b).toFixed(3), rr: +(rr.s - a.s).toFixed(3), other: a.ob === qq.ob && a.ob === rr.ob };

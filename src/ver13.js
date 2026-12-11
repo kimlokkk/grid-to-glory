@@ -1,6 +1,14 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.34.0', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.35.0', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.35.0', d: 'Manager career: the race weekend', date: '11 Dec 2026', l: [
+    'Race weekend for both your cars, from practice to the flag, in place of the old pit wall cards.',
+    'Practice: three sessions. Each car has its three setup sliders; after each run the driver tells you which way each slider should go and how sure he is, with a timing sheet for the whole field.',
+    'Qualifying: Q1, Q2 and Q3 with a run plan and tow choice per driver. Your practice setup is the one that is scored.',
+    'Strategy: the engineer\'s plan, the best one-stop, the best two-stop and another start tyre, each with the time it costs against the best.',
+    'Race: the circuit with every car, a timing tower around your cars, the radio, a panel per driver (pace, fuel, ERS, box on any tyre) and team orders. It stops for the big calls unless you switch the stops off.',
+    'Result: the classification with places gained or lost. You can still simulate the weekend from any point.'
+  ] },
   { v: '2.34.0', d: 'Manager career: the team HQ', date: '11 Dec 2026', l: [
     'The manager screen is now a team HQ with a bottom bar: HQ, Car, Drivers, Staff and Money.',
     'HQ: the next race (race weekend or simulate), your place against the target, the owner\'s patience, cash, your drivers, the car project and the inbox.',

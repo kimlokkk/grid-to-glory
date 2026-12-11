@@ -128,7 +128,7 @@ function mhqDrv(S, t) {
     return '<div class="mhq-row"><span class="mhq-big mono" style="width:40px">' + ovr(d) + '</span><div class="g"><b>' + esc(d.name) + '</b><small>' + d.age + ' yrs · ' + esc(from) + ' · asks ' + payTxt(drvPay(S, t, d, st.lvl || 'fair')) + '</small>' + ans(d.uid) + '</div>' +
       (deal ? '<button class="btn sm pri" data-act="drv-cancel" data-v="' + d.uid + '">Signed · undo</button>' : '<button class="btn sm" data-act="drv-sign" data-v="' + d.uid + '|' + y + '">Offer</button>') + '</div>';
   }).join('') + '</div><p class="mhq-note">Open seats are filled by your judgement as principal in the winter.</p></div>';
-  var w = typeof wkCardHTML === 'function' ? wkCardHTML() : ''; if (w) h += '<details class="card"><summary><b>Weekend plan</b> <span class="dim">practice and qualifying</span></summary>' + w.replace(/^<div class="card stack">/, '<div class="stack" style="margin-top:8px">') + '</details>';
+  /* 2.35: the weekend plan lives in the race weekend (src/mwk125.js) now */
   return h;
 }
 /* ---------- Staff ---------- */

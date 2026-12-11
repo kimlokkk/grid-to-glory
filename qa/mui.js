@@ -12,7 +12,7 @@ const path = require('node:path');
       seedRnd(2); S = mgrNewCareer('QA Look', 'eng'); closeModal(); UI.screen = 'hub'; UI.mtab = 'hq'; render(); o.pool = !document.querySelector('[data-act="mhq-tab"]');
       mgrTakeOpen(S, S.mgr.open[0]); const t = mgrTeam(S); mgrRace(S); save(); render();
       o.tabs = [...new Set([...document.querySelectorAll('.bnav [data-act="mhq-tab"]')].map(b => b.dataset.v))].join(',');
-      const hq = tab('hq'); o.hq = { next: !!document.querySelector('[data-act="pw-go"]') && !!document.querySelector('[data-act="mgr-race"]'), kpi: /Constructors/.test(hq) && /Owner/.test(hq) && /Cash/.test(hq), drivers: S.drivers.filter(d => d.team === t.id).every(d => hq.includes(d.name)) };
+      const hq = tab('hq'); o.hq = { next: !!document.querySelector('[data-act="mw-go0"]') && !!document.querySelector('[data-act="mgr-race"]'), kpi: /Constructors/.test(hq) && /Owner/.test(hq) && /Cash/.test(hq), drivers: S.drivers.filter(d => d.team === t.id).every(d => hq.includes(d.name)) };
       const car = tab('car'); o.car = { parts: ['Aero', 'Power unit', 'Chassis', 'Reliability'].every(x => car.includes(x)), proj: /Upgrade project/.test(car), next: /Next year's car/.test(car) };
       /* the timing lever replaces the principal's threshold for this team only */
       const other = S.teams.find(x => x !== t), r0 = devThresholdLead(S, t, 5, null);
@@ -21,7 +21,7 @@ const path = require('node:path');
       o.tm = { rb, re, ro, ok: rb === 2.0 && re === 1.0 && ro !== 2.0 && ro !== 1.0 };
       /* shelving: two taps, then banked */
       tab('car'); A['mhq-shelve'](); const once = t.dev.banked; A['mhq-shelve'](); o.shelve = { once: !!once, done: !!t.dev.banked, bank: t.dev.bank > 0 };
-      const dr = tab('drv'); o.drv = { market: /Driver market/.test(dr), offers: document.querySelectorAll('[data-act="drv-sign"]').length >= 5, plan: /Weekend plan/.test(dr) };
+      const dr = tab('drv'); o.drv = { market: /Driver market/.test(dr), offers: document.querySelectorAll('[data-act="drv-sign"]').length >= 5, plan: !/Weekend plan/.test(dr) };
       const sf = tab('staff'); o.staff = { td: /Technical director/.test(sf), approach: document.querySelectorAll('[data-act="off-td"]').length >= 3, fac: /Wind tunnel/.test(sf), money: t.fin.fund <= FIN.cap ? /No money above the cap/.test(sf) : true };
       const fn = tab('fin'); o.fin = { board: /The board/.test(fn) && /Owner's patience/.test(fn), cash: /Sponsors/.test(fn) };
       tab('hq'); A['pw-go'](); A['pw-run']({}); o.pw = { rows: document.querySelectorAll('.app table.t tr.me').length, lead: /leader/i.test(document.querySelector('.app').innerText) };
@@ -36,7 +36,7 @@ const path = require('node:path');
     ck('Car: four parts, the upgrade project, next year\'s car', r.car.parts && r.car.proj && r.car.next, r.car);
     ck('package timing replaces the principal\'s threshold for your team only', r.tm.ok, r.tm);
     ck('shelving asks once, then moves the work to next year', !r.shelve.once && r.shelve.done && r.shelve.bank, r.shelve);
-    ck('Drivers: market with offers, weekend plan kept', r.drv.market && r.drv.offers && r.drv.plan, r.drv);
+    ck('Drivers: market with offers, weekend plan moved to the weekend', r.drv.market && r.drv.offers && r.drv.plan, r.drv);
     ck('Staff: director market, facilities, no-money note', Object.values(r.staff).every(Boolean), r.staff);
     ck('Money: board and sponsors', r.fin.board && r.fin.cash, r.fin);
     ck('pit wall: running order with both cars marked', r.pw.rows >= 2 && r.pw.lead, r.pw);
