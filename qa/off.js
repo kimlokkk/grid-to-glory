@@ -9,7 +9,7 @@ const path = require('node:path');
     await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForFunction(() => STORE.ready);
     const r = await pg.evaluate(() => {
       const o = {};
-      seedRnd(4); S = mgrNewCareer('QA Office', 'eng'); closeModal(); o.before = !!offTeam(S);
+      seedRnd(4); S = mgrNewCareer('QA Office', 'eng'); closeModal(); o.before = !!offMyTeam(S);
       mgrTakeOpen(S, S.mgr.open[0]); const t = mgrTeam(S), other = S.teams.find(x => x !== t), st = offState(S);
       o.auto = st.part === 'auto' && st.rs === 'auto' && st.inv === 'auto' && st.td === null;
       ensureDev(S); const tops = {}; PARTS.forEach(k => tops[k] = Math.max(...S.teams.map(x => x.car[k])));

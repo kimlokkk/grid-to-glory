@@ -8,9 +8,9 @@
                      to a candidate of your choice (he still chooses the best offer)
    'Auto' everywhere is the AI principal of your rating, so the levers only matter when you choose better (or worse) than he would. ===== */
 var OFF = { v: 1, call: 60, research: { now: null, bal: 0.35, next: 0.6, all: 1 } };
-function offTeam(S) { return typeof mgrOn === 'function' && mgrOn(S) && S.mgr.stage === 'tp' && !S.mgr.offer ? mgrTeam(S) : null; }
+function offMyTeam(S) { return typeof mgrOn === 'function' && mgrOn(S) && S.mgr.stage === 'tp' && !S.mgr.offer ? mgrTeam(S) : null; }
 function offState(S) { var m = S.mgr; if (!m.off) m.off = { part: 'auto', rs: 'auto', inv: 'auto', td: null, log: [] }; return m.off; }
-function offMine(S, t) { var mt = offTeam(S); return !!(mt && t && mt.id === t.id); }
+function offMine(S, t) { var mt = offMyTeam(S); return !!(mt && t && mt.id === t.id); }
 /* what the player reads of the team's weak links: the same error as any principal of his rating, but fixed for the season (no dice on screen) */
 function offRead(S, t) {
   if (typeof tpdGaps !== 'function') return null;
@@ -53,7 +53,7 @@ function offRead(S, t) {
   }; }
   /* the director: replace him in the winter, with a personal call to a candidate */
   if (typeof leadMarket === 'function') { var l0 = leadMarket; leadMarket = function (S, N) {
-    var t = offTeam(S), o = t ? offState(S) : null, call = null, kept = null, pool;
+    var t = offMyTeam(S), o = t ? offState(S) : null, call = null, kept = null, pool;
     if (t && o.td && o.td.act === 'replace') {
       var p = t.dev.tdp;
       if (p && p.con && p.con.end >= N) { var fee = Math.round(LEADP.fireShare * p.con.pay * (p.con.end - N + 1) * 10) / 10; if (t.fin) t.fin.cash -= fee; p.con = Object.assign({}, p.con, { end: N - 1 }); p.fired = N; o.log.push({ s: N, k: 'tdout', n: p.name, fee: fee });
@@ -70,7 +70,7 @@ function offRead(S, t) {
 })();
 /* ---- the office card on the manager screen (plain controls; the full office screen comes with the UI pass) ---- */
 function offCardHTML() {
-  var t = offTeam(S); if (!t) return '';
+  var t = offMyTeam(S); if (!t) return '';
   var o = offState(S), cust = typeof engCustomer === 'function' && engCustomer(t), seen = offRead(S, t), tdp = t.dev.tdp;
   var row = function (lab, act, cur, opts) { return '<div class="stack" style="gap:6px"><small class="dim">' + lab + '</small><div class="row" style="flex-wrap:wrap;gap:6px">' + opts.map(function (x) { return '<button class="btn sm ' + (cur === x[0] ? 'pri' : '') + '" data-act="' + act + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>'; };
   var h = '<div class="card stack"><h3>The office</h3><p class="dim" style="margin:0">Auto leaves the call to your judgement as principal (with the error your rating carries). Pick a lever to make the call yourself.</p>';
@@ -87,8 +87,8 @@ function offCardHTML() {
 }
 (function () {
   if (typeof A === 'undefined') return;
-  var set = function (k) { return function (d) { if (!offTeam(S)) return; offState(S)[k] = d.v; save(); render(); }; };
+  var set = function (k) { return function (d) { if (!offMyTeam(S)) return; offState(S)[k] = d.v; save(); render(); }; };
   A['off-part'] = set('part'); A['off-rs'] = set('rs'); A['off-inv'] = set('inv');
-  A['off-td'] = function (d) { if (!offTeam(S)) return; offState(S).td = d.v ? { act: 'replace', target: d.v } : null; save(); render(); };
+  A['off-td'] = function (d) { if (!offMyTeam(S)) return; offState(S).td = d.v ? { act: 'replace', target: d.v } : null; save(); render(); };
   if (typeof vMgr === 'function') { var v0 = vMgr; vMgr = function () { var h = v0.apply(this, arguments); try { var c = offCardHTML(); if (c) h = h.replace('<div class="card"><h3 style="margin-bottom:8px">Constructors</h3>', c + '<div class="card"><h3 style="margin-bottom:8px">Constructors</h3>'); } catch (e) { } return h; }; }
 })();

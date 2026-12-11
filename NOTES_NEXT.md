@@ -316,3 +316,4 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Sim (scratch drvsim.js, weakest team from fresh eng, 4 seasons, 6 seeds, WCC / team driver ovr): auto 7.85 / 80.1, renew all 8.41 / 77.5, best (sign best who agrees, replace weaker) 7.42 / 82.7, young 8.05 / 80.2. 'best' with drv background 7.80, biz 8.50 (noise; yes rate ~10% of asks for top drivers).
 - Not yet: academy picks, buying out a driver under contract, drivers asking the player first, money beyond the driver budget (3.0-b3).
 - QA: qa/drv.js (7).
+- Fix: off117 named its helper offTeam, which overwrote con14's offTeam(o) (the offer card's team) and broke the reserve-year, Garage Watch and monkey runs. Renamed offMyTeam; the duplicate-function check in qa/all.sh caught it.

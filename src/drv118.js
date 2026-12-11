@@ -6,7 +6,7 @@
    the pay level against what a driver of his rating expects, and against his own team when he has a good one. The deal is
    recorded now and honoured in the winter market; seats nobody decided are filled by the AI principal as before. ===== */
 var DRV = { v: 1, pay: { fair: 1, plus: 1.3, max: 1.6 }, app: { fair: 0, plus: 12, max: 22 }, loyal: 10, noise: 8, rep: 0.3, repMax: 12, own: 0.6, fee: 0.5 };
-function drvTeam(S) { return typeof offTeam === 'function' ? offTeam(S) : null; }
+function drvTeam(S) { return typeof offMyTeam === 'function' ? offMyTeam(S) : null; }
 function drvState(S) { var o = offState(S); if (!o.drv || o.drv.s !== S.season) o.drv = { s: S.season, deal: {}, out: {}, ans: {}, lvl: (o.drv && o.drv.lvl) || 'fair' }; if (!o.dlog) o.dlog = []; return o.drv; }
 function drvF1(S) { var v = worldView(S, 'f1'); return v.drivers.concat(v.reserves); }
 function drvFind(S, uid) { var r = null; ['f1', 'f2'].some(function (l) { var v = worldView(S, l); return v.drivers.concat(v.reserves).some(function (d) { if (d.uid === uid) { r = { d: d, l: l, res: v.reserves.indexOf(d) >= 0 }; return true; } return false; }); }); return r; }
