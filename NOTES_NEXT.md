@@ -381,7 +381,8 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 ## 2.36.0 (11 Dec 2026): one-screen live race (mwr126.js)
 - Replaces `vMwRace`/`mwPaint` from mwk125 by assignment (no new duplicate globals). Fixed full-viewport `.mwr` layout; landscape grid under 560px height.
 - New actions: mw-cyc (cycle a mode auto→save→std→attack), mw-pick (tyre picker), mw-cb (answer a call: both/one/stay/to/ok, tyre from `mwrSug`), mw-sheet (menu), mw-noop. mw-go now waits 2.6 s for the lights unless you act first.
-- Only the practice/quali/strategy/result screens are still on the light theme: next step is to bring them to the same look.
+- Light theme like the driver race (user asked for it over the dark draft): reuses `.rfull`, `.lapno`, `.rmapc`, the rm-* map classes, `raceWeatherHTML` (with a stand-in `R.p`) and the `.frad` radio card. Also replaces `mwDraw` (labels of the two cars kept apart, lap progress bar).
+- Next: bring practice, qualifying, strategy and result to the same driver-race look.
 
 ## 2.35.0 (11 Dec 2026): manager race weekend, step 1 of MANAGER-DESIGN.md (mwk125.js)
 - `UI.mw` holds the weekend (in memory; only the weather is saved in `S.mgr.mww`, so a reload restarts from practice with the same forecast).

@@ -6,7 +6,8 @@ var CHANGELOG = [
     'Each driver card: position (flashes green or red when it changes), gaps, a tyre ring that empties as the tyre wears, fuel, battery, and tap-to-change pace, ERS and fuel modes. BOX opens a tyre picker.',
     'The big calls (safety car, rain, worn tyres, team orders, a retirement) come up over the map with the answers as buttons, and the race waits for you.',
     'The menu holds team orders, the full radio, the full running order, stops on or off, and letting the engineers finish.',
-    'Dark pit-wall look in your team colour, five red lights at the start, the border turns yellow under the safety car and blue in the rain, a chequered flag at the end. Turn the phone sideways for map on the left, cars on the right.'
+    'The same look as the driver career race: the navy circuit card with the live weather strip and lap progress, the radio card, the lap header. Five red lights at the start, the map glows yellow under the safety car, a chequered flag at the end. Turn the phone sideways for map on the left, cars on the right.',
+    'New on the driver cards: DRS and DEFEND tags (from lap 3, not under the safety car), IN PIT, fastest lap, and how much each gap moved on the last lap (green when it goes your way).'
   ] },
   { v: '2.35.0', d: 'Manager career: the race weekend', date: '11 Dec 2026', l: [
     'Race weekend for both your cars, from practice to the flag, in place of the old pit wall cards.',
