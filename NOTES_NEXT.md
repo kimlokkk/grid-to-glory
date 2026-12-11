@@ -317,3 +317,12 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not yet: academy picks, buying out a driver under contract, drivers asking the player first, money beyond the driver budget (3.0-b3).
 - QA: qa/drv.js (7).
 - Fix: off117 named its helper offTeam, which overwrote con14's offTeam(o) (the offer card's team) and broke the reserve-year, Garage Watch and monkey runs. Renamed offMyTeam; the duplicate-function check in qa/all.sh caught it.
+
+## 2.27.0 (11 Dec 2026): Manager 3.0-b3, board and money (brd119.js)
+- Order matters: the winter market (leadMarket) runs BEFORE devWinter. The board verdict lives in a leadMarket wrapper (outermost after drv118): patience move, sack at 0 (me._fire -> the usual fire path, released to the pool, mgrAfterMarket sets stage 'pool'), contract end kept at pat >= 35 (len 2, 3 at >= 70) else _fire (fee 0). devWinter wrapper sets the player team's dev.target = 99 during the call so the AI sack dice (DEV.sackGap/sack) never reach him, then deletes any _fire.
+- S.mgr.pat (start 60, biz 70; reset on mgrAccept / mgrTakeOpen), S.mgr.patLog [{s, rank, tg, mv, pat}], S.mgr.bd {s, adj, hist}. brdMove(rank, tg, cash): +8/place (max 16), -8/place (min -40), -8 if cash < -10.
+- brdAsk(S, adj) at round 0 once a season: -1 = harder (+6M, biz +9M), +1 = easier (-4M, patience -8).
+- Background edges (brdBg: m.bg, ex-driver path = 'drv'): eng offRead and tpdDiag sig x0.6; drv drvAppeal +6; biz spxDeal x1.12 on the player's team.
+- Sim (scratch brdsim.js, open[sd%2], 8 seasons, 6 seeds): out per team-season eng 2/44, biz 3/44, drv 5/35, eng always harder 7/34. AI sack rate 2.5-4.2% per team-season. drvsim 'best': drv bg yes 22/160 asks (14%), team driver ovr 83.4, WCC 7.71; eng 24/254 (9%), 82.1, 8.25.
+- Not yet: owner money beyond the fund, sponsor talks by the player, events between races.
+- QA: qa/brd.js (7).

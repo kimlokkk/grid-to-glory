@@ -1,6 +1,14 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.26.0', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.27.0', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.27.0', d: 'Manager career: the board and the money', date: '11 Dec 2026', l: [
+    "The owner's patience (0 to 100) now decides your job, by rule, with no dice. Every winter it moves with your constructors' place against the board's target: +8 for each place better (up to +16), -8 for each place worse (down to -40), and -8 more when the team is deep in debt.",
+    "At 0 you are sacked. When your contract ends you are kept at 35 or more (3 more years at 70 or more), otherwise the owner looks elsewhere. Below 30 the paddock hears that the owner is losing patience.",
+    "Before round 1 you can talk to the board once: ask for a harder target and the owner adds $6M now, or an easier one and he takes $4M back and loses 8 patience.",
+    "Backgrounds now matter. Engineer: your read of the weak links (and your own winter diagnosis) carries 60% of the usual error. Driver: drivers answer your offers 6 points warmer. Business: sponsors pay your team 12% more, the owner starts at 70 patience instead of 60, and a harder target brings $9M instead of $6M.",
+    "A Board & money card shows the target, where you are now, the owner's mood, cash, sponsors and your contract.",
+    "Tested on the two weakest teams, 6 worlds x 8 seasons on Auto: out (sacked or not kept) 2 to 5 times in 35 to 44 seasons in a job, close to the AI principals (about 3% sacked and 8% not kept a season). Always asking for a harder target: 7 out in 34 seasons."
+  ] },
   { v: '2.26.0', d: 'Manager career: the office, drivers', date: '11 Dec 2026', l: [
     "The office now has a Drivers card. Renew a driver in his last year for 1 to 3 years, let him go, or release one with time left (his contract is paid off, half of what is left).",
     "Sign a driver whose contract ends at another team, an F1 reserve, or an F2 driver ready for F1, if you have a free seat for next season. Pick the pay: fair, +30% or +60%. The board will not go much over the driver budget.",
