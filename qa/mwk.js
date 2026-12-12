@@ -18,6 +18,7 @@ const path = require('node:path');
       /* practice: a run gives feedback and confidence; moving the sliders toward the ideal raises the setup % */
       A['mw-fp'](); const c0 = M.fp.cars[ids[0]], ideal = setIdeal(S, t, M.ci, 'q', M.W.q), p1 = setPctOf(M.c, ideal, c0.sl);
       o.fp1 = { runs: c0.runs.length === 1, fb: SETK.every(k => c0.runs[0].fb[k] && typeof c0.runs[0].fb[k].est === 'number'), sheet: M.fp.sheet.length >= 20, page: /Practice/.test(txt()) };
+      const look = o.look = {}; look.fp = !!document.querySelector('.mwv .qv-banner .qv-steps') && document.querySelectorAll('.mwv-dr').length === 2 && document.querySelectorAll('.qv-tower .qv-row.me').length >= 1;
       SETK.forEach(k => { const d = Math.round(ideal[k] - c0.sl[k]); A['mw-sl']({ v: ids[0] + '|' + k + '|' + d }); });
       const p2 = setPctOf(M.c, ideal, c0.sl); o.slide = { p1: Math.round(p1), p2: Math.round(p2), ok: p2 >= p1 && p2 >= 95 };
       A['mw-fp'](); A['mw-fp'](); A['mw-fp'](); o.fpCap = M.fp.n === 3;
@@ -25,9 +26,11 @@ const path = require('node:path');
       A['mw-q0'](); const Q = M.Q; o.q = { step: M.step === 'q', pct: Q.setPct[ids[0]].q, near: Math.abs(Q.setPct[ids[0]].q - p2) < 2 };
       const uid = S.drivers[ids[1]].uid; A['mw-ql']({ v: uid + '|late' }); A['mw-tow']({ v: uid }); const ql = wkState(S).ql[uid]; o.ql = { runs: ql.runs, tow: !!ql.tow, ok: ql.runs === 'late' && !!ql.tow };
       A['mw-q'](); A['mw-q'](); A['mw-q'](); o.grid = { n: M.qn, len: (M.grid || []).length };
+      look.grid = document.querySelectorAll('.qv-grid .qv-slot').length >= 20 && document.querySelectorAll('.qv-slot.me').length === 2 && !!document.querySelector('.qv-start');
       /* strategy: the options, and a pick sets the plan */
       A['mw-strat'](); const R = M.R, f = R.cars.find(x => x.di === ids[0]), pl = mwPlans(R, f);
       o.plans = { n: pl.length, best0: pl.some(p => p.d === 0), page: /Strategy/i.test(txt()) };
+      look.strat = [...document.querySelectorAll('.sg-wall')].every(w => w.querySelectorAll('.sg-plan').length >= 3 && w.querySelectorAll('.sg-delta.best').length === 1) && document.querySelectorAll('.sg-wall').length === 2;
       const two = pl.find(p => p.k === 'two'); A['mw-plan']({ v: ids[0] + '|two' }); o.pick = { comp: f.comp === two.seq[0], stops: f.plan.length === 2, laps: f.plan[0].lap === two.cuts[0] };
       A['mw-plan']({ v: ids[0] + '|eng' }); o.back = f.comp === f.mwEng.comp && f.plan.length === f.mwEng.plan.length;
       /* race: runs to a call, a box order works, then the flag */
@@ -42,6 +45,7 @@ const path = require('node:path');
       A['mw-sheet']({ v: '' }); o.sheet.closed = !document.querySelector('.mwr-sheet');
       const g = R.cars.find(x => x.di === ids[1] && !x.dnf && !x.fin); if (g) { A['mw-box']({ v: ids[1] + '|M' }); o.box = g.pitReq === 'M' || g.pitComp === 'M' || /box box/.test(M.radio.slice(-1)[0].t); } else o.box = true;
       A['mw-fin'](); o.res = { step: M.step === 'res', round: S.round === rn + 1, page: /Result|Classification/i.test(txt()) };
+      look.res = !!document.querySelector('.mwv-res') && document.querySelectorAll('.qv-tower .qv-row.me').length === 2;
       A['mw-done'](); o.back2 = UI.screen === 'hub' && !UI.mw;
       /* simulate the whole weekend from practice */
       A['mw-go0'](); A['mw-sim'](); o.sim = { round: S.round === rn + 2, step: UI.mw.step === 'res' }; A['mw-done']();
@@ -63,6 +67,7 @@ const path = require('node:path');
     ck('pit wall: four tabs, next stop later and tyre change, stints kept, closes', Object.values(r.sheet).every(Boolean), r.sheet);
     ck('box call accepted', r.box, r);
     ck('flag: result screen, round advances', Object.values(r.res).every(Boolean), r.res);
+    ck('weekend pages in the driver weekend look: banner, timing rows, grid, plans, result hero', Object.values(r.look).every(Boolean) && Object.keys(r.look).length === 4, r.look);
     ck('done returns to HQ', r.back2, r);
     ck('simulate weekend from practice', r.sim.round && r.sim.step, r.sim);
   } catch (e) { errors.push(String(e && e.stack || e)); }

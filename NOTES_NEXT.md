@@ -378,6 +378,12 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.37.0 (12 Dec 2026): manager weekend pages in the driver weekend look (mwv128.js)
+- `vMwFp`, `vMwQ`, `vMwStrat`, `vMwRes` replaced by assignment; `vMw` wrapped so every step except the race renders `mwvHead` + `.mwv` with the driver pieces: `qv-banner`/`qv-steps` (5 weekend steps, or Q1/Q2/Q3/Grid in quali), `tg-head` cards, `qv-opt` + `qvPips`, `qv-row`/`qv-cut`/`qv-gap`, `qv-start` + `qv-gridcard`, `sg-plan` + `sgLine` + `sgRuler`.
+- Same actions and state as mwk125; new action `mw-qfull` (key rows / all rows in the quali timing).
+- Strategy: one "Fastest" per driver (first plan within 0.05 s); later ties read "Same time".
+- QA: mwk check 19 (the look on practice, grid, strategy, result).
+
 ## 2.36.1 (12 Dec 2026): fund bar hidden at the cost cap
 - `finStatus` returns k 'cap'; tgFactory/finHTML/finCardHTML used k as a CSS class, and the global race caption rule `.cap` (absolute, opacity 0) hid the block. The class is now 'atcap' (key unchanged for garage46).
 

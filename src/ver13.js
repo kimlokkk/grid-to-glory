@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.36.1', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.37.0', date: '12 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.37.0', d: 'Race weekend: practice, qualifying, strategy and result in the driver weekend look', date: '12 Dec 2026', l: [
+    'Manager weekend pages now look like the driver race weekend: the navy session banner with the circuit and the weekend steps, white driver cards and the dark timing rows.',
+    'Practice: a card per driver with a confidence bar, the three sliders with coloured feedback chips, and the programme as a switch.',
+    'Qualifying: a verdict per car (through or out, and by how much), run-plan cards with grip, traffic and flag-risk pips, the drop zone in the timing, then the starting grid with every car.',
+    'Strategy: every plan with its stint bar on a lap ruler, the tyre sequence and the time it is worth. Only one plan per driver is marked fastest; a tie says same time.',
+    'Result: a hero with both your cars, places gained or lost, points, and the team in the table, then the full classification.'
+  ] },
   { v: '2.36.1', d: 'Fix: the budget bar at the cost cap', date: '12 Dec 2026', l: [
     'Team HQ, Business: the R&D fund bar (fund, what is left, the next package) was invisible once your team reached the cost cap. It shows again.'
   ] },
