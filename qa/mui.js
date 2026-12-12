@@ -1,4 +1,4 @@
-/* 2.32.0: the manager UI pass (src/ui123.js): hub tabs, status strip, no-money note, pit wall running order, menu label, race report wording. */
+/* 2.34.0: the manager HQ (src/mhq124.js), plus the 2.32 pieces that remain (pit wall order, menu label, race report wording). */
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
@@ -8,25 +8,37 @@ const path = require('node:path');
     const pg = await browser.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push(e.message));
     await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForFunction(() => STORE.ready);
     const r = await pg.evaluate(() => {
-      const o = {}, txt = () => document.querySelector('.app').innerText;
-      seedRnd(2); S = mgrNewCareer('QA Look', 'eng'); closeModal(); UI.screen = 'hub'; UI.mgrTab = 'home'; render(); o.pool = !document.querySelector('[data-act="mgr-tab"]');
+      const o = {}, txt = () => document.querySelector('.app').textContent, tab = k => { A['mhq-tab']({ v: k }); return txt(); };
+      seedRnd(2); S = mgrNewCareer('QA Look', 'eng'); closeModal(); UI.screen = 'hub'; UI.mtab = 'hq'; render(); o.pool = !document.querySelector('[data-act="mhq-tab"]');
       mgrTakeOpen(S, S.mgr.open[0]); const t = mgrTeam(S); mgrRace(S); save(); render();
-      o.tabs = [...document.querySelectorAll('[data-act="mgr-tab"]')].map(b => b.dataset.v).join(',');
-      o.strip = /owner's patience/i.test(txt()) && /target/i.test(txt()); o.homeNoOffice = !/the office/i.test(txt()) && !!document.querySelector('[data-act="pw-go"]');
-      const seen = {}; ['office', 'drivers', 'race', 'board'].forEach(k => { A['mgr-tab']({ v: k }); const x = txt().toLowerCase(); seen[k] = { office: x.includes('the office'), drivers: x.includes('offer pay'), race: x.includes('weekend plan'), board: x.includes('board & money'), go: !!document.querySelector('[data-act="pw-go"]') }; });
-      o.seen = seen;
-      A['mgr-tab']({ v: 'office' }); o.money = t.fin.fund <= FIN.cap ? /no spare money/i.test(txt()) : true;
-      A['pw-go'](); A['pw-run']({}); o.pw = { rows: document.querySelectorAll('.app table.t tr.me').length, lead: /leader/i.test(txt()) };
+      o.tabs = [...new Set([...document.querySelectorAll('.bnav [data-act="mhq-tab"]')].map(b => b.dataset.v))].join(',');
+      const hq = tab('hq'); o.hq = { next: !!document.querySelector('[data-act="mw-go0"]') && !!document.querySelector('[data-act="mgr-race"]'), kpi: /Constructors/.test(hq) && /Owner/.test(hq) && /Cash/.test(hq), drivers: S.drivers.filter(d => d.team === t.id).every(d => hq.includes(d.name)) };
+      const car = tab('car'); o.car = { parts: ['Aero', 'Power unit', 'Chassis', 'Reliability'].every(x => car.includes(x)), proj: /Upgrade project/.test(car), next: /Next year's car/.test(car) };
+      /* the timing lever replaces the principal's threshold for this team only */
+      const other = S.teams.find(x => x !== t), r0 = devThresholdLead(S, t, 5, null);
+      A['mhq-tm']({ v: 'big' }); const rb = devThresholdLead(S, t, 5, null); A['mhq-tm']({ v: 'early' }); const re = devThresholdLead(S, t, 5, null);
+      const ro = devThresholdLead(S, other, 5, null); A['mhq-tm']({ v: 'auto' });
+      o.tm = { rb, re, ro, ok: rb === 2.0 && re === 1.0 && ro !== 2.0 && ro !== 1.0 };
+      /* shelving: two taps, then banked */
+      tab('car'); A['mhq-shelve'](); const once = t.dev.banked; A['mhq-shelve'](); o.shelve = { once: !!once, done: !!t.dev.banked, bank: t.dev.bank > 0 };
+      const dr = tab('drv'); o.drv = { market: /Driver market/.test(dr), offers: document.querySelectorAll('[data-act="drv-sign"]').length >= 5, plan: !/Weekend plan/.test(dr) };
+      const sf = tab('staff'); o.staff = { td: /Technical director/.test(sf), approach: document.querySelectorAll('[data-act="off-td"]').length >= 3, fac: /Wind tunnel/.test(sf), money: t.fin.fund <= FIN.cap ? /No money above the cap/.test(sf) : true };
+      const fn = tab('fin'); o.fin = { board: /The board/.test(fn) && /Owner's patience/.test(fn), cash: /Sponsors/.test(fn) };
+      tab('hq'); A['pw-go'](); A['pw-run']({}); o.pw = { rows: document.querySelectorAll('.app table.t tr.me').length, lead: /leader/i.test(document.querySelector('.app').innerText) };
       A['pw-end']();
       const n = S.news.filter(x => x.k === 'race').slice(-1)[0], st = newsStory(n, S); o.news = { team: st.sub.includes(t.name + ':'), noStand: !/stand-in/i.test(st.sub) };
-      UI.mgrTab = 'home'; UI.screen = 'menu'; render(); o.menu = { tp: /team principal/i.test(txt()), noReserve: !/reserve|awaiting a seat/i.test(txt()) };
+      UI.screen = 'menu'; render(); o.menu = { tp: /team principal/i.test(txt()), noReserve: !/reserve|awaiting a seat/i.test(document.querySelector('.app').innerText) };
       return o;
     });
-    ck('no tabs before the player runs a team', r.pool, r);
-    ck('hub tabs: home, office, drivers, race, board', r.tabs === 'home,office,drivers,race,board', r.tabs);
-    ck('home: status strip and race buttons, no office wall', r.strip && r.homeNoOffice, r);
-    ck('each tab shows its own card and keeps the race buttons', ['office', 'drivers', 'race', 'board'].every(k => r.seen[k][k] && r.seen[k].go && Object.keys(r.seen[k]).filter(x => x !== 'go' && x !== k).every(x => !r.seen[k][x])), r.seen);
-    ck('the office says when there is no money outside the cost cap', r.money, r);
+    ck('no HQ before the player runs a team', r.pool, r);
+    ck('HQ bottom bar: HQ, Car, Drivers, Staff, Money', r.tabs === 'hq,car,drv,staff,fin', r.tabs);
+    ck('HQ: next race with weekend and simulate, the three numbers, both drivers', r.hq.next && r.hq.kpi && r.hq.drivers, r.hq);
+    ck('Car: four parts, the upgrade project, next year\'s car', r.car.parts && r.car.proj && r.car.next, r.car);
+    ck('package timing replaces the principal\'s threshold for your team only', r.tm.ok, r.tm);
+    ck('shelving asks once, then moves the work to next year', !r.shelve.once && r.shelve.done && r.shelve.bank, r.shelve);
+    ck('Drivers: market with offers, weekend plan moved to the weekend', r.drv.market && r.drv.offers && r.drv.plan, r.drv);
+    ck('Staff: director market, facilities, no-money note', Object.values(r.staff).every(Boolean), r.staff);
+    ck('Money: board and sponsors', r.fin.board && r.fin.cash, r.fin);
     ck('pit wall: running order with both cars marked', r.pw.rows >= 2 && r.pw.lead, r.pw);
     ck('race report names the team\'s cars, no stand-in line', r.news.team && r.news.noStand, r.news);
     ck('menu: a manager save shows the team principal, not reserve', r.menu.tp && r.menu.noReserve, r.menu);

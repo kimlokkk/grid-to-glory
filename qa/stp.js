@@ -19,7 +19,7 @@ const path = require('node:path');
       const L = stpLegacy(S); o.leg = L && L.seasons === 1 && L.teams[0] === t.short && L.score >= 2;
       o.news = S.news.some(x => x.kick === 'REVIEW' && x.head.includes(t.name));
       const h = stpHallRead(); o.hall = h.length === 1 && h[0].name === 'QA Story' && /Principals/.test(careerHallHTML([]));
-      UI.screen = 'hub'; UI.mgrTab = 'board'; render(); o.hub = /record as principal/i.test(document.querySelector('.app').innerText);
+      UI.screen = 'hub'; UI.mgrTab = 'board'; UI.mtab = 'fin'; render(); o.hub = /record as principal/i.test(document.querySelector('.app').innerText);
       return o;
     });
     ck('the story pack: the principal instead of the driver (role, board, no driver-only lines)', r.pack.me && r.pack.role && r.pack.board && r.pack.mastery, r.pack);

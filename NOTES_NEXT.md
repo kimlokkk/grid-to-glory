@@ -377,3 +377,25 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Tried and dropped: harder dirty air at tight tracks (otDirty): passes fell less and pole wins moved the wrong way.
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
+
+## 2.36.0 (11 Dec 2026): one-screen live race (mwr126.js)
+- Replaces `vMwRace`/`mwPaint` from mwk125 by assignment (no new duplicate globals). Fixed full-viewport `.mwr` layout; landscape grid under 560px height.
+- New actions: mw-cyc (cycle a mode auto→save→std→attack), mw-pick (tyre picker), mw-cb (answer a call: both/one/stay/to/ok, tyre from `mwrSug`), mw-sheet (menu), mw-noop. mw-go now waits 2.6 s for the lights unless you act first.
+- Light theme like the driver race (user asked for it over the dark draft): reuses `.rfull`, `.lapno`, `.rmapc`, the rm-* map classes, `raceWeatherHTML` (with a stand-in `R.p`) and the `.frad` radio card. Also replaces `mwDraw` (labels of the two cars kept apart, lap progress bar).
+- Pit wall sheet in src/mwp127.js (replaces `mwrSheet`, key via `mwpKey`): tabs strat/ord/tim/rad, actions mw-shtab, mw-tw, mw-plap (next stop ±1 lap, kept before the stop after it and the last two laps), mw-pcomp (cycle S/M/H, or I/W in the wet). Stints recorded by a `mwTick` wrapper in `M.stints`.
+- Next: bring practice, qualifying, strategy and result to the same driver-race look.
+
+## 2.35.0 (11 Dec 2026): manager race weekend, step 1 of MANAGER-DESIGN.md (mwk125.js)
+- `UI.mw` holds the weekend (in memory; only the weather is saved in `S.mgr.mww`, so a reload restarts from practice with the same forecast).
+- Practice: sliders per car (set91 `setEngSliders` start), feedback from `setAcc`/`setZ`, programme via wk121 `wkSetProg`. A qkInit wrapper rescores the player's two cars from the sliders (base time, setupD, setupW, setPct).
+- Qualifying: `qkSession` x3, run plan and tow via wk121 `wkSetQl`. Race: `makeRace2` + pit wall helpers (pwSet/pwBox/pwStay/pwOrder/pwFinish); strategy options from `lossAt`/`plannedWear` (`mwPlans`), pick sets `f.comp`/`f.plan`.
+- Live loop: requestAnimationFrame, partial repaint by id; `mw-next` runs to the next call. The HQ button now opens `mw-go0`; `pw-go` still exists but nothing links to it. Weekend plan card removed from the Drivers tab.
+- QA: qa/mwk.js (17 checks). qa/mui.js, pw.js, wk.js point at the new button.
+
+## 2.34.0 (11 Dec 2026): manager HQ, phase 1 of the redesign (mhq124.js)
+- User verdict on 2.32: home cluttered and wordy, race not like the driver weekend, office a mess with no proper staff or car pages. Ref: management-sim genre layout.
+- New render for stage 'tp' (mhqOn = offMyTeam): hub6 layout (snav/hmain/bnav) with UI.mtab hq/car/drv/staff/fin. vMgr (and ui123 tabs) now only serve gap/pool/offer stages.
+- New lever: S.mgr.cd.tm (auto/early/std/big) wraps devThresholdLead/devThreshold for the player's team (1.0/1.5/2.0). Shelve = the AI shelve rule (bank += DEV.bankK + prog*0.3, banked) after a confirm tap.
+- Drivers tab rebuilt from drvState/drvMarket (UI.mhqY years); weekend plan kept in a <details> until the race weekend rebuild.
+- Phase 2 (next): race weekend for both cars like the driver weekend (practice, qualifying, race live view, result) to replace the pit wall cards.
+- QA: qa/mui.js rewritten for the HQ (12); qa/mgr.js, wk.js, stp.js read the new screens.

@@ -11,7 +11,7 @@ const path = require('node:path');
       const o = {};
       seedRnd(5); S = mgrNewCareer('QA Wall', 'eng'); closeModal(); o.none = pwStart(S) === null;
       mgrTakeOpen(S, S.mgr.open[0]); const t = mgrTeam(S); UI.screen = 'hub'; render();
-      o.btn = !!document.querySelector('[data-act="pw-go"]') && !!document.querySelector('[data-act="mgr-race"]');
+      o.btn = !!document.querySelector('[data-act="mw-go0"]') && !!document.querySelector('[data-act="mgr-race"]');
       const R = pwStart(S), cars = pwCars(R);
       o.start = { two: cars.length === 2, free: !R.toSt || (R.toSt[t.id] && R.toSt[t.id].mode === 'free') };
       /* modes: push for one car, back to auto */

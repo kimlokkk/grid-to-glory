@@ -1,6 +1,30 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.33.0', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.36.0', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.36.0', d: 'Race weekend: the live race on one screen', date: '11 Dec 2026', l: [
+    'The live race now fits one phone screen with no scrolling: lap and flag on top, the circuit, a timing strip around your cars, the radio line, and both your drivers side by side.',
+    'Each driver card: position (flashes green or red when it changes), gaps, a tyre ring that empties as the tyre wears, fuel, battery, and tap-to-change pace, ERS and fuel modes. BOX opens a tyre picker.',
+    'The big calls (safety car, rain, worn tyres, team orders, a retirement) come up over the map with the answers as buttons, and the race waits for you.',
+    'The menu holds team orders, the full radio, the full running order, stops on or off, and letting the engineers finish.',
+    'The same look as the driver career race: the navy circuit card with the live weather strip and lap progress, the radio card, the lap header. Five red lights at the start, the map glows yellow under the safety car, a chequered flag at the end. Turn the phone sideways for map on the left, cars on the right.',
+    'The pit wall (☰) has four tabs. Strategy: each car\'s stints on a lap timeline, tyre life left at the current wear, the next stop one lap earlier or later and its tyre, box now. Orders: your two drivers face to face with the gap, the three orders explained, race control. Timing: the full tower, gap or interval. Radio: the whole log.',
+    'New on the driver cards: DRS and DEFEND tags (from lap 3, not under the safety car), IN PIT, fastest lap, and how much each gap moved on the last lap (green when it goes your way).'
+  ] },
+  { v: '2.35.0', d: 'Manager career: the race weekend', date: '11 Dec 2026', l: [
+    'Race weekend for both your cars, from practice to the flag, in place of the old pit wall cards.',
+    'Practice: three sessions. Each car has its three setup sliders; after each run the driver tells you which way each slider should go and how sure he is, with a timing sheet for the whole field.',
+    'Qualifying: Q1, Q2 and Q3 with a run plan and tow choice per driver. Your practice setup is the one that is scored.',
+    'Strategy: the engineer\'s plan, the best one-stop, the best two-stop and another start tyre, each with the time it costs against the best.',
+    'Race: the circuit with every car, a timing tower around your cars, the radio, a panel per driver (pace, fuel, ERS, box on any tyre) and team orders. It stops for the big calls unless you switch the stops off.',
+    'Result: the classification with places gained or lost. You can still simulate the weekend from any point.'
+  ] },
+  { v: '2.34.0', d: 'Manager career: the team HQ', date: '11 Dec 2026', l: [
+    'The manager screen is now a team HQ with a bottom bar: HQ, Car, Drivers, Staff and Money.',
+    'HQ: the next race (race weekend or simulate), your place against the target, the owner\'s patience, cash, your drivers, the car project and the inbox.',
+    'Car: each part against the best on the grid, the current upgrade package as a bar, and a new call: bring packages early, standard, or wait for a big one (early ones fail more often, big ones are worth more). You can also shelve this year\'s work for next year\'s car.',
+    'Drivers: your two drivers with renew and release, and the market as a list with one Offer button (pay and years set once at the top).',
+    'Staff: you and your technical director with ratings, the director market, staff and the three facilities, and winter money.',
+    'Money: cash, budget against the cost cap, sponsors and the board.'] },
   { v: '2.33.0', d: 'Tight tracks are hard to pass on', date: '11 Dec 2026', l: [
     'On the tight street tracks a faster car stuck behind could still get by sooner or later, because it tried every lap. Each attempt there is now harder.',
     'Tested over 12 seasons: Monte Albrecht about 11 clean passes a race (was 22), Duinveld and Senja Marina 13 to 18 (were 22 to 27), the medium tracks a little fewer, the open tracks unchanged. Contacts and retirements are unchanged.',
