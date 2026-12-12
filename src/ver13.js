@@ -6,6 +6,8 @@ var CHANGELOG = [
     'A design takes wind tunnel hours: about 18 a race. A finished part comes out of the tunnel with an estimate; its real gain shows after its first race. A part that does not correlate is slower on track, so trying it on one car first is a real choice.',
     'Build each car\'s part yourself: normal (on the car after the next race) or express (+50%, on the car for the next race). Leave it for a race and the engineers build it for both cars.',
     'Your two cars can now differ: the Car tab shows each car\'s ratings and the parts on it, and the race and qualifying use each car\'s own parts.',
+    'The Car tab is a garage now: both cars drawn from above with a marker on every new part, a wind tunnel with the hours ring, part tiles, blueprint cards in the factory, an engineering radio and each rating as a strip with every team on it.',
+    'Part text says what it does in the game: which rating it raises and how big the step is. A rear wing and a floor both raise aero; the floor is the bigger step.',
     'Balanced against the AI\'s one-project model by simulation: the same work rate and money, the same failure odds.'
   ] },
   { v: '2.37.0', d: 'Race weekend: practice, qualifying, strategy and result in the driver weekend look', date: '12 Dec 2026', l: [

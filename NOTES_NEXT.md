@@ -387,6 +387,7 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Winter: factory parts fitted, design hours into `t.dev.prog` (the AI's 0.5 carry), unbuilt designs lost, cars equal again.
 - UI: Car tab = the cars (per-car ratings, part chips, "?" until raced; unseen parts shown at the tunnel number everywhere), design office (part tiles, focus, rush), factory (build per car), engineering reports, the grid card, next year's car, shelve. HQ mini card shows the design.
 - Sim (prtsim, auto play, 2 seasons a career): 20 seasons 7.87 vs old 7.45; 40 more on other seeds 7.16 vs 7.32; all 60: 7.40 vs 7.36 in-season gain. Money spent 39.0 vs 37.4 (two cars cost 1.1x). First version without on-track failure gave 8.61: fixed by failures showing on track like the AI's.
+- Look (prv130.js, same data and actions): garage hero with `carSVG` and part markers (`PRV.at`), per-car meters, wind tunnel ring with moving air lines (reduced motion: still), part tiles with a code badge per rating colour and a size pip row, "Biggest gap" on the rating furthest behind the best car, focus cards with `qvPips`, blueprint factory cards, report feed, grid strips with every team's dot, next year split bar. Part text is honest: rating + step size only (front/rear wing and floor all raise aero; no per-part effect yet).
 - QA: qa/prt.js (17); qa/mui.js Car check and the old timing lever (now tested with the office off).
 
 ## 2.37.0 (12 Dec 2026): manager weekend pages in the driver weekend look (mwv128.js)
