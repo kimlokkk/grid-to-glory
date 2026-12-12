@@ -378,6 +378,17 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.38.0 (12 Dec 2026): car parts for the manager (prt129.js), step 2 of MANAGER-DESIGN.md
+- Your team only (`prtOn`: manager save, Pro, `!S.mgr.noPrt`); the AI keeps dev2's single project. State `S.mgr.prt = { s, rc, des, ready, q, inst[2], made, fit, msg, n, fails }`, reset each season.
+- Work: dev2's `devInSeason` still adds `t.dev.prog` (rate, staff, factory, research share); the wrapper moves it into `des.done` and the AI threshold returns 1e9 for your team. Parts: hours 1.0 to 2.0 (x40 shown as hours); rushed = 75% of the hours.
+- Tunnel: `devPackage` with the part's rating, size `DEV.pkg*hours/DEV.std*focus`, fail odds x focus (safe 0.6, aggressive 1.5), rush 1.45, big (2.0 h) 0.75; `engShare` held back until fitting; the rating is restored, the gain kept on the item with a shown estimate. Failure (g<0) shows only after the first race with the part (`fit[].fr`, `seen`).
+- Build per car: AI price x0.55 per car (both cars 1.1x), express x1.5 fitted at once; normal fits after the next race (`q[].at`, race count `rc`). Undecided after one race: built for both cars when money allows.
+- Fit: `inst[car][k] += g`, `t.car[k] += g/2` (team rating = mean of the cars). `carPerf3(team, c, on, d)` adds `prtDelta` (profile-weighted car offset); race cars carry `relOff` for failures. Call sites in engine2 (race, quick quali) and quali2 pass the driver.
+- Winter: factory parts fitted, design hours into `t.dev.prog` (the AI's 0.5 carry), unbuilt designs lost, cars equal again.
+- UI: Car tab = the cars (per-car ratings, part chips, "?" until raced; unseen parts shown at the tunnel number everywhere), design office (part tiles, focus, rush), factory (build per car), engineering reports, the grid card, next year's car, shelve. HQ mini card shows the design.
+- Sim (prtsim, auto play, 2 seasons a career): 20 seasons 7.87 vs old 7.45; 40 more on other seeds 7.16 vs 7.32; all 60: 7.40 vs 7.36 in-season gain. Money spent 39.0 vs 37.4 (two cars cost 1.1x). First version without on-track failure gave 8.61: fixed by failures showing on track like the AI's.
+- QA: qa/prt.js (17); qa/mui.js Car check and the old timing lever (now tested with the office off).
+
 ## 2.37.0 (12 Dec 2026): manager weekend pages in the driver weekend look (mwv128.js)
 - `vMwFp`, `vMwQ`, `vMwStrat`, `vMwRes` replaced by assignment; `vMw` wrapped so every step except the race renders `mwvHead` + `.mwv` with the driver pieces: `qv-banner`/`qv-steps` (5 weekend steps, or Q1/Q2/Q3/Grid in quali), `tg-head` cards, `qv-opt` + `qvPips`, `qv-row`/`qv-cut`/`qv-gap`, `qv-start` + `qv-gridcard`, `sg-plan` + `sgLine` + `sgRuler`.
 - Same actions and state as mwk125; new action `mw-qfull` (key rows / all rows in the quali timing).

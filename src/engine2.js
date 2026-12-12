@@ -63,7 +63,7 @@ function carProfile(c) {
   var pw = c.pw, wm = clamp((1 - pw) * (0.25 + 0.5 * (c.wear - 0.8) / 0.5), (1 - pw) * 0.2, (1 - pw) * 0.6);
   return { P: pw, M: wm, A: 1 - pw - wm };
 }
-function carPerf3(team, c, on) {
+function carPerf3(team, c, on, d) {   /* d: the driver, for per-car parts (prt129.js) */
   if (team.spec) { var spec = carPerf(team, c); return { r: spec, q: spec }; }
   if (!on) { var p = carPerf(team, c); return { r: p, q: p }; }
   var k = team.car, id = team.id + 1, sk = P2.specK;
@@ -403,10 +403,10 @@ function makeRace2(S, ci, gridIds, o) {
   R.setup = o.setup || (qq ? qq.setup : {});
   R.w = o.weather || genWeather2(c, L); R.wet = R.w.start < 0 ? R.w.int * 0.9 : 0;
   gridIds.forEach(function (di, i) {
-    var d = S.drivers[di], team = S.teams[d.team], cp = carPerf3(team, c, P2.v3), a3 = worldAttributes(S, d);
+    var d = S.drivers[di], team = S.teams[d.team], cp = carPerf3(team, c, P2.v3, d), a3 = worldAttributes(S, d);
     if (R.setup[d.team] == null) R.setup[d.team] = worldSetup(team);
     var f = {
-      di: di, d: d, focus: driverFocus(S, di), ability: abilityEffects(S, ci, di), a: a3, tk: 0.35 * d.tyre + 0.65 * a3.save, t: team, team: d.team, perf: cp.r, perfQ: cp.q, setup: (R.setup[d.team] || 0) + (typeof teamCharWet === 'function' ? teamCharWet(team, R) : 0) + (P2.v3 ? gauss() * 0.04 : 0), grid: i + 1,
+      di: di, d: d, relOff: typeof prtOff === 'function' ? prtOff(S, team, d, 'rel') : 0, focus: driverFocus(S, di), ability: abilityEffects(S, ci, di), a: a3, tk: 0.35 * d.tyre + 0.65 * a3.save, t: team, team: d.team, perf: cp.r, perfQ: cp.q, setup: (R.setup[d.team] || 0) + (typeof teamCharWet === 'function' ? teamCharWet(team, R) : 0) + (P2.v3 ? gauss() * 0.04 : 0), grid: i + 1,
       s: -((i + 1) * P2.gridGap + gauss() * 0.2) / c.base, sPrev: 0, lap: 1, lapStart: 0, lapNoise: 0,
       comp: 'M', eff: 0, tyreTemp: 0.3, engT: 0.5, push: 1, fuelMode: 1, energyMode: 1, en: 0.8, fuel: L * (c.distanceScale || 1) * P2.fuel0, hold: 0, pitReq: null, stops: 0, used: {}, plan: [],
       atk: 0, atkCd: 0, pF: c.base, pA: c.base, gA: 99, gB: 99, drs: false, dirty: 0, fin: false, tFin: 0,
@@ -478,7 +478,7 @@ function incidents(R, trk) {
   var T = TICKS_PER_LAP, wet = R.wet;
   trk.forEach(function (f) {
     if (f.fin || f.hold > 0) return;
-    var d = f.d, pm = (100 - f.t.car.rel) * P2.mechK * (1 + f.eff * 0.003) / T * (f.pu ? puFail(R, f) : 1) * (R.heat ? 1 + P2.heat.fail * Math.max(0, f.engT - P2.heat.hot) : 1);
+    var d = f.d, pm = (100 - f.t.car.rel - (f.relOff || 0)) * P2.mechK * (1 + f.eff * 0.003) / T * (f.pu ? puFail(R, f) : 1) * (R.heat ? 1 + P2.heat.fail * Math.max(0, f.engT - P2.heat.hot) : 1);
     var cv = 0.7 * d.cons + 0.3 * f.a.restart, pe = (P2.mistV === 2 ? P2.mistK2 * (P2.mistF + Math.pow(Math.max(0, 100 - cv) / P2.mistC, P2.mistP)) : P2.mistK * (1 + (100 - cv) / 30)) * (R.sc ? 1 : [0.7, 1, 1.5][f.push]) * (1 + Math.max(0, tyreHeat(f) - 0.78) * 3 + Math.max(0, 0.2 - tyreHealth(f, R)) * 2) * (1 + wet * 2.5 * (1 + (100 - (0.6 * d.wet + 0.4 * f.a.adapt)) / 40)) * (1 + (f.a.risk - 50) / 170) * (f.lap <= 1 ? 3 : 1) * (f.gA < 0.8 ? 1.3 : 1) * (R.sc ? 0.1 : 1) / T;
     pe *= combinedRisk(R, f);
     var r = rnd();
@@ -684,7 +684,7 @@ function qualiGrid2(S, ci, mod) {
   var c = circuitFor(S, ci), setup = {}, temp = P2.v3 ? rnd() : 0.5;
   S.teams.forEach(function (t) { setup[t.id] = (P2.v3 ? (typeof leadSetup === 'function' ? leadSetup(t, gauss() * P2.setupK) : gauss() * P2.setupK) : 0) + worldSetup(t); });
   var rows = S.drivers.map(function (d) {
-    var team = S.teams[d.team], cp = carPerf3(team, c, P2.v3), a = worldAttributes(S, d);
+    var team = S.teams[d.team], cp = carPerf3(team, c, P2.v3, d), a = worldAttributes(S, d);
     var t = (100 - cp.q) * P2.carK + (100 - a.qpace) * (typeof chnDrvK === 'function' ? chnDrvK() : P2.drvK) + setup[team.id] + gauss() * (P2.qNoise - (d.cons - 70) / 600);
     t += combinedPace(driverFocus(S, d.id), abilityEffects(S, ci, d.id), true, 0);
     if (d.id === S.pi && mod != null) t += mod;

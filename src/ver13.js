@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.37.0', date: '12 Dec 2026', save: 2 };
+var APEX = { ver: '2.38.0', date: '12 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.38.0', d: 'Manager: car parts you design, build and fit', date: '12 Dec 2026', l: [
+    'Team HQ, Car: a design office replaces the single upgrade project. Pick the part (front wing, rear wing, floor, suspension, brakes, cooling, gearbox, or the power unit for a works team), the focus (safe, balanced, aggressive) and whether to rush it.',
+    'A design takes wind tunnel hours: about 18 a race. A finished part comes out of the tunnel with an estimate; its real gain shows after its first race. A part that does not correlate is slower on track, so trying it on one car first is a real choice.',
+    'Build each car\'s part yourself: normal (on the car after the next race) or express (+50%, on the car for the next race). Leave it for a race and the engineers build it for both cars.',
+    'Your two cars can now differ: the Car tab shows each car\'s ratings and the parts on it, and the race and qualifying use each car\'s own parts.',
+    'Balanced against the AI\'s one-project model by simulation: the same work rate and money, the same failure odds.'
+  ] },
   { v: '2.37.0', d: 'Race weekend: practice, qualifying, strategy and result in the driver weekend look', date: '12 Dec 2026', l: [
     'Manager weekend pages now look like the driver race weekend: the navy session banner with the circuit and the weekend steps, white driver cards and the dark timing rows.',
     'Practice: a card per driver with a confidence bar, the three sliders with coloured feedback chips, and the programme as a switch.',
