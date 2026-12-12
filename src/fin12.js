@@ -84,7 +84,7 @@ function finHTML(t) {
   var f = t.fin; if (!f) return '';
   var st = finStatus(t), m = function (v) { return '$' + Math.round(v) + 'M'; };
   var h = '<h4>Finances</h4>' + pfTiles([['Revenue', m(f.rev)], ['Payroll', m(f.pay)], ['R&D fund', m(f.fund)], ['Left', (f.cash < 0 ? '-' : '') + m(Math.abs(f.cash))]]);
-  h += '<p class="fin-st ' + st.k + '"><b>' + st.txt + '.</b> Prize money ' + m(f.pz) + ' · sponsors ' + m(f.spon) + (f.spxBonus ? ' (+ ' + m(f.spxBonus) + ' race bonuses so far)' : '') + ' · fixed costs ' + m(FIN.ops) + '.</p>';
+  h += '<p class="fin-st ' + (st.k === 'cap' ? 'atcap' : st.k) + '"><b>' + st.txt + '.</b> Prize money ' + m(f.pz) + ' · sponsors ' + m(f.spon) + (f.spxBonus ? ' (+ ' + m(f.spxBonus) + ' race bonuses so far)' : '') + ' · fixed costs ' + m(FIN.ops) + '.</p>';
   var H = f.hist.slice(0, -1).slice(-4).reverse();
   if (H.length) h += '<table class="t pf-hist"><thead><tr><th>Season</th><th class="r">Revenue</th><th class="r">Payroll</th><th class="r">R&D fund</th><th class="r">Spent</th></tr></thead><tbody>' + H.map(function (r) { return '<tr><td class="mono">S' + r.s + '</td><td class="r mono">' + m(r.rev) + '</td><td class="r mono">' + m(r.pay) + '</td><td class="r mono">' + m(r.fund) + '</td><td class="r mono">' + (r.spent != null ? m(r.spent) : '–') + '</td></tr>'; }).join('') + '</tbody></table>';
   return h;
@@ -93,7 +93,7 @@ function finHTML(t) {
 function finCardHTML(t) {
   var f = t.fin, d = t.dev; if (!f || !d) return '';
   var st = finStatus(t), p = d.prog || 0, c = finCostOf(DEV.pkg * Math.max(p, 1.0) / DEV.std, p < 1.2, p >= 2.0) * (typeof leadOn === 'function' && typeof S !== 'undefined' && leadOn(S) ? (typeof chnCostMul === 'function' ? chnCostMul(S) : LEAD.costMul) : 1);
-  return '<div class="fin-card ' + st.k + '"><div><small>R&D fund left</small><b>$' + Math.round(f.cash) + 'M</b><span>of $' + Math.round(f.fund) + 'M · ' + st.txt + '</span></div><div><small>Next package costs</small><b>~$' + Math.round(c) + 'M</b><span>' + (finAvail(t) >= c ? 'Affordable' : 'Over budget: it will be scaled down') + '</span></div></div>';
+  return '<div class="fin-card ' + (st.k === 'cap' ? 'atcap' : st.k) + '"><div><small>R&D fund left</small><b>$' + Math.round(f.cash) + 'M</b><span>of $' + Math.round(f.fund) + 'M · ' + st.txt + '</span></div><div><small>Next package costs</small><b>~$' + Math.round(c) + 'M</b><span>' + (finAvail(t) >= c ? 'Affordable' : 'Over budget: it will be scaled down') + '</span></div></div>';
 }
 function finReport(S) {
   var rows = S.teams.slice().sort(function (a, b) { return teamPower(b) - teamPower(a); }).map(function (t) { return t.short + ' fund ' + t.fin.fund.toFixed(0) + ' rev ' + t.fin.rev.toFixed(0) + ' pay ' + t.fin.pay.toFixed(0) + ' left ' + t.fin.cash.toFixed(0); });

@@ -378,6 +378,15 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.37.0 (12 Dec 2026): manager weekend pages in the driver weekend look (mwv128.js)
+- `vMwFp`, `vMwQ`, `vMwStrat`, `vMwRes` replaced by assignment; `vMw` wrapped so every step except the race renders `mwvHead` + `.mwv` with the driver pieces: `qv-banner`/`qv-steps` (5 weekend steps, or Q1/Q2/Q3/Grid in quali), `tg-head` cards, `qv-opt` + `qvPips`, `qv-row`/`qv-cut`/`qv-gap`, `qv-start` + `qv-gridcard`, `sg-plan` + `sgLine` + `sgRuler`.
+- Same actions and state as mwk125; new action `mw-qfull` (key rows / all rows in the quali timing).
+- Strategy: one "Fastest" per driver (first plan within 0.05 s); later ties read "Same time".
+- QA: mwk check 19 (the look on practice, grid, strategy, result).
+
+## 2.36.1 (12 Dec 2026): fund bar hidden at the cost cap
+- `finStatus` returns k 'cap'; tgFactory/finHTML/finCardHTML used k as a CSS class, and the global race caption rule `.cap` (absolute, opacity 0) hid the block. The class is now 'atcap' (key unchanged for garage46).
+
 ## 2.36.0 (11 Dec 2026): one-screen live race (mwr126.js)
 - Replaces `vMwRace`/`mwPaint` from mwk125 by assignment (no new duplicate globals). Fixed full-viewport `.mwr` layout; landscape grid under 560px height.
 - New actions: mw-cyc (cycle a mode auto→save→std→attack), mw-pick (tyre picker), mw-cb (answer a call: both/one/stay/to/ok, tyre from `mwrSug`), mw-sheet (menu), mw-noop. mw-go now waits 2.6 s for the lights unless you act first.
