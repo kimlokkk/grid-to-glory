@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.36.0', date: '11 Dec 2026', save: 2 };
+var APEX = { ver: '2.36.1', date: '11 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.36.1', d: 'Fix: the budget bar at the cost cap', date: '12 Dec 2026', l: [
+    'Team HQ, Business: the R&D fund bar (fund, what is left, the next package) was invisible once your team reached the cost cap. It shows again.'
+  ] },
   { v: '2.36.0', d: 'Race weekend: the live race on one screen', date: '11 Dec 2026', l: [
     'The live race now fits one phone screen with no scrolling: lap and flag on top, the circuit, a timing strip around your cars, the radio line, and both your drivers side by side.',
     'Each driver card: position (flashes green or red when it changes), gaps, a tyre ring that empties as the tyre wears, fuel, battery, and tap-to-change pace, ERS and fuel modes. BOX opens a tyre picker.',

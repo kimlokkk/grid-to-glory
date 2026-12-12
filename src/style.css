@@ -642,7 +642,7 @@ tr.clk { cursor: pointer; } tr.clk:hover td { background: var(--accSoft); }
 .nw-more{display:block;width:100%;background:#111a33;color:#9fb0e6;border:0;border-top:1px solid rgba(255,255,255,.08);padding:9px;font-size:12.5px;font-weight:600;letter-spacing:.04em}
 /* Fasa E1: kewangan */
 .fin-st{font-size:13px;margin:6px 0 10px;color:var(--dim,#6b7390)}
-.fin-st.bad b{color:#d64545}.fin-st.good b{color:#1f9d63}.fin-st.cap b{color:#c88a00}
+.fin-st.bad b{color:#d64545}.fin-st.good b{color:#1f9d63}.fin-st.atcap b{color:#c88a00}
 .fin-card{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;padding:12px;border-radius:12px;background:var(--panel2,#f1ede5)}
 .fin-card small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
 .fin-card b{font-size:22px;display:block;margin:2px 0}
