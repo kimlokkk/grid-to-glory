@@ -11892,8 +11892,29 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.40.1', date: '13 Dec 2026', save: 2 };
+var APEX = { ver: '2.41.4', date: '13 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.41.4', d: 'HQ on a par with the Staff tab', date: '13 Dec 2026', l: [
+    'No plain white cards left on HQ: your drivers are rating cards in the team colours (OVR, helmet, form on a dark strip), missions are full-colour cards with a coin reward, R&D is a blueprint bay with a progress ring, the last race a chequered banner, the teammate battle a VS banner and the paddock a dark ticker.'
+  ] },
+  { v: '2.41.3', d: 'More show on HQ', date: '13 Dec 2026', l: [
+    'The next race card has start lights, the Friday-Saturday-Sunday timeline, weather and your team\'s result at this track last year; long Grand Prix names no longer break on a wide screen.',
+    'A last-race strip (both cars, points, the sponsor goal), a season trace of your constructors\' place in the garage banner, and a race head-to-head between your two drivers.'
+  ] },
+  { v: '2.41.2', d: 'The Staff tab gets the same look', date: '13 Dec 2026', l: [
+    'Your principal and technical director are rating cards (gold 80+, silver 65+, bronze). The director market is a row of cards you swipe, each showing how much better or worse than yours.',
+    'Factory staff as a gauge, the facility build card as a dark blueprint bay with level pips and hazard stripes while a part is being rebuilt, and the winter money as a four-way switch.'
+  ] },
+  { v: '2.41.1', d: 'A race-weekend look for the manager HQ', date: '13 Dec 2026', l: [
+    'HQ now looks like a broadcast: a garage banner with your car and the constructors\' place like a TV graphic (gap to the team ahead, the target), owner, cash and sponsors as a HUD.',
+    'Missions: this weekend\'s sponsor goal and the board objective as quests with their rewards. Driver cards with car number, helmet, OVR and the last five results as coloured pills.',
+    'Standings as a timing tower, and the paddock feed now shows the newest stories (the old inbox showed the season\'s first four).'
+  ] },
+  { v: '2.41.0', d: 'Build your own facilities', date: '13 Dec 2026', l: [
+    'As a team principal you now order facility work yourself on the Staff tab: wind tunnel, simulator or factory, a small step (+0.5 level, $5M, 3 races) or a big one (+1 level, $10M, 6 races).',
+    'Ordered before round 1, the work is done over the winter and is ready at once. Ordered during the season, the part works a quarter of a level lower while it is rebuilt, then the gain lands.',
+    'You may spend up to 40% of the R&D fund on facilities each season, the same limit as every AI team, and that money is not spent on the car. Winter plan: let the board build like the AI teams, or decide yourself.'
+  ] },
   { v: '2.40.1', d: 'Focus counts less', date: '13 Dec 2026', l: [
     'Focus (confidence on race day) now gives about 30% less edge, for every driver: at the very top up to 0.14 s a lap in the race (was 0.20), 0.17 s in qualifying (was 0.25), 28% fewer mistakes (was 40%), and a smaller boost in wheel-to-wheel fights. A driver in the middle band barely notices it; skill and the car decide more.'
   ] },
@@ -27105,5 +27126,483 @@ function golResHTML(S, t, rn) {
   if (typeof mhqFin === 'function') { var m0 = mhqFin; mhqFin = function (S, t) { var h = m0.apply(this, arguments); try { var c = golObCard(S, t) + golSpCard(S, t), cut = h.indexOf('<div class="card stack"><span class="mhq-sec">Your record'); if (c) h = cut >= 0 ? h.slice(0, cut) + golCss() + c + h.slice(cut) : h + golCss() + c; } catch (e) { } return h; }; }
   if (typeof vMwStrat === 'function') { var s0 = vMwStrat; vMwStrat = function (S, M) { var h = s0.apply(this, arguments); try { var t = S.teams[M.team], g = t ? golNextHTML(S, t) : ''; if (g) { g = golCss() + g.replace(' mhq-link" data-act="mhq-tab" data-v="fin"', '"'); var cut = h.lastIndexOf('<div class="mwv-acts">'); h = cut >= 0 ? h.slice(0, cut) + g + h.slice(cut) : h + g; } } catch (e) { } return h; }; }
   if (typeof vMwRes === 'function') { var r0 = vMwRes; vMwRes = function (S, M) { var h = r0.apply(this, arguments); try { var t = S.teams[M.team], g = t ? golResHTML(S, t, M.rn) : ''; if (g) { var cut = h.indexOf('<section class="qv-tower">'); h = cut >= 0 ? h.slice(0, cut) + golCss() + g + h.slice(cut) : h + golCss() + g; } } catch (e) { } return h; }; }
+})();
+'use strict';
+/* ===== 2.41.0 (manager step 5): facilities you build yourself =====
+   The AI keeps its rule (fac90.js): every winter each part ages, then the team spends up to FAC3.maxShare (40%) of its R&D fund,
+   $FAC3.partCost (10M) a level, on the part furthest behind its target. Same numbers for the player's team, but the player decides:
+     Winter plan  'auto' (the board builds like any AI team, as before) or 'manual' (no winter spending; the money stays in the
+                  R&D fund, which also feeds car development).
+     Projects     on any part: small +0.5 level ($5M, 3 races) or big +1 level ($10M, 6 races). One project per part.
+                  Ordered before round 1, the work is done over the winter: ready at once, like the AI's winter build.
+                  Ordered in the season, the part works FBL.dis (0.25) of a level lower while it is being rebuilt, and the
+                  gain lands after the races count down (a project still running at the end of the season lands in the winter).
+     Allowance    what the season may spend on facilities: 40% of the R&D fund, the winter auto spending included (as the AI).
+                  Money is taken from the fund and the cash when the project starts (the fund also drives the in-season
+                  development rate, so a big facility year is a slower car year, exactly as for the AI).
+   Ageing is unchanged (fac3Dep), shown as "next winter -x" per part. ===== */
+var FBL = { v: 1, dis: 0.25, sz: { s: { add: 0.5, cost: 5, races: 3 }, b: { add: 1, cost: 10, races: 6 } } };
+function fblTeam(S) { try { var t = typeof offMyTeam === 'function' ? offMyTeam(S) : null; return t && typeof fac4On === 'function' && fac4On(S) && t.fac ? t : null; } catch (e) { return null; } }
+function fblState(S) { var m = S.mgr; if (!m.fbl) m.fbl = { plan: 'auto', q: {}, log: [], team: null, a: null }; return m.fbl; }
+/* the season's allowance: 40% of the fund as it stood after the winter's own facility spending, plus that spending */
+function fblAllow(S, t) {
+  var st = fblState(S), f = t.fin || {}, inv = t.fac && t.fac.inv && t.fac.inv.s === S.season ? t.fac.inv.spend || 0 : 0;
+  if (!st.a || st.a.s !== S.season || st.a.t !== t.id) st.a = { s: S.season, t: t.id, cap: Math.round(FAC3.maxShare * Math.max(0, (f.fund || 0) + inv) * 10) / 10, used: inv };
+  return st.a;
+}
+function fblCan(S, t, k, sz) {
+  var st = fblState(S), z = FBL.sz[sz], p = facParts(t), a = fblAllow(S, t);
+  if (!z || !FACP[k]) return 'No such project';
+  if (S.round >= seasonRounds(S)) return 'The season is over';
+  if (st.q[k]) return 'Already being built';
+  if (p[k] >= 4.95) return 'Already Elite';
+  if (a.used + z.cost > a.cap + 1e-6) return 'Over this season\'s allowance';
+  return '';
+}
+function fblStart(S, k, sz) {
+  var t = fblTeam(S); if (!t) return false; var why = fblCan(S, t, k, sz); if (why) return false;
+  var st = fblState(S), z = FBL.sz[sz], p = facParts(t), a = fblAllow(S, t), f = t.fin, add = Math.min(z.add, 5 - p[k]);
+  if (f) { f.fund -= z.cost; f.cash -= z.cost; if (f.bd && f.bd.s === S.season) f.bd.fac = (f.bd.fac || 0) + z.cost; }
+  a.used = Math.round((a.used + z.cost) * 10) / 10; st.team = t.id;
+  if (S.round === 0) {   /* the winter's work: ready for round 1 */
+    p[k] = clamp(p[k] + add, 1, 5); t.fac.lvl = (p.wt + p.sim + p.fab) / 3;
+    st.log.push({ s: S.season, r: 0, k: k, sz: sz, done: 1 });
+    fblNews(S, t, k, add, true);
+  } else {
+    var dis = Math.min(FBL.dis, p[k] - 1); p[k] -= dis; t.fac.lvl = (p.wt + p.sim + p.fab) / 3;
+    st.q[k] = { sz: sz, add: add, dis: dis, left: z.races, from: S.round, s: S.season };
+    st.log.push({ s: S.season, r: S.round, k: k, sz: sz, done: 0 });
+  }
+  return true;
+}
+function fblFinish(S, t, k) {
+  var st = fblState(S), j = st.q[k]; if (!j) return; var p = facParts(t);
+  p[k] = clamp(p[k] + j.dis + j.add, 1, 5); t.fac.lvl = (p.wt + p.sim + p.fab) / 3; delete st.q[k];
+  fblNews(S, t, k, j.add, false);
+}
+function fblNews(S, t, k, add, winter) {
+  if (typeof pushNews !== 'function') return;
+  pushNews(S, { k: 'garage', kick: 'FACTORY', t: t.id, s: S.season, r: S.round, head: t.name + (winter ? ' finish winter work on the ' : ' open the rebuilt ') + FACP[k][0].toLowerCase(), sub: '+' + add.toFixed(1) + ' level: ' + FACN[clamp(Math.round(facParts(t)[k]) - 1, 0, 4)] + ' now (' + FACP[k][1] + ').' });
+}
+/* after every race: count the projects down */
+function fblRound(S) {
+  var st = S.mgr && S.mgr.fbl; if (!st || st.team == null) return; var t = S.teams[st.team]; if (!t || !t.fac) return;
+  Object.keys(st.q).forEach(function (k) { var j = st.q[k]; j.left--; if (j.left <= 0) fblFinish(S, t, k); });
+}
+(function () {
+  if (typeof devInSeason === 'function') { var d0 = devInSeason; devInSeason = function (S) { var r = d0.apply(this, arguments); try { fblRound(S); } catch (e) { } return r; }; }
+  /* the winter: my team on a manual plan spends nothing by rule; projects still running land after the ageing */
+  if (typeof fac4Team === 'function') { var f0 = fac4Team; fac4Team = function (S, t) {
+    var st = S.mgr && S.mgr.fbl, mine = st && (st.team === t.id || (fblTeam(S) && fblTeam(S).id === t.id)), manual = mine && st.plan === 'manual', f = t.fin, keep = f ? f.fund : 0;
+    if (manual && f) f.fund = 0;
+    try { var r = f0.apply(this, arguments); } finally { if (manual && f) f.fund = keep; }
+    if (mine && st) { Object.keys(st.q).forEach(function (k) { fblFinish(S, t, k); }); st.a = null; }
+    return r;
+  }; }
+})();
+/* ---------- UI: the Staff tab ---------- */
+function fblCss() {
+  return '<style>.fbl-al{display:flex;align-items:center;gap:10px}.fbl-al .g{flex:1}.fbl-al b{font-size:18px}' +
+    '.fbl-pr{display:grid;gap:10px}.fbl-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px;border-radius:12px;background:rgba(127,127,127,.07);border-left:4px solid var(--pc)}' +
+    '.fbl-row .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--pc);color:#fff}.fbl-row .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
+    '.fbl-row .g{flex:1;min-width:0}.fbl-row .g b{display:block;font-size:15px}.fbl-row .g small{display:block;font-size:12px;opacity:.7}.fbl-btns{display:flex;gap:6px;flex:1 1 100%;padding-left:44px}.fbl-btns .btn{flex:1}.fbl-btns .btn{padding:6px 9px;line-height:1.15;text-align:center}.fbl-btns .btn small{display:block;font-size:10px;opacity:.75;font-weight:600}' +
+    '.fbl-crane{display:flex;gap:3px;margin-top:6px}.fbl-crane i{flex:1;height:7px;border-radius:3px;background:rgba(127,127,127,.2)}.fbl-crane i.y{background:var(--pc)}' +
+    '.fbl-hat{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(245,165,36,.18);color:var(--mhq-warn,#f5a524);margin-left:6px;vertical-align:1px}</style>';
+}
+function fblCard(S, t) {
+  if (!fblTeam(S) || fblTeam(S) !== t) return '';
+  var st = fblState(S), a = fblAllow(S, t), p = facParts(t), over = S.round >= seasonRounds(S), left = Math.max(0, a.cap - a.used);
+  var h = fblCss() + '<div class="card stack"><span class="mhq-sec">Build facilities</span>' +
+    '<div class="fbl-al"><div class="g"><small class="dim">Facility allowance this season</small>' + mhqBar(a.used, Math.max(a.cap, 1), 'var(--mhq-acc)') + '</div><b class="mono">' + payTxt(left) + '</b></div>' +
+    '<p class="mhq-note">Up to ' + Math.round(FAC3.maxShare * 100) + '% of the R&amp;D fund, the same limit as every team. What you spend here is not spent on the car.</p><div class="fbl-pr">';
+  ['wt', 'sim', 'fab'].forEach(function (k) {
+    var j = st.q[k], dep = fac3Dep(p[k] + (j ? j.dis : 0), false);
+    h += '<div class="fbl-row" style="--pc:' + FACC[k] + '"><span class="ic">' + FACI[k] + '</span><div class="g"><b>' + FACP[k][0] + ' <span class="mono dim" style="font-size:13px">' + (p[k] + (j ? j.dis : 0)).toFixed(1) + '/5</span>' + (j ? '<span class="fbl-hat">Building</span>' : '') + '</b>';
+    if (j) { var tot = FBL.sz[j.sz].races, done = tot - j.left, cr = ''; for (var i = 0; i < tot; i++) cr += '<i class="' + (i < done ? 'y' : '') + '"></i>'; h += '<small>+' + j.add.toFixed(1) + ' in ' + j.left + ' race' + (j.left === 1 ? '' : 's') + ' · working ' + j.dis.toFixed(2) + ' lower meanwhile</small><div class="fbl-crane">' + cr + '</div></div>'; }
+    else {
+      h += '<small>' + esc(FACP[k][1]) + ' · ages −' + dep.toFixed(2) + ' next winter</small></div>';
+      if (!over) h += '<div class="fbl-btns">' + ['s', 'b'].map(function (sz) { var z = FBL.sz[sz], why = fblCan(S, t, k, sz); return '<button class="btn sm' + (sz === 'b' && !why ? ' pri' : '') + '" data-act="fbl-go" data-k="' + k + '" data-v="' + sz + '"' + (why ? ' disabled title="' + esc(why) + '"' : '') + '>+' + z.add.toFixed(1) + '<small>' + payTxt(z.cost) + ' · ' + (S.round === 0 ? 'winter' : z.races + ' races') + '</small></button>'; }).join('') + '</div>';
+    }
+    h += '</div>';
+  });
+  h += '</div><p class="mhq-note">' + (S.round === 0 ? 'Before round 1 the work is done over the winter: ready at once.' : 'In the season a part works ' + FBL.dis + ' of a level lower while it is rebuilt.') + '</p>' +
+    '<div class="row sp" style="align-items:center"><span>Winter plan</span><div class="mhq-seg">' + [['auto', 'Board builds'], ['manual', 'I decide']].map(function (x) { return '<button class="btn sm ' + (st.plan === x[0] ? 'pri' : '') + '" data-act="fbl-plan" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+    '<p class="mhq-note">' + (st.plan === 'auto' ? 'Board builds: every winter the board spends on the weakest part, like the AI teams.' : 'I decide: no winter spending; the money stays in the R&amp;D fund until you order work.') + '</p></div>';
+  return h;
+}
+(function () {
+  if (typeof mhqStaff === 'function') { var s0 = mhqStaff; mhqStaff = function (S, t) { var h = s0.apply(this, arguments); try { var c = fblCard(S, t); if (c) { h = h.replace(/<div class="mhq-part"><div class="row"><b>(Wind tunnel|Simulator|Factory)<\/b>[\s\S]*?<\/small><\/div>/g, '');   /* the levels now live in the build card */
+      var cut = h.indexOf('<div class="card stack"><span class="mhq-sec">Winter money'); h = cut >= 0 ? h.slice(0, cut) + c + h.slice(cut) : h + c; } } catch (e) { } return h; }; }
+  if (typeof A === 'undefined') return;
+  A['fbl-go'] = function (d) { if (fblStart(S, d.k, d.v)) { save(); render(); } };
+  A['fbl-plan'] = function (d) { if (!fblTeam(S) || ['auto', 'manual'].indexOf(d.v) < 0) return; var st = fblState(S); st.plan = d.v; st.team = fblTeam(S).id; save(); render(); };
+})();
+'use strict';
+/* ===== 2.41.1: the manager HQ in race-weekend broadcast style =====
+   Same data as before, new look: a garage banner (your car, the constructors' place like a TV graphic, the gap to the car ahead),
+   missions (this weekend's sponsor goal and the board objective, as quests with rewards), driver cards (car number, helmet, OVR,
+   the last five results as pills), a timing-tower table and the paddock feed (newest first: the old inbox showed the 4 oldest
+   stories of the season). Replaces mhqHQ; the actions and the other tabs are untouched. ===== */
+function hqxCss() {
+  return '<style>' +
+    '.hqx{--hq-ink:#151a33;--hq-ink2:#1f2547;--hq-y:#f5c518}' +
+    '.hqx .hqx-sec{display:flex;align-items:center;gap:8px;font:800 italic 13px/1 var(--disp);text-transform:uppercase;letter-spacing:.08em;margin:6px 2px -2px}.hqx .hqx-sec:before{content:"";width:14px;height:4px;border-radius:2px;background:var(--tc,var(--hq-y));transform:skewX(-20deg)}.hqx .hqx-sec span{margin-left:auto;font:600 11px/1 var(--body);letter-spacing:.04em;opacity:.55;font-style:normal}' +
+    /* garage banner */
+    '.hqx-gar{position:relative;overflow:hidden;border-radius:18px;color:#fff;padding:16px 16px 14px;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--tc) 55%,transparent),transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 6px,transparent 6px 12px),linear-gradient(160deg,var(--hq-ink2),var(--hq-ink));cursor:pointer;box-shadow:0 10px 24px -14px rgba(0,0,0,.5)}' +
+    '.hqx-gar:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--tc) 0 60%,var(--hq-y) 60% 75%,transparent 75%)}' +
+    '.hqx-gar .ey{font:700 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;opacity:.75}.hqx-gar h2{margin:6px 0 0;font:900 italic 24px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.02em}' +
+    '.hqx-gar .car{position:absolute;right:-50px;top:84px;width:54%;filter:drop-shadow(0 10px 10px rgba(0,0,0,.45));pointer-events:none}.hqx-gar .car svg{width:100%;height:auto;display:block}' +
+    '.hqx-gar h2,.hqx-gar .ey,.hqx-pos,.hqx-hud{position:relative;z-index:1}.hqx-pos{min-height:86px;display:flex;align-items:flex-end;gap:12px;margin-top:2px}.hqx-pos .big{font:900 italic 58px/.9 var(--disp);letter-spacing:-.02em;color:#fff;text-shadow:0 0 18px color-mix(in srgb,var(--tc) 70%,transparent)}.hqx-pos .big small{font-size:22px;opacity:.7;margin-right:2px}' +
+    '.hqx-pos .side{display:grid;gap:4px;padding-bottom:4px;font-size:12px}.hqx-pos .side b{font-size:13px}.hqx-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font:700 11px/1.2 var(--body);background:rgba(255,255,255,.12);white-space:nowrap}.hqx-pill.ok{background:rgba(48,164,108,.28);color:#8ff0bd}.hqx-pill.bad{background:rgba(229,72,77,.28);color:#ffb3b5}' +
+    '.hqx-hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:22px}.hqx-hud>div{backdrop-filter:blur(4px)}.hqx-hud>div{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;min-width:0}.hqx-hud small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.6}.hqx-hud b{display:block;font:800 18px/1.2 var(--mono);margin-top:2px}' +
+    '.hqx-meter{height:5px;border-radius:3px;background:rgba(255,255,255,.14);margin-top:5px;overflow:hidden}.hqx-meter i{display:block;height:100%;border-radius:3px}' +
+    /* missions */
+    '.hqx-mis{display:grid;gap:10px}.hqx-q{position:relative;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:14px;background:var(--card,#fff);border:1px solid rgba(127,127,127,.18);overflow:hidden;cursor:pointer}' +
+    '.hqx-q:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:repeating-linear-gradient(-45deg,var(--qc) 0 6px,color-mix(in srgb,var(--qc) 55%,#000) 6px 12px)}' +
+    '.hqx-q .g{flex:1;min-width:0}.hqx-q .g small{display:block;font:800 10px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--qc)}.hqx-q .g b{display:block;font-size:15px;line-height:1.25;margin-top:2px}.hqx-q .g em{display:block;font-style:normal;font-size:12px;opacity:.65;margin-top:2px}' +
+    '.hqx-rw{flex:none;display:grid;justify-items:center;gap:2px;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--qc) 12%,transparent)}.hqx-rw b{font:900 16px/1 var(--mono);color:var(--qc)}.hqx-rw small{font-size:10px;opacity:.6;text-transform:uppercase;letter-spacing:.06em}' +
+    '.hqx-coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe98a,#f5c518 55%,#b98b00);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2);display:grid;place-items:center;font:900 10px/1 var(--body);color:#6b4e00}' +
+    /* drivers */
+    '.hqx-drs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hqx-dr{position:relative;overflow:hidden;border-radius:14px;background:var(--card,#fff);border:1px solid rgba(127,127,127,.18);padding:10px 10px 10px;cursor:pointer}' +
+    '.hqx-dr .num{position:absolute;right:-4px;top:-14px;font:900 italic 64px/1 var(--disp);color:var(--tc);opacity:.14}.hqx-dr .top{display:flex;align-items:center;gap:8px}.hqx-dr .hm{flex:none;width:42px;height:42px}.hqx-dr .hm svg{width:100%;height:100%}' +
+    '.hqx-dr .nm{min-width:0}.hqx-dr .nm small{display:block;font-size:11px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hqx-dr .nm b{display:block;font:900 italic 16px/1.1 var(--disp);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.hqx-dr .st{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;font-size:12px}.hqx-dr .st b{font:800 15px/1 var(--mono)}.hqx-ovr{display:inline-block;padding:2px 6px;border-radius:6px;background:var(--tc);color:#fff;font:800 11px/1.2 var(--mono)}' +
+    '.hqx-form{display:flex;gap:3px;margin-top:8px}.hqx-form i{flex:1;min-width:0;overflow:hidden;font:800 10px/18px var(--mono);text-align:center;border-radius:4px;font-style:normal;background:rgba(127,127,127,.14)}.hqx-form i.w{background:#f5c518;color:#3d2e00}.hqx-form i.p{background:#30a46c;color:#fff}.hqx-form i.o{background:rgba(127,127,127,.22)}.hqx-form i.x{background:#e5484d;color:#fff}' +
+    /* timing tower */
+    '.hqx-tow{border-radius:14px;overflow:hidden;background:var(--hq-ink);color:#fff;cursor:pointer}.hqx-tow .hd{display:flex;justify-content:space-between;padding:10px 12px;font:800 italic 12px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;background:linear-gradient(90deg,#e10600,#b30500);}' +
+    '.hqx-tr{display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid rgba(255,255,255,.06);font-size:13px}.hqx-tr .p{width:22px;font:800 14px/1 var(--mono);text-align:center}.hqx-tr .cb{width:4px;height:18px;border-radius:2px;background:var(--rc)}' +
+    '.hqx-tr .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}.hqx-tr .n small{font-weight:500;opacity:.55;margin-left:6px}.hqx-tr .pts{font:800 13px/1 var(--mono)}.hqx-tr .gap{width:46px;text-align:right;font:600 11px/1 var(--mono);opacity:.6}' +
+    '.hqx-tr.me{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 45%,transparent),transparent);}.hqx-tr.me .p{color:var(--hq-y)}.hqx-tr.dots{justify-content:center;opacity:.4;padding:2px}' +
+    /* paddock feed */
+    '.hqx-feed{border-radius:14px;background:var(--card,#fff);border:1px solid rgba(127,127,127,.18);overflow:hidden}.hqx-n{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-top:1px solid rgba(127,127,127,.12)}.hqx-n:first-child{border-top:0}' +
+    '.hqx-n .k{flex:none;font:800 9px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;padding:4px 6px;border-radius:5px;color:#fff;background:var(--kc);margin-top:2px}.hqx-n b{display:block;font-size:14px;line-height:1.3}.hqx-n small{font-size:11px;opacity:.55}' +
+    '.hqx-rd{border-radius:14px;background:var(--card,#fff);border:1px solid rgba(127,127,127,.18);padding:12px;cursor:pointer}' +
+    
+    '</style>';
+}
+function hqxLast(S, d, n) {
+  var L = (S.rr || []).filter(function (r) { return r.s === S.season && r.league === (typeof leagueOf === 'function' ? leagueOf(S) : r.league); }).slice(-n), out = [];
+  L.forEach(function (r) { var x = (r.c || []).filter(function (c) { return c[0] === d.name; })[0]; if (x) out.push(x[2]); });
+  return out;
+}
+function hqxForm(S, d) {
+  var L = hqxLast(S, d, 5), h = '';
+  for (var i = 0; i < 5; i++) { var p = L[i - (5 - L.length)]; h += i < 5 - L.length ? '<i>–</i>' : p === 0 ? '<i class="x" style="font-size:8px">DNF</i>' : '<i class="' + (p <= 3 ? 'w' : p <= 10 ? 'p' : 'o') + '">' + p + '</i>'; }
+  return '<div class="hqx-form" title="Last five races">' + h + '</div>';
+}
+function hqxGarage(S, t) {
+  var m = brdState(S), ts = teamStandings(S), i = ts.indexOf(t), rk = i + 1, tg = t.dev.target, f = t.fin || {}, pat = clamp(m.pat, 0, 100);
+  var ahead = i > 0 ? ts[i - 1] : null, gap = ahead ? ahead.pts - t.pts : 0, d = rk - tg;
+  var tag = d < 0 ? '<span class="hqx-pill ok">▲ ' + (-d) + ' above target</span>' : d === 0 ? '<span class="hqx-pill ok">On target</span>' : '<span class="hqx-pill bad">▼ ' + d + ' below target</span>';
+  var pc = pat >= 60 ? '#30a46c' : pat >= BRD.warn ? '#f5a524' : '#e5484d';
+  return '<section class="hqx-gar" data-act="mhq-tab" data-v="fin"><div class="ey">Constructors · season ' + S.season + '</div><h2>' + esc(typeof spxDisp === 'function' ? spxDisp(t) : t.name) + '</h2>' +
+    '<div class="hqx-pos"><div class="big"><small>P</small>' + rk + '</div><div class="side">' + tag + '<span><b>' + t.pts + '</b> pts' + (ahead ? (gap ? ' · ' + gap + ' to ' + esc(ahead.short) : ' · level with ' + esc(ahead.short)) : ' · leading') + '</span><span>Target P' + tg + '</span></div></div>' +
+    '<div class="car" aria-hidden="true">' + (typeof carSVG === 'function' ? carSVG(t, 330) : '') + '</div>' +
+    '<div class="hqx-hud"><div><small>Owner</small><b>' + m.pat + '</b><div class="hqx-meter"><i style="width:' + pat + '%;background:' + pc + '"></i></div></div><div><small>Cash</small><b>' + (Number.isFinite(f.cash) ? payTxt(f.cash) : '–') + '</b></div><div><small>Sponsors</small><b>' + (typeof spxSum === 'function' && spxSum(S, t) ? payTxt(spxSum(S, t)) : '–') + '</b></div></div></section>';
+}
+function hqxMissions(S, t) {
+  var h = '';
+  if (typeof golOn === 'function' && golOn(S) && S.round < seasonRounds(S)) {
+    var g = golGoals(S)[t.id];
+    if (g) { var st = golState(S), met = st.log.filter(function (x) { return x.met; }).length, hue = Math.floor(hashS(g.sp + ':hue') * 360);
+      h += '<div class="hqx-q" style="--qc:hsl(' + hue + ',62%,42%)" data-act="mhq-tab" data-v="fin">' + golLogo(g.sp) + '<div class="g"><small>Sponsor mission · R' + (S.round + 1) + '</small><b>' + esc(golText(S, g)) + '</b><em>' + esc(g.sp) + ' · ' + met + '/' + st.log.length + ' met this season</em></div><div class="hqx-rw"><span class="hqx-coin">$</span><b>+' + payTxt(golValue(S, t, g)) + '</b></div></div>'; }
+  }
+  var ob = typeof golOb === 'function' ? golOb(S) : null;
+  if (ob) { var r = golObNow(S, t, ob), prog = ob.k === 'beat' ? (r.ok ? 'Ahead now · P' + r.have + ' vs P' + r.need : 'Behind · P' + r.have + ' vs P' + r.need) : r.have + ' of ' + r.need + (r.ok ? ' · done' : '');
+    h += '<div class="hqx-q" style="--qc:#e10600" data-act="mhq-tab" data-v="fin"><span class="gol-logo" style="background:linear-gradient(135deg,#e10600,#7a0300)">' + 'BD</span><div class="g"><small>Board objective · S' + S.season + '</small><b>' + esc(golObText(S, ob)) + '</b><em>' + prog + '</em></div><div class="hqx-rw"><b>' + (r.ok ? '✓' : '+' + GOL.patUp) + '</b><small>' + (r.ok ? 'done' : 'patience') + '</small></div></div>'; }
+  return h ? '<div class="hqx-sec">Missions</div><div class="hqx-mis">' + h + '</div>' : '';
+}
+function hqxDrivers(S, t) {
+  var ds = driverStandings(S), L = mhqMyDrivers(S, t); if (!L.length) return '';
+  return '<div class="hqx-sec">Your drivers<span>championship</span></div><div class="hqx-drs">' + L.map(function (d) {
+    var nm = String(d.name || ''), sp = nm.lastIndexOf(' '), first = sp > 0 ? nm.slice(0, sp) : '', last = sp > 0 ? nm.slice(sp + 1) : nm;
+    return '<div class="hqx-dr" data-act="mhq-tab" data-v="drv"><span class="num">' + (d.num != null ? d.num : '') + '</span><div class="top"><span class="hm">' + (typeof helmetSVG === 'function' ? helmetSVG(d, 42) : '') + '</span><div class="nm"><small>' + esc(first) + '</small><b>' + esc(last) + '</b></div></div>' +
+      '<div class="st"><span class="hqx-ovr">' + ovr(d) + '</span><span>P' + (ds.indexOf(d) + 1) + '</span><b>' + (d.pts || 0) + '<small style="font-size:10px;opacity:.6"> pts</small></b></div>' + hqxForm(S, d) + '</div>';
+  }).join('') + '</div>';
+}
+function hqxTower(S, t) {
+  var ts = teamStandings(S), i = ts.indexOf(t), last = -1, lead = ts[0] ? ts[0].pts : 0;
+  var rows = ts.map(function (x, j) {
+    if (!(j < 3 || Math.abs(j - i) <= 1)) return '';
+    var dots = j - last > 1 ? '<div class="hqx-tr dots">• • •</div>' : ''; last = j;
+    return dots + '<div class="hqx-tr' + (x === t ? ' me' : '') + '" style="--rc:' + x.color + '"><span class="p">' + (j + 1) + '</span><span class="cb"></span><span class="n">' + esc(x.short) + '<small>' + esc(x.name) + '</small></span><span class="pts">' + x.pts + '</span><span class="gap">' + (j ? '−' + (lead - x.pts) : 'LEAD') + '</span></div>';
+  }).join('');
+  return '<div class="hqx-sec">Standings</div><div class="hqx-tow" data-act="mhq-tab" data-v="fin"><div class="hd"><span>Constructors</span><span>R' + Math.min(S.round, seasonRounds(S)) + '/' + seasonRounds(S) + '</span></div>' + rows + '</div>';
+}
+var HQX_K = { 'RACE REPORT': '#e10600', SPONSOR: '#30a46c', BOARD: '#8b5cf6', GARAGE: '#1fa8e0', FACTORY: '#e8930c', PADDOCK: '#64748b', 'PRE-SEASON TESTING': '#0ea5e9', TECH: '#1fa8e0', MARKET: '#d946ef' };
+function hqxFeed(S) {
+  var ns = (S.news || []).slice(0, 4); if (!ns.length) return '';   /* newest first (news7 unshifts) */
+  return '<div class="hqx-sec">Paddock</div><div class="hqx-feed">' + ns.map(function (n) {
+    var st = typeof newsStory === 'function' ? newsStory(n, S) : null; if (!st) return ''; var k = String(st.kick || n.kick || 'NEWS').toUpperCase();
+    return '<div class="hqx-n" style="--kc:' + (HQX_K[k] || '#475569') + '"><span class="k">' + esc(k.length > 12 ? k.split(' ')[0] : k) + '</span><div><b>' + esc(st.head || '') + '</b><small>S' + (n.s || S.season) + ' · R' + (n.r || 0) + '</small></div></div>';
+  }).join('') + '</div>';
+}
+(function () {
+  if (typeof mhqHQ !== 'function') return;
+  mhqHQ = function (S, t) {
+    var h = hqxCss() + (typeof golCss === 'function' ? golCss() : '') + '<div class="hqx stack" style="--tc:' + t.color + '">' + mhqNext(S, t) + hqxGarage(S, t) + hqxMissions(S, t) + hqxDrivers(S, t);
+    h += '<div class="hqx-sec">R&amp;D</div><div class="hqx-rd" data-act="mhq-tab" data-v="car">' + mhqProjMini(S, t) + '</div>';
+    h += hqxTower(S, t) + hqxFeed(S);
+    if (S.round < seasonRounds(S)) h += '<button class="btn wide" data-act="mgr-ff">Simulate to the end of the season</button>';
+    return h + '</div>';
+  };
+})();
+/* ===== 2.41.3: more show on HQ =====
+   A race hero of its own (start lights, the weekend timeline, weather, last year's result here; the name no longer breaks on
+   desktop), a last-race recap strip, the season trace of the constructors' place inside the garage banner, a teammate
+   head-to-head and a staggered entrance (off with reduced motion). All read from S.rr; nothing new is stored. */
+function hqxCss2() {
+  return '<style>' +
+    '.hqx-hero{position:relative;overflow:hidden;border-radius:18px;color:#fff;padding:16px;background:radial-gradient(90% 120% at 110% -10%,rgba(225,6,0,.45),transparent 55%),linear-gradient(160deg,#1f2547,#121630);box-shadow:0 12px 26px -16px rgba(0,0,0,.6)}' +
+    '.hqx-hero .art{position:absolute;right:-24px;top:8px;width:58%;max-width:260px;opacity:.22;pointer-events:none}.hqx-hero .art svg{width:100%;height:auto}' +
+    '.hqx-hero .ey{position:relative;display:flex;align-items:center;gap:8px;font:800 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--hq-y)}' +
+    '.hqx-lights{display:flex;gap:5px;margin-left:auto}.hqx-lights i{width:11px;height:11px;border-radius:50%;background:#3a0d10;box-shadow:inset 0 -2px 0 rgba(0,0,0,.4);animation:hqxL 4s infinite}' +
+    '.hqx-lights i:nth-child(2){animation-delay:.35s}.hqx-lights i:nth-child(3){animation-delay:.7s}.hqx-lights i:nth-child(4){animation-delay:1.05s}.hqx-lights i:nth-child(5){animation-delay:1.4s}' +
+    '@keyframes hqxL{0%,8%{background:#3a0d10}12%,60%{background:#ff2a2a;box-shadow:0 0 10px #ff2a2a,inset 0 -2px 0 rgba(0,0,0,.3)}64%,100%{background:#3a0d10}}' +
+    '.hqx-hero h2{position:relative;margin:10px 0 2px;display:flex;align-items:center;gap:10px;font:900 italic clamp(24px,6.4vw,34px)/1.02 var(--disp);text-transform:uppercase;letter-spacing:.01em;word-break:normal;overflow-wrap:normal}.hqx-hero h2 svg,.hqx-hero h2 img{flex:none}' +
+    '.hqx-hero .loc{position:relative;font-size:13px;opacity:.7}' +
+    '.hqx-tl{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 12px}.hqx-tl div{position:relative;padding:8px 8px 7px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}' +
+    '.hqx-tl div:last-child{background:linear-gradient(135deg,rgba(225,6,0,.55),rgba(225,6,0,.2));border-color:rgba(255,90,90,.5)}.hqx-tl small{display:block;font:700 9px/1 var(--body);letter-spacing:.12em;opacity:.65}.hqx-tl b{display:block;font:900 italic 15px/1.2 var(--disp);margin-top:3px}' +
+    '.hqx-chips{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.hqx-chips span{display:inline-flex;align-items:center;gap:5px;font:700 12px/1 var(--body);padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12)}' +
+    '.hqx-btns{position:relative;display:grid;grid-template-columns:1.4fr 1fr;gap:8px}.hqx-btns .btn{justify-content:center}' +
+    /* recap */
+    '.hqx-rec{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card,#fff);border:1px solid rgba(127,127,127,.18);overflow:hidden;position:relative}' +
+    '.hqx-rec .chk{flex:none;width:30px;height:30px;border-radius:7px;background:conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/10px 10px;border:2px solid #111}' +
+    '.hqx-rec .g{flex:1;min-width:0}.hqx-rec .g small{display:block;font:800 10px/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;opacity:.55}.hqx-rec .g b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.hqx-rec .res{display:flex;gap:4px}.hqx-rec .res span{font:900 italic 14px/1 var(--disp);padding:6px 7px;border-radius:7px;background:rgba(127,127,127,.14)}.hqx-rec .res span.w{background:#f5c518;color:#3d2e00}.hqx-rec .res span.p{background:#30a46c;color:#fff}.hqx-rec .res span.x{background:#e5484d;color:#fff}' +
+    '.hqx-rec .pt{font:900 15px/1 var(--mono);color:#30a46c;margin-left:4px}' +
+    /* season trace */
+    '.hqx-tr2{position:relative;z-index:1;margin-top:12px;padding:8px 10px 4px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08)}.hqx-tr2 small{display:flex;justify-content:space-between;font:700 10px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;opacity:.6}.hqx-tr2 svg{display:block;width:100%;height:46px;margin-top:4px}' +
+    /* head to head */
+    '.hqx-h2h{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card,#fff);border:1px solid rgba(127,127,127,.18)}.hqx-h2h b{font:900 italic 20px/1 var(--disp)}.hqx-h2h small{display:block;font:700 10px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.6}' +
+    '.hqx-h2h .bar2{display:flex;height:10px;border-radius:5px;overflow:hidden;background:rgba(127,127,127,.15)}.hqx-h2h .bar2 i{display:block;height:100%}.hqx-h2h .mid{text-align:center}.hqx-h2h .mid small{margin-bottom:5px}' +
+    /* entrance */
+    '@media (prefers-reduced-motion:no-preference){.hqx>*{animation:hqxIn .45s cubic-bezier(.2,.8,.2,1) both}.hqx>*:nth-child(2){animation-delay:.04s}.hqx>*:nth-child(3){animation-delay:.08s}.hqx>*:nth-child(4){animation-delay:.12s}.hqx>*:nth-child(5){animation-delay:.16s}.hqx>*:nth-child(6){animation-delay:.2s}.hqx>*:nth-child(n+7){animation-delay:.24s}' +
+    '.hqx-pos .big{background:linear-gradient(100deg,#fff 40%,var(--hq-y) 50%,#fff 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hqxSh 3.5s ease-in-out 1s infinite}}' +
+    '@media (prefers-reduced-motion:reduce){.hqx-lights i{animation:none;background:#ff2a2a}}' +
+    '@keyframes hqxIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes hqxSh{0%,60%{background-position:100% 0}100%{background-position:-50% 0}}' +
+    '</style>';
+}
+function hqxHero(S, t) {
+  var n = seasonRounds(S);
+  if (S.round >= n) return mhqNext(S, t);
+  var ci = S.cal[S.round], c = circuitFor(S, ci) || CIRCUITS[ci], rain = Math.round(c.rain * 100);
+  var wx = rain >= 50 ? '🌧' : rain >= 25 ? '⛅' : '☀️', ot = c.ot >= 0.85 ? 'very hard' : c.ot >= 0.7 ? 'hard' : c.ot >= 0.55 ? 'medium' : 'easy';
+  var prev = (S.rr || []).filter(function (r) { return r.s === S.season - 1 && r.ci === ci; }).pop(), py = '';
+  if (prev) { var mine = (prev.c || []).filter(function (x) { return x[1] === t.id && x[2] > 0; }).map(function (x) { return x[2]; }).sort(function (a, b) { return a - b; })[0]; py = '<span>🏁 Last year: ' + (mine ? 'P' + mine : 'no finish') + '</span>'; }
+  return '<section class="hqx-hero"><span class="art" aria-hidden="true">' + circuitSVG(ci, 240, '#fff') + '</span><div class="ey">Round ' + (S.round + 1) + ' of ' + n + '<span class="hqx-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>' +
+    '<h2>' + flagSVG(ci, 28) + '<span>' + esc(c.name) + '</span></h2><div class="loc">' + esc(c.loc) + '</div>' +
+    '<div class="hqx-tl"><div><small>FRIDAY</small><b>Practice</b></div><div><small>SATURDAY</small><b>Quali</b></div><div><small>SUNDAY</small><b>Race</b></div></div>' +
+    '<div class="hqx-chips"><span>' + wx + ' Rain ' + rain + '%</span><span>⟳ ' + laps2(c) + ' laps</span><span>⇄ Overtaking ' + ot + '</span>' + py + '</div>' +
+    '<div class="hqx-btns"><button class="btn pri" data-act="pw-go">Race weekend →</button><button class="btn" data-act="mgr-race">Simulate it</button></div></section>';
+}
+function hqxRecap(S, t) {
+  var r = (S.rr || []).filter(function (x) { return x.s === S.season; }).pop(); if (!r) return '';
+  var L = (r.c || []).filter(function (x) { return x[1] === t.id; }), c = CIRCUITS[r.ci] || {}, pts = L.reduce(function (a, x) { return a + (x[3] || 0); }, 0);
+  var g = S.mgr && S.mgr.gol && S.mgr.gol.s === S.season ? S.mgr.gol.log.filter(function (e) { return e.r === r.r; })[0] : null;
+  return '<div class="hqx-rec"><span class="chk" aria-hidden="true"></span><div class="g"><small>Last race · R' + (r.r + 1) + (g ? ' · sponsor ' + (g.met ? '✓' : '✗') : '') + '</small><b>' + esc(c.name || '') + '</b></div><div class="res">' +
+    L.map(function (x) { var p = x[2]; return '<span class="' + (!p ? 'x' : p <= 3 ? 'w' : p <= 10 ? 'p' : '') + '">' + (p ? 'P' + p : 'DNF') + '</span>'; }).join('') + '</div><span class="pt">+' + pts + '</span></div>';
+}
+/* the constructors' place after every round of this season, from the race records */
+function hqxTrace(S, t) {
+  var rr = (S.rr || []).filter(function (x) { return x.s === S.season; }); if (rr.length < 2) return '';
+  var tot = {}, out = [];
+  rr.forEach(function (r) { (r.c || []).forEach(function (x) { tot[x[1]] = (tot[x[1]] || 0) + (x[3] || 0); }); var ids = S.teams.map(function (u) { return u.id; }).sort(function (a, b) { return (tot[b] || 0) - (tot[a] || 0) || a - b; }); out.push(ids.indexOf(t.id) + 1); });
+  var N = S.teams.length, W = 300, H = 46, x = function (i) { return 4 + i * (W - 8) / Math.max(1, out.length - 1); }, y = function (p) { return 4 + (p - 1) * (H - 8) / Math.max(1, N - 1); };
+  var d = out.map(function (p, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p).toFixed(1); }).join(' '), lp = out[out.length - 1];
+  var grid = [1, Math.ceil(N / 2), N].map(function (p) { return '<line x1="0" x2="' + W + '" y1="' + y(p) + '" y2="' + y(p) + '" stroke="rgba(255,255,255,.08)"/>'; }).join('');
+  return '<div class="hqx-tr2"><small><span>Season trace</span><span>best P' + Math.min.apply(null, out) + ' · now P' + lp + '</span></small><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' + grid +
+    '<path d="' + d + '" fill="none" stroke="var(--tc)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="' + x(out.length - 1) + '" cy="' + y(lp) + '" r="3.5" fill="#f5c518"/></svg></div>';
+}
+function hqxH2H(S, t) {
+  var L = mhqMyDrivers(S, t); if (L.length < 2) return '';
+  var a = L[0], b = L[1], wa = 0, wb = 0;
+  (S.rr || []).filter(function (r) { return r.s === S.season; }).forEach(function (r) {
+    var A = (r.c || []).filter(function (x) { return x[0] === a.name; })[0], B = (r.c || []).filter(function (x) { return x[0] === b.name; })[0]; if (!A || !B) return;
+    var pa = A[2] || 99, pb = B[2] || 99; if (pa < pb) wa++; else if (pb < pa) wb++;
+  });
+  if (!wa && !wb) return '';
+  var tot = wa + wb, ln = function (d) { var s = String(d.name || ''); return s.slice(s.lastIndexOf(' ') + 1); };
+  return '<div class="hqx-h2h"><div><small>' + esc(ln(a)) + '</small><b>' + wa + '</b></div><div class="mid"><small>Race head to head</small><div class="bar2"><i style="width:' + (100 * wa / tot) + '%;background:var(--tc)"></i><i style="width:' + (100 * wb / tot) + '%;background:#94a3b8"></i></div></div><div style="text-align:right"><small>' + esc(ln(b)) + '</small><b>' + wb + '</b></div></div>';
+}
+(function () {
+  if (typeof hqxGarage === 'function') { var g0 = hqxGarage; hqxGarage = function (S, t) { var h = g0.apply(this, arguments), tr = hqxTrace(S, t); return tr ? h.replace('</section>', tr + '</section>') : h; }; }
+  if (typeof hqxDrivers === 'function') { var d0 = hqxDrivers; hqxDrivers = function (S, t) { var h = d0.apply(this, arguments); return h ? h + hqxH2H(S, t) : h; }; }
+  mhqHQ = function (S, t) {
+    var h = hqxCss() + hqxCss2() + (typeof golCss === 'function' ? golCss() : '') + '<div class="hqx stack" style="--tc:' + t.color + '">' + hqxHero(S, t) + hqxRecap(S, t) + hqxGarage(S, t) + hqxMissions(S, t) + hqxDrivers(S, t);
+    h += '<div class="hqx-sec">R&amp;D</div><div class="hqx-rd" data-act="mhq-tab" data-v="car">' + mhqProjMini(S, t) + '</div>';
+    h += hqxTower(S, t) + hqxFeed(S);
+    if (S.round < seasonRounds(S)) h += '<button class="btn wide" data-act="mgr-ff">Simulate to the end of the season</button>';
+    return h + '</div>';
+  };
+})();
+/* ===== 2.41.4: HQ up to the Staff tab's level =====
+   No plain white cards left: drivers as rating cards in the team's colours (OVR, helmet, form on a dark strip), missions as full
+   colour cards with a coin reward, R&D as the blueprint bay, the last race as a chequered banner, the head-to-head as a VS
+   banner and the paddock as a dark ticker. Same data as 2.41.3. */
+function hqxCss3() {
+  return '<style>' +
+    '.hq3-card{position:relative;overflow:hidden;border-radius:16px;color:#fff;box-shadow:0 10px 22px -14px rgba(0,0,0,.55)}.hq3-card:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 5px,transparent 5px 10px);pointer-events:none}' +
+    '.hq3-card>*{position:relative;z-index:1}' +
+    /* drivers */
+    '.hq3-drs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hq3-dr{padding:12px;cursor:pointer;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 85%,#fff 0%),color-mix(in srgb,var(--tc) 35%,#0b0f22))}' +
+    '.hq3-dr:after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 65%);z-index:0}' +
+    '.hq3-dr .num{position:absolute;right:6px;bottom:44px;font:900 italic 74px/1 var(--disp);color:rgba(255,255,255,.13);z-index:0}' +
+    '.hq3-dr .r{display:flex;justify-content:space-between;align-items:flex-start}.hq3-dr .r b{font:900 italic 40px/.9 var(--disp);text-shadow:0 2px 0 rgba(0,0,0,.25)}.hq3-dr .r small{display:block;font:800 10px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.85;margin-top:4px}' +
+    '.hq3-hm{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.5)}.hq3-hm svg{width:44px;height:44px}' +
+    '.hq3-dr .nm{margin-top:10px;font:900 italic 18px/1.05 var(--disp);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 rgba(0,0,0,.3)}.hq3-dr .nm small{display:block;font:600 11px/1.3 var(--body);text-transform:none;font-style:normal;opacity:.85}' +
+    '.hq3-dr .ft{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.hq3-dr .ft span{font:700 10px/1 var(--body);padding:4px 7px;border-radius:999px;background:rgba(0,0,0,.3)}' +
+    '.hq3-dr .hqx-form{margin:10px -12px -12px;padding:8px 12px;background:rgba(0,0,0,.35)}.hq3-dr .hqx-form i{background:rgba(255,255,255,.12);color:#fff}.hq3-dr .hqx-form i.o{background:rgba(255,255,255,.18)}' +
+    /* missions */
+    '.hq3-q{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;background:linear-gradient(135deg,var(--q1),var(--q2))}' +
+    '.hq3-q .lg{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font:900 16px/1 var(--disp);background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.45)}' +
+    '.hq3-q .g{flex:1;min-width:0}.hq3-q .g small{display:block;font:800 10px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.85}.hq3-q .g b{display:block;font:900 italic 17px/1.15 var(--disp);text-transform:uppercase;margin-top:3px}.hq3-q .g em{display:block;font-style:normal;font-size:12px;opacity:.8;margin-top:3px}' +
+    '.hq3-q .bar3{height:6px;border-radius:3px;background:rgba(0,0,0,.3);margin-top:7px;overflow:hidden}.hq3-q .bar3 i{display:block;height:100%;background:#fff;border-radius:3px}' +
+    '.hq3-rw{flex:none;display:grid;justify-items:center;gap:4px;min-width:68px;padding:8px 8px;border-radius:12px;background:rgba(0,0,0,.28)}.hq3-rw b{font:900 italic 17px/1 var(--disp)}.hq3-rw small{font:700 9px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.75}' +
+    '.hq3-coin{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5c518 55%,#a87b00);box-shadow:0 2px 6px rgba(0,0,0,.35),inset 0 -2px 0 rgba(0,0,0,.2);display:grid;place-items:center;font:900 13px/1 var(--disp);color:#6b4e00}' +
+    /* R&D blueprint */
+    '.hq3-rd{display:flex;align-items:center;gap:14px;padding:14px;cursor:pointer;background:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(160deg,#173058,#0e1b33)}.hq3-rd:before{display:none}' +
+    '.hq3-rd svg.ring{flex:none;width:64px;height:64px}.hq3-rd .g{flex:1;min-width:0}.hq3-rd .g small{display:block;font:800 10px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;color:#8fc7ff}.hq3-rd .g b{display:block;font:900 italic 19px/1.1 var(--disp);text-transform:uppercase;margin-top:3px}.hq3-rd .g em{display:block;font-style:normal;font-size:12px;color:#c8d6ee;margin-top:3px}' +
+    '.hq3-rd .tag{display:inline-block;margin-top:6px;font:800 10px/1 var(--body);padding:4px 8px;border-radius:999px;background:var(--hq-y);color:#151a33}' +
+    /* recap */
+    '.hq3-rec{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 40px;background:linear-gradient(90deg,#151a33,#1f2547)}.hq3-rec:before{display:none}' +
+    '.hq3-rec .chk{position:absolute;left:0;top:0;bottom:0;width:26px;height:auto;border:0;border-radius:0;background:conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/13px 13px;z-index:1}' +
+    '.hq3-rec .g{flex:1;min-width:0}.hq3-rec .g small{display:block;font:800 10px/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--hq-y)}.hq3-rec .g b{display:block;font:900 italic 16px/1.15 var(--disp);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.hq3-rec .res{display:flex;gap:5px}.hq3-rec .res span{font:900 italic 15px/1 var(--disp);padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.12)}.hq3-rec .res span.w{background:#f5c518;color:#3d2e00}.hq3-rec .res span.p{background:#30a46c}.hq3-rec .res span.x{background:#e5484d}' +
+    '.hq3-rec .pt{font:900 italic 18px/1 var(--disp);color:#8ff0bd}' +
+    /* VS */
+    '.hq3-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0;background:#151a33}.hq3-vs:before{display:none}.hq3-vs .s{padding:12px 14px}.hq3-vs .s small{display:block;font:800 10px/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;opacity:.75}.hq3-vs .s b{font:900 italic 30px/1 var(--disp)}' +
+    '.hq3-vs .a{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 70%,#151a33),transparent)}.hq3-vs .b{text-align:right;background:linear-gradient(270deg,rgba(148,163,184,.45),transparent)}' +
+    '.hq3-vs .v{font:900 italic 22px/1 var(--disp);color:var(--hq-y);padding:0 6px;text-shadow:0 0 12px rgba(245,197,24,.6)}.hq3-vs .cap{grid-column:1/-1;text-align:center;font:800 10px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.6;padding:0 0 8px}' +
+    /* paddock ticker */
+    '.hq3-feed{background:#151a33}.hq3-feed:before{display:none}.hq3-feed .hqx-n{border-top:1px solid rgba(255,255,255,.07);border-left:4px solid var(--kc)}.hq3-feed .hqx-n b{color:#fff}.hq3-feed .hqx-n small{color:#fff}' +
+    '.hq3-ff{display:block;width:100%;padding:14px;border:0;border-radius:14px;font:900 italic 14px/1 var(--disp);text-transform:uppercase;letter-spacing:.06em;color:#151a33;background:repeating-linear-gradient(-45deg,#f5c518 0 14px,#ffd84a 14px 28px);box-shadow:0 8px 18px -10px rgba(245,197,24,.9);cursor:pointer}' +
+    '</style>';
+}
+function hq3Drivers(S, t) {
+  var ds = driverStandings(S), L = mhqMyDrivers(S, t); if (!L.length) return '';
+  return '<div class="hqx-sec">Your drivers<span>championship</span></div><div class="hq3-drs">' + L.map(function (d) {
+    var nm = String(d.name || ''), sp = nm.lastIndexOf(' '), first = sp > 0 ? nm.slice(0, sp) : '', last = sp > 0 ? nm.slice(sp + 1) : nm;
+    return '<div class="hq3-card hq3-dr hqx-dr" data-act="mhq-tab" data-v="drv"><span class="num">' + (d.num != null ? d.num : '') + '</span><div class="r"><div><b>' + ovr(d) + '</b><small>Driver</small></div><span class="hq3-hm hm">' + (typeof helmetSVG === 'function' ? helmetSVG(d, 44) : '') + '</span></div>' +
+      '<div class="nm">' + esc(last) + '<small>' + esc(first) + '</small></div><div class="ft"><span>P' + (ds.indexOf(d) + 1) + ' WDC</span><span>' + (d.pts || 0) + ' pts</span></div>' + hqxForm(S, d) + '</div>';
+  }).join('') + '</div>' + hq3VS(S, t);
+}
+function hq3VS(S, t) {
+  var L = mhqMyDrivers(S, t); if (L.length < 2) return '';
+  var a = L[0], b = L[1], wa = 0, wb = 0;
+  (S.rr || []).filter(function (r) { return r.s === S.season; }).forEach(function (r) { var A = (r.c || []).filter(function (x) { return x[0] === a.name; })[0], B = (r.c || []).filter(function (x) { return x[0] === b.name; })[0]; if (!A || !B) return; var pa = A[2] || 99, pb = B[2] || 99; if (pa < pb) wa++; else if (pb < pa) wb++; });
+  if (!wa && !wb) return '';
+  var ln = function (d) { var s = String(d.name || ''); return s.slice(s.lastIndexOf(' ') + 1); };
+  return '<div class="hq3-card hq3-vs hqx-h2h"><div class="s a"><small>' + esc(ln(a)) + '</small><b>' + wa + '</b></div><span class="v">VS</span><div class="s b"><small>' + esc(ln(b)) + '</small><b>' + wb + '</b></div><div class="cap">Race head to head</div></div>';
+}
+function hq3Missions(S, t) {
+  var h = '';
+  if (typeof golOn === 'function' && golOn(S) && S.round < seasonRounds(S)) {
+    var g = golGoals(S)[t.id];
+    if (g) { var st = golState(S), met = st.log.filter(function (x) { return x.met; }).length, hue = Math.floor(hashS(g.sp + ':hue') * 360), w = String(g.sp).split(' ');
+      h += '<div class="hq3-card hq3-q hqx-q" style="--q1:hsl(' + hue + ',65%,46%);--q2:hsl(' + ((hue + 40) % 360) + ',60%,22%)" data-act="mhq-tab" data-v="fin"><span class="lg">' + esc((w[0][0] + (w[1] ? w[1][0] : '')).toUpperCase()) + '</span><div class="g"><small>Sponsor mission · R' + (S.round + 1) + '</small><b>' + esc(golText(S, g)) + '</b><em>' + esc(g.sp) + ' · ' + met + '/' + st.log.length + ' met</em></div><div class="hq3-rw"><span class="hq3-coin">$</span><b>+' + payTxt(golValue(S, t, g)) + '</b></div></div>'; }
+  }
+  var ob = typeof golOb === 'function' ? golOb(S) : null;
+  if (ob) { var r = golObNow(S, t, ob), pc = ob.k === 'beat' ? (r.ok ? 100 : 30) : clamp(100 * r.have / Math.max(1, r.need), 0, 100), prog = ob.k === 'beat' ? (r.ok ? 'Ahead now · P' + r.have + ' vs P' + r.need : 'Behind · P' + r.have + ' vs P' + r.need) : r.have + ' of ' + r.need + (r.ok ? ' · done' : '');
+    h += '<div class="hq3-card hq3-q hqx-q" style="--q1:#e10600;--q2:#4a0200" data-act="mhq-tab" data-v="fin"><span class="lg">★</span><div class="g"><small>Board objective · S' + S.season + '</small><b>' + esc(golObText(S, ob)) + '</b><em>' + prog + '</em><div class="bar3"><i style="width:' + pc + '%"></i></div></div><div class="hq3-rw"><b>' + (r.ok ? '✓' : '+' + GOL.patUp) + '</b><small>' + (r.ok ? 'done' : 'patience') + '</small></div></div>'; }
+  return h ? '<div class="hqx-sec">Missions</div><div class="hqx-mis">' + h + '</div>' : '';
+}
+function hq3RD(S, t) {
+  var inner = mhqProjMini(S, t), m = inner.match(/<b>([^<]*)<\/b><span class="mono dim">([^<]*)<\/span>/), w = inner.match(/width:([0-9.]+)%/), rd = inner.match(/(\d+) parts? ready to build/);
+  if (!m) return '<div class="hqx-sec">R&amp;D</div><div class="hq3-card hq3-rd" data-act="mhq-tab" data-v="car"><div class="g" style="color:#fff">' + inner + '</div></div>';
+  var p = clamp(w ? +w[1] / 100 : 0, 0, 1), C = 2 * Math.PI * 26;
+  var ring = '<svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#1fa8e0" stroke-width="7" stroke-linecap="' + (p > 0 ? 'round' : 'butt') + '" stroke-dasharray="' + (C * p).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">' + Math.round(p * 100) + '%</text></svg>';
+  var nm = m[1].replace(/^Designing:\s*/, '');
+  return '<div class="hqx-sec">R&amp;D</div><div class="hq3-card hq3-rd" data-act="mhq-tab" data-v="car">' + ring + '<div class="g"><small>' + (/^Designing/.test(m[1]) ? 'In the wind tunnel' : 'Development') + '</small><b>' + esc(nm) + '</b><em>' + esc(m[2]) + ' of design work</em>' + (rd ? '<span class="tag">' + rd[1] + ' part' + (rd[1] === '1' ? '' : 's') + ' ready to build →</span>' : '') + '</div></div>';
+}
+(function () {
+  if (typeof hqxRecap === 'function') { var r0 = hqxRecap; hqxRecap = function (S, t) { var h = r0.apply(this, arguments); return h.replace('<div class="hqx-rec">', '<div class="hq3-card hq3-rec hqx-rec">'); }; }
+  if (typeof hqxFeed === 'function') { var f0 = hqxFeed; hqxFeed = function (S) { var h = f0.apply(this, arguments); return h.replace('<div class="hqx-feed">', '<div class="hq3-card hq3-feed hqx-feed">'); }; }
+  mhqHQ = function (S, t) {
+    var h = hqxCss() + hqxCss2() + hqxCss3() + (typeof golCss === 'function' ? golCss() : '') + '<div class="hqx stack" style="--tc:' + t.color + '">' + hqxHero(S, t) + hqxRecap(S, t) + hqxGarage(S, t) + hq3Missions(S, t) + hq3Drivers(S, t) + hq3RD(S, t);
+    h += hqxTower(S, t) + hqxFeed(S);
+    if (S.round < seasonRounds(S)) h += '<button class="hq3-ff" data-act="mgr-ff">⏩ Simulate to the end of the season</button>';
+    return h + '</div>';
+  };
+})();
+'use strict';
+/* ===== 2.41.2: the Staff tab in the HQ's broadcast style =====
+   Same data and the same actions (off-td, off-inv, crw-set, fbl-go, fbl-plan), new look: leadership as rating cards (tier gold /
+   silver / bronze by rating), the technical director market as a sideways row of cards, the pit crew card (crw132), the factory
+   staff as a gauge, the facility build card restyled as a dark blueprint bay, and the winter money as a segmented control.
+   Replaces mhqStaff; the crew and build cards are called directly, so their own wrappers are no longer needed here. ===== */
+function stfCss() {
+  return '<style>' +
+    '.stf{--hq-ink:#151a33;--hq-ink2:#1f2547;--hq-y:#f5c518}' +
+    '.stf .hqx-sec{display:flex;align-items:center;gap:8px;font:800 italic 13px/1 var(--disp);text-transform:uppercase;letter-spacing:.08em;margin:6px 2px -2px}.stf .hqx-sec:before{content:"";width:14px;height:4px;border-radius:2px;background:var(--tc,var(--hq-y));transform:skewX(-20deg)}.stf .hqx-sec span{margin-left:auto;font:600 11px/1 var(--body);letter-spacing:.04em;opacity:.55;font-style:normal;text-transform:none}' +
+    /* rating cards */
+    '.stf-lead{display:grid;grid-template-columns:1fr 1fr;gap:10px}' +
+    '.stf-c{position:relative;overflow:hidden;border-radius:16px;padding:12px;color:#fff;background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 10px 22px -14px rgba(0,0,0,.55);min-width:0}' +
+    '.stf-c:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 5px,transparent 5px 10px);pointer-events:none}' +
+    '.stf-c:after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 65%)}' +
+    '.stf-c.gold{--c1:#d9a600;--c2:#7a5200}.stf-c.silver{--c1:#8d99ae;--c2:#3d4657}.stf-c.bronze{--c1:#b8692e;--c2:#5a2d0c}.stf-c.me{outline:2px solid var(--hq-y);outline-offset:2px}' +
+    '.stf-c .r{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between}.stf-c .r b{font:900 italic 40px/.9 var(--disp);text-shadow:0 2px 0 rgba(0,0,0,.25)}.stf-c .r small{display:block;font:800 10px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.85;margin-top:4px}' +
+    '.stf-av{position:relative;z-index:1;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:900 18px/1 var(--disp);background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.5)}' +
+    '.stf-c .nm{position:relative;z-index:1;margin-top:10px;font:900 italic 16px/1.1 var(--disp);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stf-c .nm small{display:block;font:600 11px/1.3 var(--body);text-transform:none;font-style:normal;opacity:.8;white-space:normal}' +
+    '.stf-c .ft{position:relative;z-index:1;display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.stf-c .ft span{font:700 10px/1 var(--body);padding:4px 7px;border-radius:999px;background:rgba(0,0,0,.28)}' +
+    /* TD market */
+    '.stf-mk{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -2px}.stf-mk::-webkit-scrollbar{height:6px}.stf-mk::-webkit-scrollbar-thumb{background:rgba(127,127,127,.3);border-radius:3px}' +
+    '.stf-mk .stf-c{flex:0 0 150px;scroll-snap-align:start;display:flex;flex-direction:column}.stf-mk .stf-c .r b{font-size:34px}.stf-mk .btn{position:relative;z-index:1;margin-top:auto;width:100%;background:rgba(255,255,255,.92);color:#151a33;border:0}.stf-mk .btn.pri{background:var(--hq-y)}.stf-mk .stf-c .nm{margin-bottom:10px}' +
+    '.stf-up{position:relative;z-index:1;font:800 11px/1 var(--mono);color:#8ff0bd}.stf-dn{position:relative;z-index:1;font:800 11px/1 var(--mono);color:#ffb3b5}' +
+    '.stf-note{font-size:12px;opacity:.65;margin:2px 2px 0}' +
+    /* factory staff gauge */
+    '.stf-fac{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--card,#fff);border:1px solid rgba(127,127,127,.18)}.stf-fac svg{flex:none;width:86px;height:50px}.stf-fac b{display:block;font:900 italic 18px/1.1 var(--disp);text-transform:uppercase}.stf-fac small{display:block;font-size:12px;opacity:.65}' +
+    /* facility build card: dark blueprint bay */
+    '.stf .stf-bp .card.stack{color:#fff;border:0;background:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(160deg,#173058,#0e1b33);box-shadow:0 10px 24px -14px rgba(0,0,0,.5)}' +
+    '.stf .stf-bp .mhq-sec{color:#8fc7ff;opacity:1;font-weight:800}.stf .stf-bp .mhq-note,.stf .stf-bp .dim{color:#c8d6ee;opacity:.75}.stf .stf-bp .mhq-bar{background:rgba(255,255,255,.14)}' +
+    '.stf .stf-bp .fbl-row{background:rgba(255,255,255,.06);border:1px solid rgba(143,199,255,.18);border-left:4px solid var(--pc)}.stf .stf-bp .fbl-row .g b{color:#fff}' +
+    '.stf .stf-bp .fbl-row .btn{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}.stf .stf-bp .fbl-row .btn.pri{background:var(--hq-y);color:#151a33;border-color:var(--hq-y)}.stf .stf-bp .fbl-row .btn[disabled]{opacity:.35}' +
+    '.stf .stf-bp .fbl-hat{background:repeating-linear-gradient(-45deg,#f5c518 0 6px,#151a33 6px 12px);color:#fff;text-shadow:0 1px 2px #000}' +
+    '.stf .stf-bp .fbl-crane i{background:rgba(255,255,255,.14)}.stf .stf-bp .mhq-seg .btn{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}.stf .stf-bp .mhq-seg .btn.pri{background:var(--hq-y);color:#151a33}' +
+    '.stf-pips{display:inline-flex;gap:3px;margin-left:6px;vertical-align:2px}.stf-pips i{width:12px;height:6px;border-radius:2px;background:rgba(255,255,255,.18);transform:skewX(-20deg);overflow:hidden;position:relative}.stf-pips i u{position:absolute;left:0;top:0;bottom:0;background:var(--pc)}' +
+    /* winter money segmented control */
+    '.stf-seg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;padding:6px;border-radius:14px;background:rgba(127,127,127,.12)}.stf-seg button{border:0;border-radius:10px;padding:10px 6px;background:transparent;font:800 italic 13px/1.15 var(--disp);text-transform:uppercase;color:inherit;cursor:pointer}.stf-seg button small{display:block;font:500 11px/1.3 var(--body);text-transform:none;font-style:normal;opacity:.65;margin-top:2px}.stf-seg button.on{background:var(--hq-ink);color:#fff;box-shadow:0 4px 12px -6px rgba(0,0,0,.5)}.stf-seg button.on small{opacity:.8}' +
+    '.stf-box{border-radius:14px;background:var(--card,#fff);border:1px solid rgba(127,127,127,.18);padding:12px}' +
+    '</style>';
+}
+function stfTier(r) { return r >= 80 ? 'gold' : r >= 65 ? 'silver' : 'bronze'; }
+function stfIni(n) { var w = String(n || '?').split(' ').filter(Boolean); return ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); }
+function stfLastFirst(n) { var s = String(n || ''), i = s.lastIndexOf(' '); return i > 0 ? [s.slice(0, i), s.slice(i + 1)] : ['', s]; }
+function stfCard(r, role, name, chips, extra, me) {
+  var nf = stfLastFirst(name);
+  return '<div class="stf-c ' + stfTier(r) + (me ? ' me' : '') + '"><div class="r"><div><b>' + r + '</b><small>' + role + '</small></div><span class="stf-av">' + esc(stfIni(name)) + '</span></div>' +
+    '<div class="nm">' + esc(nf[1]) + '<small>' + esc(nf[0]) + '</small></div>' + (chips && chips.length ? '<div class="ft">' + chips.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>' : '') + (extra || '') + '</div>';
+}
+function stfGauge(v) {
+  var a = Math.PI * clamp(v, 0, 1), x = 43 - 36 * Math.cos(a), y = 46 - 36 * Math.sin(a), col = v >= 0.66 ? '#30a46c' : v >= 0.33 ? '#f5a524' : '#e5484d';
+  return '<svg viewBox="0 0 86 50"><path d="M7 46 A36 36 0 0 1 79 46" fill="none" stroke="rgba(127,127,127,.2)" stroke-width="8" stroke-linecap="round"/>' +
+    (v > 0.005 ? '<path d="M7 46 A36 36 0 0 1 ' + x.toFixed(1) + ' ' + y.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="8" stroke-linecap="round"/>' : '') +
+    '<text x="43" y="44" text-anchor="middle" font-size="17" font-weight="900" fill="currentColor">' + Math.round(v * 100) + '</text></svg>';
+}
+(function () {
+  if (typeof mhqStaff !== 'function') return;
+  mhqStaff = function (S, t) {
+    var me = typeof mgrPerson === 'function' ? mgrPerson(S) : null, tdp = t.dev.tdp, o = offState(S);
+    var h = stfCss() + '<div class="stf stack" style="--tc:' + t.color + '"><div class="hqx-sec">Leadership</div><div class="stf-lead">';
+    if (me) h += stfCard(leadR('tp', me), 'Team principal', S.mgr.name, ['You'].concat(t.dev.tp && t.dev.tp.con ? ['to S' + t.dev.tp.con.end] : []), '', true);
+    if (tdp) h += stfCard(leadR('td', tdp), 'Tech director', tdp.name, tdp.con ? ['to S' + tdp.con.end, payTxt(tdp.con.pay) + '/yr'] : [], o.td && o.td.target ? '<div class="ft"><span style="background:#e5484d">Leaving in the winter</span></div>' : '');
+    h += '</div>';
+    if (tdp) {
+      var cur = leadR('td', tdp), cands = (leadPool(S).td || []).slice().sort(function (a, b) { return b.skill - a.skill; }).slice(0, 6);
+      h += '<div class="hqx-sec">Director market<span>swipe →</span></div><div class="stf-mk">' + cands.map(function (q) {
+        var r = leadR('td', q), on = o.td && o.td.target === q.name, d = r - cur;
+        return stfCard(r, 'Tech director', q.name, [q.age ? q.age + ' yrs' : ''].filter(Boolean), '<span class="' + (d >= 0 ? 'stf-up' : 'stf-dn') + '">' + (d >= 0 ? '▲ +' : '▼ ') + d + ' vs yours</span><button class="btn sm ' + (on ? 'pri' : '') + '" data-act="off-td" data-v="' + (on ? '' : esc(q.name)) + '">' + (on ? '✓ Approached' : 'Approach') + '</button>');
+      }).join('') + '</div><p class="stf-note">Approaching one replaces ' + esc(tdp.name) + ' in the winter (half of what is left of the contract is paid off). The candidate still picks the best offer.</p>';
+    }
+    if (typeof crwCard === 'function') { h += '<div class="hqx-sec">Pit crew</div>' + crwCss() + crwCard(S, t); }
+    var st = t.dev.staff || 1, sv = clamp((st - 0.8) / 0.4, 0, 1);
+    h += '<div class="hqx-sec">Factory</div><div class="stf-fac">' + stfGauge(sv) + '<div><b>Factory staff</b><small>How many hands work on the car. Raised with the winter money below.</small></div></div>';
+    if (typeof fblCard === 'function') { var fb = fblCard(S, t); if (fb) h += '<div class="stf-bp">' + fb.replace(/<b>(Wind tunnel|Simulator|Factory) <span class="mono dim" style="font-size:13px">([0-9.]+)\/5<\/span>/g, function (m0, nm, lv) { var v = +lv, p = ''; for (var i = 0; i < 5; i++) p += '<i><u style="width:' + Math.round(clamp(v - i, 0, 1) * 100) + '%"></u></i>'; return '<b>' + nm + ' <span class="mono" style="font-size:13px;opacity:.8">' + lv + '</span><span class="stf-pips">' + p + '</span>'; }) + '</div>'; }
+    var f = t.fin, none = f && typeof FIN !== 'undefined' && Number.isFinite(f.fund) && f.fund <= FIN.cap;
+    var opts = [['auto', 'Auto', 'Your read of the weak link'], ['td', 'Director', 'A better salary offer'], ['fac', 'Facilities', 'Facility upgrades'], ['staff', 'Staff', 'More factory hands']];
+    h += '<div class="hqx-sec">Winter money<span>above the cost cap</span></div><div class="stf-box"><div class="stf-seg">' + opts.map(function (x) { return '<button class="' + (o.inv === x[0] ? 'on' : '') + '" data-act="off-inv" data-v="' + x[0] + '">' + x[1] + '<small>' + x[2] + '</small></button>'; }).join('') + '</div>' +
+      (none ? '<p class="stf-note" style="margin-top:8px">No money above the cap right now: the budget (' + payTxt(f.fund) + ') is under the cap (' + payTxt(FIN.cap) + ').</p>' : '') + '</div>';
+    return h + '</div>';
+  };
 })();
 </script>

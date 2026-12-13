@@ -1,6 +1,27 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.40.1', date: '13 Dec 2026', save: 2 };
+var APEX = { ver: '2.41.4', date: '13 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.41.4', d: 'HQ on a par with the Staff tab', date: '13 Dec 2026', l: [
+    'No plain white cards left on HQ: your drivers are rating cards in the team colours (OVR, helmet, form on a dark strip), missions are full-colour cards with a coin reward, R&D is a blueprint bay with a progress ring, the last race a chequered banner, the teammate battle a VS banner and the paddock a dark ticker.'
+  ] },
+  { v: '2.41.3', d: 'More show on HQ', date: '13 Dec 2026', l: [
+    'The next race card has start lights, the Friday-Saturday-Sunday timeline, weather and your team\'s result at this track last year; long Grand Prix names no longer break on a wide screen.',
+    'A last-race strip (both cars, points, the sponsor goal), a season trace of your constructors\' place in the garage banner, and a race head-to-head between your two drivers.'
+  ] },
+  { v: '2.41.2', d: 'The Staff tab gets the same look', date: '13 Dec 2026', l: [
+    'Your principal and technical director are rating cards (gold 80+, silver 65+, bronze). The director market is a row of cards you swipe, each showing how much better or worse than yours.',
+    'Factory staff as a gauge, the facility build card as a dark blueprint bay with level pips and hazard stripes while a part is being rebuilt, and the winter money as a four-way switch.'
+  ] },
+  { v: '2.41.1', d: 'A race-weekend look for the manager HQ', date: '13 Dec 2026', l: [
+    'HQ now looks like a broadcast: a garage banner with your car and the constructors\' place like a TV graphic (gap to the team ahead, the target), owner, cash and sponsors as a HUD.',
+    'Missions: this weekend\'s sponsor goal and the board objective as quests with their rewards. Driver cards with car number, helmet, OVR and the last five results as coloured pills.',
+    'Standings as a timing tower, and the paddock feed now shows the newest stories (the old inbox showed the season\'s first four).'
+  ] },
+  { v: '2.41.0', d: 'Build your own facilities', date: '13 Dec 2026', l: [
+    'As a team principal you now order facility work yourself on the Staff tab: wind tunnel, simulator or factory, a small step (+0.5 level, $5M, 3 races) or a big one (+1 level, $10M, 6 races).',
+    'Ordered before round 1, the work is done over the winter and is ready at once. Ordered during the season, the part works a quarter of a level lower while it is rebuilt, then the gain lands.',
+    'You may spend up to 40% of the R&D fund on facilities each season, the same limit as every AI team, and that money is not spent on the car. Winter plan: let the board build like the AI teams, or decide yourself.'
+  ] },
   { v: '2.40.1', d: 'Focus counts less', date: '13 Dec 2026', l: [
     'Focus (confidence on race day) now gives about 30% less edge, for every driver: at the very top up to 0.14 s a lap in the race (was 0.20), 0.17 s in qualifying (was 0.25), 28% fewer mistakes (was 40%), and a smaller boost in wheel-to-wheel fights. A driver in the middle band barely notices it; skill and the car decide more.'
   ] },

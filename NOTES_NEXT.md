@@ -378,6 +378,26 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.41.4 (13 Dec 2026): HQ on a par with the Staff tab (hqx135.js, third block)
+- The user rated Staff as the bar and HQ below it: the difference was the plain white cards. Third block reassigns mhqHQ with hq3Drivers (rating cards in the team colour, old hqx-dr/hm classes kept for QA), hq3VS, hq3Missions, hq3RD (reads the mhqProjMini markup: name, hours, % and ready parts), recap and feed restyled by class swap, a striped sim button. QA: 1 check added to qa/hqx.js (20).
+
+## 2.41.3 (13 Dec 2026): more show on HQ (hqx135.js, second block)
+- Own race hero `hqxHero` (keeps `data-act="pw-go">Race weekend →` so mwk125 still swaps it to mw-go0), recap `hqxRecap`, season trace `hqxTrace` (team points summed per round from S.rr, ranked, ties by id), `hqxH2H` (finishing order, DNF counts as 99). Staggered entrance and the P shimmer only without reduced motion. QA: 4 checks added to qa/hqx.js (19).
+
+## 2.41.2 (13 Dec 2026): Staff tab in the HQ style (stf136.js)
+- `mhqStaff` reassigned; it calls crwCard and fblCard itself (their mhqStaff wrappers are overwritten, by design). Rating cards by tier (`stfTier`: 80+ gold, 65+ silver), TD market as a scroll-snap row with the difference to your director, factory staff gauge, fblCard wrapped in `.stf-bp` (blueprint grid, level pips replacing the "x/5" text), winter money as a 2x2 segmented control (same off-inv action). QA: 6 checks added to qa/hqx.js; mui's director check accepts "Tech director".
+
+## 2.41.1 (13 Dec 2026): manager HQ in broadcast style (hqx135.js)
+- `mhqHQ` reassigned: mhqNext hero, then a garage banner (carSVG, P-place like a TV graphic, gap to the team ahead, HUD owner/cash/sponsors), missions (sponsor goal + board objective from gol133), driver cards (number watermark, helmetSVG, OVR, last five results from S.rr), the R&D mini, a timing tower and the paddock feed.
+- Bug fixed: the old inbox took `S.news.slice(-4)`, but news7 unshifts, so it showed the four oldest stories of the season. The feed now takes the first four.
+- Font shorthands use var(--disp)/var(--mono)/var(--body) (a `font:` shorthand with `inherit` as family is dropped by the browser). QA: qa/hqx.js (9); mui and gol HQ checks updated to the new markup.
+
+## 2.41.0 (13 Dec 2026): facilities you build (fbl134.js)
+- Manager step 5. Player's team only; the AI keeps fac90's winter rule. Same money rules: $10M a level, at most `FAC3.maxShare` (40%) of the R&D fund a season (`fblAllow`, the winter auto spending counted), paid from fund and cash (the fund also drives the in-season development rate).
+- Projects `FBL.sz`: small +0.5/$5M/3 races, big +1/$10M/6 races, one per part. At round 0 done at once (the winter's work, like the AI). In the season the part is `FBL.dis` 0.25 lower until done (`fblRound` after `devInSeason`); a project still running at the season end lands in the winter after the ageing (`fac4Team` wrapper). Winter plan 'auto' (board builds, as before) or 'manual' (fund set to 0 for the rule's call, so nothing is spent).
+- Sim (6 seeds x 4 seasons, a weak team): auto P8.67, facilities 1.32; buying the full allowance every pre-season P8.75, facilities 2.03; buying at round 9 P8.96. Bigger facilities, but the money comes out of car development, so no free lunch.
+- UI: Staff tab card (allowance bar, a row per part with +0.5/+1.0 orders or a build progress bar, winter plan); the old level rows of "The factory" card are removed there. QA: qa/fbl.js (11).
+
 ## 2.40.1 (13 Dec 2026): focus counts less
 - `FOC.pace/quali/risk/race` 0.20/0.25/0.40/0.6 -> 0.14/0.17/0.28/0.42 (focus69.js, set by assignment after FOC). The curve `foCurve` is unchanged, so focus 50 is still neutral and the middle band still barely moves; only the size at the ends shrinks, for every driver.
 

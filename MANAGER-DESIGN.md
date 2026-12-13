@@ -100,7 +100,7 @@ Design target stays "believable, not 100% realistic", phone first, short races (
    - A season objective plus a secondary one (beat team X, a podium, Q3 appearances).
    - Sponsors with a race goal and a bonus.
    - Budget rises with the board's expectations.
-5. **Facilities you build yourself:** choose the upgrade, its cost against the cap, build time and condition.
+5. **Facilities you build yourself** (built in 2.41.0, fbl134.js; condition = the existing winter ageing, shown per part): choose the upgrade, its cost against the cap, build time and condition.
 
 Sources (searches, Dec 2026): f1manager.com (car development and research guide, beginner's guide, race strategy guide), Epic Games
 Store "Create a team" guide, simracingsetup.com, traxion.gg, GameFAQs (Giok90), Steam community guides. Pages could not be opened
