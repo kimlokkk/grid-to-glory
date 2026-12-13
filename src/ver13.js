@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.41.2', date: '13 Dec 2026', save: 2 };
+var APEX = { ver: '2.41.3', date: '13 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.41.3', d: 'More show on HQ', date: '13 Dec 2026', l: [
+    'The next race card has start lights, the Friday-Saturday-Sunday timeline, weather and your team\'s result at this track last year; long Grand Prix names no longer break on a wide screen.',
+    'A last-race strip (both cars, points, the sponsor goal), a season trace of your constructors\' place in the garage banner, and a race head-to-head between your two drivers.'
+  ] },
   { v: '2.41.2', d: 'The Staff tab gets the same look', date: '13 Dec 2026', l: [
     'Your principal and technical director are rating cards (gold 80+, silver 65+, bronze). The director market is a row of cards you swipe, each showing how much better or worse than yours.',
     'Factory staff as a gauge, the facility build card as a dark blueprint bay with level pips and hazard stripes while a part is being rebuilt, and the winter money as a four-way switch.'

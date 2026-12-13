@@ -12,7 +12,7 @@ function hqxCss() {
     '.hqx-gar{position:relative;overflow:hidden;border-radius:18px;color:#fff;padding:16px 16px 14px;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--tc) 55%,transparent),transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 6px,transparent 6px 12px),linear-gradient(160deg,var(--hq-ink2),var(--hq-ink));cursor:pointer;box-shadow:0 10px 24px -14px rgba(0,0,0,.5)}' +
     '.hqx-gar:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--tc) 0 60%,var(--hq-y) 60% 75%,transparent 75%)}' +
     '.hqx-gar .ey{font:700 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;opacity:.75}.hqx-gar h2{margin:6px 0 0;font:900 italic 24px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.02em}' +
-    '.hqx-gar .car{position:absolute;right:-56px;top:62px;width:64%;filter:drop-shadow(0 10px 10px rgba(0,0,0,.45));pointer-events:none}.hqx-gar .car svg{width:100%;height:auto;display:block}' +
+    '.hqx-gar .car{position:absolute;right:-50px;top:84px;width:54%;filter:drop-shadow(0 10px 10px rgba(0,0,0,.45));pointer-events:none}.hqx-gar .car svg{width:100%;height:auto;display:block}' +
     '.hqx-gar h2,.hqx-gar .ey,.hqx-pos,.hqx-hud{position:relative;z-index:1}.hqx-pos{min-height:86px;display:flex;align-items:flex-end;gap:12px;margin-top:2px}.hqx-pos .big{font:900 italic 58px/.9 var(--disp);letter-spacing:-.02em;color:#fff;text-shadow:0 0 18px color-mix(in srgb,var(--tc) 70%,transparent)}.hqx-pos .big small{font-size:22px;opacity:.7;margin-right:2px}' +
     '.hqx-pos .side{display:grid;gap:4px;padding-bottom:4px;font-size:12px}.hqx-pos .side b{font-size:13px}.hqx-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font:700 11px/1.2 var(--body);background:rgba(255,255,255,.12);white-space:nowrap}.hqx-pill.ok{background:rgba(48,164,108,.28);color:#8ff0bd}.hqx-pill.bad{background:rgba(229,72,77,.28);color:#ffb3b5}' +
     '.hqx-hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:22px}.hqx-hud>div{backdrop-filter:blur(4px)}.hqx-hud>div{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;min-width:0}.hqx-hud small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.6}.hqx-hud b{display:block;font:800 18px/1.2 var(--mono);margin-top:2px}' +
@@ -102,6 +102,95 @@ function hqxFeed(S) {
   if (typeof mhqHQ !== 'function') return;
   mhqHQ = function (S, t) {
     var h = hqxCss() + (typeof golCss === 'function' ? golCss() : '') + '<div class="hqx stack" style="--tc:' + t.color + '">' + mhqNext(S, t) + hqxGarage(S, t) + hqxMissions(S, t) + hqxDrivers(S, t);
+    h += '<div class="hqx-sec">R&amp;D</div><div class="hqx-rd" data-act="mhq-tab" data-v="car">' + mhqProjMini(S, t) + '</div>';
+    h += hqxTower(S, t) + hqxFeed(S);
+    if (S.round < seasonRounds(S)) h += '<button class="btn wide" data-act="mgr-ff">Simulate to the end of the season</button>';
+    return h + '</div>';
+  };
+})();
+/* ===== 2.41.3: more show on HQ =====
+   A race hero of its own (start lights, the weekend timeline, weather, last year's result here; the name no longer breaks on
+   desktop), a last-race recap strip, the season trace of the constructors' place inside the garage banner, a teammate
+   head-to-head and a staggered entrance (off with reduced motion). All read from S.rr; nothing new is stored. */
+function hqxCss2() {
+  return '<style>' +
+    '.hqx-hero{position:relative;overflow:hidden;border-radius:18px;color:#fff;padding:16px;background:radial-gradient(90% 120% at 110% -10%,rgba(225,6,0,.45),transparent 55%),linear-gradient(160deg,#1f2547,#121630);box-shadow:0 12px 26px -16px rgba(0,0,0,.6)}' +
+    '.hqx-hero .art{position:absolute;right:-24px;top:8px;width:58%;max-width:260px;opacity:.22;pointer-events:none}.hqx-hero .art svg{width:100%;height:auto}' +
+    '.hqx-hero .ey{position:relative;display:flex;align-items:center;gap:8px;font:800 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--hq-y)}' +
+    '.hqx-lights{display:flex;gap:5px;margin-left:auto}.hqx-lights i{width:11px;height:11px;border-radius:50%;background:#3a0d10;box-shadow:inset 0 -2px 0 rgba(0,0,0,.4);animation:hqxL 4s infinite}' +
+    '.hqx-lights i:nth-child(2){animation-delay:.35s}.hqx-lights i:nth-child(3){animation-delay:.7s}.hqx-lights i:nth-child(4){animation-delay:1.05s}.hqx-lights i:nth-child(5){animation-delay:1.4s}' +
+    '@keyframes hqxL{0%,8%{background:#3a0d10}12%,60%{background:#ff2a2a;box-shadow:0 0 10px #ff2a2a,inset 0 -2px 0 rgba(0,0,0,.3)}64%,100%{background:#3a0d10}}' +
+    '.hqx-hero h2{position:relative;margin:10px 0 2px;display:flex;align-items:center;gap:10px;font:900 italic clamp(24px,6.4vw,34px)/1.02 var(--disp);text-transform:uppercase;letter-spacing:.01em;word-break:normal;overflow-wrap:normal}.hqx-hero h2 svg,.hqx-hero h2 img{flex:none}' +
+    '.hqx-hero .loc{position:relative;font-size:13px;opacity:.7}' +
+    '.hqx-tl{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 12px}.hqx-tl div{position:relative;padding:8px 8px 7px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}' +
+    '.hqx-tl div:last-child{background:linear-gradient(135deg,rgba(225,6,0,.55),rgba(225,6,0,.2));border-color:rgba(255,90,90,.5)}.hqx-tl small{display:block;font:700 9px/1 var(--body);letter-spacing:.12em;opacity:.65}.hqx-tl b{display:block;font:900 italic 15px/1.2 var(--disp);margin-top:3px}' +
+    '.hqx-chips{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.hqx-chips span{display:inline-flex;align-items:center;gap:5px;font:700 12px/1 var(--body);padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12)}' +
+    '.hqx-btns{position:relative;display:grid;grid-template-columns:1.4fr 1fr;gap:8px}.hqx-btns .btn{justify-content:center}' +
+    /* recap */
+    '.hqx-rec{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card,#fff);border:1px solid rgba(127,127,127,.18);overflow:hidden;position:relative}' +
+    '.hqx-rec .chk{flex:none;width:30px;height:30px;border-radius:7px;background:conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/10px 10px;border:2px solid #111}' +
+    '.hqx-rec .g{flex:1;min-width:0}.hqx-rec .g small{display:block;font:800 10px/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;opacity:.55}.hqx-rec .g b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.hqx-rec .res{display:flex;gap:4px}.hqx-rec .res span{font:900 italic 14px/1 var(--disp);padding:6px 7px;border-radius:7px;background:rgba(127,127,127,.14)}.hqx-rec .res span.w{background:#f5c518;color:#3d2e00}.hqx-rec .res span.p{background:#30a46c;color:#fff}.hqx-rec .res span.x{background:#e5484d;color:#fff}' +
+    '.hqx-rec .pt{font:900 15px/1 var(--mono);color:#30a46c;margin-left:4px}' +
+    /* season trace */
+    '.hqx-tr2{position:relative;z-index:1;margin-top:12px;padding:8px 10px 4px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08)}.hqx-tr2 small{display:flex;justify-content:space-between;font:700 10px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;opacity:.6}.hqx-tr2 svg{display:block;width:100%;height:46px;margin-top:4px}' +
+    /* head to head */
+    '.hqx-h2h{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card,#fff);border:1px solid rgba(127,127,127,.18)}.hqx-h2h b{font:900 italic 20px/1 var(--disp)}.hqx-h2h small{display:block;font:700 10px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.6}' +
+    '.hqx-h2h .bar2{display:flex;height:10px;border-radius:5px;overflow:hidden;background:rgba(127,127,127,.15)}.hqx-h2h .bar2 i{display:block;height:100%}.hqx-h2h .mid{text-align:center}.hqx-h2h .mid small{margin-bottom:5px}' +
+    /* entrance */
+    '@media (prefers-reduced-motion:no-preference){.hqx>*{animation:hqxIn .45s cubic-bezier(.2,.8,.2,1) both}.hqx>*:nth-child(2){animation-delay:.04s}.hqx>*:nth-child(3){animation-delay:.08s}.hqx>*:nth-child(4){animation-delay:.12s}.hqx>*:nth-child(5){animation-delay:.16s}.hqx>*:nth-child(6){animation-delay:.2s}.hqx>*:nth-child(n+7){animation-delay:.24s}' +
+    '.hqx-pos .big{background:linear-gradient(100deg,#fff 40%,var(--hq-y) 50%,#fff 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hqxSh 3.5s ease-in-out 1s infinite}}' +
+    '@media (prefers-reduced-motion:reduce){.hqx-lights i{animation:none;background:#ff2a2a}}' +
+    '@keyframes hqxIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes hqxSh{0%,60%{background-position:100% 0}100%{background-position:-50% 0}}' +
+    '</style>';
+}
+function hqxHero(S, t) {
+  var n = seasonRounds(S);
+  if (S.round >= n) return mhqNext(S, t);
+  var ci = S.cal[S.round], c = circuitFor(S, ci) || CIRCUITS[ci], rain = Math.round(c.rain * 100);
+  var wx = rain >= 50 ? '🌧' : rain >= 25 ? '⛅' : '☀️', ot = c.ot >= 0.85 ? 'very hard' : c.ot >= 0.7 ? 'hard' : c.ot >= 0.55 ? 'medium' : 'easy';
+  var prev = (S.rr || []).filter(function (r) { return r.s === S.season - 1 && r.ci === ci; }).pop(), py = '';
+  if (prev) { var mine = (prev.c || []).filter(function (x) { return x[1] === t.id && x[2] > 0; }).map(function (x) { return x[2]; }).sort(function (a, b) { return a - b; })[0]; py = '<span>🏁 Last year: ' + (mine ? 'P' + mine : 'no finish') + '</span>'; }
+  return '<section class="hqx-hero"><span class="art" aria-hidden="true">' + circuitSVG(ci, 240, '#fff') + '</span><div class="ey">Round ' + (S.round + 1) + ' of ' + n + '<span class="hqx-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>' +
+    '<h2>' + flagSVG(ci, 28) + '<span>' + esc(c.name) + '</span></h2><div class="loc">' + esc(c.loc) + '</div>' +
+    '<div class="hqx-tl"><div><small>FRIDAY</small><b>Practice</b></div><div><small>SATURDAY</small><b>Quali</b></div><div><small>SUNDAY</small><b>Race</b></div></div>' +
+    '<div class="hqx-chips"><span>' + wx + ' Rain ' + rain + '%</span><span>⟳ ' + laps2(c) + ' laps</span><span>⇄ Overtaking ' + ot + '</span>' + py + '</div>' +
+    '<div class="hqx-btns"><button class="btn pri" data-act="pw-go">Race weekend →</button><button class="btn" data-act="mgr-race">Simulate it</button></div></section>';
+}
+function hqxRecap(S, t) {
+  var r = (S.rr || []).filter(function (x) { return x.s === S.season; }).pop(); if (!r) return '';
+  var L = (r.c || []).filter(function (x) { return x[1] === t.id; }), c = CIRCUITS[r.ci] || {}, pts = L.reduce(function (a, x) { return a + (x[3] || 0); }, 0);
+  var g = S.mgr && S.mgr.gol && S.mgr.gol.s === S.season ? S.mgr.gol.log.filter(function (e) { return e.r === r.r; })[0] : null;
+  return '<div class="hqx-rec"><span class="chk" aria-hidden="true"></span><div class="g"><small>Last race · R' + (r.r + 1) + (g ? ' · sponsor ' + (g.met ? '✓' : '✗') : '') + '</small><b>' + esc(c.name || '') + '</b></div><div class="res">' +
+    L.map(function (x) { var p = x[2]; return '<span class="' + (!p ? 'x' : p <= 3 ? 'w' : p <= 10 ? 'p' : '') + '">' + (p ? 'P' + p : 'DNF') + '</span>'; }).join('') + '</div><span class="pt">+' + pts + '</span></div>';
+}
+/* the constructors' place after every round of this season, from the race records */
+function hqxTrace(S, t) {
+  var rr = (S.rr || []).filter(function (x) { return x.s === S.season; }); if (rr.length < 2) return '';
+  var tot = {}, out = [];
+  rr.forEach(function (r) { (r.c || []).forEach(function (x) { tot[x[1]] = (tot[x[1]] || 0) + (x[3] || 0); }); var ids = S.teams.map(function (u) { return u.id; }).sort(function (a, b) { return (tot[b] || 0) - (tot[a] || 0) || a - b; }); out.push(ids.indexOf(t.id) + 1); });
+  var N = S.teams.length, W = 300, H = 46, x = function (i) { return 4 + i * (W - 8) / Math.max(1, out.length - 1); }, y = function (p) { return 4 + (p - 1) * (H - 8) / Math.max(1, N - 1); };
+  var d = out.map(function (p, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p).toFixed(1); }).join(' '), lp = out[out.length - 1];
+  var grid = [1, Math.ceil(N / 2), N].map(function (p) { return '<line x1="0" x2="' + W + '" y1="' + y(p) + '" y2="' + y(p) + '" stroke="rgba(255,255,255,.08)"/>'; }).join('');
+  return '<div class="hqx-tr2"><small><span>Season trace</span><span>best P' + Math.min.apply(null, out) + ' · now P' + lp + '</span></small><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' + grid +
+    '<path d="' + d + '" fill="none" stroke="var(--tc)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="' + x(out.length - 1) + '" cy="' + y(lp) + '" r="3.5" fill="#f5c518"/></svg></div>';
+}
+function hqxH2H(S, t) {
+  var L = mhqMyDrivers(S, t); if (L.length < 2) return '';
+  var a = L[0], b = L[1], wa = 0, wb = 0;
+  (S.rr || []).filter(function (r) { return r.s === S.season; }).forEach(function (r) {
+    var A = (r.c || []).filter(function (x) { return x[0] === a.name; })[0], B = (r.c || []).filter(function (x) { return x[0] === b.name; })[0]; if (!A || !B) return;
+    var pa = A[2] || 99, pb = B[2] || 99; if (pa < pb) wa++; else if (pb < pa) wb++;
+  });
+  if (!wa && !wb) return '';
+  var tot = wa + wb, ln = function (d) { var s = String(d.name || ''); return s.slice(s.lastIndexOf(' ') + 1); };
+  return '<div class="hqx-h2h"><div><small>' + esc(ln(a)) + '</small><b>' + wa + '</b></div><div class="mid"><small>Race head to head</small><div class="bar2"><i style="width:' + (100 * wa / tot) + '%;background:var(--tc)"></i><i style="width:' + (100 * wb / tot) + '%;background:#94a3b8"></i></div></div><div style="text-align:right"><small>' + esc(ln(b)) + '</small><b>' + wb + '</b></div></div>';
+}
+(function () {
+  if (typeof hqxGarage === 'function') { var g0 = hqxGarage; hqxGarage = function (S, t) { var h = g0.apply(this, arguments), tr = hqxTrace(S, t); return tr ? h.replace('</section>', tr + '</section>') : h; }; }
+  if (typeof hqxDrivers === 'function') { var d0 = hqxDrivers; hqxDrivers = function (S, t) { var h = d0.apply(this, arguments); return h ? h + hqxH2H(S, t) : h; }; }
+  mhqHQ = function (S, t) {
+    var h = hqxCss() + hqxCss2() + (typeof golCss === 'function' ? golCss() : '') + '<div class="hqx stack" style="--tc:' + t.color + '">' + hqxHero(S, t) + hqxRecap(S, t) + hqxGarage(S, t) + hqxMissions(S, t) + hqxDrivers(S, t);
     h += '<div class="hqx-sec">R&amp;D</div><div class="hqx-rd" data-act="mhq-tab" data-v="car">' + mhqProjMini(S, t) + '</div>';
     h += hqxTower(S, t) + hqxFeed(S);
     if (S.round < seasonRounds(S)) h += '<button class="btn wide" data-act="mgr-ff">Simulate to the end of the season</button>';
