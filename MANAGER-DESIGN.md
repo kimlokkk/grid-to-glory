@@ -96,7 +96,7 @@ Design target stays "believable, not 100% realistic", phone first, short races (
    - Head of aerodynamics: aero designs.
    - Sporting director and pit crew: pit stop time and its spread. Training.
    - A race engineer per driver: how fast practice finds the setup, and the quality of race calls.
-4. **Board objectives and sponsor goals:**
+4. **Board objectives and sponsor goals** (built in 2.40.0, gol133.js; the budget part was already there as the board target you can raise for money):
    - A season objective plus a secondary one (beat team X, a podium, Q3 appearances).
    - Sponsors with a race goal and a bonus.
    - Budget rises with the board's expectations.
