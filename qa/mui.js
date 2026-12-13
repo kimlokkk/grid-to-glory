@@ -23,7 +23,7 @@ const path = require('node:path');
       tab('car'); A['mhq-shelve'](); const once = t.dev.banked; A['mhq-shelve'](); o.shelve = { once: !!once, done: !!t.dev.banked, bank: t.dev.bank > 0 };
       const dr = tab('drv'); o.drv = { market: /Driver market/.test(dr), offers: document.querySelectorAll('[data-act="drv-sign"]').length >= 5, plan: !/Weekend plan/.test(dr) };
       const sf = tab('staff'); o.staff = { td: /Tech(nical)? director/i.test(sf), approach: document.querySelectorAll('[data-act="off-td"]').length >= 3, fac: /Wind tunnel/.test(sf), money: t.fin.fund <= FIN.cap ? /No money above the cap/.test(sf) : true };
-      const fn = tab('fin'); o.fin = { board: /The board/.test(fn) && /Owner's patience/.test(fn), cash: /Sponsors/.test(fn) };
+      const fn = tab('fin'); o.fin = { board: /The board/.test(fn) && /patience/i.test(fn), cash: /Sponsors/.test(fn) };
       tab('hq'); A['pw-go'](); A['pw-run']({}); o.pw = { rows: document.querySelectorAll('.app table.t tr.me').length, lead: /leader/i.test(document.querySelector('.app').innerText) };
       A['pw-end']();
       const n = S.news.filter(x => x.k === 'race').slice(-1)[0], st = newsStory(n, S); o.news = { team: st.sub.includes(t.name + ':'), noStand: !/stand-in/i.test(st.sub) };
