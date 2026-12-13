@@ -75,14 +75,14 @@ Design target stays "believable, not 100% realistic", phone first, short races (
 
 ## 3. Gap and plan, in order (each step: function first, sim to balance, then UI; QA test each)
 
-1. **Race weekend for two cars**, replacing the pit wall cards. This is the user's top complaint, and the engine is ready.
+1. **Race weekend for two cars** (built in 2.35.0 to 2.37.0, mwk125, mwr126, mwp127, mwv128), replacing the pit wall cards. This is the user's top complaint, and the engine is ready.
    - Practice: setup per car with the engineer's feedback; programme per car.
    - Qualifying: Q1 to Q3. Choose when each car goes out and on which tyre.
    - Race live: the track strip, a timing tower (gap, tyre and its age, stops), and a panel for each driver with tyre pace,
      fuel, energy and box with tyre choice. Plus team orders and a radio feed that raises calls (rain, safety car, wear,
      the car behind is quicker).
    - Result.
-2. **Car design and build.** Split the one project into part projects:
+2. **Car design and build** (built in 2.38.0). Split the one project into part projects:
    - Aero: front wing, rear wing, floor.
    - Chassis: suspension.
    - Reliability: cooling and gearbox.
@@ -102,6 +102,7 @@ Design target stays "believable, not 100% realistic", phone first, short races (
    - Budget rises with the board's expectations.
 5. **Facilities you build yourself** (built in 2.41.0, fbl134.js; condition = the existing winter ageing, shown per part): choose the upgrade, its cost against the cap, build time and condition.
 6. **Driver race targets and bonuses** (built in 2.43.0, dtg138.js): a finishing target per driver per race; the bonus level is your call (off, standard, big), paid from R&D money; a paid target gives form and loyalty for renewals.
+7. **Staff and operations facilities** (built in 2.44.0, ops139.js): mentality centre (form), scouting (potential in the market), marketing (sponsor money); levels 1 to 3 from the shared facility allowance.
 
 Sources (searches, Dec 2026): f1manager.com (car development and research guide, beginner's guide, race strategy guide), Epic Games
 Store "Create a team" guide, simracingsetup.com, traxion.gg, GameFAQs (Giok90), Steam community guides. Pages could not be opened

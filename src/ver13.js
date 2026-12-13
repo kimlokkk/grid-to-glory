@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.43.0', date: '13 Dec 2026', save: 2 };
+var APEX = { ver: '2.44.0', date: '13 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.44.0', d: 'Mentality centre, scouting and marketing you build', date: '13 Dec 2026', l: [
+    'Three new buildings on the Staff tab, levels 1 to 3 ($4M, $7M, $10M; 3, 5 and 7 races, ready at once if built before round 1). They share the season\'s facility allowance with the wind tunnel, simulator and factory.',
+    'Mentality centre: your drivers\' form falls 12% less per level after a bad race.',
+    'Scouting: the driver market shows the potential of drivers aged 25 or under (a range, closer each level, exact at level 3), marks the scouts\' pick, and from level 2 keeps the best young prospects on the list.',
+    'Marketing: sponsors pay 3% more per level, race by race.'
+  ] },
   { v: '2.43.0', d: 'Race targets and bonuses for your drivers', date: '13 Dec 2026', l: [
     'Every race each of your drivers gets a finishing target: the place his car and his skill should give. It shows on HQ, the Drivers tab and the race strategy screen, and the result screen says who made it.',
     'You choose the race bonus on the Drivers tab: Off, Standard (1.5% of his yearly pay per target met, at least $100k) or Big (3%, at least $200k). It is paid from your R&D money.',
