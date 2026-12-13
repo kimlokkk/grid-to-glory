@@ -11892,8 +11892,11 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.40.0', date: '13 Dec 2026', save: 2 };
+var APEX = { ver: '2.40.1', date: '13 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.40.1', d: 'Focus counts less', date: '13 Dec 2026', l: [
+    'Focus (confidence on race day) now gives about 30% less edge, for every driver: at the very top up to 0.14 s a lap in the race (was 0.20), 0.17 s in qualifying (was 0.25), 28% fewer mistakes (was 40%), and a smaller boost in wheel-to-wheel fights. A driver in the middle band barely notices it; skill and the car decide more.'
+  ] },
   { v: '2.40.0', d: 'Board objectives and sponsor race goals', date: '13 Dec 2026', l: [
     'Every race weekend one of each team\'s sponsors asks for one result: a car in the top K, both cars in the top K, a car high on the grid, or beat a rival team. Meet it and the sponsor pays a bonus. The bar is set by how strong the car is, so a goal is met about half the time.',
     'Every team plays the same goals, the AI included. New sponsor deals are a little smaller to pay for it, so on average a team earns the same money (sim: $115.6M a year before, $115.4M now); more of it now depends on results.',
@@ -19809,6 +19812,8 @@ function awCabinetHTML(name, team, title) {
    EFFECT is non-linear: small in the middle, steep at the ends (pace +/-0.20 s a lap, qualifying +/-0.25 s, mistakes +/-40%,
    overtaking and defending at the extremes); attributes and the car decide most races. */
 var FOC = { v: 1, pull: 0.10, k: 2.0, capE: 6, fall: 12, rise: 15, hunt: 10, endK: 0.3, win: 2, pod: 1, dotd: 3, dnf: -4, carry: 15, pace: 0.20, quali: 0.25, risk: 0.40, race: 0.6 };
+/* 2.40.1: focus counts less for everyone, about 30% off every effect (player's ask: the edge felt too big) */
+FOC.pace = 0.14; FOC.quali = 0.17; FOC.risk = 0.28; FOC.race = 0.42;
 function focOn(S, yr) { return !!(S && S.mode === 'pro' && S.foc && S.foc.v >= 1 && (yr != null ? yr : S.season) >= S.foc.from && S.teams && S.teams[0] && !S.teams[0].spec && !S.worldAI); }
 function foState(S, d) { if (!d.fo || d.fo.s !== S.season) d.fo = { f: 50, s: S.season, l: 0 }; return d.fo; }
 function foForm(S, d) { return d ? foState(S, d).f : 50; }

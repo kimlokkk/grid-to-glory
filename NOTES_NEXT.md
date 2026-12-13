@@ -378,6 +378,9 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.40.1 (13 Dec 2026): focus counts less
+- `FOC.pace/quali/risk/race` 0.20/0.25/0.40/0.6 -> 0.14/0.17/0.28/0.42 (focus69.js, set by assignment after FOC). The curve `foCurve` is unchanged, so focus 50 is still neutral and the middle band still barely moves; only the size at the ends shrinks, for every driver.
+
 ## 2.40.0 (13 Dec 2026): board objectives and sponsor race goals (gol133.js)
 - Manager step 4. Sponsor race goal for every F1 team every round (`golGoals`, hash picks, no rnd): top K / both cars top K / best grid top K / beat the rival (closest car on power). K tables (`GOL.top/both/grid`) are the median for each power rank from a 36-season sim, so goals hit about 55% (sim 10 seeds x 3 seasons: 57% for top/both/grid, 38% for beat, which pays x1.3).
 - Bonus `GOL.bonus` 0.7% of the team's yearly sponsor total per goal met. Fresh deals cut by `GOL.dealK` 0.92 (partner renewals pass their old value as share and are not cut twice). Money neutral: total sponsor income per team-season $115.6M (2.38) vs $115.4M.
