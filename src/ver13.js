@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.40.1', date: '13 Dec 2026', save: 2 };
+var APEX = { ver: '2.41.0', date: '13 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.41.0', d: 'Build your own facilities', date: '13 Dec 2026', l: [
+    'As a team principal you now order facility work yourself on the Staff tab: wind tunnel, simulator or factory, a small step (+0.5 level, $5M, 3 races) or a big one (+1 level, $10M, 6 races).',
+    'Ordered before round 1, the work is done over the winter and is ready at once. Ordered during the season, the part works a quarter of a level lower while it is rebuilt, then the gain lands.',
+    'You may spend up to 40% of the R&D fund on facilities each season, the same limit as every AI team, and that money is not spent on the car. Winter plan: let the board build like the AI teams, or decide yourself.'
+  ] },
   { v: '2.40.1', d: 'Focus counts less', date: '13 Dec 2026', l: [
     'Focus (confidence on race day) now gives about 30% less edge, for every driver: at the very top up to 0.14 s a lap in the race (was 0.20), 0.17 s in qualifying (was 0.25), 28% fewer mistakes (was 40%), and a smaller boost in wheel-to-wheel fights. A driver in the middle band barely notices it; skill and the car decide more.'
   ] },

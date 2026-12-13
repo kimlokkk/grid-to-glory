@@ -378,6 +378,12 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.41.0 (13 Dec 2026): facilities you build (fbl134.js)
+- Manager step 5. Player's team only; the AI keeps fac90's winter rule. Same money rules: $10M a level, at most `FAC3.maxShare` (40%) of the R&D fund a season (`fblAllow`, the winter auto spending counted), paid from fund and cash (the fund also drives the in-season development rate).
+- Projects `FBL.sz`: small +0.5/$5M/3 races, big +1/$10M/6 races, one per part. At round 0 done at once (the winter's work, like the AI). In the season the part is `FBL.dis` 0.25 lower until done (`fblRound` after `devInSeason`); a project still running at the season end lands in the winter after the ageing (`fac4Team` wrapper). Winter plan 'auto' (board builds, as before) or 'manual' (fund set to 0 for the rule's call, so nothing is spent).
+- Sim (6 seeds x 4 seasons, a weak team): auto P8.67, facilities 1.32; buying the full allowance every pre-season P8.75, facilities 2.03; buying at round 9 P8.96. Bigger facilities, but the money comes out of car development, so no free lunch.
+- UI: Staff tab card (allowance bar, a row per part with +0.5/+1.0 orders or a build progress bar, winter plan); the old level rows of "The factory" card are removed there. QA: qa/fbl.js (11).
+
 ## 2.40.1 (13 Dec 2026): focus counts less
 - `FOC.pace/quali/risk/race` 0.20/0.25/0.40/0.6 -> 0.14/0.17/0.28/0.42 (focus69.js, set by assignment after FOC). The curve `foCurve` is unchanged, so focus 50 is still neutral and the middle band still barely moves; only the size at the ends shrinks, for every driver.
 
