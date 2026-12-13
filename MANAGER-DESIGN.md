@@ -75,14 +75,14 @@ Design target stays "believable, not 100% realistic", phone first, short races (
 
 ## 3. Gap and plan, in order (each step: function first, sim to balance, then UI; QA test each)
 
-1. **Race weekend for two cars**, replacing the pit wall cards. This is the user's top complaint, and the engine is ready.
+1. **Race weekend for two cars** (built in 2.35.0 to 2.37.0, mwk125, mwr126, mwp127, mwv128), replacing the pit wall cards. This is the user's top complaint, and the engine is ready.
    - Practice: setup per car with the engineer's feedback; programme per car.
    - Qualifying: Q1 to Q3. Choose when each car goes out and on which tyre.
    - Race live: the track strip, a timing tower (gap, tyre and its age, stops), and a panel for each driver with tyre pace,
      fuel, energy and box with tyre choice. Plus team orders and a radio feed that raises calls (rain, safety car, wear,
      the car behind is quicker).
    - Result.
-2. **Car design and build.** Split the one project into part projects:
+2. **Car design and build** (built in 2.38.0). Split the one project into part projects:
    - Aero: front wing, rear wing, floor.
    - Chassis: suspension.
    - Reliability: cooling and gearbox.
