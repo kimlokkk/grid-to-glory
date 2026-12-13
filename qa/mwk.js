@@ -11,7 +11,8 @@ const path = require('node:path');
       const o = {}, txt = () => document.querySelector('.app').textContent;
       seedRnd(7); S = mgrNewCareer('QA Weekend', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); const t = mgrTeam(S); mgrRace(S); save();
       UI.screen = 'hub'; UI.mtab = 'hq'; render(); o.btn = !!document.querySelector('[data-act="mw-go0"]') && !document.querySelector('[data-act="pw-go"]');
-      const rn = S.round; A['mw-go0'](); const M = UI.mw, ids = Object.keys(M.fp.cars).map(Number);
+      const rn = S.round; S.mgr.mww = { s: S.season, r: S.round, w: { type: 'kering', start: 999, end: 999, int: 0 } };   /* a dry weekend, so the strategy step has plans to pick */
+      A['mw-go0'](); const M = UI.mw, ids = Object.keys(M.fp.cars).map(Number);
       o.open = { screen: UI.screen === 'mw', two: ids.length === 2, sl: ids.every(i => M.fp.cars[i].sl && SETK.every(k => M.fp.cars[i].sl[k] >= 1)) };
       /* weather is kept for the round: a second start draws the same */
       o.wx = JSON.stringify(mwStart(S).w) === JSON.stringify(M.w);
@@ -43,7 +44,8 @@ const path = require('node:path');
       const tt = {}; ['ord', 'tim', 'rad', 'strat'].forEach(k => { A['mw-shtab']({ v: k }); tt[k] = document.querySelector('.mwp .mwr-sh').textContent.length > 50; });
       o.sheet = { tabs: tabs === 'strat,ord,tim,rad', pl: pq ? pq.later && pq.comp : true, had: !!pq, tt: Object.values(tt).every(Boolean), stints: !!(M.stints && M.stints[ids[0]]) };
       A['mw-sheet']({ v: '' }); o.sheet.closed = !document.querySelector('.mwr-sheet');
-      const g = R.cars.find(x => x.di === ids[1] && !x.dnf && !x.fin); if (g) { A['mw-box']({ v: ids[1] + '|M' }); o.box = g.pitReq === 'M' || g.pitComp === 'M' || /box box/.test(M.radio.slice(-1)[0].t); } else o.box = true;
+      const g = R.cars.find(x => x.di === ids[1] && !x.dnf && !x.fin && !(x.hold > 0)) || R.cars.find(x => ids.includes(x.di) && !x.dnf && !x.fin && !(x.hold > 0)); if (g) {   /* a car already in the pit lane cannot be called in */
+         A['mw-box']({ v: g.di + '|M' }); o.box = g.pitReq === 'M' || g.pitComp === 'M' || /box box/.test(M.radio.slice(-1)[0].t); } else o.box = true;
       A['mw-fin'](); o.res = { step: M.step === 'res', round: S.round === rn + 1, page: /Result|Classification/i.test(txt()) };
       look.res = !!document.querySelector('.mwv-res') && document.querySelectorAll('.qv-tower .qv-row.me').length === 2;
       A['mw-done'](); o.back2 = UI.screen === 'hub' && !UI.mw;

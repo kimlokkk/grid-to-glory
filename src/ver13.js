@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.38.0', date: '12 Dec 2026', save: 2 };
+var APEX = { ver: '2.39.0', date: '13 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.39.0', d: 'Pit crews for every team, and named parts in the news', date: '13 Dec 2026', l: [
+    'Every F1 team has a pit crew rating. A better crew stops quicker, more consistently, and gets fewer stops wrong. The best and worst crews are about a quarter of a second apart on an average stop.',
+    'Crews train every race: low budget (saves money, the crew slips), standard, or intensive (costs money, the crew improves). AI teams choose by their money; as a team principal you choose for your team on the Staff tab, or leave it on auto.',
+    'Upgrade news, failed packages and rumours now name the part (a new floor, a rushed front wing), in the driver career too. Only the words change: the cars develop exactly as before.'
+  ] },
   { v: '2.38.0', d: 'Manager: car parts you design, build and fit', date: '12 Dec 2026', l: [
     'Team HQ, Car: a design office replaces the single upgrade project. Pick the part (front wing, rear wing, floor, suspension, brakes, cooling, gearbox, or the power unit for a works team), the focus (safe, balanced, aggressive) and whether to rush it.',
     'A design takes wind tunnel hours: about 18 a race. A finished part comes out of the tunnel with an estimate; its real gain shows after its first race. A part that does not correlate is slower on track, so trying it on one car first is a real choice.',

@@ -378,6 +378,15 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.39.0 (13 Dec 2026): pit crews (crw132.js) and named AI parts (apn131.js)
+- Step 3 of MANAGER-DESIGN.md cut down with the player: no head of aero (the TD designs every part) and no race engineers (the AI has none; adding them for one team breaks parity). One addition for all teams: the pit crew.
+- `t.crew = { r, n, sum, best, bad, hist, plan }` on every non-spec team, start 30 + 5 x prestige +-8 (hash). `crewTime(car, real)`: mean -(0.4r - 0.075), spread x(1.2 - 0.4r), wrong 0.095 - 0.05r (r in 0-1); team character bonus kept. `real` only for the stop itself (engine2 line with `f.hold`, sim.js quick race), so strategy estimates are not counted.
+- After each round (`devInSeason` wrapper): r += low -0.4 / std 0 / high +0.5, +3% pull to the base, +-0.3 hash; cash -0.35 (high) / +0.2 (low). AI: low if under 6% of its fund is available, high if over 20% and (prestige >= 7 or 6 under its base), else standard. Manager: `S.mgr.crw` (auto = the AI rule).
+- Sim (crwsim2, 5 careers x 3 seasons, both builds): grid average stop 2.787 s (old 2.815), prestige 1 vs 10: 2.91 vs 2.66 s (old 2.89 vs 2.73); points by prestige unchanged in shape. First draft (base 10 x prestige, 0.5 coefficient) gave a 0.75 s spread and every AI on low at season end: cut.
+- Named parts: `devPackage` log entries and upg/upgf/rumour news get `pn` from `apnPick` (hash; big = largest part of the rating, rushed = smallest). news7 uses `n.pn`, your team's report line says ", new <part>". qa/apn.js proves the cars and the dice are identical with and without names.
+- UI: Staff tab crew card (rating ring, average vs grid, best, chance a stop goes wrong, three plans, auto, top crews).
+- QA: qa/crw.js (10), qa/apn.js (6).
+
 ## 2.38.0 (12 Dec 2026): car parts for the manager (prt129.js), step 2 of MANAGER-DESIGN.md
 - Your team only (`prtOn`: manager save, Pro, `!S.mgr.noPrt`); the AI keeps dev2's single project. State `S.mgr.prt = { s, rc, des, ready, q, inst[2], made, fit, msg, n, fails }`, reset each season.
 - Work: dev2's `devInSeason` still adds `t.dev.prog` (rate, staff, factory, research share); the wrapper moves it into `des.done` and the AI threshold returns 1e9 for your team. Parts: hours 1.0 to 2.0 (x40 shown as hours); rushed = 75% of the hours.

@@ -206,7 +206,7 @@ function stepLapA(R, S) {
     if (underSC) raw = c.base * 1.38;
     else raw = rawLap(R, car, gapA[car.di]);
     if (car.pitting) {
-      var st = (car.isP && car.pitTime != null) ? car.pitTime : crewTime(car);
+      var st = (car.isP && car.pitTime != null) ? car.pitTime : crewTime(car, true);
       car.lastStop = st;
       raw += (underSC ? 0.5 : 1) * c.pit + st;
     }

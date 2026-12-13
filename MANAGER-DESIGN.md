@@ -92,7 +92,7 @@ Design target stays "believable, not 100% realistic", phone first, short races (
    focus, and normal or rushed. A build then costs money and takes rounds. Choose which car gets the part first, and build
    a second one for the other car. All of it maps onto the existing car ratings, so the AI is unchanged. Balance by sim
    against the AI's single-project model.
-3. **Key staff:**
+3. **Key staff** (decided Dec 2026: cut down to the pit crew for every team, built in 2.39.0; no head of aero, the TD designs every part; no race engineers, the AI has none. The original idea:)
    - Head of aerodynamics: aero designs.
    - Sporting director and pit crew: pit stop time and its spread. Training.
    - A race engineer per driver: how fast practice finds the setup, and the quality of race calls.
