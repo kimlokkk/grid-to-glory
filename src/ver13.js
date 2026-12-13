@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.41.4', date: '13 Dec 2026', save: 2 };
+var APEX = { ver: '2.42.0', date: '13 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.42.0', d: 'Drivers and Money tabs in the same look', date: '13 Dec 2026', l: [
+    'Drivers: your two drivers as rating cards in the team colours with their contract, form and the renew/release calls; the driver market as cards you swipe (gold 85+, silver 75+, bronze), with pay and contract length as switches.',
+    'Money: a bank banner (cash, budget against the cost cap, sponsors, prize money, bonuses), the board as a target-against-now graphic with a patience gauge, the board objective and sponsor goals as mission cards, and your partners as brand tiles.'
+  ] },
   { v: '2.41.4', d: 'HQ on a par with the Staff tab', date: '13 Dec 2026', l: [
     'No plain white cards left on HQ: your drivers are rating cards in the team colours (OVR, helmet, form on a dark strip), missions are full-colour cards with a coin reward, R&D is a blueprint bay with a progress ring, the last race a chequered banner, the teammate battle a VS banner and the paddock a dark ticker.'
   ] },

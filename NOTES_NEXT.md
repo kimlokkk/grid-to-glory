@@ -378,6 +378,9 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.42.0 (13 Dec 2026): Drivers and Money tabs in the HQ style (tab137.js)
+- mhqDrv and mhqFin reassigned (gol133's mhqFin wrapper folded in: objective card built here, golSpCard restyled). Same actions. Market tier: 85+ gold, 75+ silver. Patience gauge with the keep line. Partner tiles from t.spxP with spxStatus. QA: 5 checks added to qa/hqx.js (25); mui's board check reads "patience" (the gauge label is in the SVG).
+
 ## 2.41.4 (13 Dec 2026): HQ on a par with the Staff tab (hqx135.js, third block)
 - The user rated Staff as the bar and HQ below it: the difference was the plain white cards. Third block reassigns mhqHQ with hq3Drivers (rating cards in the team colour, old hqx-dr/hm classes kept for QA), hq3VS, hq3Missions, hq3RD (reads the mhqProjMini markup: name, hours, % and ready parts), recap and feed restyled by class swap, a striped sim button. QA: 1 check added to qa/hqx.js (20).
 

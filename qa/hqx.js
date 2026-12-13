@@ -39,6 +39,15 @@ const path = require('node:path');
       o.stfRest = !!Q('.stf .crw') && !!Q('.stf-fac svg') && !!Q('.stf-bp [data-act="fbl-plan"]') && QA('.stf-seg [data-act="off-inv"]').length === 4 && QA('.stf-bp .stf-pips').length === 3;
       A['off-inv']({ v: 'fac' }); o.stfInv = !!Q('.stf-seg button.on[data-v="fac"]');
       o.stfWide = document.documentElement.scrollWidth <= 390;
+      /* 2.42.0: Drivers and Money */
+      UI.mtab = 'drv'; render();
+      o.drvCards = QA('.tab7-drs .hq3-dr').length === 2 && QA('.tab7-drs [data-act="drv-out"]').length + QA('.tab7-drs [data-act="drv-keep"]').length === 2;
+      const mk2 = QA('.tab7-mk .stf-c'); o.drvMk = mk2.length >= 5 && mk2.every(c => { const r = +c.querySelector('.r b').textContent; return c.querySelector('[data-act="drv-sign"],[data-act="drv-cancel"]') && c.classList.contains(r >= 85 ? 'gold' : r >= 75 ? 'silver' : 'bronze'); });
+      A['drv-lvl']({ v: 'plus' }); o.drvLvl = !!Q('.tab7-ctl [data-act="drv-lvl"].on[data-v="plus"]'); A['mhq-y']({ v: 3 }); o.drvY = !!Q('.tab7-ctl [data-act="mhq-y"].on[data-v="3"]') && QA('[data-act="drv-sign"]').every(b => /\|3$/.test(b.dataset.v));
+      o.drvWide = document.documentElement.scrollWidth <= 390;
+      UI.mtab = 'fin'; render(); const fh = Q('.tab7').textContent;
+      o.fin = !!Q('.tab7-bank') && Q('.tab7-bank .big').textContent === payTxt(t.fin.cash) && !!Q('.tab7-board svg') && Q('.tab7-tg').textContent.includes('P' + t.dev.target) && !!Q('.tab7-spg .gol-dots') && QA('.tab7-pt .tab7-b').length === 1 + (t.spxP.partners || []).length && /Board objective/i.test(fh);
+      o.finWide = document.documentElement.scrollWidth <= 390;
       return o;
     });
     ck('garage banner: the car, the constructors place, three HUD numbers, the target', r.gar, r);
@@ -61,6 +70,11 @@ const path = require('node:path');
     ck('Staff: crew, factory gauge, blueprint build card with level pips, 4-way winter money', r.stfRest, r);
     ck('Staff: picking the winter money marks it', r.stfInv, r);
     ck('Staff: no sideways scroll on a phone', r.stfWide, r);
+    ck('Drivers: my two drivers as cards with their contract calls', r.drvCards, r);
+    ck('Drivers: market as tiered cards with offer buttons', r.drvMk, r);
+    ck('Drivers: pay and years controls set the offer', r.drvLvl && r.drvY, r);
+    ck('Money: bank banner, board graphic with gauge, objective, sponsor goals, partner tiles', r.fin, r);
+    ck('Drivers and Money: no sideways scroll on a phone', r.drvWide && r.finWide, r);
   } catch (e) { errors.push(String(e && e.stack || e)); }
   rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d).slice(0, 500))));
   console.log('RESULT ' + rows.filter(r => r.p).length + '/' + rows.length); console.log('ERRS ' + JSON.stringify(errors)); await browser.close();
