@@ -13,6 +13,8 @@
    EFFECT is non-linear: small in the middle, steep at the ends (pace +/-0.20 s a lap, qualifying +/-0.25 s, mistakes +/-40%,
    overtaking and defending at the extremes); attributes and the car decide most races. */
 var FOC = { v: 1, pull: 0.10, k: 2.0, capE: 6, fall: 12, rise: 15, hunt: 10, endK: 0.3, win: 2, pod: 1, dotd: 3, dnf: -4, carry: 15, pace: 0.20, quali: 0.25, risk: 0.40, race: 0.6 };
+/* 2.40.1: focus counts less for everyone, about 30% off every effect (player's ask: the edge felt too big) */
+FOC.pace = 0.14; FOC.quali = 0.17; FOC.risk = 0.28; FOC.race = 0.42;
 function focOn(S, yr) { return !!(S && S.mode === 'pro' && S.foc && S.foc.v >= 1 && (yr != null ? yr : S.season) >= S.foc.from && S.teams && S.teams[0] && !S.teams[0].spec && !S.worldAI); }
 function foState(S, d) { if (!d.fo || d.fo.s !== S.season) d.fo = { f: 50, s: S.season, l: 0 }; return d.fo; }
 function foForm(S, d) { return d ? foState(S, d).f : 50; }

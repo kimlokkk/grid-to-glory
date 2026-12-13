@@ -378,6 +378,15 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.40.1 (13 Dec 2026): focus counts less
+- `FOC.pace/quali/risk/race` 0.20/0.25/0.40/0.6 -> 0.14/0.17/0.28/0.42 (focus69.js, set by assignment after FOC). The curve `foCurve` is unchanged, so focus 50 is still neutral and the middle band still barely moves; only the size at the ends shrinks, for every driver.
+
+## 2.40.0 (13 Dec 2026): board objectives and sponsor race goals (gol133.js)
+- Manager step 4. Sponsor race goal for every F1 team every round (`golGoals`, hash picks, no rnd): top K / both cars top K / best grid top K / beat the rival (closest car on power). K tables (`GOL.top/both/grid`) are the median for each power rank from a 36-season sim, so goals hit about 55% (sim 10 seeds x 3 seasons: 57% for top/both/grid, 38% for beat, which pays x1.3).
+- Bonus `GOL.bonus` 0.7% of the team's yearly sponsor total per goal met. Fresh deals cut by `GOL.dealK` 0.92 (partner renewals pass their old value as share and are not cut twice). Money neutral: total sponsor income per team-season $115.6M (2.38) vs $115.4M.
+- Board objective for the player's team (`golOb`, picked at the first look each season with the power rank then): wins/pods/q3/pts counts (medians, scaled to the calendar) or beat the closest car (a closer car above is swapped half the time for the closest below; chasing the next team up was met 3 in 10, holding off the next one down 8 in 10, the mix 54%). Judged in the winter before the board's verdict (`leadMarket` wrapper): +6 patience and $3M, or -4.
+- UI: HQ sponsor card, Money tab (objective ring + sponsor goals with one dot per round), the strategy page and the race result strip. QA: qa/gol.js (15).
+
 ## 2.39.0 (13 Dec 2026): pit crews (crw132.js) and named AI parts (apn131.js)
 - Step 3 of MANAGER-DESIGN.md cut down with the player: no head of aero (the TD designs every part) and no race engineers (the AI has none; adding them for one team breaks parity). One addition for all teams: the pit crew.
 - `t.crew = { r, n, sum, best, bad, hist, plan }` on every non-spec team, start 30 + 5 x prestige +-8 (hash). `crewTime(car, real)`: mean -(0.4r - 0.075), spread x(1.2 - 0.4r), wrong 0.095 - 0.05r (r in 0-1); team character bonus kept. `real` only for the stop itself (engine2 line with `f.hold`, sim.js quick race), so strategy estimates are not counted.

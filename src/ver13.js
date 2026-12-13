@@ -1,6 +1,14 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.39.0', date: '13 Dec 2026', save: 2 };
+var APEX = { ver: '2.40.1', date: '13 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.40.1', d: 'Focus counts less', date: '13 Dec 2026', l: [
+    'Focus (confidence on race day) now gives about 30% less edge, for every driver: at the very top up to 0.14 s a lap in the race (was 0.20), 0.17 s in qualifying (was 0.25), 28% fewer mistakes (was 40%), and a smaller boost in wheel-to-wheel fights. A driver in the middle band barely notices it; skill and the car decide more.'
+  ] },
+  { v: '2.40.0', d: 'Board objectives and sponsor race goals', date: '13 Dec 2026', l: [
+    'Every race weekend one of each team\'s sponsors asks for one result: a car in the top K, both cars in the top K, a car high on the grid, or beat a rival team. Meet it and the sponsor pays a bonus. The bar is set by how strong the car is, so a goal is met about half the time.',
+    'Every team plays the same goals, the AI included. New sponsor deals are a little smaller to pay for it, so on average a team earns the same money (sim: $115.6M a year before, $115.4M now); more of it now depends on results.',
+    'As a team principal the board adds a season objective on top of the constructors\' target: wins, podiums, Q3 starts, points finishes, or finish ahead of the team with the closest car. Done: patience +6 and $3M. Missed: patience -4. You see it on HQ, the Money tab, the strategy page and the race result.'
+  ] },
   { v: '2.39.0', d: 'Pit crews for every team, and named parts in the news', date: '13 Dec 2026', l: [
     'Every F1 team has a pit crew rating. A better crew stops quicker, more consistently, and gets fewer stops wrong. The best and worst crews are about a quarter of a second apart on an average stop.',
     'Crews train every race: low budget (saves money, the crew slips), standard, or intensive (costs money, the crew improves). AI teams choose by their money; as a team principal you choose for your team on the Staff tab, or leave it on auto.',
