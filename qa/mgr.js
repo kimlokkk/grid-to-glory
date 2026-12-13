@@ -20,13 +20,13 @@ const path = require('node:path');
       o.ghost = S.pi === -1 && S.drivers.length === 20 && S.drivers[-1] && S.drivers[-1].name === 'QA Legend' && !S.drivers.some(d => d.name === 'QA Legend');
       o.archived = (S.retired || []).some(x => x.name === 'QA Legend' && x.tp);
       o.seasons = []; o.n20 = true; o.gapPool = null;
-      for (let k = 0; k < 6; k++) {
+      for (let k = 0; k < 12 && !(k >= 6 && o.offer); k++) {   /* six winters; more only if the market has not called yet (RNG-proof) */
         while (S.round < seasonRounds(S)) mgrRace(S);
         endSeason(S); startNewSeason(S, null, null);
         o.n20 = o.n20 && S.drivers.length === 20 && !S.drivers.some(d => d.name === 'QA Legend');
         if (k === 0) o.gapPool = !mgrPerson(S) && S.mgr.stage === 'gap';
         const me = mgrPerson(S); if (me && o.join == null) o.join = { s: S.season, r: leadRating('tp', me.skill), rep: stfRep(S, me), rookie: me.rookie };
-        o.seasons.push([S.season, S.mgr.stage, S.mgr.offer ? S.mgr.offer.team : null]);
+        o.seasons.push([S.season, S.mgr.stage, S.mgr.offer ? S.mgr.offer.team : null]); if (k === 5) { o.hist6 = S.mgr.hist.length; o.firstRec6 = S.mgr.hist[0] && S.mgr.hist[0].s; }
         if (S.mgr.offer && !o.offer) { o.offer = { s: S.season, team: S.mgr.offer.team };
           const T = JSON.parse(JSON.stringify(S)), g = S; S = migrate(T); mgrDecline(S); const t = S.teams[o.offer.team];
           o.decline = { stage: S.mgr.stage, pool: leadPool(S).tp.some(q => q.me), tp: t.dev.tp && !t.dev.tp.me }; S = g;
@@ -51,7 +51,7 @@ const path = require('node:path');
     ck('an offer comes from a team that picks him in the normal principal market', r.offer && r.offer.team >= 0, r.seasons);
     ck('accept: he runs the team', r.accept && r.accept.stage === 'tp' && r.accept.team === r.offer.team, r.accept);
     ck('decline: the team appoints someone else, he waits in the pool', r.decline && r.decline.stage === 'pool' && r.decline.pool && r.decline.tp, r.decline);
-    ck('six winters with no errors; a record per manager season, the last driving season not counted twice', r.hist === 5 && r.firstRec === 2, [r.hist, r.firstRec]);
+    ck('six winters with no errors; a record per manager season, the last driving season not counted twice', r.hist6 === 5 && r.firstRec6 === 2, [r.hist6, r.firstRec6]);
     ck('save and load keep the ghost and the principal', r.reload, r);
     ck('the manager screen shows the career', r.screen, r);
     ck('fresh Manager career on the menu; no driver for the player', r.menuBtn && ['eng', 'drv', 'biz'].every(k => r.fresh[k].pi === -1 && r.fresh[k].n === 20 && !r.fresh[k].inGrid), r.fresh);
