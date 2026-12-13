@@ -101,7 +101,7 @@ function tyreHealth(f, R) { return clamp(1 - f.eff / tyreLife(f, R), 0, 1); }
 function stintCost(f, R, k, eff0, n) { var t = 0; for (var a = 0; a < n; a++) t += lossAt(f, R, k, eff0 + (a + 0.5) * raceDistance(R)); return t; }
 /* where on the lap (in lap units) the next pit entry is: 0.97 of the current lap, or of the next one when already past it */
 function pitEntryS(s) { return Math.floor(s + 0.03) + 0.97; }
-function pitLossOf(f, R) { return R.c.pit * P2.pitS + (f.crewT != null ? f.crewT : crewTime(f)) - 2.4; }
+function pitLossOf(f, R, real) { return R.c.pit * P2.pitS + (f.crewT != null ? f.crewT : crewTime(f, real)) - 2.4; }   /* real: the stop itself, not a strategy estimate (crw132 counts it) */
 
 /* ---------- pace: satu formula untuk semua ---------- */
 function paceFree(R, f) {
@@ -609,7 +609,7 @@ function tick2(R) {
       dl = pitS - f.sPrev; drive(dl); tm = Math.max(0, tm - dl * f.pA);
       f.s = pitS; var entryT = R.t + dt - tm;
       var k = f.pitReq; f.pitReq = null; if (R.ty && typeof qlHas === 'function' && !qlHas(R, f, k)) k = qlAlt(R, f, R.L - f.lap) || k;   /* 2.15.2: only a set that is left */
-      f.hold = pitLossOf(f, R) * (R.sc === 'SC' ? 0.5 : R.sc === 'VSC' ? 0.7 : 1); if (R.sc === 'SC') f.scQ = R.scId; if (f.penQ > 0 && typeof stewServe === 'function') stewServe(R, f); if (typeof dmgPit === 'function') dmgPit(R, f);
+      f.hold = pitLossOf(f, R, true) * (R.sc === 'SC' ? 0.5 : R.sc === 'VSC' ? 0.7 : 1); if (R.sc === 'SC') f.scQ = R.scId; if (f.penQ > 0 && typeof stewServe === 'function') stewServe(R, f); if (typeof dmgPit === 'function') dmgPit(R, f);
       /* one crew per team (2.13.0): a car arriving while its teammate is still in the box waits for him */
       var bx = R.box || (R.box = {}), lane = (R.c.pit * P2.pitS - 2.4) * (R.sc === 'SC' ? 0.5 : R.sc === 'VSC' ? 0.7 : 1), stackW = Math.max(0, (bx[f.team] || -1e9) - entryT);
       if (stackW > 0.05) { f.hold += stackW; f.stackW = (f.stackW || 0) + stackW; }

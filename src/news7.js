@@ -23,7 +23,7 @@ function nPick(o, arr) { return arr[(o.id || 0) % arr.length]; }
 function newsStory(n, game) {
   if (n.story && typeof n.story.head === 'string') return n.story;
   game = game || S;
-  var T = function (i) { return game.teams[i] || { name: '?', short: '?', color: '#888' }; }, t = n.t != null ? T(n.t) : null, part = PARTN[n.p] || 'car';
+  var T = function (i) { return game.teams[i] || { name: '?', short: '?', color: '#888' }; }, t = n.t != null ? T(n.t) : null, part = n.pn || PARTN[n.p] || 'car';   /* 2.39: a part name (apn131) when the package has one */
   var surname = function (di) { var d = game.drivers[di]; return d ? d.name.split(' ').slice(-1)[0] : '?'; };
   switch (n.k) {
     case 'world': return { kick: 'WORLD', kc: 'sc', col: '#8b5cf6', head: n.head, sub: n.sub };

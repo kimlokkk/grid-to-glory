@@ -48,10 +48,10 @@ function devRound(S) {
     if (e.rumour) { if (e.t !== mine && (e.big ? rnd() < 0.6 : rnd() < 0.15)) pushNews(S, { k: 'rumour', t: e.t, p: e.k, big: e.big }); return; }
     if (e.broke) { pushNews(S, { k: e.cap ? 'capped' : 'broke', t: e.t, p: e.k }); return; }
     if (e.reg || e.g == null) { if (e.bank) pushNews(S, { k: 'bank', t: e.t }); return; }
-    var t = S.teams[e.t], txt = e.g >= 0 ? '+' + e.g.toFixed(1) + ' ' + RDNAME[e.k] + (e.big ? ' (major package)' : e.rush ? ' (rushed)' : '') : 'The ' + (e.rush ? 'rushed ' : '') + PNAME[e.k] + ' package failed (' + e.g.toFixed(1) + ')';
+    var t = S.teams[e.t], txt = e.g >= 0 ? '+' + e.g.toFixed(1) + ' ' + RDNAME[e.k] + (e.pn ? ', new ' + e.pn : '') + (e.big ? ' (major package)' : e.rush ? ' (rushed)' : '') : 'The ' + (e.rush ? 'rushed ' : '') + (e.pn || PNAME[e.k]) + ' package failed (' + e.g.toFixed(1) + ')';
     if (e.t === mine) out.push(txt);
     else if (e.g < 0 && S.teams[e.t].dev.staff < 0.92) pushNews(S, { k: 'upgf2', t: e.t, p: e.k });
-    else if (e.g < 0 || e.g > 2.2 || e.big) pushNews(S, { k: e.g < 0 ? 'upgf' : 'upg', t: e.t, p: e.k, g: +e.g.toFixed(1), rush: e.rush, big: e.big });
+    else if (e.g < 0 || e.g > 2.2 || e.big) pushNews(S, { k: e.g < 0 ? 'upgf' : 'upg', t: e.t, p: e.k, pn: e.pn, g: +e.g.toFixed(1), rush: e.rush, big: e.big });
   });
   return out;
 }
