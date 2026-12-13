@@ -378,6 +378,9 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.41.4 (13 Dec 2026): HQ on a par with the Staff tab (hqx135.js, third block)
+- The user rated Staff as the bar and HQ below it: the difference was the plain white cards. Third block reassigns mhqHQ with hq3Drivers (rating cards in the team colour, old hqx-dr/hm classes kept for QA), hq3VS, hq3Missions, hq3RD (reads the mhqProjMini markup: name, hours, % and ready parts), recap and feed restyled by class swap, a striped sim button. QA: 1 check added to qa/hqx.js (20).
+
 ## 2.41.3 (13 Dec 2026): more show on HQ (hqx135.js, second block)
 - Own race hero `hqxHero` (keeps `data-act="pw-go">Race weekend →` so mwk125 still swaps it to mw-go0), recap `hqxRecap`, season trace `hqxTrace` (team points summed per round from S.rr, ranked, ties by id), `hqxH2H` (finishing order, DNF counts as 99). Staggered entrance and the P shimmer only without reduced motion. QA: 4 checks added to qa/hqx.js (19).
 

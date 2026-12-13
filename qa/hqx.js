@@ -29,6 +29,7 @@ const path = require('node:path');
       const ds2 = S.drivers.filter(d => d.team === t.id); let wa = 0, wb = 0; const A2 = mhqMyDrivers(S, t);
       S.rr.filter(x => x.s === S.season).forEach(r => { const a = r.c.find(x => x[0] === A2[0].name), b = r.c.find(x => x[0] === A2[1].name); if (!a || !b) return; const pa = a[2] || 99, pb = b[2] || 99; if (pa < pb) wa++; else if (pb < pa) wb++; });
       o.h2h = !!Q('.hqx-h2h') && QA('.hqx-h2h b').map(b => +b.textContent).join() === wa + ',' + wb;
+      o.rich = QA('.hq3-dr').length === 2 && QA('.hq3-q').length === 2 && !!Q('.hq3-rd svg.ring') && !!Q('.hq3-vs .v') && !!Q('.hq3-feed') && !!Q('.hq3-rec') && !!Q('.hq3-ff[data-act="mgr-ff"]');
       /* the Staff tab in the same style */
       UI.mtab = 'staff'; render();
       const cards = QA('.stf-lead .stf-c'), mk = QA('.stf-mk .stf-c');
@@ -53,6 +54,7 @@ const path = require('node:path');
     ck('last-race recap: circuit and both cars', r.recap, r);
     ck('season trace of the constructors place in the garage banner', r.trace, r);
     ck('teammate race head to head counts', r.h2h, r);
+    ck('2.41.4: rich cards for drivers, missions, R&D, VS, recap, paddock and the sim button', r.rich, r);
     ck('Staff: leadership rating cards, mine marked', r.stfLead, r);
     ck('Staff: card tier follows the rating (gold 80+, silver 65+, bronze)', r.stfTier, r);
     ck('Staff: director market cards with approach', r.stfMk, r);

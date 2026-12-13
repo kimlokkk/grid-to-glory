@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.41.3', date: '13 Dec 2026', save: 2 };
+var APEX = { ver: '2.41.4', date: '13 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.41.4', d: 'HQ on a par with the Staff tab', date: '13 Dec 2026', l: [
+    'No plain white cards left on HQ: your drivers are rating cards in the team colours (OVR, helmet, form on a dark strip), missions are full-colour cards with a coin reward, R&D is a blueprint bay with a progress ring, the last race a chequered banner, the teammate battle a VS banner and the paddock a dark ticker.'
+  ] },
   { v: '2.41.3', d: 'More show on HQ', date: '13 Dec 2026', l: [
     'The next race card has start lights, the Friday-Saturday-Sunday timeline, weather and your team\'s result at this track last year; long Grand Prix names no longer break on a wide screen.',
     'A last-race strip (both cars, points, the sponsor goal), a season trace of your constructors\' place in the garage banner, and a race head-to-head between your two drivers.'
