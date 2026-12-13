@@ -5910,10 +5910,10 @@ function devRound(S) {
     if (e.rumour) { if (e.t !== mine && (e.big ? rnd() < 0.6 : rnd() < 0.15)) pushNews(S, { k: 'rumour', t: e.t, p: e.k, big: e.big }); return; }
     if (e.broke) { pushNews(S, { k: e.cap ? 'capped' : 'broke', t: e.t, p: e.k }); return; }
     if (e.reg || e.g == null) { if (e.bank) pushNews(S, { k: 'bank', t: e.t }); return; }
-    var t = S.teams[e.t], txt = e.g >= 0 ? '+' + e.g.toFixed(1) + ' ' + RDNAME[e.k] + (e.big ? ' (major package)' : e.rush ? ' (rushed)' : '') : 'The ' + (e.rush ? 'rushed ' : '') + PNAME[e.k] + ' package failed (' + e.g.toFixed(1) + ')';
+    var t = S.teams[e.t], txt = e.g >= 0 ? '+' + e.g.toFixed(1) + ' ' + RDNAME[e.k] + (e.pn ? ', new ' + e.pn : '') + (e.big ? ' (major package)' : e.rush ? ' (rushed)' : '') : 'The ' + (e.rush ? 'rushed ' : '') + (e.pn || PNAME[e.k]) + ' package failed (' + e.g.toFixed(1) + ')';
     if (e.t === mine) out.push(txt);
     else if (e.g < 0 && S.teams[e.t].dev.staff < 0.92) pushNews(S, { k: 'upgf2', t: e.t, p: e.k });
-    else if (e.g < 0 || e.g > 2.2 || e.big) pushNews(S, { k: e.g < 0 ? 'upgf' : 'upg', t: e.t, p: e.k, g: +e.g.toFixed(1), rush: e.rush, big: e.big });
+    else if (e.g < 0 || e.g > 2.2 || e.big) pushNews(S, { k: e.g < 0 ? 'upgf' : 'upg', t: e.t, p: e.k, pn: e.pn, g: +e.g.toFixed(1), rush: e.rush, big: e.big });
   });
   return out;
 }
@@ -10168,7 +10168,7 @@ function nPick(o, arr) { return arr[(o.id || 0) % arr.length]; }
 function newsStory(n, game) {
   if (n.story && typeof n.story.head === 'string') return n.story;
   game = game || S;
-  var T = function (i) { return game.teams[i] || { name: '?', short: '?', color: '#888' }; }, t = n.t != null ? T(n.t) : null, part = PARTN[n.p] || 'car';
+  var T = function (i) { return game.teams[i] || { name: '?', short: '?', color: '#888' }; }, t = n.t != null ? T(n.t) : null, part = n.pn || PARTN[n.p] || 'car';   /* 2.39: a part name (apn131) when the package has one */
   var surname = function (di) { var d = game.drivers[di]; return d ? d.name.split(' ').slice(-1)[0] : '?'; };
   switch (n.k) {
     case 'world': return { kick: 'WORLD', kc: 'sc', col: '#8b5cf6', head: n.head, sub: n.sub };
@@ -26790,5 +26790,38 @@ function prvNextCard(S, t) {
     var st = prtState(S), shelve = !t.dev.banked && S.round < seasonRounds(S) ? '<button class="btn sm" data-act="mhq-shelve">' + (UI.mhqSure ? 'Sure? Tap again to shelve' : 'Shelve: put this year\'s work into next year') + '</button>' : '';
     return prtCss() + '<div class="prt stack">' + prtCarsCard(S, t, st) + prtDesignCard(S, t, st) + prtBuildCard(S, t, st) + prtLogCard(S, st) + prtGridCard(S, t, st) + prvNextCard(S, t) + shelve + '</div>';
   };
+})();
+'use strict';
+/* ===== 2.39.0 Named parts for every team. The AI keeps its one-project model (dev2); its packages now carry a part name
+   from the same list the manager designs from (prt129 PRT.parts), so the news and your own team's reports speak one
+   language in both careers. Only words: the rating, the gain and every random number are unchanged (the name comes from
+   a hash of team, season, round and rating, never from rnd()).
+   Big package: the biggest part of that rating (floor, suspension, gearbox, power unit). Rushed: the smallest. Else any
+   part of that rating. ===== */
+function apnPick(tid, s, r, k, big, rush) {
+  if (typeof PRT === 'undefined') return null;
+  var L = PRT.parts.filter(function (x) { return x[2] === k; }); if (!L.length) return null;
+  L = L.slice().sort(function (a, b) { return a[3] - b[3]; });
+  if (big) return L[L.length - 1][1].toLowerCase();
+  if (rush) return L[0][1].toLowerCase();
+  var u = typeof hash01 === 'function' ? hash01(tid * 131 + s * 17 + r * 7 + k.length, 23) : 0;
+  return L[Math.min(L.length - 1, Math.floor(u * L.length))][1].toLowerCase();
+}
+(function () {
+  /* the package log entry gets its part name */
+  if (typeof devPackage === 'function') {
+    var p0 = devPackage; devPackage = function (S, t, size, ranks, tops, log, opt) {
+      var n = log ? log.length : 0, r = p0.apply(this, arguments);
+      if (log && log.length > n) { var e = log[log.length - 1]; if (e && e.k && !e.pn) e.pn = apnPick(t.id, S.season, S.round, e.k, e.big, e.rush); }
+      return r;
+    };
+  }
+  /* rumours and upgrade news carry it too */
+  if (typeof pushNews === 'function') {
+    var n0 = pushNews; pushNews = function (S, o) {
+      if (o && (o.k === 'upg' || o.k === 'upgf' || o.k === 'rumour') && !o.pn && o.p && o.t != null) o.pn = apnPick(o.t, S.season, S.round, o.p, o.big, o.rush);
+      return n0.apply(this, arguments);
+    };
+  }
 })();
 </script>
