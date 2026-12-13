@@ -13,11 +13,11 @@ const path = require('node:path');
       mgrTakeOpen(S, S.mgr.open[0]); const t = mgrTeam(S); mgrRace(S); save(); render();
       o.tabs = [...new Set([...document.querySelectorAll('.bnav [data-act="mhq-tab"]')].map(b => b.dataset.v))].join(',');
       const hq = tab('hq'); o.hq = { next: !!document.querySelector('[data-act="mw-go0"]') && !!document.querySelector('[data-act="mgr-race"]'), kpi: /Constructors/.test(hq) && /Owner/.test(hq) && /Cash/.test(hq), drivers: S.drivers.filter(d => d.team === t.id).every(d => hq.includes(d.name)) };
-      const car = tab('car'); o.car = { parts: ['Aero', 'Power unit', 'Chassis', 'Reliability'].every(x => car.includes(x)), proj: /Upgrade project/.test(car), next: /Next year's car/.test(car) };
+      const car = tab('car'); o.car = { parts: ['Aero', 'Power unit', 'Chassis', 'Reliability'].every(x => car.includes(x)), proj: /Design office/i.test(car) && /Build and fit|Nothing to build/i.test(car), next: /Next year's car/.test(car) };
       /* the timing lever replaces the principal's threshold for this team only */
-      const other = S.teams.find(x => x !== t), r0 = devThresholdLead(S, t, 5, null);
+      S.mgr.noPrt = true; const other = S.teams.find(x => x !== t), r0 = devThresholdLead(S, t, 5, null);   /* 2.38: the old lever, with the design office off */
       A['mhq-tm']({ v: 'big' }); const rb = devThresholdLead(S, t, 5, null); A['mhq-tm']({ v: 'early' }); const re = devThresholdLead(S, t, 5, null);
-      const ro = devThresholdLead(S, other, 5, null); A['mhq-tm']({ v: 'auto' });
+      const ro = devThresholdLead(S, other, 5, null); A['mhq-tm']({ v: 'auto' }); S.mgr.noPrt = false;
       o.tm = { rb, re, ro, ok: rb === 2.0 && re === 1.0 && ro !== 2.0 && ro !== 1.0 };
       /* shelving: two taps, then banked */
       tab('car'); A['mhq-shelve'](); const once = t.dev.banked; A['mhq-shelve'](); o.shelve = { once: !!once, done: !!t.dev.banked, bank: t.dev.bank > 0 };
@@ -33,7 +33,7 @@ const path = require('node:path');
     ck('no HQ before the player runs a team', r.pool, r);
     ck('HQ bottom bar: HQ, Car, Drivers, Staff, Money', r.tabs === 'hq,car,drv,staff,fin', r.tabs);
     ck('HQ: next race with weekend and simulate, the three numbers, both drivers', r.hq.next && r.hq.kpi && r.hq.drivers, r.hq);
-    ck('Car: four parts, the upgrade project, next year\'s car', r.car.parts && r.car.proj && r.car.next, r.car);
+    ck('Car: four parts, the design office and factory, next year\'s car', r.car.parts && r.car.proj && r.car.next, r.car);
     ck('package timing replaces the principal\'s threshold for your team only', r.tm.ok, r.tm);
     ck('shelving asks once, then moves the work to next year', !r.shelve.once && r.shelve.done && r.shelve.bank, r.shelve);
     ck('Drivers: market with offers, weekend plan moved to the weekend', r.drv.market && r.drv.offers && r.drv.plan, r.drv);

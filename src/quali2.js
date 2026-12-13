@@ -19,7 +19,7 @@ function qkInit(S, ci, wq) {
   var c = circuitFor(S, ci), setup = {}, temp = P2.v3 ? rnd() : 0.5, base = {};
   S.teams.forEach(function (t) { setup[t.id] = (P2.v3 ? (typeof leadSetup === 'function' ? leadSetup(t, gauss() * P2.setupK) : gauss() * P2.setupK) : 0) + worldSetup(t); });
   S.drivers.forEach(function (d) {
-    var team = S.teams[d.team], cp = carPerf3(team, c, P2.v3), a = worldAttributes(S, d);
+    var team = S.teams[d.team], cp = carPerf3(team, c, P2.v3, d), a = worldAttributes(S, d);
     var t = (100 - cp.q) * P2.carK + (100 - a.qpace) * (typeof chnDrvK === 'function' ? chnDrvK() : P2.drvK) + setup[team.id];
     t += combinedPace(driverFocus(S, d.id), abilityEffects(S, ci, d.id), true, wq);
     if (wq > 0.02) t += wq * 8 + (100 - (0.6 * d.wet + 0.4 * a.adapt)) * 0.04 * wq - (team.car.aero - 75) * 0.01 * wq;
