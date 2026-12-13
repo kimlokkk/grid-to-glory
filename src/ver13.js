@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.42.0', date: '13 Dec 2026', save: 2 };
+var APEX = { ver: '2.43.0', date: '13 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.43.0', d: 'Race targets and bonuses for your drivers', date: '13 Dec 2026', l: [
+    'Every race each of your drivers gets a finishing target: the place his car and his skill should give. It shows on HQ, the Drivers tab and the race strategy screen, and the result screen says who made it.',
+    'You choose the race bonus on the Drivers tab: Off, Standard (1.5% of his yearly pay per target met, at least $100k) or Big (3%, at least $200k). It is paid from your R&D money.',
+    'A paid target lifts his form a little and makes him loyal, which helps when you renew him. Half of the loyalty carries into the next season. With the bonus off, nothing extra.'
+  ] },
   { v: '2.42.0', d: 'Drivers and Money tabs in the same look', date: '13 Dec 2026', l: [
     'Drivers: your two drivers as rating cards in the team colours with their contract, form and the renew/release calls; the driver market as cards you swipe (gold 85+, silver 75+, bronze), with pay and contract length as switches.',
     'Money: a bank banner (cash, budget against the cost cap, sponsors, prize money, bonuses), the board as a target-against-now graphic with a patience gauge, the board objective and sponsor goals as mission cards, and your partners as brand tiles.'

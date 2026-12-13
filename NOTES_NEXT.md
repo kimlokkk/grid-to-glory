@@ -378,6 +378,12 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.43.0 (13 Dec 2026): driver race targets and bonuses (dtg138.js)
+- Target K = round(evaluationExpected().expected) per driver, fixed per round (S.mgr.dtg.t). Judged in a finishRace wrapper before the race is filed (DNF = miss); the form lift is added after foAfterRace (x sqrt((100-f)/50)).
+- DTG: std 1.5% of pay (min $0.1M), big 3% (min $0.2M); form +1.5/+3; loyalty +0.5/+1 per paid hit, cap 12, half carried. Loyalty is added to drvAnswer's appeal for renewals of your own drivers (DRV.loyal is 10, +30% pay is +12).
+- Sim (8 seeds x 3 seasons, manager mode, mostly back-of-grid teams): targets met off 63% / std 62% / big 59%; paid $2.7M / $5.2M a season; form 54.9 / 56.6 / 56.9; team place 9.17 / 9.00 / 8.96 (noise). So the money buys loyalty and a little form, not results. Default level std (old saves too).
+- Player's team only; AI untouched; no rnd(). QA: qa/dtg.js (15).
+
 ## 2.42.0 (13 Dec 2026): Drivers and Money tabs in the HQ style (tab137.js)
 - mhqDrv and mhqFin reassigned (gol133's mhqFin wrapper folded in: objective card built here, golSpCard restyled). Same actions. Market tier: 85+ gold, 75+ silver. Patience gauge with the keep line. Partner tiles from t.spxP with spxStatus. QA: 5 checks added to qa/hqx.js (25); mui's board check reads "patience" (the gauge label is in the SVG).
 
