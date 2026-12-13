@@ -79,7 +79,9 @@ function opsCss() {
     '.ops-c .ic{grid-row:span 2;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:22px}.ops-c b{color:#fff;font:800 15px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.02em}' +
     '.ops-c .pp{display:flex;gap:4px;margin-left:8px;vertical-align:middle}.ops-c .pp i{display:inline-block;width:18px;height:6px;border-radius:3px;background:rgba(255,255,255,.18)}.ops-c .pp i.on{background:#c6a7ff}.ops-c .pp i.bd{background:repeating-linear-gradient(-45deg,#f5c518 0 3px,#151a33 3px 6px)}' +
     '.ops-c small{font:500 12px/1.35 var(--body);color:rgba(255,255,255,.75)}.ops-c .now{grid-column:1/-1;font:700 11px/1.3 var(--mono);color:#c6a7ff;margin-top:2px}.ops-c .btn{grid-column:1/-1;margin-top:6px;background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}.ops-c .btn.pri{background:var(--hq-y,#f5c518);color:#151a33;border-color:transparent}.ops-c .btn[disabled]{opacity:.5}' +
-    '.ops-pot{display:inline-block;margin-top:4px;border-radius:999px;padding:2px 8px;font:800 10px/1.4 var(--mono);background:#3b1d6e;color:#e6d9ff}.ops-pot.hot{background:#f5c518;color:#151a33}</style>';
+    '.ops-pot{display:flex;align-items:center;gap:6px;margin:6px 0 2px;padding:5px 8px;border-radius:10px;background:rgba(0,0,0,.28);color:#fff;font:800 10px/1 var(--mono)}.ops-pot .l{letter-spacing:.08em;opacity:.7}.ops-pot .b{flex:1;position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.15)}' +
+    '.ops-pot .b i{position:absolute;top:0;bottom:0;border-radius:3px;background:#c6a7ff;min-width:4px}.ops-pot .b u{position:absolute;top:-2px;width:2px;height:10px;background:#fff;border-radius:1px}.ops-pot b{font:800 11px/1 var(--mono)}' +
+    '.ops-pot.pick{background:linear-gradient(90deg,rgba(245,197,24,.28),rgba(0,0,0,.28));box-shadow:inset 0 0 0 1px rgba(245,197,24,.7)}.ops-pot.pick .l{color:#f5c518;opacity:1}.ops-pot.pick .b i{background:#f5c518}</style>';
 }
 function opsEffect(S, t, k, L) {
   if (!L) return 'Not built';
@@ -105,7 +107,7 @@ function opsCard(S, t) {
   /* the potential on the Drivers tab market cards */
   if (typeof mhqDrv === 'function') { var d0 = mhqDrv; mhqDrv = function (S, t) { var h = d0.apply(this, arguments); try {
     if (opsLvl(S, t, 'sco')) { var mk = drvMarket(S).slice(0, 10), best = null; mk.forEach(function (d) { var r = opsPot(S, d); if (r && (!best || r.hi > best.r.hi)) best = { d: d, r: r }; });
-      mk.forEach(function (d) { var r = opsPot(S, d); if (!r) return; var tag = '<span class="ops-pot' + (best && best.d === d && r.hi >= ovr(d) + 6 ? ' hot' : '') + '">' + opsPotTxt(r) + (best && best.d === d ? ' · scout pick' : '') + '</span>', key = 'data-act="drv-sign" data-v="' + d.uid + '|', i = h.indexOf(key);
+      mk.forEach(function (d) { var r = opsPot(S, d); if (!r) return; var pick = best && best.d === d, x = function (v) { return clamp((v - 60) / 40 * 100, 0, 100).toFixed(0); }, tag = '<div class="ops-pot' + (pick ? ' pick' : '') + '" title="' + (pick ? 'Scout pick: ' : '') + 'potential ' + opsPotTxt(r).slice(4) + '"><span class="l">' + (pick ? '★ POT' : 'POT') + '</span><span class="b"><u style="left:' + x(ovr(d)) + '%"></u><i style="left:' + x(r.lo) + '%;width:' + Math.max(0, x(r.hi) - x(r.lo)) + '%"></i></span><b>' + (r.x ? r.lo : r.lo + '–' + r.hi) + '</b></div>', key = 'data-act="drv-sign" data-v="' + d.uid + '|', i = h.indexOf(key);
         if (i < 0) { key = 'data-act="drv-cancel" data-v="' + d.uid + '"'; i = h.indexOf(key); } if (i < 0) return; var j = h.lastIndexOf('<button', i); h = h.slice(0, j) + tag + h.slice(j); });
       h = opsCss() + h; }
   } catch (e) { } return h; }; }
