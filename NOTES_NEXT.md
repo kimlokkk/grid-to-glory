@@ -378,6 +378,11 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.41.1 (13 Dec 2026): manager HQ in broadcast style (hqx135.js)
+- `mhqHQ` reassigned: mhqNext hero, then a garage banner (carSVG, P-place like a TV graphic, gap to the team ahead, HUD owner/cash/sponsors), missions (sponsor goal + board objective from gol133), driver cards (number watermark, helmetSVG, OVR, last five results from S.rr), the R&D mini, a timing tower and the paddock feed.
+- Bug fixed: the old inbox took `S.news.slice(-4)`, but news7 unshifts, so it showed the four oldest stories of the season. The feed now takes the first four.
+- Font shorthands use var(--disp)/var(--mono)/var(--body) (a `font:` shorthand with `inherit` as family is dropped by the browser). QA: qa/hqx.js (9); mui and gol HQ checks updated to the new markup.
+
 ## 2.41.0 (13 Dec 2026): facilities you build (fbl134.js)
 - Manager step 5. Player's team only; the AI keeps fac90's winter rule. Same money rules: $10M a level, at most `FAC3.maxShare` (40%) of the R&D fund a season (`fblAllow`, the winter auto spending counted), paid from fund and cash (the fund also drives the in-season development rate).
 - Projects `FBL.sz`: small +0.5/$5M/3 races, big +1/$10M/6 races, one per part. At round 0 done at once (the winter's work, like the AI). In the season the part is `FBL.dis` 0.25 lower until done (`fblRound` after `devInSeason`); a project still running at the season end lands in the winter after the ageing (`fac4Team` wrapper). Winter plan 'auto' (board builds, as before) or 'manual' (fund set to 0 for the rule's call, so nothing is spent).

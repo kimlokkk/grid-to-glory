@@ -23,7 +23,7 @@ const path = require('node:path');
       const cash = S.teams.map(x => x.fin.cash); S.golx = null; const g1 = golGoals(S)[t.id], v1 = golValue(S, t, g1);
       mgrRace(S); const st = S.mgr.gol; o.log = st.log.length === 1 && st.log[0].sp === g1.sp && st.log[0].r === 0;
       o.value = v1 > 0.2 && v1 < 3;
-      UI.screen = 'hub'; UI.mtab = 'hq'; render(); o.hq = !!document.querySelector('.gol-sp') && /bonus/.test(document.querySelector('.gol-sp').textContent);
+      UI.screen = 'hub'; UI.mtab = 'hq'; render(); o.hq = [...document.querySelectorAll('.hqx-q')].some(e => /Sponsor mission/i.test(e.textContent) && /\+\$/.test(e.textContent));
       UI.mtab = 'fin'; render(); const fin = document.getElementById('app').innerHTML; o.fin = /Board objective/.test(fin) && /Sponsor race goals/.test(fin) && document.querySelectorAll('.gol-dots i').length === seasonRounds(S);
       /* deals: fresh ones are cut by dealK, renewals are not cut twice */
       const keepK = GOL.dealK; GOL.dealK = 1; const full = spxDeal(S, t, ['Test Brand', 'tech', 2], SPX.title, true, 2).v; GOL.dealK = keepK; const cut = spxDeal(S, t, ['Test Brand', 'tech', 2], SPX.title, true, 2).v;

@@ -12,7 +12,7 @@ const path = require('node:path');
       seedRnd(2); S = mgrNewCareer('QA Look', 'eng'); closeModal(); UI.screen = 'hub'; UI.mtab = 'hq'; render(); o.pool = !document.querySelector('[data-act="mhq-tab"]');
       mgrTakeOpen(S, S.mgr.open[0]); const t = mgrTeam(S); mgrRace(S); save(); render();
       o.tabs = [...new Set([...document.querySelectorAll('.bnav [data-act="mhq-tab"]')].map(b => b.dataset.v))].join(',');
-      const hq = tab('hq'); o.hq = { next: !!document.querySelector('[data-act="mw-go0"]') && !!document.querySelector('[data-act="mgr-race"]'), kpi: /Constructors/.test(hq) && /Owner/.test(hq) && /Cash/.test(hq), drivers: S.drivers.filter(d => d.team === t.id).every(d => hq.includes(d.name)) };
+      const hq = tab('hq'); o.hq = { next: !!document.querySelector('[data-act="mw-go0"]') && !!document.querySelector('[data-act="mgr-race"]'), kpi: /Constructors/.test(hq) && /Owner/.test(hq) && /Cash/.test(hq), drivers: S.drivers.filter(d => d.team === t.id).every(d => hq.includes(d.name.split(' ').pop())) };
       const car = tab('car'); o.car = { parts: ['Aero', 'Power unit', 'Chassis', 'Reliability'].every(x => car.includes(x)), proj: /Design office/i.test(car) && /Build and fit|Nothing to build/i.test(car), next: /Next year's car/.test(car) };
       /* the timing lever replaces the principal's threshold for this team only */
       S.mgr.noPrt = true; const other = S.teams.find(x => x !== t), r0 = devThresholdLead(S, t, 5, null);   /* 2.38: the old lever, with the design office off */

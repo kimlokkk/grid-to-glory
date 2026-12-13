@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.41.0', date: '13 Dec 2026', save: 2 };
+var APEX = { ver: '2.41.1', date: '13 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.41.1', d: 'A race-weekend look for the manager HQ', date: '13 Dec 2026', l: [
+    'HQ now looks like a broadcast: a garage banner with your car and the constructors\' place like a TV graphic (gap to the team ahead, the target), owner, cash and sponsors as a HUD.',
+    'Missions: this weekend\'s sponsor goal and the board objective as quests with their rewards. Driver cards with car number, helmet, OVR and the last five results as coloured pills.',
+    'Standings as a timing tower, and the paddock feed now shows the newest stories (the old inbox showed the season\'s first four).'
+  ] },
   { v: '2.41.0', d: 'Build your own facilities', date: '13 Dec 2026', l: [
     'As a team principal you now order facility work yourself on the Staff tab: wind tunnel, simulator or factory, a small step (+0.5 level, $5M, 3 races) or a big one (+1 level, $10M, 6 races).',
     'Ordered before round 1, the work is done over the winter and is ready at once. Ordered during the season, the part works a quarter of a level lower while it is rebuilt, then the gain lands.',
