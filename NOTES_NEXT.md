@@ -378,6 +378,9 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.41.2 (13 Dec 2026): Staff tab in the HQ style (stf136.js)
+- `mhqStaff` reassigned; it calls crwCard and fblCard itself (their mhqStaff wrappers are overwritten, by design). Rating cards by tier (`stfTier`: 80+ gold, 65+ silver), TD market as a scroll-snap row with the difference to your director, factory staff gauge, fblCard wrapped in `.stf-bp` (blueprint grid, level pips replacing the "x/5" text), winter money as a 2x2 segmented control (same off-inv action). QA: 6 checks added to qa/hqx.js; mui's director check accepts "Tech director".
+
 ## 2.41.1 (13 Dec 2026): manager HQ in broadcast style (hqx135.js)
 - `mhqHQ` reassigned: mhqNext hero, then a garage banner (carSVG, P-place like a TV graphic, gap to the team ahead, HUD owner/cash/sponsors), missions (sponsor goal + board objective from gol133), driver cards (number watermark, helmetSVG, OVR, last five results from S.rr), the R&D mini, a timing tower and the paddock feed.
 - Bug fixed: the old inbox took `S.news.slice(-4)`, but news7 unshifts, so it showed the four oldest stories of the season. The feed now takes the first four.

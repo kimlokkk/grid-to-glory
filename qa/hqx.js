@@ -1,4 +1,4 @@
-/* 2.41.1: the manager HQ in broadcast style (src/hqx135.js): garage banner, missions, driver cards, timing tower, paddock feed. */
+/* 2.41.1-2.41.2: the manager HQ and Staff tab in broadcast style (src/hqx135.js): garage banner, missions, driver cards, timing tower, paddock feed. */
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
@@ -23,6 +23,15 @@ const path = require('node:path');
       o.click = !!Q('.hqx-gar[data-act="mhq-tab"][data-v="fin"]') && !!Q('.hqx-dr[data-act="mhq-tab"][data-v="drv"]');
       const sec = QA('.hqx-sec').map(e => e.firstChild.textContent.trim()); o.sec = ['Missions', 'Your drivers', 'R&D', 'Standings', 'Paddock'].every(x => sec.indexOf(x) >= 0);
       o.wide = document.documentElement.scrollWidth <= 390;
+      /* the Staff tab in the same style */
+      UI.mtab = 'staff'; render();
+      const cards = QA('.stf-lead .stf-c'), mk = QA('.stf-mk .stf-c');
+      o.stfLead = cards.length === 2 && cards[0].classList.contains('me') && cards.every(c => /gold|silver|bronze/.test(c.className));
+      o.stfTier = cards.concat(mk).every(c => { const r = +c.querySelector('.r b').textContent; return c.classList.contains(r >= 80 ? 'gold' : r >= 65 ? 'silver' : 'bronze'); });
+      o.stfMk = mk.length >= 3 && mk.every(c => c.querySelector('[data-act="off-td"]'));
+      o.stfRest = !!Q('.stf .crw') && !!Q('.stf-fac svg') && !!Q('.stf-bp [data-act="fbl-plan"]') && QA('.stf-seg [data-act="off-inv"]').length === 4 && QA('.stf-bp .stf-pips').length === 3;
+      A['off-inv']({ v: 'fac' }); o.stfInv = !!Q('.stf-seg button.on[data-v="fac"]');
+      o.stfWide = document.documentElement.scrollWidth <= 390;
       return o;
     });
     ck('garage banner: the car, the constructors place, three HUD numbers, the target', r.gar, r);
@@ -34,6 +43,12 @@ const path = require('node:path');
     ck('cards open their tabs', r.click, r);
     ck('all sections are there', r.sec, r);
     ck('no sideways scroll on a phone', r.wide, r);
+    ck('Staff: leadership rating cards, mine marked', r.stfLead, r);
+    ck('Staff: card tier follows the rating (gold 80+, silver 65+, bronze)', r.stfTier, r);
+    ck('Staff: director market cards with approach', r.stfMk, r);
+    ck('Staff: crew, factory gauge, blueprint build card with level pips, 4-way winter money', r.stfRest, r);
+    ck('Staff: picking the winter money marks it', r.stfInv, r);
+    ck('Staff: no sideways scroll on a phone', r.stfWide, r);
   } catch (e) { errors.push(String(e && e.stack || e)); }
   rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d).slice(0, 500))));
   console.log('RESULT ' + rows.filter(r => r.p).length + '/' + rows.length); console.log('ERRS ' + JSON.stringify(errors)); await browser.close();
