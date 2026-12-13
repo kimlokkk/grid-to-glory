@@ -378,6 +378,13 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.44.0 (13 Dec 2026): staff and operations facilities (ops139.js)
+- t.ops {men, sco, mkt, q} on the player's team (stays with the team). OPS.cost [_,4,7,10], races [_,3,5,7]; uses fblAllow (shared 40% allowance), money off fund and cash. Round 0 = ready at once; a build left at season end finishes lazily in opsOf.
+- Mentality: foAfterRace wrapper gives back OPS.men x level of any fall for your drivers. Sim (10 seeds x 2 seasons, level 3 vs 0, bonus off): form 57.1 vs 53.9, team place 9.20 vs 9.30, points 13.8 vs 11.4: a small edge, as for the bonus.
+- Scouting: opsPot range width OPS.sco [_,5,2,0] placed by hash; drvMarket wrapper (level 2+) puts the best two aged <= 23 into the top 10. Chips on the Drivers market cards, the best one marked "scout pick".
+- Marketing: OPS.mkt (3%) x level x sponsor total / rounds paid each race (cash, spxBonus, paidSp, like spxRace). Payback: level 1 about 2 seasons, all three levels about 3.3.
+- AI teams have none of this; no rnd(). QA: qa/ops.js (12).
+
 ## 2.43.0 (13 Dec 2026): driver race targets and bonuses (dtg138.js)
 - Target K = round(evaluationExpected().expected) per driver, fixed per round (S.mgr.dtg.t). Judged in a finishRace wrapper before the race is filed (DNF = miss); the form lift is added after foAfterRace (x sqrt((100-f)/50)).
 - DTG: std 1.5% of pay (min $0.1M), big 3% (min $0.2M); form +1.5/+3; loyalty +0.5/+1 per paid hit, cap 12, half carried. Loyalty is added to drvAnswer's appeal for renewals of your own drivers (DRV.loyal is 10, +30% pay is +12).

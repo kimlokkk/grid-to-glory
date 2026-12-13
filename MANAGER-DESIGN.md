@@ -102,6 +102,7 @@ Design target stays "believable, not 100% realistic", phone first, short races (
    - Budget rises with the board's expectations.
 5. **Facilities you build yourself** (built in 2.41.0, fbl134.js; condition = the existing winter ageing, shown per part): choose the upgrade, its cost against the cap, build time and condition.
 6. **Driver race targets and bonuses** (built in 2.43.0, dtg138.js): a finishing target per driver per race; the bonus level is your call (off, standard, big), paid from R&D money; a paid target gives form and loyalty for renewals.
+7. **Staff and operations facilities** (built in 2.44.0, ops139.js): mentality centre (form), scouting (potential in the market), marketing (sponsor money); levels 1 to 3 from the shared facility allowance.
 
 Sources (searches, Dec 2026): f1manager.com (car development and research guide, beginner's guide, race strategy guide), Epic Games
 Store "Create a team" guide, simracingsetup.com, traxion.gg, GameFAQs (Giok90), Steam community guides. Pages could not be opened
