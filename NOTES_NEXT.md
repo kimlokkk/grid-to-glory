@@ -378,6 +378,13 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.44.1 (14 Dec 2026): regulations judged after the winter (rdw140.js)
+- Player (S17 save): the field looked broken at the end of the season (spread 10.6, major due) but was close after the winter (4.4-5.5). The old decision (regdyn100, before the winter) read the in-season spread, which the winter (balance chain, research, new cars) mostly undoes.
+- Sim 6 careers x 10 seasons: end of season median 6.9 / p75 8.5 / p90 10.0; after the winter median 4.3 / p75 5.3 / p90 6.8, loosely linked.
+- rdWinter runs after the whole winter (last file in the build, outermost startNewSeason wrapper), for N+1 (same target year and notice as before). Major: e.next = N+1 and worldEra(S, N) announces; minor: news pushed here (rgAnnounceMinor needs regMinor = season + 2). RD.minor 5.3, RD.major 6.5. regdyn100's pre-winter wrapper removed; rdDecide/rdAfter stay defined but unused.
+- Frequency, 6 x 12 seasons: new 11 majors / 7 minors, gaps 3-5; old build 11 / 6. User's save: 5 winters, 4 no change, 1 minor (was a major for S19).
+- rdLine: "judged on the new cars after each winter" and this season's starting spread (rdyn.start), not the live in-season spread. qa/regdyn.js: rdSpread stubbed to the post-winter value; minor case 9 -> 6; new check (22).
+
 ## 2.44.0 (13 Dec 2026): staff and operations facilities (ops139.js)
 - t.ops {men, sco, mkt, q} on the player's team (stays with the team). OPS.cost [_,4,7,10], races [_,3,5,7]; uses fblAllow (shared 40% allowance), money off fund and cash. Round 0 = ready at once; a build left at season end finishes lazily in opsOf.
 - Mentality: foAfterRace wrapper gives back OPS.men x level of any fall for your drivers. Sim (10 seeds x 2 seasons, level 3 vs 0, bonus off): form 57.1 vs 53.9, team place 9.20 vs 9.30, points 13.8 vs 11.4: a small edge, as for the bonus.

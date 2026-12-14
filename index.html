@@ -11892,8 +11892,12 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.44.0', date: '13 Dec 2026', save: 2 };
+var APEX = { ver: '2.44.1', date: '13 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.44.1', d: 'Rule changes judged on the new cars', date: '14 Dec 2026', l: [
+    'The governing body now looks at the field after the winter, on the cars that will actually race, instead of at the end of the season. A field that spread out in the season but came back together over the winter no longer brings a major change.',
+    'New thresholds for the new measure: a minor change from 5.3 points of car pace over the average, a major one from 6.5. Changes still come 3 to 5 seasons apart, with one full season of notice, about as often as before.'
+  ] },
   { v: '2.44.0', d: 'Mentality centre, scouting and marketing you build', date: '13 Dec 2026', l: [
     'Three new buildings on the Staff tab, levels 1 to 3 ($4M, $7M, $10M; 3, 5 and 7 races, ready at once if built before round 1). They share the season\'s facility allowance with the wind tunnel, simulator and factory.',
     'Mentality centre: your drivers\' form falls 12% less per level after a bad race.',
@@ -23143,7 +23147,7 @@ function rdLine(S) {
   var pend = rdPending(S), n = S.rdyn.next, lastY = S.rdyn.last, due = lastY != null ? lastY + RD.maxGap : null;
   if (pend) return (pend === 'major' ? 'Major' : 'Minor') + ' regulation change confirmed for season ' + (S.season + 1) + '.';
   if (n && n.s > S.season) return (n.k === 'major' ? 'Major' : 'Minor') + ' regulation change confirmed for season ' + n.s + (n.why === 'due' ? ' (five seasons since the last one).' : ' (the field is too spread out).');
-  return 'No regulation change announced. The rules change when the fastest car gets too far ahead of the field (minor from ' + RD.minor + ' points of car pace over the average, major from ' + RD.major + '), and at least every ' + RD.maxGap + ' seasons' + (due ? ': season ' + due + ' at the latest' : '') + '. Spread now: ' + (Math.round(rdSpread(S) * 10) / 10) + '.';
+  return 'No regulation change announced. The rules change when the fastest car gets too far ahead of the field, judged on the new cars after each winter (minor from ' + RD.minor + ' points of car pace over the average, major from ' + RD.major + '), and at least every ' + RD.maxGap + ' seasons' + (due ? ': season ' + due + ' at the latest' : '') + '.' + (S.rdyn.start && S.rdyn.start.s === S.season ? ' This season\'s cars started ' + S.rdyn.start.D + ' apart.' : '');
 }
 function rdInit(S, fresh) {
   if (!S || S.mode !== 'pro' || S.rdyn || !S.world || !S.world.era) return;
@@ -23157,12 +23161,7 @@ function rdInit(S, fresh) {
   if (typeof rgPackText === 'function') { var rp0 = rgPackText; rgPackText = function (S) { var t = rp0.apply(this, arguments); try { var l = rdLine(S); if (l && rgWatch(S).state !== 'warn') { var k = t.indexOf(RD_OLD); t = k >= 0 ? t.slice(0, k) + l + t.slice(k + RD_OLD.length) : l + '\n' + t; } } catch (e) { } return t; }; }
   /* the Regulation Watch screen: the quiet panel told the old timetable */
   if (typeof rgHeroHTML === 'function') { var rh0 = rgHeroHTML; rgHeroHTML = function (w) { var h = rh0.apply(this, arguments); try { var l = w && w.state !== 'warn' ? rdLine(S) : null; if (l) h = h.replace(/<p>No change has been announced\.[^<]*<\/p>/, '<p>' + l + '</p>'); } catch (e) { } return h; }; }
-  /* decide before the winter runs: the era announcement and the minor announcement then go out as they always did */
-  if (typeof startNewSeason === 'function') { var s0 = startNewSeason; startNewSeason = function (S) {
-    var d = null; try { if (S && !S.playerRetired) d = rdDecide(S); } catch (e) { }
-    var r = s0.apply(this, arguments);
-    try { if (d && S.rdyn) rdAfter(S); } catch (e) { }
-    return r; }; }
+  /* the decision itself runs after the whole winter (rdw140.js, 2.44.1) */
 })();
 'use strict';
 /* ===== Reliability after breakdowns (2.16.8) =====
@@ -27946,5 +27945,48 @@ function opsCard(S, t) {
         if (i < 0) { key = 'data-act="drv-cancel" data-v="' + d.uid + '"'; i = h.indexOf(key); } if (i < 0) return; var j = h.lastIndexOf('<button', i); h = h.slice(0, j) + tag + h.slice(j); });
       h = opsCss() + h; }
   } catch (e) { } return h; }; }
+})();
+'use strict';
+/* ===== 2.44.1: regulations judged on the new cars, after the winter =====
+   Before: the spread (fastest car minus the field average) was read at the end of the season, before the winter. In-season
+   development spreads the field and the winter pulls it back together (the balance chain, research, the new cars), so a field
+   that looked broken in November was often close again by round 1, and a major change still followed (player, S17).
+   Sim, 6 careers x 10 seasons: spread at season end median 6.9 / p75 8.5 / p90 10.0; the same field after the winter
+   median 4.3 / p75 5.3 / p90 6.8, and the two are only loosely linked (11.7 at the end became 4.0 and 5.5).
+   Now the decision runs once the whole winter is done (this file is last in the build, so every winter step has run), on the
+   cars that will actually race, for the season after (the same target year and the same full season of notice as before).
+   Thresholds moved onto the new scale: minor from 5.3 (about p75), major from 6.5 (about p88). The 3-season minimum, the
+   5-season maximum and the 8-season major age are unchanged. No random numbers in the decision. ===== */
+RD.minor = 5.3; RD.major = 6.5;
+function rdWinter(S) {
+  if (!S || !S.rdyn || S.playerRetired || !rdOn(S) || S.round !== 0 || S.rdyn.dec2 === S.season) return null;
+  var e = S.world.era, N = S.season, Y = N + 1, D = Math.round(rdSpread(S) * 10) / 10, n = S.rdyn.next;
+  S.rdyn.dec2 = N; S.rdyn.dec = N; S.rdyn.start = { s: N, D: D };
+  /* a change that came in this winter */
+  if (S.regLast && S.regLast.season === N) { S.rdyn.last = Math.max(S.rdyn.last || 0, N); if (S.regLast.kind === 'major') S.rdyn.maj = Math.max(S.rdyn.maj || 0, N); }
+  /* an older save that already decided for next season under the old rule keeps that decision */
+  if (n && n.s === Y) return null;
+  var last = S.rdyn.last, lastMaj = S.rdyn.maj, gap = Y - last, kind = null, why = 'quiet';
+  if (gap >= RD.minGap) {
+    if (D >= RD.major) { kind = 'major'; why = 'spread'; }
+    else if (D >= RD.minor) { kind = 'minor'; why = 'spread'; }
+    else if (gap >= RD.maxGap) { kind = Y - lastMaj >= RD.majAge ? 'major' : 'minor'; why = 'due'; }
+  } else why = 'recent';
+  S.rdyn.log = (S.rdyn.log || []).concat([{ s: N, D: D, k: kind, y: kind ? Y : null, why: why, w: 1 }]).slice(-30);
+  S.rdyn.next = kind ? { k: kind, s: Y, D: D, why: why } : null;
+  if (kind) S.rdyn.last = Y;
+  if (kind === 'major') {
+    S.rdyn.maj = Y; S.regMinor = null; e.next = Y; if (e.announced != null && e.announced !== Y) e.announced = null;
+    if (typeof worldEra === 'function') worldEra(S, N);   /* announces the era for next season (and sets regYear) */
+    S.regYear = e.next;
+  } else {
+    e.next = N + 50; if (e.announced != null && e.announced !== e.next) e.announced = null; S.regYear = e.next;
+    S.regMinor = kind === 'minor' ? Y : null;
+    if (kind === 'minor' && S.rgMinorAnn !== Y && typeof pushNews === 'function') { S.rgMinorAnn = Y; pushNews(S, { k: 'regnews', rg: 'warn', kind: 'minor', eff: Y, col: '#2f6fbd', s: N, r: 0, head: 'Technical update confirmed for Season ' + Y, sub: 'A minor change. ' + (typeof regWords === 'function' ? regWords(S, 'minor').line : '') }); }
+  }
+  return S.rdyn.log[S.rdyn.log.length - 1];
+}
+(function () {
+  if (typeof startNewSeason === 'function') { var s0 = startNewSeason; startNewSeason = function (S) { var r = s0.apply(this, arguments); try { rdWinter(S); } catch (e) { } return r; }; }
 })();
 </script>

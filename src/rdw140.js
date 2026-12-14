@@ -1,0 +1,43 @@
+'use strict';
+/* ===== 2.44.1: regulations judged on the new cars, after the winter =====
+   Before: the spread (fastest car minus the field average) was read at the end of the season, before the winter. In-season
+   development spreads the field and the winter pulls it back together (the balance chain, research, the new cars), so a field
+   that looked broken in November was often close again by round 1, and a major change still followed (player, S17).
+   Sim, 6 careers x 10 seasons: spread at season end median 6.9 / p75 8.5 / p90 10.0; the same field after the winter
+   median 4.3 / p75 5.3 / p90 6.8, and the two are only loosely linked (11.7 at the end became 4.0 and 5.5).
+   Now the decision runs once the whole winter is done (this file is last in the build, so every winter step has run), on the
+   cars that will actually race, for the season after (the same target year and the same full season of notice as before).
+   Thresholds moved onto the new scale: minor from 5.3 (about p75), major from 6.5 (about p88). The 3-season minimum, the
+   5-season maximum and the 8-season major age are unchanged. No random numbers in the decision. ===== */
+RD.minor = 5.3; RD.major = 6.5;
+function rdWinter(S) {
+  if (!S || !S.rdyn || S.playerRetired || !rdOn(S) || S.round !== 0 || S.rdyn.dec2 === S.season) return null;
+  var e = S.world.era, N = S.season, Y = N + 1, D = Math.round(rdSpread(S) * 10) / 10, n = S.rdyn.next;
+  S.rdyn.dec2 = N; S.rdyn.dec = N; S.rdyn.start = { s: N, D: D };
+  /* a change that came in this winter */
+  if (S.regLast && S.regLast.season === N) { S.rdyn.last = Math.max(S.rdyn.last || 0, N); if (S.regLast.kind === 'major') S.rdyn.maj = Math.max(S.rdyn.maj || 0, N); }
+  /* an older save that already decided for next season under the old rule keeps that decision */
+  if (n && n.s === Y) return null;
+  var last = S.rdyn.last, lastMaj = S.rdyn.maj, gap = Y - last, kind = null, why = 'quiet';
+  if (gap >= RD.minGap) {
+    if (D >= RD.major) { kind = 'major'; why = 'spread'; }
+    else if (D >= RD.minor) { kind = 'minor'; why = 'spread'; }
+    else if (gap >= RD.maxGap) { kind = Y - lastMaj >= RD.majAge ? 'major' : 'minor'; why = 'due'; }
+  } else why = 'recent';
+  S.rdyn.log = (S.rdyn.log || []).concat([{ s: N, D: D, k: kind, y: kind ? Y : null, why: why, w: 1 }]).slice(-30);
+  S.rdyn.next = kind ? { k: kind, s: Y, D: D, why: why } : null;
+  if (kind) S.rdyn.last = Y;
+  if (kind === 'major') {
+    S.rdyn.maj = Y; S.regMinor = null; e.next = Y; if (e.announced != null && e.announced !== Y) e.announced = null;
+    if (typeof worldEra === 'function') worldEra(S, N);   /* announces the era for next season (and sets regYear) */
+    S.regYear = e.next;
+  } else {
+    e.next = N + 50; if (e.announced != null && e.announced !== e.next) e.announced = null; S.regYear = e.next;
+    S.regMinor = kind === 'minor' ? Y : null;
+    if (kind === 'minor' && S.rgMinorAnn !== Y && typeof pushNews === 'function') { S.rgMinorAnn = Y; pushNews(S, { k: 'regnews', rg: 'warn', kind: 'minor', eff: Y, col: '#2f6fbd', s: N, r: 0, head: 'Technical update confirmed for Season ' + Y, sub: 'A minor change. ' + (typeof regWords === 'function' ? regWords(S, 'minor').line : '') }); }
+  }
+  return S.rdyn.log[S.rdyn.log.length - 1];
+}
+(function () {
+  if (typeof startNewSeason === 'function') { var s0 = startNewSeason; startNewSeason = function (S) { var r = s0.apply(this, arguments); try { rdWinter(S); } catch (e) { } return r; }; }
+})();

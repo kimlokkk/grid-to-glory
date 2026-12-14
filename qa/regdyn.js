@@ -11,7 +11,7 @@ const path = require('node:path');
     const rows = await pg.evaluate(() => {
       const rows = [], ck = (n, p, d) => rows.push({ n, p: !!p, d });
       const field = D => { S.teams.forEach(t => { t.car.aero = t.car.chassis = 80; if (t.eng || true) t.car.engine = 80; }); const t = S.teams[3]; t.car.aero = t.car.chassis = t.car.engine = 80 + D / 0.9; };
-      const winter = D => { S.round = seasonRounds(S); field(D); const pt = S.drivers[S.pi].team; endSeason(S); startNewSeason(S, pt, 1, null, {}); };
+      const winter = D => { S.round = seasonRounds(S); field(D); const pt = S.drivers[S.pi].team, rs = rdSpread; endSeason(S); rdSpread = () => D; try { startNewSeason(S, pt, 1, null, {}); } finally { rdSpread = rs; } };   /* 2.44.1: judged after the winter, on the new cars: D is the field the winter leaves */
       seedRnd(5); S = newProCareer('Rd', 'pace', 7, 'f1'); const s0 = S.season;
       ck('a new career decides from its first winter', rdOn(S) && S.rdyn.from === s0 && S.rdyn.last === s0 - 1, S.rdyn);
       ck('no change announced at the start, and the line says how it works', !rdPending(S) && /fastest car gets too far ahead/.test(rdLine(S)), rdLine(S));
@@ -20,6 +20,7 @@ const path = require('node:path');
       winter(11);
       const l1 = S.rdyn.log.slice(-1)[0];
       ck('spread 11 -> major decided for two seasons on', l1.k === 'major' && l1.y === s0 + 2 && l1.why === 'spread', l1);
+      ck('judged after the winter, on the new cars', l1.w === 1 && l1.D === 11 && S.rdyn.start && S.rdyn.start.s === S.season && S.rdyn.start.D === 11, { l1, st: S.rdyn.start });
       ck('it is announced a full season ahead', rdPending(S) === 'major' && S.news.some(n => n.k === 'regnews' && n.kind === 'major' && n.eff === s0 + 2) && /Major regulation change confirmed for season/.test(rdLine(S)), rdLine(S));
       const cars0 = S.teams.map(t => t.car.aero);
       winter(11);
@@ -30,8 +31,8 @@ const path = require('node:path');
       /* within 3 seasons nothing, whatever the spread */
       const sMaj = S.season; winter(12); const l3 = S.rdyn.log.slice(-1)[0];
       ck('a big spread one season after a change waits (minimum gap 3)', l3.k === null && l3.why === 'recent', l3);
-      winter(9); const l4 = S.rdyn.log.slice(-1)[0];
-      ck('two seasons after: spread 9 -> minor for the season after next', l4.k === 'minor' && l4.y === sMaj + 3, l4);
+      winter(6); const l4 = S.rdyn.log.slice(-1)[0];
+      ck('two seasons after: spread 6 -> minor for the season after next', l4.k === 'minor' && l4.y === sMaj + 3, l4);
       ck('the minor change is announced', rdPending(S) === 'minor' && S.news.some(n => n.k === 'regnews' && n.kind === 'minor' && n.eff === sMaj + 3), S.regMinor);
       winter(5); ck('the minor change comes in', S.regLast.kind === 'minor' && S.regLast.season === sMaj + 3 && S.rdyn.maj === sMaj, S.regLast);
       /* a quiet field: nothing until five seasons have passed */
