@@ -378,6 +378,12 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.46.0 (14 Dec 2026): offline play, update bar, shorter What's new (upd142.js, sw.js)
+- sw.js (repo root, served beside index.html): page network-first with a 4 s fallback to the cached copy (cache gtg-page-v1), Google Fonts cache-first (gtg-fonts-v1), version.json never cached. Registered only over http(s), not file://.
+- build.sh writes version.json {"ver": APEX.ver}. updCheck asks it (no-store) 4 s after start, on return to the front (at most every 10 min) and every 30 min; newer -> #updbar. Update: save + storeFlush, re-fetch './' into the cache, reload (a live race is kept by fnl13's pagehide checkpoint). Later: hidden until the next start for that version.
+- chlogHTML replaced by assignment: newest UPD.open (3) entries, the rest in <details>, sticky header with a close button.
+- qa/upd.js (9): serves the repo over local http; version.json matches, version order, offline reload after one visit, bar on newer only, Later, Update reloads, What's new folded, close in view after scrolling, top close works.
+
 ## 2.45.0 (14 Dec 2026): smaller winter catch-up (wdc141.js)
 - Player (S18 save): every winter reshuffled the order (back teams +7.5, top +1.9) and the post-winter spread fell to 4-5, so regs never triggered by spread.
 - Tried first: recentre before packages (dvw141, worse: rho 0.51, moves 3.6) and halving/quartering dice, breakthroughs and failures (no effect, rho 0.64-0.69 noise). Stage analysis: only the winter packages drop the rank correlation (0.75); every other winter stage keeps 0.96-1.0.

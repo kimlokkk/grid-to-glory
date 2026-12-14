@@ -20,6 +20,8 @@ Progress is stored in your browser (localStorage), so it stays on the device and
 ## Project layout
 ```
 index.html        built game (this is what GitHub Pages serves)
+sw.js             offline copy of the game (service worker, served beside index.html)
+version.json      current version, written by build.sh; the game checks it for updates
 build.sh          concatenates src/ into index.html
 src/              source: head.html, style.css and the JS modules (order is set in build.sh)
 qa/               regression scripts (Playwright); qa/all.sh runs them all

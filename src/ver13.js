@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.45.0', date: '14 Dec 2026', save: 2 };
+var APEX = { ver: '2.46.0', date: '14 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.46.0', d: 'Play offline, update when you are told', date: '14 Dec 2026', l: [
+    'The game now keeps a copy of itself in your browser after one visit online. With no internet it still opens, with your saves.',
+    'When a new version is out, a bar at the top says so. Update saves your game (a race in progress included) and loads the new version; Later hides it until you next open the game.',
+    'What\'s new shows the three newest versions, with the older ones folded away, and a Close button that stays at the top.'
+  ] },
   { v: '2.45.0', d: 'A smaller winter catch-up', date: '14 Dec 2026', l: [
     'Winter development packages are now 60% of their old size. The teams at the back still gain more than the front over the winter, but they no longer jump half the grid in one go: the order you finished in carries over much more often.',
     'Because the field stays spread after the winter more often, rule changes now come mostly from the field being too far apart rather than from the calendar.'
