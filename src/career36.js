@@ -163,7 +163,7 @@ marketWindowHTML = function () {
 /* ---------- contract document ---------- */
 A['market-review'] = function (d) {
   var w = S.market8.window, o = w.offers.filter(function (o) { return o.id === d.v && o.status === 'open'; })[0]; if (!o) return;
-  var t = worldView(S, o.league).teams[o.team], p = o.package, pl = progressionPlayer(S), mine = myTeam(), cur = conOf(S, pl), rank = cvCarRank(o.league, t), myRank = cvCarRank(leagueOf(S), mine), short = p.own > S.wallet.balance;
+  var t = worldView(S, o.league).teams[o.team], p = o.package, pl = progressionPlayer(S), mine = myTeam(), cur = conOf(S, pl), rank = cvCarRank(o.league, t), myRank = cvCarRank(leagueOf(S), mine), short = p.own > 0 && p.own > S.wallet.balance;
   var clauses = [['Term', o.years + (o.years > 1 ? ' seasons' : ' season') + ', from Season ' + (S.season + 1)], ['Salary', marketCash(o.pay) + ' per season'], ['Role', o.program ? 'Rookie programme driver' : o.renew ? 'Race driver (renewal)' : o.loan ? 'Race driver on academy loan' : 'Race driver'], ['Renewal', o.loan ? 'Academy membership continues' : 'Decided by results']];
   if (p.cost) clauses.push(['Seat funding', 'Season cost ' + marketCash(p.cost) + (p.academy ? ' · academy ' + marketCash(p.academy) : '') + (p.grant ? ' · programme ' + marketCash(p.grant) : '') + (p.promotion ? ' · promotion award ' + marketCash(p.promotion) : '')]);
   clauses.push(['You pay', p.own ? marketCash(p.own) + ' from your wallet on signing' : 'Nothing']);

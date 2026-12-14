@@ -168,7 +168,7 @@ function marketAccept(g,id){
  if(o.league==='f1'&&leagueOf(g)!=='f1'&&(!m.license.earned||progressionPlayer(g).age+1<18))return false;
  var currentPackage=marketPackage(g,o.league,worldView(g,o.league).teams[o.team],o.protected);if(currentPackage.own>o.package.own+.000001)return false;
  var seats=marketSeats(g,o.league,o.team),buy=o.buy&&seats.kept.filter(function(d){return d.uid===o.buy.uid;})[0];if(seats.open<1&&!buy)return false;
- if(o.package.own>g.wallet.balance)return false;
+ if(o.package.own>0&&o.package.own>g.wallet.balance)return false;
  var draft=JSON.parse(JSON.stringify(g)),prior=_s,dm=draft.market8,dw=dm.window,deal=dw.offers.filter(function(x){return x.id===id;})[0],oldLeague=leagueOf(draft),p=progressionPlayer(draft),targetBefore=worldView(draft,deal.league);
  try{
   if(buy){var bd=targetBefore.drivers.filter(function(d){return d.uid===buy.uid;})[0],t=targetBefore.teams[deal.team];if(!t.fin||t.fin.cash<deal.buy.cost)return false;t.fin.cash-=deal.buy.cost;bd.con.end=draft.season;}
