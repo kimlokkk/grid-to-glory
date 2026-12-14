@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.44.1', date: '13 Dec 2026', save: 2 };
+var APEX = { ver: '2.45.0', date: '14 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.45.0', d: 'A smaller winter catch-up', date: '14 Dec 2026', l: [
+    'Winter development packages are now 60% of their old size. The teams at the back still gain more than the front over the winter, but they no longer jump half the grid in one go: the order you finished in carries over much more often.',
+    'Because the field stays spread after the winter more often, rule changes now come mostly from the field being too far apart rather than from the calendar.'
+  ] },
   { v: '2.44.1', d: 'Rule changes judged on the new cars', date: '14 Dec 2026', l: [
     'The governing body now looks at the field after the winter, on the cars that will actually race, instead of at the end of the season. A field that spread out in the season but came back together over the winter no longer brings a major change.',
     'New thresholds for the new measure: a minor change from 5.3 points of car pace over the average, a major one from 6.5. Changes still come 3 to 5 seasons apart, with one full season of notice, about as often as before.'
