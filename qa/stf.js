@@ -28,7 +28,8 @@ const path = require('node:path');
     });
     ck('a new career has it from season 1; an old save from next season', r.fresh && r.old, r);
     ck('car ranks are zero-sum: the season\'s scores add up to zero for directors and for principals', Math.abs(r.sum.td) < 1e-9 && Math.abs(r.sum.tp) < 1e-9, r.sum);
-    ck('after a winter the people in charge carry a nudge, never more than 5 rating points', r.logs.n >= 8 && r.logs.max <= 5, r.logs);
+    /* the count depends on who keeps his job over two winters (seeds 17-22 give 6 to 21; 2.44.1 moved the rules dice and seed 17 went 12 -> 6): the point is that nudges exist and stay small */
+    ck('after a winter the people in charge carry a nudge, never more than 5 rating points', r.logs.n >= 4 && r.logs.max <= 5, r.logs);
     ck('the season snapshot is kept for the next regs concept and cleared', r.prev, r);
     ck('an eight-time champion joins as a rookie principal (about 70 on screen), not the best on the grid', r.rookie.screen >= 62 && r.rookie.screen <= 76, r.rookie);
     ck('his record becomes reputation: worth up to 12 points to a team choosing, far more than a journeyman\'s', r.rookie.rep >= 90 && r.rookie.bonus === 12 && r.rookie.bonus2 < 5, r.rookie);

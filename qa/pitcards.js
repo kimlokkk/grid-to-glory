@@ -28,7 +28,7 @@ const path = require('node:path');
       if (w === 360) {
         const s = await pg.evaluate(() => {
           const field = D => { S.teams.forEach(t => { t.car.aero = t.car.chassis = t.car.engine = 80; }); const t = S.teams[3]; t.car.aero = t.car.chassis = t.car.engine = 80 + D / 0.9; };
-          S.round = seasonRounds(S); field(11); const pt = S.drivers[S.pi].team; endSeason(S); startNewSeason(S, pt, 1, null, {});
+          S.round = seasonRounds(S); field(11); const pt = S.drivers[S.pi].team, rs = rdSpread; endSeason(S); rdSpread = () => 11; try { startNewSeason(S, pt, 1, null, {}); } finally { rdSpread = rs; }   /* 2.44.1: the rules are judged after the winter: keep the field spread there */
           const txt = rgPackText(S), t = S.teams.find(x => x.dev && x.dev.tdp), want = staffShow(regRatings(t).td);
           return { warn: rgWatch(S).state, ok: txt.indexOf(t.name + ': director ' + t.dev.tdp.name + ' ' + want + '/100') >= 0, want, raw: Math.round(regRatings(t).td), line: txt.split('\n').find(l => l.indexOf(t.name + ': director') >= 0) };
         });
