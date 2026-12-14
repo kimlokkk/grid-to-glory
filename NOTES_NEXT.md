@@ -378,6 +378,13 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.45.0 (14 Dec 2026): smaller winter catch-up (wdc141.js)
+- Player (S18 save): every winter reshuffled the order (back teams +7.5, top +1.9) and the post-winter spread fell to 4-5, so regs never triggered by spread.
+- Tried first: recentre before packages (dvw141, worse: rho 0.51, moves 3.6) and halving/quartering dice, breakthroughs and failures (no effect, rho 0.64-0.69 noise). Stage analysis: only the winter packages drop the rank correlation (0.75); every other winter stage keeps 0.96-1.0.
+- Fix: devPackage wrapper, winter packages under chain (chnOn) get size x WDC.size 0.6. Sim (5 careers x 9 winters), size 100/60/40%: rho 0.73/0.87/0.90; teams moving 3+ places 2.0/0.8/0.6; post-winter spread median/p90 4.9/7.3, 5.2/7.8, 6.5/8.1; longest title run 5/9/6.
+- Regs 6 x 12 seasons at 60%: 10 majors / 9 minors (was 11/7), gaps 3-5, 16 by spread (was 10), 5 due (was 8), longest title run 6.
+- qa/wdc.js (3): inner gain sees 0.6 of the size, winter moves less, in-season unchanged.
+
 ## 2.44.1 (14 Dec 2026): regulations judged after the winter (rdw140.js)
 - Player (S17 save): the field looked broken at the end of the season (spread 10.6, major due) but was close after the winter (4.4-5.5). The old decision (regdyn100, before the winter) read the in-season spread, which the winter (balance chain, research, new cars) mostly undoes.
 - Sim 6 careers x 10 seasons: end of season median 6.9 / p75 8.5 / p90 10.0; after the winter median 4.3 / p75 5.3 / p90 6.8, loosely linked.
