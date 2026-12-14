@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.46.0', date: '14 Dec 2026', save: 2 };
+var APEX = { ver: '2.47.0', date: '14 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.47.0', d: 'Ask for a lower salary', date: '14 Dec 2026', l: [
+    'In the driver market you can now set your salary demand: full, 85%, 70%, 55% or 40%. Each level shows the salary and how many teams could pay it.',
+    'A team can only spend 30% of its revenue on a driver, so a top driver on the maximum salary is out of reach for the smaller teams. Ask less, and a team that wants you but could not pay you now makes an offer, on top of the usual ones. Offers you already hold stay as they are.',
+    'Fix: a driver with a negative wallet could not sign a contract that costs nothing to sign.'
+  ] },
   { v: '2.46.0', d: 'Play offline, update when you are told', date: '14 Dec 2026', l: [
     'The game now keeps a copy of itself in your browser after one visit online. With no internet it still opens, with your saves.',
     'When a new version is out, a bar at the top says so. Update saves your game (a race in progress included) and loads the new version; Later hides it until you next open the game.',

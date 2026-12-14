@@ -378,6 +378,14 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.47.0 (14 Dec 2026): ask for a lower salary (ask143.js)
+- Player (S18 save, OVR 98): payFor caps at $48M; finPayCap = 30% of revenue; ALP, WHI, LUM, FAI, ASH cannot pay it. marketPublish also keeps only the 4 most prestigious candidates (MARKET8.offerCap.f1) before marketOffer checks money, so a priced-out team is never asked: S18 end market = RID, BRE, VOL, VAL (+ KAZ in round 3 after expiries).
+- w.ask (this market only) from ASK.levels [1, .85, .7, .55, .4]. marketOffer wrapper: F1, non-programme offers priced at payFor x ask (payFor swapped during the call, only the .75 salary call). askExtra (after every marketPublish and on askSet): teams that could not pay the full salary, can pay the asked one, pass the same scout threshold as marketPublish, and have no offer this market, make an offer (o.priced), beyond the cap. Existing offers keep their pay.
+- S18 save, 70% ($33.6M): LUM, FAI, ASH join (WHI and ALP have no free seat and cannot afford a buyout); signing LUM gives a 2-season $33.6M contract.
+- Panel above the offers (Full/85/70/55/40, salary, "n can pay"); toast names the new teams.
+- Fix: marketAccept refused any offer when wallet < 0 even with nothing to pay (own 0 > negative balance); now only when own > 0. Same in the contract modal warning.
+- qa/ask.js (6).
+
 ## 2.46.0 (14 Dec 2026): offline play, update bar, shorter What's new (upd142.js, sw.js)
 - sw.js (repo root, served beside index.html): page network-first with a 4 s fallback to the cached copy (cache gtg-page-v1), Google Fonts cache-first (gtg-fonts-v1), version.json never cached. Registered only over http(s), not file://.
 - build.sh writes version.json {"ver": APEX.ver}. updCheck asks it (no-store) 4 s after start, on return to the front (at most every 10 min) and every 30 min; newer -> #updbar. Update: save + storeFlush, re-fetch './' into the cache, reload (a live race is kept by fnl13's pagehide checkpoint). Later: hidden until the next start for that version.
