@@ -64,7 +64,7 @@ function rdLine(S) {
   var pend = rdPending(S), n = S.rdyn.next, lastY = S.rdyn.last, due = lastY != null ? lastY + RD.maxGap : null;
   if (pend) return (pend === 'major' ? 'Major' : 'Minor') + ' regulation change confirmed for season ' + (S.season + 1) + '.';
   if (n && n.s > S.season) return (n.k === 'major' ? 'Major' : 'Minor') + ' regulation change confirmed for season ' + n.s + (n.why === 'due' ? ' (five seasons since the last one).' : ' (the field is too spread out).');
-  return 'No regulation change announced. The rules change when the fastest car gets too far ahead of the field (minor from ' + RD.minor + ' points of car pace over the average, major from ' + RD.major + '), and at least every ' + RD.maxGap + ' seasons' + (due ? ': season ' + due + ' at the latest' : '') + '. Spread now: ' + (Math.round(rdSpread(S) * 10) / 10) + '.';
+  return 'No regulation change announced. The rules change when the fastest car gets too far ahead of the field, judged on the new cars after each winter (minor from ' + RD.minor + ' points of car pace over the average, major from ' + RD.major + '), and at least every ' + RD.maxGap + ' seasons' + (due ? ': season ' + due + ' at the latest' : '') + '.' + (S.rdyn.start && S.rdyn.start.s === S.season ? ' This season\'s cars started ' + S.rdyn.start.D + ' apart.' : '');
 }
 function rdInit(S, fresh) {
   if (!S || S.mode !== 'pro' || S.rdyn || !S.world || !S.world.era) return;
@@ -78,10 +78,5 @@ function rdInit(S, fresh) {
   if (typeof rgPackText === 'function') { var rp0 = rgPackText; rgPackText = function (S) { var t = rp0.apply(this, arguments); try { var l = rdLine(S); if (l && rgWatch(S).state !== 'warn') { var k = t.indexOf(RD_OLD); t = k >= 0 ? t.slice(0, k) + l + t.slice(k + RD_OLD.length) : l + '\n' + t; } } catch (e) { } return t; }; }
   /* the Regulation Watch screen: the quiet panel told the old timetable */
   if (typeof rgHeroHTML === 'function') { var rh0 = rgHeroHTML; rgHeroHTML = function (w) { var h = rh0.apply(this, arguments); try { var l = w && w.state !== 'warn' ? rdLine(S) : null; if (l) h = h.replace(/<p>No change has been announced\.[^<]*<\/p>/, '<p>' + l + '</p>'); } catch (e) { } return h; }; }
-  /* decide before the winter runs: the era announcement and the minor announcement then go out as they always did */
-  if (typeof startNewSeason === 'function') { var s0 = startNewSeason; startNewSeason = function (S) {
-    var d = null; try { if (S && !S.playerRetired) d = rdDecide(S); } catch (e) { }
-    var r = s0.apply(this, arguments);
-    try { if (d && S.rdyn) rdAfter(S); } catch (e) { }
-    return r; }; }
+  /* the decision itself runs after the whole winter (rdw140.js, 2.44.1) */
 })();

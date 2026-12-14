@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.44.0', date: '13 Dec 2026', save: 2 };
+var APEX = { ver: '2.44.1', date: '13 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.44.1', d: 'Rule changes judged on the new cars', date: '14 Dec 2026', l: [
+    'The governing body now looks at the field after the winter, on the cars that will actually race, instead of at the end of the season. A field that spread out in the season but came back together over the winter no longer brings a major change.',
+    'New thresholds for the new measure: a minor change from 5.3 points of car pace over the average, a major one from 6.5. Changes still come 3 to 5 seasons apart, with one full season of notice, about as often as before.'
+  ] },
   { v: '2.44.0', d: 'Mentality centre, scouting and marketing you build', date: '13 Dec 2026', l: [
     'Three new buildings on the Staff tab, levels 1 to 3 ($4M, $7M, $10M; 3, 5 and 7 races, ready at once if built before round 1). They share the season\'s facility allowance with the wind tunnel, simulator and factory.',
     'Mentality centre: your drivers\' form falls 12% less per level after a bad race.',
