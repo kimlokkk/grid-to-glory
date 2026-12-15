@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.49.0', date: '15 Dec 2026', save: 2 };
+var APEX = { ver: '2.50.0', date: '15 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.50.0', d: 'Takeovers that actually happen', date: '15 Dec 2026', l: [
+    'A team that lives at the back now gets sold: bottom three of the constructors in 7 of the last 8 seasons, with the least money or the weakest facilities. Before, it had to be bottom two six seasons in a row, so one lucky P7 or P8 kept a hopeless team unsold for decades.',
+    'Two teams can be sold in the same winter, then no takeover for five seasons (was one every ten).',
+    'The story pack lists the takeover rule and how many of the last 8 seasons each struggling team spent in the bottom three.'
+  ] },
   { v: '2.49.0', d: 'Rival teams run their practice', date: '15 Dec 2026', l: [
     'AI teams no longer take a plain engineer setup every weekend. They work through practice like you do and land around 87% on average, higher with a good technical director, a better simulator and drivers who give good feedback, and their weekend-to-weekend swing is much smaller.',
     'A sharp practice still pays: a near-perfect setup is worth a few hundredths a lap over a good rival team, not a tenth over everyone as before. Engineer decides (no practice) is unchanged at about 78%, so skipping practice now costs you against the field.'
