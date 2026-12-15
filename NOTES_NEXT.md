@@ -378,6 +378,16 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.48.0 (15 Dec 2026): spectator screen between principal jobs, call within 5 seasons (spc144.js)
+- Player (S18 save, retire to principal): first offer 2 to 7 empty seasons later over 8 seeds (S21 x3, S23, S24 x2, S25, S26); the waiting screen (vMgr) had points tables and news only, though paddock42 has every dossier.
+- vMgr wrapped: no team or an offer on the table -> spcHTML (status, next race / run / skip / winter, last race podium + rr-open, constructors with car-pace rank, car pace by part with bar, all drivers with OVR, pit walls sorted by principal rating with contract end, your seasons, news). Rows open pd-team / pd-driver. With a team, the old screen as before.
+- Offer card: car-pace rank, last constructors position, prestige, the two drivers (dossier links), team dossier button.
+- spcCall after mgrAfterMarket: stage pool, no team, no offer, season N - m.since >= SPC.cap (5) -> spcNeedy (slower half by teamPower, lowest principal rating) releases its principal and hires the player as an offer (m.offer.late); decline uses mgrDecline, the next winter calls again.
+- Seasons away chip counts the season under way once round 1 has run.
+- 2.48 UI: tabs (SPCT race/teams/cars/drivers/staff/years, A['spc-tab'] -> UI.spcTab), game-styled cards (.spc-* in style.css).
+- spl145.js: S.spl {pace [{s, at start|end, p [[id,pace,aero,eng,chas,rel]]}], moves, ret}, recorded in endSeason / startNewSeason wrappers (keep 16). storyPackText wrapper adds ## THE PADDOCK YEARS after STANDINGS on every scope; scope 'years' = latest minus ## RACES. Moves before 2.48 rebuilt from person hist (marked). spPeople manager note replaced.
+- qa/spc.js (7).
+
 ## 2.47.0 (14 Dec 2026): ask for a lower salary (ask143.js)
 - Player (S18 save, OVR 98): payFor caps at $48M; finPayCap = 30% of revenue; ALP, WHI, LUM, FAI, ASH cannot pay it. marketPublish also keeps only the 4 most prestigious candidates (MARKET8.offerCap.f1) before marketOffer checks money, so a priced-out team is never asked: S18 end market = RID, BRE, VOL, VAL (+ KAZ in round 3 after expiries).
 - w.ask (this market only) from ASK.levels [1, .85, .7, .55, .4]. marketOffer wrapper: F1, non-programme offers priced at payFor x ask (payFor swapped during the call, only the .75 salary call). askExtra (after every marketPublish and on askSet): teams that could not pay the full salary, can pay the asked one, pass the same scout threshold as marketPublish, and have no offer this market, make an offer (o.priced), beyond the cap. Existing offers keep their pay.
