@@ -384,7 +384,9 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Offer card: car-pace rank, last constructors position, prestige, the two drivers (dossier links), team dossier button.
 - spcCall after mgrAfterMarket: stage pool, no team, no offer, season N - m.since >= SPC.cap (5) -> spcNeedy (slower half by teamPower, lowest principal rating) releases its principal and hires the player as an offer (m.offer.late); decline uses mgrDecline, the next winter calls again.
 - Seasons away chip counts the season under way once round 1 has run.
-- qa/spc.js (6).
+- 2.48 UI: tabs (SPCT race/teams/cars/drivers/staff/years, A['spc-tab'] -> UI.spcTab), game-styled cards (.spc-* in style.css).
+- spl145.js: S.spl {pace [{s, at start|end, p [[id,pace,aero,eng,chas,rel]]}], moves, ret}, recorded in endSeason / startNewSeason wrappers (keep 16). storyPackText wrapper adds ## THE PADDOCK YEARS after STANDINGS on every scope; scope 'years' = latest minus ## RACES. Moves before 2.48 rebuilt from person hist (marked). spPeople manager note replaced.
+- qa/spc.js (7).
 
 ## 2.47.0 (14 Dec 2026): ask for a lower salary (ask143.js)
 - Player (S18 save, OVR 98): payFor caps at $48M; finPayCap = 30% of revenue; ALP, WHI, LUM, FAI, ASH cannot pay it. marketPublish also keeps only the 4 most prestigious candidates (MARKET8.offerCap.f1) before marketOffer checks money, so a priced-out team is never asked: S18 end market = RID, BRE, VOL, VAL (+ KAZ in round 3 after expiries).

@@ -1,10 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.48.0', date: '14 Dec 2026', save: 2 };
+var APEX = { ver: '2.48.0', date: '15 Dec 2026', save: 2 };
 var CHANGELOG = [
   { v: '2.48.0', d: 'Watch the paddock between jobs', date: '15 Dec 2026', l: [
-    'After you retire to become a team principal, the years without a team now have their own screen: the next race with buttons to run it or skip ahead, the last race podium and full result, the constructors with car pace, every car by aero, engine, chassis and reliability, every driver with rating and age, and who runs each pit wall with his rating and contract.',
+    'After you retire to become a team principal, the years without a team now have their own screen, in tabs: Race (next race with run or skip, last podium and full result, title fight), Teams, Cars (pace bar plus aero, engine, chassis and reliability), Drivers (rating and age), Pit walls (each principal and director with rating and contract) and Years (champions and car pace at the start of every season).',
     'Tap any team or driver to open the full paddock dossier: car parts, staff, money, sponsors, ratings, career.',
     'An offer now shows the team\'s car pace, last result, prestige and drivers before you answer.',
+    'Story pack: a new Paddock years scope, and every pack now has a THE PADDOCK YEARS section: constructors and drivers by season, each car\'s pace journey start to end, staff moves each winter, retirements, and the full lineups now (principal, director, tech staff, drivers). Car pace is recorded from this version on; older staff moves are rebuilt from job records.',
     'No more endless waiting: if no team has called after five seasons away, a team that needs a principal (one of the slower half, with the weakest pit wall) offers you the job. Turn it down and another call comes the next winter.'
   ] },
   { v: '2.47.0', d: 'Ask for a lower salary', date: '14 Dec 2026', l: [

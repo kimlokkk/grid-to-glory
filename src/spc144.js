@@ -35,23 +35,64 @@ function spcCall(S, N) {
   mgrAfterMarket = function (S, N) { a0.apply(this, arguments); try { spcCall(S, N); } catch (e) { } };
 })();
 
-/* ---------- the spectator screen ---------- */
+/* ---------- the spectator screen: a game screen with tabs ---------- */
+var SPCT = [['race', 'Race'], ['teams', 'Teams'], ['cars', 'Cars'], ['drivers', 'Drivers'], ['staff', 'Pit walls'], ['years', 'Years']];
 function spcPace(t) { return teamPace(t); }
 function spcTeamA(t) { return 'data-act="pd-team" data-v="' + leagueOf(S) + ':' + t.id + '"'; }
 function spcDrvA(d) { return 'data-act="pd-driver" data-v="' + leagueOf(S) + ':' + S.drivers.indexOf(d) + '"'; }
-function spcBar(v, lo, hi) { return '<i class="spc-bar"><b style="width:' + Math.round(clamp((v - lo) / Math.max(1, hi - lo), 0.04, 1) * 100) + '%"></b></i>'; }
+function spcBar(v, lo, hi, col) { return '<i class="spc-bar"><b style="width:' + Math.round(clamp((v - lo) / Math.max(1, hi - lo), 0.04, 1) * 100) + '%' + (col ? ';background:' + col : '') + '"></b></i>'; }
+function spcRow(t, attrs, inner) { return '<button class="spc-row" style="--tc:' + t.color + '" ' + attrs + '>' + inner + '</button>'; }
+function spcTabRace(c) {
+  var S0 = S, n = seasonRounds(S), done = S.round >= n, h = '';
+  var ci = !done ? S.cal[S.round] : null, cc = ci != null ? CIRCUITS[ci] : null;
+  if (!S.mgr.offer) h += '<section class="spc-race"><small>' + (done ? 'Season ' + S.season + ' is over' : 'Next · round ' + (S.round + 1) + ' of ' + n) + '</small><h3>' + (cc ? esc(cc.name) : 'The winter is next') + '</h3>' + (cc ? '<p>' + esc(cc.loc || '') + ' · ' + cc.laps + ' laps</p>' : '<p>Staff moves, driver deals and the new cars happen over the winter.</p>') +
+    (done ? '<button class="btn pri wide" data-act="mgr-winter">Go to the winter</button>' : '<div class="spc-go"><button class="btn pri" data-act="mgr-race">Run the race</button><button class="btn" data-act="mgr-ff">Skip to the end</button></div>') + '</section>';
+  var last = c.last, li = last ? S.rr.indexOf(last) : -1;
+  if (last) h += '<section class="spc-card"><small>Last race · round ' + (last.r + 1) + '</small><h3>' + esc(CIRCUITS[last.ci].name) + '</h3><div class="spc-podium">' + last.c.slice(0, 3).map(function (r, k) { var t = S.teams[r[1]]; return '<div class="p' + (k + 1) + '" style="--tc:' + (t ? t.color : '#888') + '"><b>' + (k + 1) + '</b><span>' + esc(r[0]) + '</span><i>' + (t ? t.short : '') + '</i></div>'; }).join('') + '</div><button class="btn sm" data-act="rr-open" data-v="' + li + '">Full result</button></section>';
+  var ts = teamStandings(S).slice(0, 3), ds = driverStandings(S).slice(0, 3);
+  h += '<section class="spc-card"><small>Title fight · S' + S.season + '</small><div class="spc-two"><div><i>Drivers</i>' + ds.map(function (d, i) { return '<p><b>' + (i + 1) + '</b> ' + esc(d.name.split(' ').pop()) + ' <span>' + d.pts + '</span></p>'; }).join('') + '</div><div><i>Constructors</i>' + ts.map(function (t, i) { return '<p><b>' + (i + 1) + '</b> ' + esc(t.short) + ' <span>' + t.pts + '</span></p>'; }).join('') + '</div></div></section>';
+  return h;
+}
+function spcTabTeams(c) {
+  return '<section class="spc-card"><small>Constructors · tap a team for its dossier</small><div class="spc-list">' + teamStandings(S).map(function (t, i) {
+    return spcRow(t, spcTeamA(t), '<b class="n">' + (i + 1) + '</b><span class="nm">' + esc(t.name) + '<i>car #' + (c.pace.indexOf(t) + 1) + ' · ' + t.wins + ' wins</i></span><b class="v">' + t.pts + '</b>'); }).join('') + '</div></section>';
+}
+function spcTabCars(c) {
+  return '<section class="spc-card"><small>Car pace · the package on track</small><div class="spc-list">' + c.pace.map(function (t, i) {
+    var k = t.car || {};
+    return spcRow(t, spcTeamA(t), '<b class="n">' + (i + 1) + '</b><span class="nm">' + esc(t.short) + spcBar(spcPace(t), c.loP - 1, c.hiP, t.color) + '<i>aero ' + Math.round(k.aero) + ' · eng ' + Math.round(k.engine) + ' · chas ' + Math.round(k.chassis) + ' · rel ' + Math.round(k.rel) + '</i></span><b class="v">' + spcPace(t).toFixed(1) + '</b>'); }).join('') + '</div></section>';
+}
+function spcTabDrivers() {
+  return '<section class="spc-card"><small>Drivers · tap a driver for the ratings</small><div class="spc-list">' + driverStandings(S).map(function (d, i) {
+    var t = S.teams[d.team]; return spcRow(t, spcDrvA(d), '<b class="n">' + (i + 1) + '</b><span class="nm">' + esc(d.name) + '<i>' + t.short + ' · age ' + d.age + ' · ' + d.pts + ' pts</i></span><b class="v">' + ovr(d) + '<i>OVR</i></b>'); }).join('') + '</div></section>';
+}
+function spcTabStaff() {
+  var r = function (t) { return t.dev && t.dev.tp ? leadR('tp', t.dev.tp) : 0; };
+  return '<section class="spc-card"><small>Pit walls · weakest principal first: the jobs you are after</small><div class="spc-list">' + S.teams.slice().sort(function (a, b) { return r(a) - r(b); }).map(function (t) {
+    var p = t.dev && t.dev.tp, d = t.dev && t.dev.tdp;
+    return spcRow(t, spcTeamA(t), '<b class="n">' + esc(t.short) + '</b><span class="nm">' + (p ? esc(p.name) + (p.me ? ' (you)' : '') : '—') + '<i>' + (p && p.con && p.con.end != null ? 'contract to S' + p.con.end : '') + (d ? ' · director ' + esc(d.name) + ' ' + leadR('td', d) : '') + '</i></span><b class="v">' + (p ? leadR('tp', p) : '—') + '<i>rating</i></b>'); }).join('') + '</div></section>';
+}
+function spcTabYears() {
+  var from = typeof splFrom === 'function' ? Math.max(1, splFrom(S)) : S.season - 5, arc = (S.arcv || []).filter(function (x) { return (x.lg || 'f1') === leagueOf(S) && x.s >= from; });
+  var h = '<section class="spc-card"><small>Champions since S' + from + '</small><div class="spc-years">' + (arc.length ? arc.map(function (e) { var d = (e.d || [])[0], t = (e.t || [])[0]; return '<div><b>S' + e.s + '</b><span style="--tc:' + (d ? d.tc : '#888') + '">' + (d ? esc(d.n) + ' <i>' + d.tm + '</i>' : '—') + '</span><span style="--tc:' + (t ? t.c : '#888') + '">' + (t ? esc(t.sh) + ' <i>' + t.pts + ' pts</i>' : '—') + '</span></div>'; }).join('') : '<p class="dim">No finished season since you left yet.</p>') + '</div></section>';
+  var sp = S.spl && S.spl.pace ? S.spl.pace.filter(function (x) { return x.s >= from && x.at === 'start'; }) : [];
+  if (sp.length) h += '<section class="spc-card"><small>Car pace at the start of each season</small><div class="spc-scroll"><table class="t spc-t"><thead><tr><th>Team</th>' + sp.map(function (x) { return '<th class="r">S' + x.s + '</th>'; }).join('') + '<th class="r">Now</th></tr></thead><tbody>' + S.teams.slice().sort(function (a, b) { return spcPace(b) - spcPace(a); }).map(function (t) {
+    return '<tr ' + spcTeamA(t) + '><td>' + tagT(t) + '</td>' + sp.map(function (x) { var y = x.p.filter(function (q) { return q[0] === t.id; })[0]; return '<td class="r mono">' + (y ? y[1].toFixed(1) : '—') + '</td>'; }).join('') + '<td class="r mono"><b>' + spcPace(t).toFixed(1) + '</b></td></tr>'; }).join('') + '</tbody></table></div></section>';
+  h += '<section class="spc-card"><small>The whole story in one block</small><p class="dim" style="margin:0">Standings and champions by season, each car\'s pace journey, every winter\'s staff moves and the lineups now, as text for a story.</p><button class="btn pri" data-act="sp-open" data-v="years">Story pack · paddock years</button></section>';
+  return h;
+}
 function spcHTML() {
   mgrGhost(S);
-  var m = S.mgr, me = mgrPerson(S), n = seasonRounds(S), done = S.round >= n, ts = teamStandings(S), ds = driverStandings(S), out = spcOut(S) + (S.round > 0 ? 1 : 0);   /* the season under way counts once it has started */
-  var pace = S.teams.slice().sort(function (a, b) { return spcPace(b) - spcPace(a); }), hiP = spcPace(pace[0]), loP = spcPace(pace[pace.length - 1]);
+  var m = S.mgr, me = mgrPerson(S), n = seasonRounds(S), done = S.round >= n, out = spcOut(S) + (S.round > 0 ? 1 : 0);   /* the season under way counts once it has started */
+  var pace = S.teams.slice().sort(function (a, b) { return spcPace(b) - spcPace(a); });
+  var c = { pace: pace, hiP: spcPace(pace[0]), loP: spcPace(pace[pace.length - 1]), last: (S.rr || []).filter(function (e) { return e.s === S.season && (e.league || leagueOf(S)) === leagueOf(S); }).slice(-1)[0] };
+  var tab = SPCT.some(function (x) { return x[0] === UI.spcTab; }) ? UI.spcTab : 'race';
   var h = '<div class="top"><div class="brand">Grid to <b>Glory</b></div><div class="meta"><span>Season ' + S.season + ' · ' + (done ? 'Season over' : 'Round ' + (S.round + 1) + '/' + n) + '</span><button class="btn sm" data-act="menu">Menu</button></div></div><div class="stack spc">';
-  /* who you are */
   var stage = m.offer ? 'Offer on the table' : m.stage === 'gap' ? 'A year away' : 'Waiting for a team';
   h += '<section class="spc-me"><small>Manager career · ' + stage + '</small><h2>' + esc(m.name) + '</h2>' +
-    '<div class="spc-chips">' + (me ? '<span><b>' + leadR('tp', me) + '</b>Principal rating</span><span><b>' + Math.round(typeof stfRep === 'function' ? stfRep(S, me) : 0) + '</b>Reputation</span><span><b>' + me.age + '</b>Age</span>' : '') + '<span><b>' + Math.max(0, out) + '</b>' + (out === 1 ? 'Season' : 'Seasons') + ' away</span></div>' +
+    '<div class="spc-chips">' + (me ? '<span><b>' + leadR('tp', me) + '</b>Rating</span><span><b>' + Math.round(typeof stfRep === 'function' ? stfRep(S, me) : 0) + '</b>Rep.</span><span><b>' + me.age + '</b>Age</span>' : '') + '<span><b>' + Math.max(0, out) + '</b>' + (out === 1 ? 'Season' : 'Seasons') + ' away</span></div>' +
     '<p>' + (m.stage === 'gap' ? 'A year away from the paddock. When this season ends you join the list of principal candidates.' : m.offer ? 'A team has made you an offer. Look at what you would take over before you answer.' : 'Teams that need a principal choose from the list every winter.') +
     (!SPC.off && !m.offer ? ' If nobody calls, a team that needs a principal will by the winter before S' + (m.since + SPC.cap) + '.' : '') + '</p></section>';
-  /* the offer, with what the team is */
   if (m.offer) {
     var ot = S.teams[m.offer.team], osh = (ot.sh || [])[(ot.sh || []).length - 1], oi = osh && osh.s === S.season - 1 ? osh.pos : 0, prk = pace.indexOf(ot) + 1, od = S.drivers.filter(function (d) { return d.team === ot.id; });
     h += '<section class="spc-card spc-offer" style="--tc:' + ot.color + '"><small>The offer</small><h3>' + esc(ot.name) + ' want you as team principal</h3>' +
@@ -59,33 +100,12 @@ function spcHTML() {
       '<p class="spc-dr">' + od.map(function (d) { return '<button ' + spcDrvA(d) + '>' + esc(d.name) + ' <b>' + ovr(d) + '</b></button>'; }).join('') + '</p>' +
       '<div class="row"><button class="btn pri" data-act="mgr-accept">Accept</button><button class="btn" data-act="mgr-decline">Turn it down</button><button class="btn" ' + spcTeamA(ot) + '>Team dossier</button></div></section>';
   }
-  /* the race */
-  var last = (S.rr || []).filter(function (e) { return e.s === S.season && (e.league || leagueOf(S)) === leagueOf(S); }).slice(-1)[0], li = last ? S.rr.indexOf(last) : -1;
-  if (!m.offer) {
-    var ci = !done ? S.cal[S.round] : null, c = ci != null ? CIRCUITS[ci] : null;
-    h += '<section class="spc-card spc-race"><small>' + (done ? 'Season ' + S.season + ' is over' : 'Next · round ' + (S.round + 1) + ' of ' + n) + '</small><h3>' + (c ? esc(c.name) : 'The winter is next') + '</h3>' +
-      (done ? '<button class="btn pri wide" data-act="mgr-winter">Go to the winter</button>' : '<div class="row"><button class="btn pri" data-act="mgr-race">Run the race</button><button class="btn" data-act="mgr-ff">Skip to the end</button></div>') + '</section>';
-  }
-  if (last) {
-    var pod = last.c.slice(0, 3);
-    h += '<section class="spc-card"><small>Last race · round ' + (last.r + 1) + '</small><h3>' + esc(CIRCUITS[last.ci].name) + '</h3><ol class="spc-pod">' + pod.map(function (r, k) { var t = S.teams[r[1]]; return '<li><b>P' + (k + 1) + '</b><span>' + (t ? tagT(t) : '') + ' ' + esc(r[0]) + '</span></li>'; }).join('') + '</ol><button class="btn sm" data-act="rr-open" data-v="' + li + '">Full result</button></section>';
-  }
-  /* constructors with car pace */
-  h += '<section class="spc-card"><small>Constructors · tap a team for its dossier</small><table class="t spc-t"><thead><tr><th></th><th>Team</th><th class="r">Car</th><th class="r">Pts</th></tr></thead><tbody>' + ts.map(function (t, i) {
-    return '<tr ' + spcTeamA(t) + '><td class="mono dim">' + (i + 1) + '</td><td>' + tagT(t) + ' ' + esc(t.name) + '</td><td class="r mono">#' + (pace.indexOf(t) + 1) + '</td><td class="r mono">' + t.pts + '</td></tr>'; }).join('') + '</tbody></table></section>';
-  /* car pace by part */
-  h += '<section class="spc-card"><small>Car pace · the package on track</small><table class="t spc-t spc-pace"><thead><tr><th></th><th>Team</th><th class="r">Pace</th><th class="r">Aero</th><th class="r">Eng</th><th class="r">Chas</th><th class="r">Rel</th></tr></thead><tbody>' + pace.map(function (t, i) {
-    var k = t.car || {}; return '<tr ' + spcTeamA(t) + '><td class="mono dim">' + (i + 1) + '</td><td>' + tagT(t) + spcBar(spcPace(t), loP - 1, hiP) + '</td><td class="r mono"><b>' + spcPace(t).toFixed(1) + '</b></td><td class="r mono">' + Math.round(k.aero || 0) + '</td><td class="r mono">' + Math.round(k.engine || 0) + '</td><td class="r mono">' + Math.round(k.chassis || 0) + '</td><td class="r mono">' + Math.round(k.rel || 0) + '</td></tr>'; }).join('') + '</tbody></table></section>';
-  /* drivers */
-  h += '<section class="spc-card"><small>Drivers · tap a driver for the ratings</small><table class="t spc-t"><thead><tr><th></th><th>Driver</th><th class="r">OVR</th><th class="r">Pts</th></tr></thead><tbody>' + ds.map(function (d, i) {
-    return '<tr ' + spcDrvA(d) + '><td class="mono dim">' + (i + 1) + '</td><td>' + tagD(d) + ' ' + esc(d.name) + ' <span class="dim">' + d.age + '</span></td><td class="r mono"><b>' + ovr(d) + '</b></td><td class="r mono">' + d.pts + '</td></tr>'; }).join('') + '</tbody></table></section>';
-  /* pit walls */
-  h += '<section class="spc-card"><small>Pit walls · the jobs you are after</small><table class="t spc-t"><thead><tr><th>Team</th><th>Principal</th><th class="r">Rating</th><th class="r">Until</th></tr></thead><tbody>' + S.teams.slice().sort(function (a, b) { return (a.dev && a.dev.tp ? leadR('tp', a.dev.tp) : 0) - (b.dev && b.dev.tp ? leadR('tp', b.dev.tp) : 0); }).map(function (t) {
-    var p = t.dev && t.dev.tp; return '<tr ' + spcTeamA(t) + '><td>' + tagT(t) + '</td><td>' + (p ? esc(p.name) + (p.me ? ' <b>(you)</b>' : '') : '—') + '</td><td class="r mono">' + (p ? leadR('tp', p) : '—') + '</td><td class="r mono dim">' + (p && p.con && p.con.end != null ? 'S' + p.con.end : '—') + '</td></tr>'; }).join('') + '</tbody></table></section>';
-  if (m.hist.length) h += '<section class="spc-card"><small>Your seasons</small><table class="t spc-t"><tbody>' + m.hist.slice().reverse().map(function (r) { return '<tr><td class="mono dim">S' + r.s + '</td><td>' + (r.t != null ? esc(r.tn) + ' · P' + r.wcc : r.stage === 'gap' ? 'Year away' : 'Without a team') + '</td><td class="r mono">' + (r.r != null ? r.r : '') + '</td></tr>'; }).join('') + '</tbody></table></section>';
-  h += (typeof newsCard === 'function' ? newsCard('', 4) : '');
+  h += '<nav class="spc-tabs">' + SPCT.map(function (x) { return '<button class="' + (x[0] === tab ? 'on' : '') + '" data-act="spc-tab" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</nav>';
+  h += ({ race: spcTabRace, teams: spcTabTeams, cars: spcTabCars, drivers: spcTabDrivers, staff: spcTabStaff, years: spcTabYears })[tab](c);
+  if (tab === 'race') h += (typeof newsCard === 'function' ? newsCard('', 4) : '');
   return h + '</div>';
 }
+if (typeof A !== 'undefined') A['spc-tab'] = function (d) { UI.spcTab = d.v; render(); };
 (function () {
   if (typeof vMgr !== 'function') return;
   var v0 = vMgr;
