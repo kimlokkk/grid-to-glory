@@ -4513,3 +4513,29 @@ details.set-run > .stack { margin-top: 10px; }
 .ask-l.on { background: #ffd24a; border-color: #ffd24a; color: #0d1120; }
 .ask-l.on i { color: #0d1120b3; }
 .ask-note { margin: 0; font-size: 12.5px; color: #ffffffa8; line-height: 1.4; }
+
+/* 2.48.0 spectator screen between principal jobs (spc144.js) */
+.spc { gap: 12px; }
+.spc-me { padding: 18px; border-radius: 20px; background: linear-gradient(160deg, #0d1120, #1b2340); color: #fff; display: grid; gap: 8px; }
+.spc-me small, .spc-card > small { font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+.spc-me h2 { margin: 0; font: italic 800 26px var(--disp); text-transform: uppercase; }
+.spc-me p { margin: 0; font-size: 13.5px; color: #ffffffc0; line-height: 1.45; }
+.spc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.spc-chips span { display: grid; padding: 7px 11px; border-radius: 11px; background: #ffffff14; font-size: 11px; color: #ffffffaa; }
+.spc-chips b { font: 700 18px var(--mono); color: #fff; }
+.spc-card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.spc-card > small { color: var(--fg); }
+.spc-card h3 { margin: 0; }
+.spc-offer { border-top: 5px solid var(--tc); }
+.spc-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.spc-tiles > div { background: var(--panel2); border-radius: 12px; padding: 9px; display: grid; }
+.spc-tiles small { font-size: 11px; opacity: .7; } .spc-tiles b { font: 700 20px var(--mono); } .spc-tiles i { font-style: normal; font-size: 11px; opacity: .6; }
+.spc-dr { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.spc-dr button { border: 1px solid var(--line2); background: var(--panel2); border-radius: 10px; padding: 7px 10px; font: inherit; font-size: 13px; color: var(--fg); cursor: pointer; }
+.spc-pod { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.spc-pod li { display: flex; gap: 10px; align-items: center; } .spc-pod li b { font: 700 13px var(--mono); width: 26px; }
+.spc-t { width: 100%; } .spc-t tbody tr[data-act] { cursor: pointer; } .spc-t th { font: 600 10.5px var(--mono); text-transform: uppercase; opacity: .6; text-align: left; }
+.spc-t th.r { text-align: right; }
+.spc-pace td, .spc-pace th { padding-left: 4px; padding-right: 4px; font-size: 12.5px; }
+.spc-bar { display: inline-block; vertical-align: middle; width: 46px; height: 6px; border-radius: 3px; background: var(--line); margin-left: 6px; overflow: hidden; }
+.spc-bar b { display: block; height: 100%; background: var(--acc); }
