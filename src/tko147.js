@@ -6,8 +6,11 @@
    down, then the worse places). The sale itself (name, owner, staff, money) is tko82's, unchanged.
    Up to TK2.max (2) teams in the same winter when both qualify (F1 2005: Jordan, Minardi, Sauber and BAR all changed hands),
    and the grid-wide gap is TK2.gap (5) seasons, was TKO.gap 10.
+   Sim, fresh careers 8 x 20 seasons, takeovers a career: old rule 0.5; 6/8 one at a time gap 10: 2.0; gap 5: 2.9; 6/8 two
+   a winter gap 5: 4.5; 7/8 two a winter gap 5: 2.9 (this); gap 8: 2.75. Real F1 1999-2010 had about ten changes of owner.
+   The S19 save: Ashgrove (8/8) and Alpenwerk (7/8) are both sold that winter in 3 of 3 seeds (with need 6).
    TK2.off restores the old rule. */
-var TK2 = { v: 1, off: false, win: 8, need: 6, bot: 3, max: 2, gap: 5 };
+var TK2 = { v: 1, off: false, win: 8, need: 7, bot: 3, max: 2, gap: 5 };
 function tk2Count(S, t) {
   var n = S.teams.length, since = t.tko ? t.tko.s : 0, k = 0, last = null, sum = 0;
   for (var s = S.season - TK2.win + 1; s <= S.season; s++) {

@@ -378,6 +378,13 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.50.0 (15 Dec 2026): takeover rule (tko147.js)
+- Player's S19 save: Alpenwerk P10 P8 P7 P10 P10 P8 P10 (S12-S18), P10 11 times since S3, never sold (tko82 needed bottom two 6 in a row). Ashgrove bottom three 8/8.
+- tkoCandidate wrapped: bottom three (TK2.bot) in TK2.need 7 of TK2.win 8 seasons since the team's last takeover, plus tko82's low cash or facilities; sort by count then sum of places. Gap TK2.gap 5 (TKO.gap 10 unused now). TK2.max 2: second candidate kept as S.tko.pend2, applied after tko82's startNewSeason via tkoApply.
+- News sub 'after 6 seasons in the bottom two' replaced with the count; tkoPackText rule line rewritten plus the counts.
+- Sim 8 careers x 20: old 0.5 a career; final 2.9. Save sim (need 6): ASH -> Solenne, ALP -> Halvorsen end of S19 in 3/3 seeds.
+- qa/tk2.js (4).
+
 ## 2.49.0 (15 Dec 2026): AI teams run practice (aip146.js)
 - Player's own practice: 93% a weekend (S16-S17 setLog of the S18 save); AI got setEng 78% mean (p10 55, p90 98): a standing ~0.09 s a lap.
 - setEng wrapped: cars not the player's (aipMine: player driver, or the manager's team) get aipPct = APR.mid 86 + TD (setTDR-50)/50*3 + (sim-3)*1.5 + (fb-80)/15*2.5 + hash +-7 + tstSetBonus, clamp 60..98. Player's Engineer decides and sliders unchanged.
