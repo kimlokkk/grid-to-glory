@@ -18,7 +18,7 @@ var OWN = { v: 1, off: false, base: 0.45, pres: 0.08, win: 0.12, broke: 0.2, lo:
 function ownMakerP(S, t) {
   var cash = S.teams.map(function (x) { return x.fin ? x.fin.cash : 0; }), i = S.teams.indexOf(t);
   var broke = t.fin && cash.filter(function (v) { return v < cash[i]; }).length < 2;
-  var won = (t.wins0 || 0) > 0 || (t.sh || []).some(function (h) { return h.pos === 1; });
+  var m = typeof teamMeta === 'function' ? teamMeta(t) || t : t, won = (m.wins0 || 0) + (t.wins || 0) + (t.sh || []).reduce(function (a, h) { return a + (h.wins || 0); }, 0) > 0;
   return clamp(OWN.base + OWN.pres * ((t.prestige || 3) - 3) + (won ? OWN.win : 0) - (broke ? OWN.broke : 0), OWN.lo, OWN.hi);
 }
 /* decided once (the sale talk or the sale, whichever comes first) and kept, so the rumour and the buyer agree even when the
@@ -99,9 +99,9 @@ function ownStyle(k) {
   if (typeof finishRace === 'function') {
     var f0 = finishRace;
     finishRace = function (S) {
-      var n0 = S && S.news ? S.news.length : 0, r = f0.apply(this, arguments);
+      var r = f0.apply(this, arguments);
       try {
-        if (!OWN.off && S && S.news) S.news.slice(n0).forEach(function (x) { if (x && x.kick === 'SALE TALK' && !x.own) { var t = S.teams[x.t]; if (!t) return; x.own = 1; x.sub += ownKind(S, t) === 'maker' ? ' A car maker is said to be interested.' : ' An investment group is said to be circling.'; } });
+        if (!OWN.off && S && S.news) S.news.forEach(function (x) { if (x && x.kick === 'SALE TALK' && !x.own) { var t = S.teams[x.t]; if (!t) return; x.own = 1; x.sub += ownKind(S, t) === 'maker' ? ' A car maker is said to be interested.' : ' An investment group is said to be circling.'; } });
       } catch (e) { }
       return r;
     };
