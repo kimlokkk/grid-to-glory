@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.48.0', date: '15 Dec 2026', save: 2 };
+var APEX = { ver: '2.49.0', date: '15 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.49.0', d: 'Rival teams run their practice', date: '15 Dec 2026', l: [
+    'AI teams no longer take a plain engineer setup every weekend. They work through practice like you do and land around 87% on average, higher with a good technical director, a better simulator and drivers who give good feedback, and their weekend-to-weekend swing is much smaller.',
+    'A sharp practice still pays: a near-perfect setup is worth a few hundredths a lap over a good rival team, not a tenth over everyone as before. Engineer decides (no practice) is unchanged at about 78%, so skipping practice now costs you against the field.'
+  ] },
   { v: '2.48.0', d: 'Watch the paddock between jobs', date: '15 Dec 2026', l: [
     'After you retire to become a team principal, the years without a team now have their own screen, in tabs: Race (next race with run or skip, last podium and full result, title fight), Teams, Cars (pace bar plus aero, engine, chassis and reliability), Drivers (rating and age), Pit walls (each principal and director with rating and contract) and Years (champions and car pace at the start of every season).',
     'Tap any team or driver to open the full paddock dossier: car parts, staff, money, sponsors, ratings, career.',
