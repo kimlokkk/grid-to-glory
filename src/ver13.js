@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.50.0', date: '15 Dec 2026', save: 2 };
+var APEX = { ver: '2.51.0', date: '15 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.51.0', d: 'Sale talk before a takeover', date: '15 Dec 2026', l: [
+    'With four races left, a team heading for a takeover makes the news: "up for sale" when the deal is certain, "could be sold this winter" when it depends on where the team finishes, with the place it has to stay in. The buyer is named in the winter.'
+  ] },
   { v: '2.50.0', d: 'Takeovers that actually happen', date: '15 Dec 2026', l: [
     'A team that lives at the back now gets sold: bottom three of the constructors in 7 of the last 8 seasons, with the least money or the weakest facilities. Before, it had to be bottom two six seasons in a row, so one lucky P7 or P8 kept a hopeless team unsold for decades.',
     'Two teams can be sold in the same winter, then no takeover for five seasons (was one every ten).',

@@ -378,6 +378,11 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.51.0 (15 Dec 2026): sale talk (tko147.js)
+- finishRace wrapped: with TK2.warn 4 or fewer rounds left, tk2Watch (past bottom-three seasons + this season's place from teamStandings, low cash or facilities, gap open) -> SALE TALK news once a season per team (S.tko.warn). sure = already need without this season.
+- Save S19R8, 2 seeds: R19 news for ASH (up for sale) and ALP (could be sold, P9/P10); both sold in the winter.
+- qa/tk2.js (5).
+
 ## 2.50.0 (15 Dec 2026): takeover rule (tko147.js)
 - Player's S19 save: Alpenwerk P10 P8 P7 P10 P10 P8 P10 (S12-S18), P10 11 times since S3, never sold (tko82 needed bottom two 6 in a row). Ashgrove bottom three 8/8.
 - tkoCandidate wrapped: bottom three (TK2.bot) in TK2.need 7 of TK2.win 8 seasons since the team's last takeover, plus tko82's low cash or facilities; sort by count then sum of places. Gap TK2.gap 5 (TKO.gap 10 unused now). TK2.max 2: second candidate kept as S.tko.pend2, applied after tko82's startNewSeason via tkoApply.
