@@ -20,7 +20,7 @@ function tgRing(frac, text, sub, tone) {
 }
 function tgPart(t, k) {
   var sorted = S.teams.slice().sort(function (a, b) { return b.car[k] - a.car[k]; }), rank = sorted.indexOf(t) + 1, n = S.teams.length;
-  return { v: Math.round(t.car[k]), rank: rank, n: n, best: sorted[0], gap: Math.round(sorted[0].car[k] - t.car[k]), tone: rank <= Math.ceil(n * 0.3) ? 'good' : rank <= Math.ceil(n * 0.6) ? 'mid' : 'bad' };
+  return { v: Math.round(t.car[k]), s: Math.round(eraShow(t.car[k], k)), rank: rank, n: n, best: sorted[0], gap: Math.round(sorted[0].car[k] - t.car[k]), tone: rank <= Math.ceil(n * 0.3) ? 'good' : rank <= Math.ceil(n * 0.6) ? 'mid' : 'bad' };
 }
 
 /* ---------- hero: the car in the garage ---------- */
@@ -55,7 +55,7 @@ function tgBlueprint(t) {
   TG_PARTS.forEach(function (k) {
     var p = P[k[0]], dev = (typeof leadOn === 'function' && leadOn(S) && t.dev && t.dev.next ? t.dev.next : S.rd) === k[0];
     tiles[k[0]] = '<div class="tg-bp-tile ' + p.tone + (dev ? ' dev' : '') + '"><div class="tg-bp-tile-h">' + tgIco(k[0]) + '<span><b>' + k[1] + '</b><small>' + k[2] + '</small></span>' + (dev ? '<em>In dev</em>' : '') + '</div>' +
-      '<div class="tg-bp-tile-v"><b>' + p.v + '</b><span>#' + p.rank + '<small> of ' + p.n + '</small></span></div><i><u style="width:' + clamp(p.v, 0, 100) + '%"></u></i>' +
+      '<div class="tg-bp-tile-v"><b>' + p.s + '</b><span>#' + p.rank + '<small> of ' + p.n + '</small></span></div><i><u style="width:' + clamp(p.v, 0, 100) + '%"></u></i>' +
       '<p>' + (p.rank === 1 ? 'Best on the grid' : '−' + p.gap + ' to ' + esc(p.best.short)) + '</p></div>';
   });
   /* hotspots in car coordinates (700 x 274, nose to the right) */
@@ -66,7 +66,7 @@ function tgBlueprint(t) {
     dots += '<circle class="' + P[k[0]].tone + '" cx="' + h[0] + '" cy="' + h[1] + '" r="9"/>';
   });
   return '<section class="tg-bp">' +
-    '<div class="tg-bp-head"><div><small>Technical file</small><h2>' + esc(t.short) + ' car blueprint</h2></div><div class="tg-bp-pace"><small>Car pace</small><b>' + teamPace(t).toFixed(1) + '</b><span>#' + teamPaceRank(S, t.id) + ' of ' + S.teams.length + ' · reliability ' + Math.round(t.car.rel) + ' (#' + teamRelRank(S, t.id) + ')</span></div></div>' +
+    '<div class="tg-bp-head"><div><small>Technical file</small><h2>' + esc(t.short) + ' car blueprint</h2></div><div class="tg-bp-pace"><small>Car pace</small><b>' + eraPace(t).toFixed(1) + '</b><span>#' + teamPaceRank(S, t.id) + ' of ' + S.teams.length + ' · reliability ' + Math.round(t.car.rel) + ' (#' + teamRelRank(S, t.id) + ')</span></div></div>' +
     '<div class="tg-bp-stage"><div class="tg-bp-side">' + tiles.engine + tiles.rel + '</div>' +
     '<div class="tg-bp-car">' + carSVG(t, 700) + '<svg class="tg-bp-lines" viewBox="0 0 700 274" aria-hidden="true">' + lines + dots + '</svg></div>' +
     '<div class="tg-bp-side">' + tiles.aero + tiles.chassis + '</div></div></section>';
@@ -79,8 +79,8 @@ function tgWorkshop(t) {
   var h = '<section class="card team-panel tg-work">' + (lead ? tgHead('R&amp;D workshop', 'Decided on the pit wall', 'Their call') : tgHead('R&amp;D workshop', 'Pick the focus', 'Your call'));
   h += '<div class="tg-rd">' + TG_PARTS.map(function (k) {
     var p = tgPart(t, k[0]), on = (lead ? (ds && ds.k) : S.rd) === k[0];
-    if (lead) return '<div class="tg-rd-btn ' + (on ? 'on' : '') + '" style="cursor:default">' + tgIco(k[0]) + '<b>' + k[1] + '</b><span>' + p.v + ' · #' + p.rank + '</span><em>' + (on ? 'Next package' : '') + '</em></div>';
-    return '<button class="tg-rd-btn ' + (on ? 'on' : '') + (TG.pop === k[0] ? ' pop' : '') + '" data-act="rd" data-v="' + k[0] + '" aria-pressed="' + on + '">' + tgIco(k[0]) + '<b>' + k[1] + '</b><span>' + p.v + ' · #' + p.rank + '</span><em>' + (on ? 'In development' : 'Select') + '</em></button>';
+    if (lead) return '<div class="tg-rd-btn ' + (on ? 'on' : '') + '" style="cursor:default">' + tgIco(k[0]) + '<b>' + k[1] + '</b><span>' + p.s + ' · #' + p.rank + '</span><em>' + (on ? 'Next package' : '') + '</em></div>';
+    return '<button class="tg-rd-btn ' + (on ? 'on' : '') + (TG.pop === k[0] ? ' pop' : '') + '" data-act="rd" data-v="' + k[0] + '" aria-pressed="' + on + '">' + tgIco(k[0]) + '<b>' + k[1] + '</b><span>' + p.s + ' · #' + p.rank + '</span><em>' + (on ? 'In development' : 'Select') + '</em></button>';
   }).join('') + '</div>';
   if (lead) h += '<p class="tg-note" style="margin:6px 0 10px">' + esc(tp.name) + ' (principal) decides what to build and when, advised by ' + esc(t.dev.tdp.name) + ' (technical director). You are a driver: your part is the feedback you give.</p>';
   if (ds) {

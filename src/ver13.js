@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.52.0', date: '15 Dec 2026', save: 2 };
+var APEX = { ver: '2.53.0', date: '15 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.53.0', d: 'Car ratings that climb through an era', date: '15 Dec 2026', l: [
+    "Car ratings no longer drop every winter. Over the winter the whole grid finds lap time, and the ratings now show it: every tenth of a second the field gains adds 2.2 to every car's aero, engine, chassis and car pace. Through a rules era the numbers keep climbing, past 100 and well beyond.",
+    "When major new rules come in, the cars are slower and the numbers fall with them, then start climbing again. Minor rule changes cost a little.",
+    "Every car gets the same era points, so gaps, places and the race itself are unchanged. Reliability is not speed and keeps its own scale. The car pace ladder shows what the era adds, in points and in seconds a lap.",
+    "Tested over 12 seasons: the grid started around 67 to 91, reached about 132 to 146 near the end of a long era, and fell back to about 87 to 93 when new rules arrived."
+  ] },
   { v: '2.52.0', d: 'New owners with an identity', date: '15 Dec 2026', l: [
     'Who buys a team now depends on the team. A car maker goes for a team with a name and a history of wins. It brings a strong technical director, more engineers, faster factory growth and money over five seasons.',
     'New: racing engineering outfits, small companies of people who know cars, like Haas or Brawn GP. They are the most common buyer of a small team. Little money, but their upgrades come out better and break less, and they stay for good.',

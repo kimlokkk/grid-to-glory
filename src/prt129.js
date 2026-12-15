@@ -185,7 +185,7 @@ function prtGridCard(S, t, st) {
   var cust = prtCust(t), h = '<div class="card"><span class="mhq-sec">The car against the grid</span>';
   PARTS.forEach(function (k) {
     var v = prtSeenCar(S, t, st, k), vals = S.teams.map(function (x) { return x === t ? v : x.car[k]; }), best = Math.max.apply(null, vals), rk = 1 + vals.filter(function (x) { return x > v; }).length;
-    h += '<div class="mhq-part"><div class="row"><b>' + MHQ.part[k] + (k === 'engine' && cust ? ' <small class="dim">customer</small>' : '') + '</b><span class="mono">' + Math.round(v) + ' <span class="dim">· #' + rk + '</span></span></div>' + mhqBar(v - 40, 60, rk <= 3 ? 'var(--mhq-good)' : rk >= 8 ? 'var(--mhq-bad)' : null, best - 40) + '</div>';
+    h += '<div class="mhq-part"><div class="row"><b>' + MHQ.part[k] + (k === 'engine' && cust ? ' <small class="dim">customer</small>' : '') + '</b><span class="mono">' + Math.round(eraShow(v, k)) + ' <span class="dim">· #' + rk + '</span></span></div>' + mhqBar(v - 40, 60, rk <= 3 ? 'var(--mhq-good)' : rk >= 8 ? 'var(--mhq-bad)' : null, best - 40) + '</div>';
   });
   return h + '<p class="mhq-note" style="margin-top:6px">The line marks the best on the grid. New parts count at their wind tunnel number until they race.</p></div>';
 }
@@ -198,7 +198,7 @@ function prtCarsCard(S, t, st) {
     var d = ds[i]; if (!d) return;
     h += '<div class="prt-car" style="--tc:' + t.color + '"><b class="nm">' + esc(lastName(d)) + '</b>' + PARTS.map(function (k) {
       var v = prtSeenCar(S, t, st, k, i), o = v - prtSeenCar(S, t, st, k);
-      return '<div class="r"><span>' + MHQ.part[k] + (k === 'engine' && cust ? '*' : '') + '</span><em>' + v.toFixed(1) + (Math.abs(o) >= 0.05 ? '<i class="' + (o > 0 ? 'prt-up' : 'prt-dn') + '">' + (o > 0 ? '+' : '') + o.toFixed(1) + '</i>' : '') + '</em></div>';
+      return '<div class="r"><span>' + MHQ.part[k] + (k === 'engine' && cust ? '*' : '') + '</span><em>' + eraShow(v, k).toFixed(1) + (Math.abs(o) >= 0.05 ? '<i class="' + (o > 0 ? 'prt-up' : 'prt-dn') + '">' + (o > 0 ? '+' : '') + o.toFixed(1) + '</i>' : '') + '</em></div>';
     }).join('') + '<div class="prt-chips">' + ((st.fit || []).filter(function (f) { return f.car === i; }).map(function (f) { var p = prtPart(f.p); return '<span class="' + (!f.seen ? 'new' : f.g > 0 ? '' : 'bad') + '">' + p.n + ' ' + (f.seen ? (f.g > 0 ? '+' : '') + f.g.toFixed(1) : '?') + '</span>'; }).join('') || '<span style="opacity:.6">Launch spec</span>') + '</div></div>';
   });
   return h + '</div><p class="mhq-note" style="margin-top:8px">The small number is the gap to the other car. A new part shows "?" until it has raced.' + (cust ? ' *Customer power unit.' : '') + '</p></section>';

@@ -7664,7 +7664,7 @@ function tKereta() {
   h += '</div><p class="dim">No fixed upgrade calendar: each team principal decides when their package is ready. Patient bosses wait for a big, safer step; teams under pressure rush parts out, and rushed parts fail more often. Your team follows this R&amp;D focus, helped by your feedback skill. Every few seasons, new regulations can shake up the whole grid.</p>';
   if (S.rdLog.length) h += '<h3>Development log</h3>' + S.rdLog.slice(0, 5).map(function (l) { return '<p class="dim" style="font-size:13px">' + esc(l) + '</p>'; }).join('');
   h += '</div><div class="card"><h3 style="margin-bottom:8px">Car pace by team</h3><table class="t"><tbody>';
-  S.teams.slice().sort(function (a, b) { return teamPace(b) - teamPace(a); }).forEach(function (x, i) { h += '<tr class="' + (x.id === t.id ? 'me' : '') + '"><td class="mono dim" style="width:28px">' + (i + 1) + '</td><td>' + tagT(x) + ' ' + x.name + '</td><td class="r mono">' + teamPace(x).toFixed(1) + '</td></tr>'; });
+  S.teams.slice().sort(function (a, b) { return teamPace(b) - teamPace(a); }).forEach(function (x, i) { h += '<tr class="' + (x.id === t.id ? 'me' : '') + '"><td class="mono dim" style="width:28px">' + (i + 1) + '</td><td>' + tagT(x) + ' ' + x.name + '</td><td class="r mono">' + eraPace(x).toFixed(1) + '</td></tr>'; });
   return h + '</tbody></table></div></div>';
 }
 A['rd'] = function (d) { S.rd = d.v; save(); render(); };
@@ -11966,8 +11966,14 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.52.0', date: '15 Dec 2026', save: 2 };
+var APEX = { ver: '2.53.0', date: '15 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.53.0', d: 'Car ratings that climb through an era', date: '15 Dec 2026', l: [
+    "Car ratings no longer drop every winter. Over the winter the whole grid finds lap time, and the ratings now show it: every tenth of a second the field gains adds 2.2 to every car's aero, engine, chassis and car pace. Through a rules era the numbers keep climbing, past 100 and well beyond.",
+    "When major new rules come in, the cars are slower and the numbers fall with them, then start climbing again. Minor rule changes cost a little.",
+    "Every car gets the same era points, so gaps, places and the race itself are unchanged. Reliability is not speed and keeps its own scale. The car pace ladder shows what the era adds, in points and in seconds a lap.",
+    "Tested over 12 seasons: the grid started around 67 to 91, reached about 132 to 146 near the end of a long era, and fell back to about 87 to 93 when new rules arrived."
+  ] },
   { v: '2.52.0', d: 'New owners with an identity', date: '15 Dec 2026', l: [
     'Who buys a team now depends on the team. A car maker goes for a team with a name and a history of wins. It brings a strong technical director, more engineers, faster factory growth and money over five seasons.',
     'New: racing engineering outfits, small companies of people who know cars, like Haas or Brawn GP. They are the most common buyer of a small team. Little money, but their upgrades come out better and break less, and they stay for good.',
@@ -15109,7 +15115,7 @@ function tgRing(frac, text, sub, tone) {
 }
 function tgPart(t, k) {
   var sorted = S.teams.slice().sort(function (a, b) { return b.car[k] - a.car[k]; }), rank = sorted.indexOf(t) + 1, n = S.teams.length;
-  return { v: Math.round(t.car[k]), rank: rank, n: n, best: sorted[0], gap: Math.round(sorted[0].car[k] - t.car[k]), tone: rank <= Math.ceil(n * 0.3) ? 'good' : rank <= Math.ceil(n * 0.6) ? 'mid' : 'bad' };
+  return { v: Math.round(t.car[k]), s: Math.round(eraShow(t.car[k], k)), rank: rank, n: n, best: sorted[0], gap: Math.round(sorted[0].car[k] - t.car[k]), tone: rank <= Math.ceil(n * 0.3) ? 'good' : rank <= Math.ceil(n * 0.6) ? 'mid' : 'bad' };
 }
 
 /* ---------- hero: the car in the garage ---------- */
@@ -15144,7 +15150,7 @@ function tgBlueprint(t) {
   TG_PARTS.forEach(function (k) {
     var p = P[k[0]], dev = (typeof leadOn === 'function' && leadOn(S) && t.dev && t.dev.next ? t.dev.next : S.rd) === k[0];
     tiles[k[0]] = '<div class="tg-bp-tile ' + p.tone + (dev ? ' dev' : '') + '"><div class="tg-bp-tile-h">' + tgIco(k[0]) + '<span><b>' + k[1] + '</b><small>' + k[2] + '</small></span>' + (dev ? '<em>In dev</em>' : '') + '</div>' +
-      '<div class="tg-bp-tile-v"><b>' + p.v + '</b><span>#' + p.rank + '<small> of ' + p.n + '</small></span></div><i><u style="width:' + clamp(p.v, 0, 100) + '%"></u></i>' +
+      '<div class="tg-bp-tile-v"><b>' + p.s + '</b><span>#' + p.rank + '<small> of ' + p.n + '</small></span></div><i><u style="width:' + clamp(p.v, 0, 100) + '%"></u></i>' +
       '<p>' + (p.rank === 1 ? 'Best on the grid' : '−' + p.gap + ' to ' + esc(p.best.short)) + '</p></div>';
   });
   /* hotspots in car coordinates (700 x 274, nose to the right) */
@@ -15155,7 +15161,7 @@ function tgBlueprint(t) {
     dots += '<circle class="' + P[k[0]].tone + '" cx="' + h[0] + '" cy="' + h[1] + '" r="9"/>';
   });
   return '<section class="tg-bp">' +
-    '<div class="tg-bp-head"><div><small>Technical file</small><h2>' + esc(t.short) + ' car blueprint</h2></div><div class="tg-bp-pace"><small>Car pace</small><b>' + teamPace(t).toFixed(1) + '</b><span>#' + teamPaceRank(S, t.id) + ' of ' + S.teams.length + ' · reliability ' + Math.round(t.car.rel) + ' (#' + teamRelRank(S, t.id) + ')</span></div></div>' +
+    '<div class="tg-bp-head"><div><small>Technical file</small><h2>' + esc(t.short) + ' car blueprint</h2></div><div class="tg-bp-pace"><small>Car pace</small><b>' + eraPace(t).toFixed(1) + '</b><span>#' + teamPaceRank(S, t.id) + ' of ' + S.teams.length + ' · reliability ' + Math.round(t.car.rel) + ' (#' + teamRelRank(S, t.id) + ')</span></div></div>' +
     '<div class="tg-bp-stage"><div class="tg-bp-side">' + tiles.engine + tiles.rel + '</div>' +
     '<div class="tg-bp-car">' + carSVG(t, 700) + '<svg class="tg-bp-lines" viewBox="0 0 700 274" aria-hidden="true">' + lines + dots + '</svg></div>' +
     '<div class="tg-bp-side">' + tiles.aero + tiles.chassis + '</div></div></section>';
@@ -15168,8 +15174,8 @@ function tgWorkshop(t) {
   var h = '<section class="card team-panel tg-work">' + (lead ? tgHead('R&amp;D workshop', 'Decided on the pit wall', 'Their call') : tgHead('R&amp;D workshop', 'Pick the focus', 'Your call'));
   h += '<div class="tg-rd">' + TG_PARTS.map(function (k) {
     var p = tgPart(t, k[0]), on = (lead ? (ds && ds.k) : S.rd) === k[0];
-    if (lead) return '<div class="tg-rd-btn ' + (on ? 'on' : '') + '" style="cursor:default">' + tgIco(k[0]) + '<b>' + k[1] + '</b><span>' + p.v + ' · #' + p.rank + '</span><em>' + (on ? 'Next package' : '') + '</em></div>';
-    return '<button class="tg-rd-btn ' + (on ? 'on' : '') + (TG.pop === k[0] ? ' pop' : '') + '" data-act="rd" data-v="' + k[0] + '" aria-pressed="' + on + '">' + tgIco(k[0]) + '<b>' + k[1] + '</b><span>' + p.v + ' · #' + p.rank + '</span><em>' + (on ? 'In development' : 'Select') + '</em></button>';
+    if (lead) return '<div class="tg-rd-btn ' + (on ? 'on' : '') + '" style="cursor:default">' + tgIco(k[0]) + '<b>' + k[1] + '</b><span>' + p.s + ' · #' + p.rank + '</span><em>' + (on ? 'Next package' : '') + '</em></div>';
+    return '<button class="tg-rd-btn ' + (on ? 'on' : '') + (TG.pop === k[0] ? ' pop' : '') + '" data-act="rd" data-v="' + k[0] + '" aria-pressed="' + on + '">' + tgIco(k[0]) + '<b>' + k[1] + '</b><span>' + p.s + ' · #' + p.rank + '</span><em>' + (on ? 'In development' : 'Select') + '</em></button>';
   }).join('') + '</div>';
   if (lead) h += '<p class="tg-note" style="margin:6px 0 10px">' + esc(tp.name) + ' (principal) decides what to build and when, advised by ' + esc(t.dev.tdp.name) + ' (technical director). You are a driver: your part is the feedback you give.</p>';
   if (ds) {
@@ -16558,7 +16564,7 @@ function pdTeamHTML(r) {
   if(!t.spec&&typeof presHTML==='function'&&t.prestige!=null)overview+='<div class="pd-span pd-f1g">'+presHTML(t,v.teams)+'</div>';
   overview+=pdPanel('Race drivers','The starting line-up',pdLineup(v,t,r.league),'pd-span');
   var parts=t.spec?[['setup','Setup'],['crew','Pit crew'],['coaching','Coaching']]:[['aero','Aero'],['engine','Engine'],['chassis','Chassis'],['rel','Reliability']];
-  var performance=pdPanel(t.spec?'Team support':'Car development',t.spec?'The people behind the pace':'The package on track','<div class="pd-bars">'+parts.map(function(p){var value=Math.round(t.spec?(t.ops||{})[p[0]]*100:t.car[p[0]]),rank=v.teams.filter(function(x){return t.spec?((x.ops||{})[p[0]]||0)>((t.ops||{})[p[0]]||0):x.car[p[0]]>t.car[p[0]];}).length+1;return '<div><span>'+p[1]+'<b>'+value+' <small>/100</small></b></span>'+driverMeter(value,100,p[1])+'<small>#'+rank+' in '+r.league.toUpperCase()+'</small></div>';}).join('')+'</div><p class="pd-note">'+(t.spec?'The engine, aero and chassis are shared across this championship. Support ratings describe this team’s operation.':'Component ranks compare the current '+r.league.toUpperCase()+' grid.')+'</p>','pd-span');
+  var performance=pdPanel(t.spec?'Team support':'Car development',t.spec?'The people behind the pace':'The package on track','<div class="pd-bars">'+parts.map(function(p){var value=Math.round(t.spec?(t.ops||{})[p[0]]*100:t.car[p[0]]),rank=v.teams.filter(function(x){return t.spec?((x.ops||{})[p[0]]||0)>((t.ops||{})[p[0]]||0):x.car[p[0]]>t.car[p[0]];}).length+1;var era=t.spec||v.teams!==S.teams||p[0]==='rel'?0:eraPts(S),shown=Math.round(value+era);return '<div><span>'+p[1]+'<b>'+shown+(Math.abs(era)<0.05?' <small>/100</small>':'')+'</b></span>'+driverMeter(value,100,p[1])+'<small>#'+rank+' in '+r.league.toUpperCase()+'</small></div>';}).join('')+'</div><p class="pd-note">'+(t.spec?'The engine, aero and chassis are shared across this championship. Support ratings describe this team’s operation.':'Component ranks compare the current '+r.league.toUpperCase()+' grid.')+'</p>','pd-span');
   if(dv.tp)performance+=pdPanel('Leadership','On the pit wall','<div class="pd-people"><div><small>Team principal</small><b>'+(typeof leadOn==='function'&&leadOn(S)&&!t.spec&&r.league===leagueOf(S)?'<button class="lp-link" data-act="pd-staff" data-v="tp:t:'+t.id+'">'+esc(dv.tp.name)+' ↗</button>':esc(dv.tp.name))+'</b><span>'+tpStyle(dv.tp.amb)+' · Rating '+(typeof staffShow==='function'?staffShow(pct100(dv.tp.skill,.75,1.25)):pct100(dv.tp.skill,.75,1.25))+'</span></div>'+(dv.tdp?'<div><small>Technical director</small><b>'+(typeof leadOn==='function'&&leadOn(S)&&!t.spec&&r.league===leagueOf(S)?'<button class="lp-link" data-act="pd-staff" data-v="td:t:'+t.id+'">'+esc(dv.tdp.name)+' ↗</button>':esc(dv.tdp.name))+'</b><span>Rating '+(typeof staffShow==='function'?staffShow(pct100(dv.td,.8,1.2)):pct100(dv.td,.8,1.2))+'</span></div>':'')+'<div><small>Technical staff</small><b>'+pct100(dv.staff,.8,1.2)+' /100</b></div><div><small>Board target</small><b>'+(dv.target?'P'+dv.target:'Not recorded')+'</b></div>'+(typeof leadOn==='function'&&leadOn(S)&&!t.spec&&dv.tdp?'<div><small>Right calls</small><b>'+Math.round(leadOdds(S,t).right*100)+'%</b><span>Feedback '+Math.round(leadFeedback(S,t))+'</span></div>':'')+'</div>','pd-span');
   if(!t.spec&&typeof rdpHTML==='function'){try{var rdpH=rdpHTML(t,true);if(rdpH)performance+='<div class="pd-span">'+rdpH+'</div>';}catch(e){}}   /* 2.17: research and the principal's plan */
   var operations='';if(!t.spec){var payroll={dr:0,st:0,exp:0,n:0};ds.forEach(function(d){var c=d.con?Object.assign({},d.con):null;if(pdMine(d)){c=c||{pay:payFor(ovr(d))};c.end=S.season+S.contract-1;}if(c){payroll.dr+=c.pay;payroll.n++;if(c.end<=S.season)payroll.exp++;}});[dv.tp,dv.tdp].forEach(function(p){if(p&&p.con){payroll.st+=p.con.pay;payroll.n++;if(p.con.end<=S.season)payroll.exp++;}});operations+=pdPanel('Contracts','The team commitments',pfTiles([['Driver pay',payTxt(payroll.dr)],['Staff pay',payTxt(payroll.st)],['Expiring',payroll.exp+' of '+payroll.n]]),'pd-span');}
@@ -16833,8 +16839,8 @@ function spTeams(S) {
   var ranks = { aero: spRank(S.teams, 'aero'), engine: spRank(S.teams, 'engine'), chassis: spRank(S.teams, 'chassis'), rel: spRank(S.teams, 'rel') }, pr = powerRank(S), me0 = S.drivers[S.pi].team, L = [];
   teamStandings(S).forEach(function (t, i) {
     var c = t.car, d = t.dev || {}, f = t.fin, tp = d.tp, ch = typeof TEAM_CHARS !== 'undefined' && t.char && TEAM_CHARS[t.char] ? TEAM_CHARS[t.char].name : '';
-    L.push((t.id === me0 ? '[PLAYER TEAM] ' : '') + t.name + (typeof spxOn === 'function' && spxOn(S) && spxName(t) !== t.name ? ' [racing as ' + spxName(t) + ']' : '') + ' (' + t.short + ')' + (S.round ? ' · constructors P' + (i + 1) : ' · no races yet') + ' · car pace rank #' + teamPaceRank(S, t.id) + ' (aero, engine, chassis avg ' + teamPace(t).toFixed(1) + ') · reliability ' + Math.round(c.rel) + ' (#' + teamRelRank(S, t.id) + ')');
-    L.push('  Car: aero ' + Math.round(c.aero) + ' (#' + ranks.aero[t.id] + '), engine ' + Math.round(c.engine) + ' (#' + ranks.engine[t.id] + '), chassis ' + Math.round(c.chassis) + ' (#' + ranks.chassis[t.id] + '), reliability ' + Math.round(c.rel) + ' (#' + ranks.rel[t.id] + ')');
+    L.push((t.id === me0 ? '[PLAYER TEAM] ' : '') + t.name + (typeof spxOn === 'function' && spxOn(S) && spxName(t) !== t.name ? ' [racing as ' + spxName(t) + ']' : '') + ' (' + t.short + ')' + (S.round ? ' · constructors P' + (i + 1) : ' · no races yet') + ' · car pace rank #' + teamPaceRank(S, t.id) + ' (aero, engine, chassis avg ' + eraPace(t).toFixed(1) + ') · reliability ' + Math.round(c.rel) + ' (#' + teamRelRank(S, t.id) + ')');
+    L.push('  Car: aero ' + Math.round(eraShow(c.aero, 'aero')) + ' (#' + ranks.aero[t.id] + '), engine ' + Math.round(eraShow(c.engine, 'engine')) + ' (#' + ranks.engine[t.id] + '), chassis ' + Math.round(eraShow(c.chassis, 'chassis')) + ' (#' + ranks.chassis[t.id] + '), reliability ' + Math.round(c.rel) + ' (#' + ranks.rel[t.id] + ')');
     if (typeof engLabel === 'function') L.push('  Engine deal: ' + engLabel(S, t) + (t.fac ? ' · facilities ' + facName(t) + ' (R&D ' + (facMul(t) >= 1 ? '+' : '') + Math.round((facMul(t) - 1) * 100) + '%)' : ''));
     if (typeof paceTrendText === 'function' && paceTrendText(S, t)) L.push('  ' + paceTrendText(S, t));
     if (typeof upgText === 'function' && upgText(S, t, S.season)) L.push('  ' + upgText(S, t, S.season));
@@ -19586,26 +19592,26 @@ function paceRankOf(list, i) { var v = list[i], n = 1; list.forEach(function (x)
 /* ---------- the pace ladder, broadcast style ---------- */
 tgPower = function (t) {
   var list = S.teams.slice().sort(function (a, b) { return teamPace(b) - teamPace(a); }), mine = teamPace(t), top = teamPace(list[0]), low = Math.min(50, teamPace(list[list.length - 1]) - 5);
-  var snap = S.paceS && S.paceS.s === S.season ? S.paceS : null, my = list.indexOf(t) + 1;
+  var snap = S.paceS && S.paceS.s === S.season ? S.paceS : null, my = list.indexOf(t) + 1, ep = eraPts(S), el = eraLine(S);   /* 2.53: shown numbers carry the era (era149.js); bars, gaps and ranks stay raw */
   var rows = list.map(function (x, i) {
     var v = teamPace(x), d = v - mine, tr = '';
     if (snap) { var r0 = paceRankOf(snap.p, x.id), mv = r0 - (i + 1); tr = mv > 0 ? '<em class="cp-up">▲' + mv + '</em>' : mv < 0 ? '<em class="cp-dn">▼' + (-mv) + '</em>' : '<em class="cp-eq">–</em>'; }
-    return '<div class="cp-row' + (x === t ? ' on' : '') + '" style="--c:' + x.color + '"><em class="cp-pos">' + (i + 1) + '</em><span class="cp-tm">' + esc(x.short) + '</span><span class="cp-bar"><i style="width:' + clamp((v - low) / (top - low) * 100, 4, 100) + '%"></i></span><b>' + v.toFixed(1) + '</b><span class="cp-d">' + (x === t ? 'YOU' : (d > 0 ? '+' : '') + d.toFixed(1)) + '</span>' + (snap ? tr : '') + '</div>';
+    return '<div class="cp-row' + (x === t ? ' on' : '') + '" style="--c:' + x.color + '"><em class="cp-pos">' + (i + 1) + '</em><span class="cp-tm">' + esc(x.short) + '</span><span class="cp-bar"><i style="width:' + clamp((v - low) / (top - low) * 100, 4, 100) + '%"></i></span><b>' + (v + ep).toFixed(1) + '</b><span class="cp-d">' + (x === t ? 'YOU' : (d > 0 ? '+' : '') + d.toFixed(1)) + '</span>' + (snap ? tr : '') + '</div>';
   }).join('');
   var gain = snap ? +(mine - snap.p[t.id]).toFixed(1) : null;
   /* 2.19.1: a slider, one ladder per part (player's request: see the rank by component) */
   var part = function (k) {
     var L = S.teams.slice().sort(function (a, b) { return b.car[k] - a.car[k]; }), me = t.car[k], hi = L[0].car[k], lo = Math.min(50, L[L.length - 1].car[k] - 5), pos = L.indexOf(t) + 1;
-    var R = L.map(function (x, i) { var v = x.car[k], d = v - me; return '<div class="cp-row' + (x === t ? ' on' : '') + '" style="--c:' + x.color + '"><em class="cp-pos">' + (i + 1) + '</em><span class="cp-tm">' + esc(x.short) + '</span><span class="cp-bar"><i style="width:' + clamp((v - lo) / Math.max(0.1, hi - lo) * 100, 4, 100) + '%"></i></span><b>' + v.toFixed(1) + '</b><span class="cp-d">' + (x === t ? 'YOU' : (d > 0 ? '+' : '') + d.toFixed(1)) + '</span></div>'; }).join('');
+    var R = L.map(function (x, i) { var v = x.car[k], d = v - me; return '<div class="cp-row' + (x === t ? ' on' : '') + '" style="--c:' + x.color + '"><em class="cp-pos">' + (i + 1) + '</em><span class="cp-tm">' + esc(x.short) + '</span><span class="cp-bar"><i style="width:' + clamp((v - lo) / Math.max(0.1, hi - lo) * 100, 4, 100) + '%"></i></span><b>' + eraShow(v, k).toFixed(1) + '</b><span class="cp-d">' + (x === t ? 'YOU' : (d > 0 ? '+' : '') + d.toFixed(1)) + '</span></div>'; }).join('');
     return { pos: pos, html: '<div class="cp-rows">' + R + '</div>' };
   };
   var PN = [['aero', 'Aero', 'wings and floor'], ['engine', 'Engine', 'power unit'], ['chassis', 'Chassis', 'suspension and balance'], ['rel', 'Reliability', 'finishing races, not speed']];
-  var slides = [{ k: 'pace', n: 'Pace', pos: my, html: '<div class="cp-rows' + (snap ? ' cp-trend' : '') + '">' + rows + '</div>', foot: 'Gap: each car against yours' + (snap ? ' · arrows: places gained or lost since round ' + (snap.r + 1) + ' · your car ' + (gain >= 0 ? '+' : '') + gain + ' since then' : '') }]
+  var slides = [{ k: 'pace', n: 'Pace', pos: my, html: '<div class="cp-rows' + (snap ? ' cp-trend' : '') + '">' + rows + '</div>', foot: 'Gap: each car against yours' + (el ? ' · ' + el : '') + (snap ? ' · arrows: places gained or lost since round ' + (snap.r + 1) + ' · your car ' + (gain >= 0 ? '+' : '') + gain + ' since then' : '') }]
     .concat(PN.map(function (p) { var r = part(p[0]); return { k: p[0], n: p[1], pos: r.pos, html: r.html, foot: p[1] + ': ' + p[2] + ' · you are #' + r.pos + ' of ' + list.length }; }));
   return '<section class="f1g cp-card tg-power" style="--tc:' + t.color + '"><header class="f1g-h"><span class="f1g-chip">PACE</span><div><small>Grid · aero, engine, chassis</small><h3>Car pace ladder</h3></div><span class="f1g-per"><b>#' + my + '</b><small>OF ' + list.length + '</small></span></header>' +
     '<div class="cp-tabs" role="tablist">' + slides.map(function (x, i) { return '<button class="cp-tab' + (i ? '' : ' on') + '" data-act="cp-go" data-v="' + x.k + '" role="tab">' + x.n + ' <em>#' + x.pos + '</em></button>'; }).join('') + '</div>' +
     '<div class="cp-track">' + slides.map(function (x) { return '<div class="cp-slide" data-k="' + x.k + '">' + x.html + '<p class="f1g-foot">' + x.foot + '</p></div>'; }).join('') + '</div>' +
-    tgHelp('What is car pace?', '<p>The average of Aero, Engine and Chassis: how fast the car is. Swipe or tap a tab to rank the grid by one part. Reliability is shown on its own (the last tab and the blueprint), because it decides how often the car breaks, not its speed.</p>') + '</section>';
+    tgHelp('What is car pace?', '<p>The average of Aero, Engine and Chassis: how fast the car is. The numbers also carry the era: every tenth of a second the whole grid finds over the winters adds 2.2 to every car, and new rules take it away again, so the number climbs through an era like the lap times do. Every car gets the same, so gaps and places do not change. Swipe or tap a tab to rank the grid by one part. Reliability is shown on its own (the last tab and the blueprint), because it decides how often the car breaks, not its speed.</p>') + '</section>';
 };
 (function () {
   if (typeof A === 'undefined' || typeof document === 'undefined') return;
@@ -19630,13 +19636,13 @@ function upgText(S, t, season) {
 function paceTrendText(S, t) {
   var s = S.paceS; if (!s || s.s !== S.season) return '';
   var now = S.teams.map(function (x) { return teamPace(x); }), r0 = paceRankOf(s.p, t.id), r1 = paceRankOf(now, t.id), d = now[t.id] - s.p[t.id];
-  return 'Car pace trend: ' + s.p[t.id].toFixed(1) + ' (#' + r0 + ') at round ' + (s.r + 1) + ' → ' + now[t.id].toFixed(1) + ' (#' + r1 + ') now, ' + (d >= 0 ? '+' : '') + d.toFixed(1);
+  var ep = eraPts(S); return 'Car pace trend: ' + (s.p[t.id] + ep).toFixed(1) + ' (#' + r0 + ') at round ' + (s.r + 1) + ' → ' + (now[t.id] + ep).toFixed(1) + ' (#' + r1 + ') now, ' + (d >= 0 ? '+' : '') + d.toFixed(1);
 }
 function myCarText(S) {
   var p = S.drivers[S.pi], t = S.teams[p.team]; if (!t || t.spec) return '';
   var n = S.teams.length, rk = function (k) { return 1 + S.teams.filter(function (x) { return x.car[k] > t.car[k]; }).length; };
-  var parts = ['aero', 'engine', 'chassis', 'rel'].map(function (k) { return UPG_PN[k] + ' ' + Math.round(t.car[k]) + ' (#' + rk(k) + ')'; }).join(', ');
-  var L = ['Your car: ' + t.name + ' · car pace ' + teamPace(t).toFixed(1) + ' (#' + teamPaceRank(S, t.id) + ' of ' + n + ') · ' + parts];
+  var parts = ['aero', 'engine', 'chassis', 'rel'].map(function (k) { return UPG_PN[k] + ' ' + Math.round(eraShow(t.car[k], k)) + ' (#' + rk(k) + ')'; }).join(', ');
+  var L = ['Your car: ' + t.name + ' · car pace ' + eraPace(t).toFixed(1) + ' (#' + teamPaceRank(S, t.id) + ' of ' + n + ') · ' + parts];
   var tr = paceTrendText(S, t); if (tr) L.push('  ' + tr);
   if (typeof atrOn === 'function' && atrOn(S)) L.push('  ' + atrPackLine(S, t));
   var u = upgText(S, t, S.season); if (u) L.push('  ' + u);
@@ -20200,7 +20206,7 @@ function sprTeams(S) {
   return teamStandings(S).map(function (t, i) {
     var p0 = S.paceS && S.paceS.s === S.season ? S.paceS.p[t.id] : null, f = t.fin || {}, L = typeof upgList === 'function' ? upgList(S, S.season).filter(function (x) { return x[1] === t.id && x[0]; }) : [];
     var parts = ['P' + (i + 1) + ' ' + (typeof spxDisp === 'function' ? spxDisp(t) : t.name) + ' (' + t.short + ') ' + t.pts + ' pts, ' + t.wins + ' wins',
-      'car pace ' + (p0 != null ? p0.toFixed(1) + ' -> ' : '') + teamPace(t).toFixed(1) + ' (#' + teamPaceRank(S, t.id) + ')',
+      'car pace ' + (p0 != null ? (p0 + eraPts(S)).toFixed(1) + ' -> ' : '') + eraPace(t).toFixed(1) + ' (#' + teamPaceRank(S, t.id) + ')',
       L.length + ' upgrade' + (L.length === 1 ? '' : 's') + (L.length ? ' (+' + L.filter(function (x) { return x[3] >= 0; }).reduce(function (a, x) { return a + x[3]; }, 0).toFixed(1) + ')' : ''),
       'spent $' + Math.round(f.spent || 0) + 'M of $' + Math.round(f.fund || 0) + 'M'];
     if (t.dev && t.dev.tp) parts.push('principal ' + t.dev.tp.name + (t.dev.tp.exd ? ' (former driver)' : ''));
@@ -25515,7 +25521,7 @@ function mhqCar(S, t) {
   var h = '<div class="card"><span class="mhq-sec">The car against the grid</span>';
   PARTS.forEach(function (k) {
     var vals = S.teams.map(function (x) { return x.car[k]; }), best = Math.max.apply(null, vals), rk = 1 + vals.filter(function (v) { return v > t.car[k]; }).length, v = t.car[k];
-    h += '<div class="mhq-part"><div class="row"><b>' + MHQ.part[k] + (k === 'engine' && cust ? ' <small class="dim">customer</small>' : '') + '</b><span class="mono">' + Math.round(v) + ' <span class="dim">· #' + rk + '</span></span></div>' + mhqBar(v - 40, 60, rk <= 3 ? 'var(--mhq-good)' : rk >= 8 ? 'var(--mhq-bad)' : null, best - 40) + '</div>';
+    h += '<div class="mhq-part"><div class="row"><b>' + MHQ.part[k] + (k === 'engine' && cust ? ' <small class="dim">customer</small>' : '') + '</b><span class="mono">' + Math.round(eraShow(v, k)) + ' <span class="dim">· #' + rk + '</span></span></div>' + mhqBar(v - 40, 60, rk <= 3 ? 'var(--mhq-good)' : rk >= 8 ? 'var(--mhq-bad)' : null, best - 40) + '</div>';
   });
   h += '<p class="mhq-note" style="margin-top:6px">The line marks the best on the grid.</p></div>';
   /* project */
@@ -26702,7 +26708,7 @@ function prtGridCard(S, t, st) {
   var cust = prtCust(t), h = '<div class="card"><span class="mhq-sec">The car against the grid</span>';
   PARTS.forEach(function (k) {
     var v = prtSeenCar(S, t, st, k), vals = S.teams.map(function (x) { return x === t ? v : x.car[k]; }), best = Math.max.apply(null, vals), rk = 1 + vals.filter(function (x) { return x > v; }).length;
-    h += '<div class="mhq-part"><div class="row"><b>' + MHQ.part[k] + (k === 'engine' && cust ? ' <small class="dim">customer</small>' : '') + '</b><span class="mono">' + Math.round(v) + ' <span class="dim">· #' + rk + '</span></span></div>' + mhqBar(v - 40, 60, rk <= 3 ? 'var(--mhq-good)' : rk >= 8 ? 'var(--mhq-bad)' : null, best - 40) + '</div>';
+    h += '<div class="mhq-part"><div class="row"><b>' + MHQ.part[k] + (k === 'engine' && cust ? ' <small class="dim">customer</small>' : '') + '</b><span class="mono">' + Math.round(eraShow(v, k)) + ' <span class="dim">· #' + rk + '</span></span></div>' + mhqBar(v - 40, 60, rk <= 3 ? 'var(--mhq-good)' : rk >= 8 ? 'var(--mhq-bad)' : null, best - 40) + '</div>';
   });
   return h + '<p class="mhq-note" style="margin-top:6px">The line marks the best on the grid. New parts count at their wind tunnel number until they race.</p></div>';
 }
@@ -26715,7 +26721,7 @@ function prtCarsCard(S, t, st) {
     var d = ds[i]; if (!d) return;
     h += '<div class="prt-car" style="--tc:' + t.color + '"><b class="nm">' + esc(lastName(d)) + '</b>' + PARTS.map(function (k) {
       var v = prtSeenCar(S, t, st, k, i), o = v - prtSeenCar(S, t, st, k);
-      return '<div class="r"><span>' + MHQ.part[k] + (k === 'engine' && cust ? '*' : '') + '</span><em>' + v.toFixed(1) + (Math.abs(o) >= 0.05 ? '<i class="' + (o > 0 ? 'prt-up' : 'prt-dn') + '">' + (o > 0 ? '+' : '') + o.toFixed(1) + '</i>' : '') + '</em></div>';
+      return '<div class="r"><span>' + MHQ.part[k] + (k === 'engine' && cust ? '*' : '') + '</span><em>' + eraShow(v, k).toFixed(1) + (Math.abs(o) >= 0.05 ? '<i class="' + (o > 0 ? 'prt-up' : 'prt-dn') + '">' + (o > 0 ? '+' : '') + o.toFixed(1) + '</i>' : '') + '</em></div>';
     }).join('') + '<div class="prt-chips">' + ((st.fit || []).filter(function (f) { return f.car === i; }).map(function (f) { var p = prtPart(f.p); return '<span class="' + (!f.seen ? 'new' : f.g > 0 ? '' : 'bad') + '">' + p.n + ' ' + (f.seen ? (f.g > 0 ? '+' : '') + f.g.toFixed(1) : '?') + '</span>'; }).join('') || '<span style="opacity:.6">Launch spec</span>') + '</div></div>';
   });
   return h + '</div><p class="mhq-note" style="margin-top:8px">The small number is the gap to the other car. A new part shows "?" until it has raced.' + (cust ? ' *Customer power unit.' : '') + '</p></section>';
@@ -26868,7 +26874,7 @@ prtCarsCard = function (S, t, st) {
     var meters = PARTS.map(function (k) {
       var v = prtSeenCar(S, t, st, k, i), o = v - prtSeenCar(S, t, st, k), vals = S.teams.map(function (x) { return x === t ? v : x.car[k]; }), best = Math.max.apply(null, vals), lo = Math.min.apply(null, vals) - 3, rk = prvRank(S, t, st, k);
       var w = clamp((v - lo) / Math.max(1, best - lo) * 100, 3, 100), col = rk <= 3 ? '#4fd18b' : rk >= 8 ? '#ff7a74' : '#ffd24a';
-      return '<div><small>' + (k === 'engine' ? 'PU' + (cust ? '*' : '') : k === 'rel' ? 'Rel' : PRV.cat[k][1]) + '</small><b>' + v.toFixed(1) + (Math.abs(o) >= 0.05 ? '<em class="' + (o > 0 ? 'up' : 'dn') + '">' + (o > 0 ? '+' : '') + o.toFixed(1) + '</em>' : '') + '</b><u><s style="width:' + w + '%;background:' + col + '"></s><i></i></u></div>';
+      return '<div><small>' + (k === 'engine' ? 'PU' + (cust ? '*' : '') : k === 'rel' ? 'Rel' : PRV.cat[k][1]) + '</small><b>' + eraShow(v, k).toFixed(1) + (Math.abs(o) >= 0.05 ? '<em class="' + (o > 0 ? 'up' : 'dn') + '">' + (o > 0 ? '+' : '') + o.toFixed(1) + '</em>' : '') + '</b><u><s style="width:' + w + '%;background:' + col + '"></s><i></i></u></div>';
     }).join('');
     h += '<div class="prv-car"><div class="nm"><b>' + esc(lastName(d)) + '<em>CAR ' + (i + 1) + '</em></b><span>' + (fits.length ? fits.length + ' new' : 'launch spec') + '</span></div><div class="prv-stage">' + (typeof carSVG === 'function' ? carSVG(t, 340) : '') + mk + '</div><div class="prv-mt">' + meters + '</div></div>';
   });
@@ -26933,7 +26939,7 @@ prtGridCard = function (S, t, st) {
   PARTS.forEach(function (k) {
     var v = prtSeenCar(S, t, st, k), vals = S.teams.map(function (x) { return x === t ? v : x.car[k]; }), hi = Math.max.apply(null, vals), lo = Math.min.apply(null, vals), rk = prvRank(S, t, st, k);
     var pos = function (x) { return 4 + 92 * (x - lo) / Math.max(1, hi - lo); };
-    h += '<div class="prv-strip"><div class="t"><b>' + PRV.cat[k][1] + '</b><span>' + v.toFixed(1) + '<em>#' + rk + ' of ' + S.teams.length + '</em></span></div><div class="prv-line">' +
+    h += '<div class="prv-strip"><div class="t"><b>' + PRV.cat[k][1] + '</b><span>' + eraShow(v, k).toFixed(1) + '<em>#' + rk + ' of ' + S.teams.length + '</em></span></div><div class="prv-line">' +
       S.teams.map(function (x) { var me = x === t; return '<i class="' + (me ? 'me' : '') + '" style="left:' + pos(me ? v : x.car[k]).toFixed(1) + '%;background:' + x.color + '" title="' + esc(x.name) + '"></i>'; }).join('') + '</div></div>';
   });
   return h + '<p class="mhq-note" style="margin-top:8px">New parts count at their wind tunnel number until they race.</p></section>';
@@ -28392,7 +28398,7 @@ var SPL = { v: 1, off: false, keep: 16, years: 5 };
 function splInit(S) { if (!S.spl || S.spl.v !== 1) S.spl = { v: 1, pace: [], moves: [], ret: [] }; return S.spl; }
 function splPace(S, at) {
   if (SPL.off || !S || !S.teams || S.mode !== 'pro') return;
-  var L = splInit(S), row = { s: S.season, at: at, p: S.teams.map(function (t) { var c = t.car || {}; return [t.id, Math.round(teamPace(t) * 10) / 10, Math.round(c.aero || 0), Math.round(c.engine || 0), Math.round(c.chassis || 0), Math.round(c.rel || 0)]; }) };
+  var L = splInit(S), row = { s: S.season, at: at, p: S.teams.map(function (t) { var c = t.car || {}; return [t.id, Math.round(teamPace(t) * 10) / 10, Math.round(c.aero || 0), Math.round(c.engine || 0), Math.round(c.chassis || 0), Math.round(c.rel || 0), Math.round(eraPts(S) * 10) / 10]; }) };   /* [6]: the era points at the time (2.53, era149.js); rows before 2.53 have none and show raw */
   L.pace = L.pace.filter(function (x) { return !(x.s === row.s && x.at === at); }).concat([row]).filter(function (x) { return x.s > S.season - SPL.keep; });
 }
 function splWinter(S) {
@@ -28457,9 +28463,9 @@ function splYearsText(S) {
     var rk = function (row) { var o = {}; row.p.slice().sort(function (a, b) { return b[1] - a[1]; }).forEach(function (x, i) { o[x[0]] = i + 1; }); return o; };
     var ranks = rows.map(rk);
     S.teams.slice().sort(function (a, b) { return teamPace(b) - teamPace(a); }).forEach(function (t) {
-      var bits = rows.map(function (row, i) { var x = row.p.filter(function (y) { return y[0] === t.id; })[0]; return x ? 'S' + row.s + ' ' + row.at + ' ' + x[1] + ' (#' + ranks[i][t.id] + ')' : null; }).filter(Boolean);
+      var bits = rows.map(function (row, i) { var x = row.p.filter(function (y) { return y[0] === t.id; })[0]; return x ? 'S' + row.s + ' ' + row.at + ' ' + (Math.round((x[1] + (x[6] || 0)) * 10) / 10) + ' (#' + ranks[i][t.id] + ')' : null; }).filter(Boolean);
       var c = t.car || {};
-      L.push('- ' + t.short + ': ' + bits.join(' → ') + ' · now ' + teamPace(t).toFixed(1) + ' (aero ' + Math.round(c.aero) + ', engine ' + Math.round(c.engine) + ', chassis ' + Math.round(c.chassis) + ', reliability ' + Math.round(c.rel) + ')');
+      L.push('- ' + t.short + ': ' + bits.join(' → ') + ' · now ' + eraPace(t).toFixed(1) + ' (aero ' + Math.round(eraShow(c.aero, 'aero')) + ', engine ' + Math.round(eraShow(c.engine, 'engine')) + ', chassis ' + Math.round(eraShow(c.chassis, 'chassis')) + ', reliability ' + Math.round(c.rel) + ')');
     });
   }
   /* staff moves */
@@ -28808,5 +28814,31 @@ if (typeof TKO_LIV !== 'undefined') {
   TKO_LIV.LIN = { s: '#11161c', a: '#e8ff3a', p: 'split', pod: 's', halo: 'a' };
   TKO_LIV.OKA = { s: '#f2e8c9', a: '#0f1330', p: 'hoops', pod: 'b', halo: 's' };
   TKO_LIV.CAS = { s: '#2a1f14', a: '#f4efe6', p: 'ribbon', pod: 's', halo: 'a' };
+}
+'use strict';
+/* ===== Era rating (2.53): the car numbers on screen follow the era =====
+   The sim keeps every part on its 45-99 scale, and each winter it pulls the grid's average back (DEV.meanKeep), so on screen
+   a car looked slower every new season although the whole field laps faster (S.chn.sec, the time found through an era, chain104).
+   The shown rating adds that time back as points: eraPts = S.chn.sec / P2.carK (0.045 s a point). It is the same for every car
+   and every pace part (aero, engine, chassis, car pace), never reliability, so the number climbs through an era and drops when
+   major rules come in, like the lap times. Lap time is base - sec + (100 - perf) x carK = base + (100 - (perf + eraPts)) x carK,
+   so the shown number is exactly the car's lap-time worth. Display only: bars, ranks, gaps and the sim use the raw values. */
+function eraPts(G) {
+  try {
+    G = G || (typeof S !== 'undefined' ? S : null);
+    if (!G || !G.chn || typeof chnOn !== 'function' || !chnOn(G)) return 0;
+    var s = +G.chn.sec || 0;
+    return s ? s / P2.carK : 0;
+  } catch (e) { return 0; }
+}
+/* a part (or car pace with k 'pace') as shown on screen */
+function eraShow(v, k, G) { return k === 'rel' ? v : v + eraPts(G); }
+function eraPace(t, G) { return teamPace(t) + eraPts(G); }
+/* one line for the ladder and the blueprint: what the era adds, in points and seconds, against the season the chain began (S.chn.from) */
+function eraLine(G) {
+  G = G || (typeof S !== 'undefined' ? S : null);
+  var p = eraPts(G); if (Math.abs(p) < 0.05) return '';
+  var s = Math.abs(p * P2.carK).toFixed(2), from = G && G.chn && G.chn.from ? 'S' + G.chn.from : 'your first season';
+  return 'Era ' + (p > 0 ? '+' : '') + p.toFixed(1) + ': the whole grid laps ' + s + ' s ' + (p > 0 ? 'faster' : 'slower') + ' than in ' + from;
 }
 </script>

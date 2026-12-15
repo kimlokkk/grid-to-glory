@@ -81,7 +81,7 @@ prtCarsCard = function (S, t, st) {
     var meters = PARTS.map(function (k) {
       var v = prtSeenCar(S, t, st, k, i), o = v - prtSeenCar(S, t, st, k), vals = S.teams.map(function (x) { return x === t ? v : x.car[k]; }), best = Math.max.apply(null, vals), lo = Math.min.apply(null, vals) - 3, rk = prvRank(S, t, st, k);
       var w = clamp((v - lo) / Math.max(1, best - lo) * 100, 3, 100), col = rk <= 3 ? '#4fd18b' : rk >= 8 ? '#ff7a74' : '#ffd24a';
-      return '<div><small>' + (k === 'engine' ? 'PU' + (cust ? '*' : '') : k === 'rel' ? 'Rel' : PRV.cat[k][1]) + '</small><b>' + v.toFixed(1) + (Math.abs(o) >= 0.05 ? '<em class="' + (o > 0 ? 'up' : 'dn') + '">' + (o > 0 ? '+' : '') + o.toFixed(1) + '</em>' : '') + '</b><u><s style="width:' + w + '%;background:' + col + '"></s><i></i></u></div>';
+      return '<div><small>' + (k === 'engine' ? 'PU' + (cust ? '*' : '') : k === 'rel' ? 'Rel' : PRV.cat[k][1]) + '</small><b>' + eraShow(v, k).toFixed(1) + (Math.abs(o) >= 0.05 ? '<em class="' + (o > 0 ? 'up' : 'dn') + '">' + (o > 0 ? '+' : '') + o.toFixed(1) + '</em>' : '') + '</b><u><s style="width:' + w + '%;background:' + col + '"></s><i></i></u></div>';
     }).join('');
     h += '<div class="prv-car"><div class="nm"><b>' + esc(lastName(d)) + '<em>CAR ' + (i + 1) + '</em></b><span>' + (fits.length ? fits.length + ' new' : 'launch spec') + '</span></div><div class="prv-stage">' + (typeof carSVG === 'function' ? carSVG(t, 340) : '') + mk + '</div><div class="prv-mt">' + meters + '</div></div>';
   });
@@ -146,7 +146,7 @@ prtGridCard = function (S, t, st) {
   PARTS.forEach(function (k) {
     var v = prtSeenCar(S, t, st, k), vals = S.teams.map(function (x) { return x === t ? v : x.car[k]; }), hi = Math.max.apply(null, vals), lo = Math.min.apply(null, vals), rk = prvRank(S, t, st, k);
     var pos = function (x) { return 4 + 92 * (x - lo) / Math.max(1, hi - lo); };
-    h += '<div class="prv-strip"><div class="t"><b>' + PRV.cat[k][1] + '</b><span>' + v.toFixed(1) + '<em>#' + rk + ' of ' + S.teams.length + '</em></span></div><div class="prv-line">' +
+    h += '<div class="prv-strip"><div class="t"><b>' + PRV.cat[k][1] + '</b><span>' + eraShow(v, k).toFixed(1) + '<em>#' + rk + ' of ' + S.teams.length + '</em></span></div><div class="prv-line">' +
       S.teams.map(function (x) { var me = x === t; return '<i class="' + (me ? 'me' : '') + '" style="left:' + pos(me ? v : x.car[k]).toFixed(1) + '%;background:' + x.color + '" title="' + esc(x.name) + '"></i>'; }).join('') + '</div></div>';
   });
   return h + '<p class="mhq-note" style="margin-top:8px">New parts count at their wind tunnel number until they race.</p></section>';
