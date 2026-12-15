@@ -24,8 +24,8 @@ const path = require('node:path');
         dq.lead = !scQueued(R, scLeader(R)) ? 'no' : 'yes';
         res.push({ delta: dq });
         const t0 = R.t; while (R.t - t0 < R.c.base * P2.scSpeed * 3 && !R.done && R.sc === 'SC') tick2(R);
-        /* a car that pits just now leaves a hole for a moment: measure once nobody is in the pit lane and the queue had 90 s (well under a lap behind the safety car) to close it, one car after another */
-        let t1 = R.t, k = 0; while (k++ < 5000 && !R.done && R.sc === 'SC' && (R.t - t1 < 90 || R.cars.some(f => !f.dnf && !f.fin && f.hold > 0))) { if (R.cars.some(f => !f.dnf && !f.fin && f.hold > 0)) t1 = R.t; tick2(R); }
+        /* a car that pits just now leaves a hole for a moment: measure once nobody is in the pit lane and the queue had 150 s (about a lap behind the safety car; 2.49: a train of cars rejoining 20 s back after a double stack needs more than 90 s) to close it, one car after another */
+        let t1 = R.t, k = 0; while (k++ < 5000 && !R.done && R.sc === 'SC' && (R.t - t1 < 150 || R.cars.some(f => !f.dnf && !f.fin && f.hold > 0))) { if (R.cars.some(f => !f.dnf && !f.fin && f.hold > 0)) t1 = R.t; tick2(R); }
         /* the gap by position on the road, between neighbours (none of them in the pit lane) */
         const all = R.cars.filter(f => !f.dnf && !f.fin).sort((a, b) => b.s - a.s), g = [];
         for (let i = 1; i < all.length; i++) { const a = all[i - 1], f = all[i]; if (a.hold > 0 || f.hold > 0) continue; const d = (a.s - f.s) * a.pA; if (d < 30) g.push(d); }

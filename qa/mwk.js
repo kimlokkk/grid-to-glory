@@ -36,14 +36,14 @@ const path = require('node:path');
       A['mw-plan']({ v: ids[0] + '|eng' }); o.back = f.comp === f.mwEng.comp && f.plan.length === f.mwEng.plan.length;
       /* race: runs to a call, a box order works, then the flag */
       A['mw-go'](); if (UI.mwRaf) { cancelAnimationFrame(UI.mwRaf); UI.mwRaf = 0; } M.run.pause = true;
-      A['mw-next'](); o.race = { lap: R.lap > 1, radio: M.radio.length >= 2, map: !!document.querySelector('.app svg'), tower: document.querySelectorAll('#mw-tower .mwr-row').length >= 4 };
-      /* pit wall sheet: four tabs, move the next stop, change its tyre */
+      /* pit wall sheet (2.49: at the start, before running to a call: a seed can run to the flag with no stop left): four tabs, move the next stop, change its tyre */
       A['mw-sheet']({ v: 'menu' }); const tabs = [...document.querySelectorAll('[data-act="mw-shtab"]')].map(b => b.dataset.v).join(',');
       const fs = R.cars.find(x => ids.includes(x.di) && x.plan && x.plan.some(p => p.lap > x.lap + 2) && !x.dnf), nx = () => fs ? fs.plan.filter(p => p.lap > fs.lap).sort((a, b) => a.lap - b.lap)[0] : null;
       let pq = null; if (fs) { const l0 = nx().lap, c0 = nx().comp; A['mw-plap']({ v: fs.di + '|1' }); const l1 = nx().lap; A['mw-pcomp']({ v: String(fs.di) }); pq = { later: l1 === l0 + 1, comp: nx().comp !== c0 }; }
       const tt = {}; ['ord', 'tim', 'rad', 'strat'].forEach(k => { A['mw-shtab']({ v: k }); tt[k] = document.querySelector('.mwp .mwr-sh').textContent.length > 50; });
       o.sheet = { tabs: tabs === 'strat,ord,tim,rad', pl: pq ? pq.later && pq.comp : true, had: !!pq, tt: Object.values(tt).every(Boolean), stints: !!(M.stints && M.stints[ids[0]]) };
       A['mw-sheet']({ v: '' }); o.sheet.closed = !document.querySelector('.mwr-sheet');
+      A['mw-next'](); o.race = { lap: R.lap > 1, radio: M.radio.length >= 2, map: !!document.querySelector('.app svg'), tower: document.querySelectorAll('#mw-tower .mwr-row').length >= 4 };
       const g = R.cars.find(x => x.di === ids[1] && !x.dnf && !x.fin && !(x.hold > 0)) || R.cars.find(x => ids.includes(x.di) && !x.dnf && !x.fin && !(x.hold > 0)); if (g) {   /* a car already in the pit lane cannot be called in */
          A['mw-box']({ v: g.di + '|M' }); o.box = g.pitReq === 'M' || g.pitComp === 'M' || /box box/.test(M.radio.slice(-1)[0].t); } else o.box = true;
       A['mw-fin'](); o.res = { step: M.step === 'res', round: S.round === rn + 1, page: /Result|Classification/i.test(txt()) };
