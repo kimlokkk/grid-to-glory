@@ -378,6 +378,15 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.52.0 (15 Dec 2026): owners with an identity (own148.js)
+- Before: owner kind was a name; all got TKO.money, the same staff and growth; badges were hashed initials.
+- Kind: P(maker) = .45 + .08(prestige-3) + .12 (ever won) - .2 (broke) [+ .3 on a resale], clamp .15-.85; P(fund) = (1-Pm) x (.5 broke / .08 else, 0 on a resale); rest outfit ('race'). Hash of season|team, cached in S.tko.kinds from the first ask (sale talk) so rumour and buyer agree.
+- Maker: TD >= 76 (tkoHire), staff +0.04, fac push x1.3 while paid, TKO.money. Outfit: raceMoney 6..2, leadPackage q x1.12 and fail x0.8 while owner. Fund: fundMoney 26,18,10,4,0; quits after 3 straight bottom-three seasons (was 2: 18/32 quit) -> left 0, staff -0.05, OWNERS news, t.tko.quit.
+- tko147: quit teams are candidates first, no 7/8 count, no gap, a forced-only winter keeps S.tko.last (distOnly). Sale talk for them.
+- 5 outfit owners added to TKO_OWNERS (BRD MOR LIN OKA CAS) with TKO_LIV; LOGO_SYM + TLOGO for all 15 owners under both names (F1 Team / Racing); tkoOwnerName uses o.on.
+- Sim 16 careers x 20: 3.3 takeovers a career (0.3 resales); outfit 64%, maker 28%, fund 8%. Outfit P8.0 -> 6.1 by year 5, maker 8.0 -> 5.6 by year 3.
+- qa/own.js (5).
+
 ## 2.51.0 (15 Dec 2026): sale talk (tko147.js)
 - finishRace wrapped: with TK2.warn 4 or fewer rounds left, tk2Watch (past bottom-three seasons + this season's place from teamStandings, low cash or facilities, gap open) -> SALE TALK news once a season per team (S.tko.warn). sure = already need without this season.
 - Save S19R8, 2 seeds: R19 news for ASH (up for sale) and ALP (could be sold, P9/P10); both sold in the winter.
