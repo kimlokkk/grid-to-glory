@@ -380,10 +380,12 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 
 ## 2.49.0 (15 Dec 2026): AI teams run practice (aip146.js)
 - Player's own practice: 93% a weekend (S16-S17 setLog of the S18 save); AI got setEng 78% mean (p10 55, p90 98): a standing ~0.09 s a lap.
-- setEng wrapped: cars not the player's (aipMine: player driver, or the manager's team) get aipPct = AIP.mid 86 + TD (setTDR-50)/50*3 + (sim-3)*1.5 + (fb-80)/15*2.5 + hash +-7 + tstSetBonus, clamp 60..98. Player's Engineer decides and sliders unchanged.
+- setEng wrapped: cars not the player's (aipMine: player driver, or the manager's team) get aipPct = APR.mid 86 + TD (setTDR-50)/50*3 + (sim-3)*1.5 + (fb-80)/15*2.5 + hash +-7 + tstSetBonus, clamp 60..98. Player's Engineer decides and sliders unchanged.
 - Sim, S18 save, 12 seeds, player forced to 93%: titles 7/12 -> 2/12, wins 8.0 -> 5.3. Earlier ability sims had the player on setEng (78), so they understated the player.
 - Fresh careers 8x3: winning teams 3.42 -> 3.50, top share 58% -> 54%.
 - spPlayer note now gives the rival average. qa/aip.js (4).
+- Config is APR, not AIP: AIP is the AI pit strategist (aipit80); the first build overwrote it (QA caught dmg, aipit, pw).
+- qa/scgap waits 150 s (was 90): with the new setups seed 1 has a train rejoining well back after the SC stops, still closing at 90 s.
 
 ## 2.48.0 (15 Dec 2026): spectator screen between principal jobs, call within 5 seasons (spc144.js)
 - Player (S18 save, retire to principal): first offer 2 to 7 empty seasons later over 8 seeds (S21 x3, S23, S24 x2, S25, S26); the waiting screen (vMgr) had points tables and news only, though paddock42 has every dossier.

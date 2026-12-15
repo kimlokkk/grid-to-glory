@@ -11,11 +11,11 @@ const path = require('node:path');
       const o = {};
       seedRnd(49); S = newProCareer('QA Aip', 'pace', 7, 'f1'); closeModal();
       const me = S.drivers[S.pi], mt = S.teams[me.team], ai = [], eng = [];
-      for (let rd = 0; rd < 200; rd++) { S.round = rd; S.teams.forEach(t => { if (t === mt) return; S.drivers.filter(d => d.team === t.id).forEach(d => { ai.push(setEng(S, t, d, 'q')); AIP.off = true; eng.push(setEng(S, t, d, 'q')); AIP.off = false; }); }); }
+      for (let rd = 0; rd < 200; rd++) { S.round = rd; S.teams.forEach(t => { if (t === mt) return; S.drivers.filter(d => d.team === t.id).forEach(d => { ai.push(setEng(S, t, d, 'q')); APR.off = true; eng.push(setEng(S, t, d, 'q')); APR.off = false; }); }); }
       const mean = a => a.reduce((x, y) => x + y, 0) / a.length, sd = a => { const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) * (x - m)))); };
       o.ai = Math.round(mean(ai)); o.eng = Math.round(mean(eng)); o.sdAi = +sd(ai).toFixed(1); o.sdEng = +sd(eng).toFixed(1);
       /* the player's Engineer decides is the old shortcut */
-      S.round = 3; AIP.off = true; const p0 = setEng(S, mt, me, 'q'); AIP.off = false; o.meSame = setEng(S, mt, me, 'q') === p0;
+      S.round = 3; APR.off = true; const p0 = setEng(S, mt, me, 'q'); APR.off = false; o.meSame = setEng(S, mt, me, 'q') === p0;
       /* better director, simulator and feedback score higher */
       const t = S.teams.find(x => x !== mt), d = S.drivers.find(x => x.team === t.id); S.round = 5;
       const fb0 = d.fb; d.fb = 60; const lo = aipPct(S, t, d, 'q'); d.fb = 98; const hi = aipPct(S, t, d, 'q'); d.fb = fb0; o.fb = hi > lo;
