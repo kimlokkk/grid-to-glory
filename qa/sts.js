@@ -14,10 +14,16 @@ const path = require('node:path');
       const rows = [], ck = (n, p, d) => rows.push({ n, p: !!p, d });
       const fin = (R, edit) => { let fl = null; R.cars.forEach(f => { if (!f.dnf && f.best < 900 && (!fl || f.best < fl.best)) fl = f; }); R.fl = { di: fl.di, t: fl.best }; const o = { ci: R.ci, c: R.c, fl: R.fl, cls: R.cls.map(f => ({ car: { d: f.d, di: f.di, isP: f.isP, grid: f.grid, dnf: f.dnf, evalSpins: f.evalSpins, pen: f.pen }, pos: f.pos, dnf: !!f.dnf })) }; if (edit) edit(o); finishRace(S, o, 4); return progressionPlayer(S).evaluation.latest; };
       /* a power-unit penalty */
-      seedRnd(3); S = newProCareer('Sts', 'pace', 7, 'f1'); const me = S.drivers[S.pi];
-      const P = puPool(S, me); P.units = [0, 1, 2, 3].map(() => ({ w: 1.2, races: 6, f: 1 }));
-      seedRnd(77);   /* qualifying from its own seed: how many random numbers the new career used must not decide whether he qualifies last (then the penalty has no places to take) */
-      let ci = S.cal[S.round], R = runRace2(S, ci, qualiGrid2(S, ci), {}), row = fin(R);
+      /* 2.49: a race the player does not finish has no expectation to move, so take the first seed where he finishes */
+      let ci, R, me, P;
+      for (let k = 0; k < 8; k++) {
+        seedRnd(3); S = newProCareer('Sts', 'pace', 7, 'f1'); me = S.drivers[S.pi];
+        P = puPool(S, me); P.units = [0, 1, 2, 3].map(() => ({ w: 1.2, races: 6, f: 1 }));
+        seedRnd(77 + k);   /* qualifying from its own seed: how many random numbers the new career used must not decide whether he qualifies last (then the penalty has no places to take) */
+        ci = S.cal[S.round]; R = runRace2(S, ci, qualiGrid2(S, ci), {});
+        if (!R.cls.find(f => f.isP).dnf) break;
+      }
+      let row = fin(R);
       const drop = S.puRun && S.puRun.cars[S.pi] ? S.puRun.cars[S.pi].drop : 0;
       ck('a power-unit penalty records the grid places really lost', drop > 0 && row.puDrop === drop, [drop, row.puDrop]);
       ck('and moves the expectation back by a quarter of a place for each', row.expAdj && Math.abs(row.expAdj - Math.min(S.drivers.length, row.snapshot.expected + EVALUATION.puK * drop)) < 0.01 && (row.dnf || Math.abs(row.performance - Math.max(0, Math.min(100, 50 + (row.expAdj - Math.max(1, row.pos)) * 6))) < 0.6), [row.snapshot.expected, row.expAdj, row.pos, row.performance]);

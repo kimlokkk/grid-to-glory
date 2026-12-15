@@ -385,6 +385,7 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Fresh careers 8x3: winning teams 3.42 -> 3.50, top share 58% -> 54%.
 - spPlayer note now gives the rival average. qa/aip.js (4).
 - Config is APR, not AIP: AIP is the AI pit strategist (aipit80); the first build overwrote it (QA caught dmg, aipit, pw).
+- qa/sts takes the first seed where the player finishes; qa/mwk tests the pit wall sheet before running to a call (one seed ran to the flag with no stop left).
 - qa/scgap waits 150 s (was 90): with the new setups seed 1 has a train rejoining well back after the SC stops, still closing at 90 s.
 
 ## 2.48.0 (15 Dec 2026): spectator screen between principal jobs, call within 5 seasons (spc144.js)
