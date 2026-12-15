@@ -18,7 +18,7 @@
      engines    the manufacturers' power units: the same moving ceiling, no luck in the rate
    What still moves at random: the regulation re-roll of a new rules era (real uncertainty), people (staff drift, the director
    market) and the principal's judgement of the season. Gated by S.rd3: new careers at once, older saves from their next winter. */
-var RD3 = { v: 1, off: false, gap: 24, hi: 140, failK: 1.0, sdCap: 1.0, mfrGap: 24, carryK: 1.0, wCatch: 0, wAtr: 0.5 };   /* wCatch, wAtr: share of the in-season catch-up and wind tunnel allowance effect that the winter research gets */
+var RD3 = { v: 1, off: false, gap: 24, hi: 140, failK: 1.0, sdCap: 1.0, mfrGap: 24, carryK: 1.0, wCatch: 0, wAtr: 0, regK: 1.39 };   /* regK: the regulation trigger spread (rdw140) x this: the field after the winter is about 1.39 x wider than it was (7.3 against 5.2 fastest-to-average) */   /* wCatch, wAtr: share of the in-season catch-up and wind tunnel allowance effect that the winter research gets */
 var RD3_W = 0;   /* > 0 while the winter runs (devWinter), so the gates read the coming season */
 function rd3On(G, yr) {
   return !!(!RD3.off && G && G.rd3 && G.rd3.v >= 1 && (yr != null ? yr : G.season) >= G.rd3.from && typeof rshOn === 'function' && rshOn(G, yr) && typeof chnOn === 'function' && chnOn(G, yr));

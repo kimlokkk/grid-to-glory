@@ -19,9 +19,10 @@ function rdWinter(S) {
   /* an older save that already decided for next season under the old rule keeps that decision */
   if (n && n.s === Y) return null;
   var last = S.rdyn.last, lastMaj = S.rdyn.maj, gap = Y - last, kind = null, why = 'quiet';
+  var k3 = typeof rd3Now === 'function' && rd3Now(S) ? RD3.regK : 1;   /* R&D 3: the winter no longer squeezes the field, so the spread that calls for new rules is scaled to the new level */
   if (gap >= RD.minGap) {
-    if (D >= RD.major) { kind = 'major'; why = 'spread'; }
-    else if (D >= RD.minor) { kind = 'minor'; why = 'spread'; }
+    if (D >= RD.major * k3) { kind = 'major'; why = 'spread'; }
+    else if (D >= RD.minor * k3) { kind = 'minor'; why = 'spread'; }
     else if (gap >= RD.maxGap) { kind = Y - lastMaj >= RD.majAge ? 'major' : 'minor'; why = 'due'; }
   } else why = 'recent';
   S.rdyn.log = (S.rdyn.log || []).concat([{ s: N, D: D, k: kind, y: kind ? Y : null, why: why, w: 1 }]).slice(-30);
