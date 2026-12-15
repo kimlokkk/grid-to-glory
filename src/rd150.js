@@ -18,7 +18,7 @@
      engines    the manufacturers' power units: the same moving ceiling, no luck in the rate
    What still moves at random: the regulation re-roll of a new rules era (real uncertainty), people (staff drift, the director
    market) and the principal's judgement of the season. Gated by S.rd3: new careers at once, older saves from their next winter. */
-var RD3 = { v: 1, off: false, gap: 24, hi: 140, failK: 1.0, sdCap: 1.0, mfrGap: 24, carryK: 1.0, wCatch: 0, wAtr: 0, regK: 1.15 };   /* regK: the regulation trigger spread (rdw140) x this. The field after the winter is wider (fastest to average 6.9 against 5.3); x1.39 made major rules rare (1.1 in 12 seasons) and dynasties long, x1.15 keeps them as before (1.9) */   /* wCatch, wAtr: share of the in-season catch-up and wind tunnel allowance effect that the winter research gets */
+var RD3 = { v: 1, off: false, gap: 24, hi: 140, failK: 1.0, sdCap: 1.0, mfrGap: 24, carryK: 1.0, wCatch: 0, wAtr: 0, regK: 1.22 };   /* regK: the regulation trigger spread (rdw140) x this. The field after the winter is wider (fastest to average 6.9 against 5.3); x1.39 made major rules rare (1.1 in 12 seasons) and dynasties long, x1.15 kept them as before (1.9); with the part choice and timing also dice-free (2.54.0) x1.15 gave 2.5, x1.22 gives 2.1 */   /* wCatch, wAtr: share of the in-season catch-up and wind tunnel allowance effect that the winter research gets */
 var RD3_W = 0;   /* > 0 while the winter runs (devWinter), so the gates read the coming season */
 function rd3On(G, yr) {
   return !!(!RD3.off && G && G.rd3 && G.rd3.v >= 1 && (yr != null ? yr : G.season) >= G.rd3.from && typeof rshOn === 'function' && rshOn(G, yr) && typeof chnOn === 'function' && chnOn(G, yr));
@@ -35,6 +35,12 @@ function rd3Ceil(G, k) { return k !== 'rel' && rd3Now(G) ? leagueMean(G, k) + RD
 /* the director's build quality as a steady multiplier: hit x1.65, miss x0.4, by his odds (rating 0: x0.72, 50: x1.02, 100: x1.32) */
 function rd3Q(t) { var r = leadRating('td', t.dev.td), hit = leadLerp(LEAD.hit, r), miss = leadLerp(LEAD.miss, r); return hit * LEAD.hitMul + miss * LEAD.missMul + (1 - hit - miss); }
 /* the manufacturers' ceiling: their average power unit + the gap */
+/* the R&D card: the unfinished project and banked package that go into next year's car, as seconds a lap (same scale as rshEst) */
+function rd3Carry(G, t) {
+  if (!t || !t.dev) return 0; var c = ((t.dev.bank || 0) + (t.dev.prog || 0) * 0.5 / DEV.std) * RD3.carryK; if (!(c > 0)) return 0;
+  var n = G.teams.length, back = n > 1 && typeof teamPaceRank === 'function' ? (teamPaceRank(G, t.id) - 1) / (n - 1) : 0.5;
+  return c * RSH.estK * (1 + 0.55 * back);
+}
 function rd3MfrCeil(G) { var ms = typeof mfrLive === 'function' ? mfrLive(G) : []; if (!ms.length) return MFR.ceil; return ms.reduce(function (a, m) { return a + m.pu; }, 0) / ms.length + RD3.mfrGap; }
 (function () {
   if (typeof devWinter === 'function') { var w0 = devWinter; devWinter = function () { RD3_W++; try { return w0.apply(this, arguments); } finally { RD3_W--; } }; }

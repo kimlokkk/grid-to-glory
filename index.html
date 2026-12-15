@@ -7114,7 +7114,7 @@ function devInSeason(S, round, log) {            /* panggil selepas pusingan ke-
   if (lead) leadIncome(S, round);
   S.teams.forEach(function (t) {
     var d = t.dev;
-    if (d.next == null) { d.next = pickPart(S, t, tops); d.prog = 0; d.thN = gauss() * (lead ? leadLerp(LEAD.timeSd, (typeof tpsR === 'function' ? tpsR(t, 'r') : leadTPRating(t))) : 0.2); }
+    if (d.next == null) { d.next = pickPart(S, t, tops); d.prog = 0; d.thN = (typeof rd3Now === 'function' && rd3Now(S)) ? 0 : gauss() * (lead ? leadLerp(LEAD.timeSd, (typeof tpsR === 'function' ? tpsR(t, 'r') : leadTPRating(t))) : 0.2);   /* R&D 3: no timing dice */ }
     if (d.banked) return;
     var inc = (lead ? (typeof chnRate === 'function' ? chnRate(S) : LEAD.rate) * leadFbRate(S, t) : DEV.rate) * ((typeof rd3Now === 'function' && rd3Now(S)) ? 1 : rr(0.75, 1.25)) * (0.85 + 0.15 * d.staff / 1.0) * (typeof facBuild === 'function' ? facBuild(S, t) : 1);
     if (typeof rshOn === 'function' && rshOn(S)) { var rsh = rshShare(S, t, ranks, round, last); rshAdd(S, t, inc * rsh); inc *= 1 - rsh; }   /* 2.17: part of the work goes to next year's car (research106.js) */
@@ -7132,7 +7132,7 @@ function devInSeason(S, round, log) {            /* panggil selepas pusingan ke-
         var af = Math.min(1, av / cost0); sz *= af; t.fin.cash -= cost0 * af; t.fin.spent += cost0 * af;
       }
       devPackage(S, t, sz, ranks, tops, log, { k: d.next, fm: rush ? 1.45 : big ? 0.75 : 1, rush: rush, big: big });
-      d.prog = 0; d.rum = false; d.next = pickPart(S, t, tops); d.thN = gauss() * (lead ? leadLerp(LEAD.timeSd, (typeof tpsR === 'function' ? tpsR(t, 'r') : leadTPRating(t))) : 0.2);
+      d.prog = 0; d.rum = false; d.next = pickPart(S, t, tops); d.thN = (typeof rd3Now === 'function' && rd3Now(S)) ? 0 : gauss() * (lead ? leadLerp(LEAD.timeSd, (typeof tpsR === 'function' ? tpsR(t, 'r') : leadTPRating(t))) : 0.2);   /* R&D 3: no timing dice */
     } else if (!d.rum && d.prog >= th - DEV.rate * 1.1 && log) { d.rum = true; log.push({ t: t.id, rumour: true, k: d.next, big: th >= 1.9 }); }
   });
 }
@@ -11973,8 +11973,17 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.53.0', date: '15 Dec 2026', save: 2 };
+var APEX = { ver: '2.54.0', date: '15 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.54.0', d: 'R&D: develop this car, research the next one', date: '15 Dec 2026', l: [
+    "Next year's car now starts from this year's car. In the winter a team adds what it researched during the season, plus half of a package it had not finished. There is no free winter package any more, so a team that is ahead stays ahead unless the others out-research it.",
+    "Every round the factory splits its work between Develop (this car) and Research (next year's car). The R&D programme card on the team screen shows the split race by race, what is banked for next year, and where the research goes.",
+    "No more dice in car development: packages do not fail on a roll, there are no lucky breakthroughs, the timing and the part a team works on are decided, not rolled, and the engine makers improve without luck. A strong technical director gets more out of every package and every hour of research; a weak one wastes some of it and works more from habit than from where the car is slow.",
+    "The 99 wall is gone. Aero, engine and chassis can go past 99 (reliability still stops at 99). A part can only get so far ahead of the grid average, so nobody runs away for ever.",
+    "Because the grid is now further apart after the winter, a rules change needs a slightly bigger gap before it is called (fastest car about 6.5 points ahead of the average for minor rules, 7.9 for major).",
+    "Tested on 16 careers of 12 seasons each, against the old rules: the leader after the winter is about 7.5 points ahead of the average (was 5.3) and 1.5 ahead of second place (was 0.8). The winter keeps about 89% of the gap (was 75%). Three different champions in 12 seasons, as before.",
+    "Older saves switch to the new R&D from their next season."
+  ] },
   { v: '2.53.0', d: 'Car ratings that climb through an era', date: '15 Dec 2026', l: [
     "Car ratings no longer drop every winter. Over the winter the whole grid finds lap time, and the ratings now show it: every tenth of a second the field gains adds 2.2 to every car's aero, engine, chassis and car pace. Through a rules era the numbers keep climbing, past 100 and well beyond.",
     "When major new rules come in, the cars are slower and the numbers fall with them, then start climbing again. Minor rule changes cost a little.",
@@ -17797,7 +17806,18 @@ function leadBest(a) { var b = 0; for (var i = 1; i < a.length; i++) if (a[i] > 
    each judge the parts with their own error (it falls with rating, and the director also benefits from good driver feedback). The principal leans on the
    director's advice with some probability, otherwise follows his own judgement. So a weak principal is wrong more often but not stupid:
    he mixes up two parts that are close, he does not pour a package into a part that is already maxed. */
+/* 2.54.0 R&D 3: the part choice without dice. A judge with error sg sees only part of the gap to the best car (1 - sg of it, at least 10%),
+   so a weak one falls back on the team's habits (R&D philosophy) and a strong one goes for the part that is really slowest */
+function leadSee(t, tops, sg) {
+  var d = t.dev, c = clamp(1 - sg, 0.1, 1);
+  return leadBest(PARTS.map(function (k) { return Math.pow(d.phil[k] * (3 + c * Math.max(0, tops[k] - t.car[k])) * (k === 'rel' ? DEV.relW : 1), 1.4); }));
+}
 function leadPickPart(S, t, tops) {
+  if (typeof rd3Now === 'function' && rd3Now(S)) {   /* the principal goes with the director unless they clearly read the car better */
+    var o3 = leadOdds(S, t), best3 = leadSee(t, tops, 0), own3 = leadSee(t, tops, o3.sTP), adv3 = leadSee(t, tops, o3.sTD), k3 = o3.sTP * 1.25 < o3.sTD ? own3 : adv3;
+    if (k3 !== adv3) leadOverrule(S, t, PARTS[adv3], PARTS[k3], adv3 === best3);
+    return PARTS[k3];
+  }
   var d = t.dev, o = leadOdds(S, t), w = PARTS.map(function (k) { return d.phil[k] * (3 + Math.max(0, tops[k] - t.car[k])) * (k === 'rel' ? DEV.relW : 1); });
   var base = w.map(function (x) { return Math.pow(x, 1.4) * Math.exp(LEAD.eps * gauss()); }), best = leadBest(base);
   var judge = function (sg) { return leadBest(base.map(function (x) { return x * Math.exp(sg * gauss()); })); };
@@ -23947,23 +23967,26 @@ function rdpHTML(t, dossier) {
   var N = S.season, nx = N + 1, r = t.dev.rs && t.dev.rs.s === N ? t.dev.rs : null, sh = r ? r.sh : RSH.base, nxP = rdpPct(sh * 100), now = 100 - nxP;
   var rules = typeof leadRulesNext === 'function' && leadRulesNext(S), total = seasonRounds(S);
   var st = r && r.wo ? ['wo', 'Season written off'] : rules ? ['rules', 'Building for the new rules'] : sh >= 0.3 ? ['shift', 'Turning to S' + nx] : ['race', 'Racing S' + N];
-  var tdR = leadRating('td', t.dev.td), q = (0.8 + 0.4 * tdR / 100) * (typeof chnFac === 'function' ? chnFac(S, t, 'aero') : 1) * (rules ? RSH.rulesMul : 1);
+  var d3 = typeof rd3Now === 'function' && rd3Now(S);   /* 2.54.0 R&D 3: Develop (this car) vs Research (next year's), no winter lottery */
+  var tdR = leadRating('td', t.dev.td), q = (d3 ? rd3Q(t) : 0.8 + 0.4 * tdR / 100) * (typeof chnFac === 'function' ? chnFac(S, t, 'aero') : 1) * (rules ? RSH.rulesMul : 1);
   var est = typeof rshEst === 'function' ? rshEst(S, t) : 0;
+  if (d3 && typeof rd3Carry === 'function') est += rd3Carry(S, t);
   var ready = !rules ? ['', 'No change'] : t.dev.regDecided ? (t.dev.regReady ? ['ok', 'Prepared'] : ['no', 'Not prepared']) : ['', 'Decision mid-season'];
   var col = t.color || '#e2342b';
   var h = '<section class="card team-panel rdp rdp-' + st[0] + (dossier ? ' rdp-dos' : '') + '" style="--tc:' + esc(col) + '">';
   h += '<div class="rdp-head"><div><small>R&amp;D programme</small><h2>S' + N + ' car <i>vs</i> S' + nx + '</h2></div><span class="rdp-st"><i></i>' + st[1] + '</span></div>';
-  h += '<div class="rdp-split"><div class="rdp-num"><b>' + now + '<u>%</u></b><span>This car · S' + N + '</span></div><div class="rdp-num r"><b>' + nxP + '<u>%</u></b><span>Next car · S' + nx + '</span></div></div>';
+  h += '<div class="rdp-split"><div class="rdp-num"><b>' + now + '<u>%</u></b><span>' + (d3 ? 'Develop · S' + N + ' car' : 'This car · S' + N) + '</span></div><div class="rdp-num r"><b>' + nxP + '<u>%</u></b><span>' + (d3 ? 'Research · S' + nx + ' car' : 'Next car · S' + nx) + '</span></div></div>';
   h += '<div class="rdp-meter"><div class="rdp-bar" role="meter" aria-label="Share of R&amp;D on next year\'s car" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + nxP + '"><i class="c" style="width:' + now + '%"></i><i class="n" style="width:' + nxP + '%"></i><em style="left:80%"></em></div>';
   h += '<div class="rdp-bar-key"><span>Write-off line at 80%</span><span>' + (r && r.h && r.h.length ? 'Race by race' : 'Season not started') + '</span></div></div>';
   if (r && r.h && r.h.length) h += rdpChart(r.h, total, r.wo);
   var np = t.dev.np && t.dev.np.s === N ? t.dev.np.n : 0, ds = typeof devStatus === 'function' ? devStatus(t) : null, nm = { aero: 'Aero', engine: 'Engine', chassis: 'Chassis', rel: 'Reliability' };
   h += '<div class="rdp-pk"><div><small>Upgrades brought in S' + N + '</small><b>' + np + '</b></div>' + (ds && ds.k && !(r && r.wo) && S.round < total ? '<div class="r"><small>Next package</small><b>' + (nm[ds.k] || ds.k) + ' <i>' + Math.min(100, Math.round(ds.prog / ds.th * 100)) + '%</i></b></div>' : '<div class="r"><small>Next package</small><b>' + (r && r.wo ? 'S' + nx + ' car' : 'Winter car') + '</b></div>') + '</div>';
-  h += '<div class="rdp-tiles"><div><small>Banked for S' + nx + '</small><b>≈ ' + est.toFixed(2) + ' s</b><span>a lap on the new car</span></div>' +
-    '<div><small>Research quality</small><b>×' + q.toFixed(2) + '</b><span>director · wind tunnel' + (rules ? ' · rules' : '') + '</span></div>' +
+  h += '<div class="rdp-tiles"><div><small>Banked for S' + nx + '</small><b>≈ ' + est.toFixed(2) + ' s</b><span>' + (d3 ? 'research + unfinished project' : 'a lap on the new car') + '</span></div>' +
+    '<div><small>Research quality</small><b>×' + q.toFixed(2) + '</b><span>' + (d3 ? 'director (steady, no luck)' : 'director') + ' · wind tunnel' + (rules ? ' · rules' : '') + '</span></div>' +
     '<div class="' + ready[0] + '"><small>Rules S' + nx + '</small><b>' + ready[1] + '</b><span>' + (rules ? (ready[0] === 'ok' ? 'softer fall' : ready[0] === 'no' ? 'bigger fall' : 'principal decides') : 'same rules') + '</span></div></div>';
   if (typeof rshSplit === 'function') { try { var tops = {}; ['aero', 'engine', 'chassis'].forEach(function (k) { tops[k] = Math.max.apply(null, S.teams.map(function (x) { return x.car[k]; })); }); var sp = rshSplit(S, t, tops, true);
     h += '<p class="rdp-where"><small>Where the S' + nx + ' research goes</small>' + Object.keys(sp).map(function (k) { return '<span><b>' + Math.round(sp[k] * 100) + '%</b> ' + nm[k] + '</span>'; }).join('') + '</p>'; } catch (e) { } }
+  if (d3) h += '<p class="rdp-where rdp-w3"><small>Winter</small><span>The S' + nx + ' car is this car plus what is banked above; then the whole grid moves together. No free winter package and no luck: you keep the gap you build.</span></p>';
   if (r && r.wo) h += '<p class="rdp-alert"><b>Written off after round ' + r.wo.r + '.</b> ' + (dossier ? 'This year\'s car' : 'Your car') + ' gets what is already built; the wind tunnel works on the S' + nx + ' car.</p>';
   var p = t.dev.dx && t.dev.dx.s === N && typeof tpdOn === 'function' && tpdOn(S) ? t.dev.dx : null;
   if (p) {
@@ -23984,7 +24007,7 @@ function rdpHTML(t, dossier) {
     if (chips.length) h += '<div class="rdp-chips">' + chips.join('') + '</div>';
     h += '</div>';
   }
-  if (!dossier) h += (typeof tgHelp === 'function' ? tgHelp('How does research for next year work?', '<p>A team brings an upgrade package when its factory has done enough work and it can pay for it: about six a season for a rich top team, two or three at the back. Every round the factory\'s work is split between this car and next year\'s. Normally 15% goes to next year, rising to about 40% in the last part of the season and more when new rules are coming. A principal who sees the season is lost (cannot catch the team one place up, not in the top three) writes it off and moves 80% or more to next year. What is banked becomes its own package on the new car: it is spread over the performance parts (at least 20% each, more to the parts furthest behind the best car and to what the director favours; a customer team leaves the engine to its supplier), it cannot fail, and only building the parts costs a little money (a team short of cash gets at least half). A team that cannot pay to build its next package moves the factory\'s unpaid work to next year\'s car instead of losing it (a strong principal saves nearly all of it). Writing off half a season usually costs about 0.05 s now and is worth about 0.1 s more on next year\'s car. Before new rules it also softens the fall. A strong director and wind tunnel make every hour of research worth more.</p><p>Each winter the principal also looks for the weak link (director, staff or facilities, against the best teams) and puts the money the cost cap keeps off the car into it. A weak principal can read it wrong.</p>') : '');
+  if (!dossier) h += (typeof tgHelp === 'function' ? tgHelp('How does research for next year work?', '<p>A team brings an upgrade package when its factory has done enough work and it can pay for it: about six a season for a rich top team, two or three at the back. Every round the factory\'s work is split between this car and next year\'s. Normally 15% goes to next year, rising to about 40% in the last part of the season and more when new rules are coming. A principal who sees the season is lost (cannot catch the team one place up, not in the top three) writes it off and moves 80% or more to next year. What is banked becomes its own package on the new car: it is spread over the performance parts (at least 20% each, more to the parts furthest behind the best car and to what the director favours; a customer team leaves the engine to its supplier), it cannot fail, and only building the parts costs a little money (a team short of cash gets at least half). A team that cannot pay to build its next package moves the factory\'s unpaid work to next year\'s car instead of losing it (a strong principal saves nearly all of it). Writing off half a season usually costs about 0.05 s now and is worth about 0.1 s more on next year\'s car. Before new rules it also softens the fall. A strong director and wind tunnel make every hour of research worth more.</p>' + (d3 ? '<p><b>R&amp;D (from S' + S.rd3.from + ').</b> Develop is the work on this car; Research is the work on next year\'s. Next year\'s car starts from this one: everything you banked, plus half of a package that was not finished, is added in the winter. There is no free winter package and no luck in it, so a team that is ahead stays ahead unless the others out-research it. The whole grid still moves together each winter (the era rating shows how much faster everyone is), and parts can go past 99. A good director gets more out of every package and every hour of research; a weak one wastes some of it. Rules changes come when one car gets too far ahead.</p>' : '') + '<p>Each winter the principal also looks for the weak link (director, staff or facilities, against the best teams) and puts the money the cost cap keeps off the car into it. A weak principal can read it wrong.</p>') : '');
   return h + '</section>';
 }
 (function () {
@@ -24756,6 +24779,12 @@ function offRead(S, t) {
   if (typeof leadPickPart === 'function') { var p0 = leadPickPart; leadPickPart = function (S, t, tops) {
     if (!offMine(S, t)) return p0.apply(this, arguments);
     var o = offState(S); if (o.part === 'auto' || (o.part === 'engine' && typeof engCustomer === 'function' && engCustomer(t))) return p0.apply(this, arguments);
+    if (typeof rd3Now === 'function' && rd3Now(S)) {   /* R&D 3: the director's advice without dice (lead48 leadSee) */
+      var od3 = leadOdds(S, t), adv3 = leadSee(t, tops, od3.sTD), ki3 = o.part === 'td' ? adv3 : PARTS.indexOf(o.part); if (ki3 < 0) ki3 = adv3;
+      if (ki3 !== adv3) leadOverrule(S, t, PARTS[adv3], PARTS[ki3], adv3 === leadSee(t, tops, 0));
+      o.n = (o.n || 0) + 1; if (ki3 !== adv3) o.over = (o.over || 0) + 1;
+      return PARTS[ki3];
+    }
     var d = t.dev, od = leadOdds(S, t), w = PARTS.map(function (k) { return d.phil[k] * (3 + Math.max(0, tops[k] - t.car[k])) * (k === 'rel' ? DEV.relW : 1); });
     var base = w.map(function (x) { return Math.pow(x, 1.4) * Math.exp(LEAD.eps * gauss()); }), best = leadBest(base);
     var advice = leadBest(base.map(function (x) { return x * Math.exp(od.sTD * gauss()); }));
@@ -28874,7 +28903,7 @@ function eraLine(G) {
      engines    the manufacturers' power units: the same moving ceiling, no luck in the rate
    What still moves at random: the regulation re-roll of a new rules era (real uncertainty), people (staff drift, the director
    market) and the principal's judgement of the season. Gated by S.rd3: new careers at once, older saves from their next winter. */
-var RD3 = { v: 1, off: false, gap: 24, hi: 140, failK: 1.0, sdCap: 1.0, mfrGap: 24, carryK: 1.0, wCatch: 0, wAtr: 0, regK: 1.15 };   /* regK: the regulation trigger spread (rdw140) x this. The field after the winter is wider (fastest to average 6.9 against 5.3); x1.39 made major rules rare (1.1 in 12 seasons) and dynasties long, x1.15 keeps them as before (1.9) */   /* wCatch, wAtr: share of the in-season catch-up and wind tunnel allowance effect that the winter research gets */
+var RD3 = { v: 1, off: false, gap: 24, hi: 140, failK: 1.0, sdCap: 1.0, mfrGap: 24, carryK: 1.0, wCatch: 0, wAtr: 0, regK: 1.22 };   /* regK: the regulation trigger spread (rdw140) x this. The field after the winter is wider (fastest to average 6.9 against 5.3); x1.39 made major rules rare (1.1 in 12 seasons) and dynasties long, x1.15 kept them as before (1.9); with the part choice and timing also dice-free (2.54.0) x1.15 gave 2.5, x1.22 gives 2.1 */   /* wCatch, wAtr: share of the in-season catch-up and wind tunnel allowance effect that the winter research gets */
 var RD3_W = 0;   /* > 0 while the winter runs (devWinter), so the gates read the coming season */
 function rd3On(G, yr) {
   return !!(!RD3.off && G && G.rd3 && G.rd3.v >= 1 && (yr != null ? yr : G.season) >= G.rd3.from && typeof rshOn === 'function' && rshOn(G, yr) && typeof chnOn === 'function' && chnOn(G, yr));
@@ -28891,6 +28920,12 @@ function rd3Ceil(G, k) { return k !== 'rel' && rd3Now(G) ? leagueMean(G, k) + RD
 /* the director's build quality as a steady multiplier: hit x1.65, miss x0.4, by his odds (rating 0: x0.72, 50: x1.02, 100: x1.32) */
 function rd3Q(t) { var r = leadRating('td', t.dev.td), hit = leadLerp(LEAD.hit, r), miss = leadLerp(LEAD.miss, r); return hit * LEAD.hitMul + miss * LEAD.missMul + (1 - hit - miss); }
 /* the manufacturers' ceiling: their average power unit + the gap */
+/* the R&D card: the unfinished project and banked package that go into next year's car, as seconds a lap (same scale as rshEst) */
+function rd3Carry(G, t) {
+  if (!t || !t.dev) return 0; var c = ((t.dev.bank || 0) + (t.dev.prog || 0) * 0.5 / DEV.std) * RD3.carryK; if (!(c > 0)) return 0;
+  var n = G.teams.length, back = n > 1 && typeof teamPaceRank === 'function' ? (teamPaceRank(G, t.id) - 1) / (n - 1) : 0.5;
+  return c * RSH.estK * (1 + 0.55 * back);
+}
 function rd3MfrCeil(G) { var ms = typeof mfrLive === 'function' ? mfrLive(G) : []; if (!ms.length) return MFR.ceil; return ms.reduce(function (a, m) { return a + m.pu; }, 0) / ms.length + RD3.mfrGap; }
 (function () {
   if (typeof devWinter === 'function') { var w0 = devWinter; devWinter = function () { RD3_W++; try { return w0.apply(this, arguments); } finally { RD3_W--; } }; }

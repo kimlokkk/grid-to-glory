@@ -43,7 +43,8 @@ const path = require('node:path');
       ck('the story pack explains the engines', /Engine rule: power units are built by manufacturers/.test(storyPackText('season')));
       const me = S.teams[pt]; ck('the team panel names the PU ranking', /power unit: #\d of \d/.test(mfrLine(S, me)), mfrLine(S, me));
       /* the teams know the engine is not theirs */
-      { const tops = engTops(S), seen = {}; S.teams.forEach(t => { for (let i = 0; i < 60; i++) seen[pickPart(S, t, tops)] = 1; }); ck("no team ever picks the engine for its R&D", !seen.engine && seen.aero && seen.chassis, Object.keys(seen));
+      { const tops = engTops(S), seen = {}; S.teams.forEach(t => { for (let i = 0; i < 60; i++) seen[pickPart(S, t, tops)] = 1; });
+        if (rd3Now(S)) S.teams.forEach(t => { const c = Object.assign({}, t.car); ['aero', 'chassis', 'engine'].forEach(k => { t.car[k] = tops[k] - 25; seen[pickPart(S, t, tops)] = 1; t.car[k] = c[k]; }); });   /* 2.54.0 R&D 3: the choice has no dice, so make each part the weak one in turn */ ck("no team ever picks the engine for its R&D", !seen.engine && seen.aero && seen.chassis, Object.keys(seen));
         const me = S.teams[S.drivers[S.pi].team]; ck("the R&D page shows the engine as supplied, not as a choice", !/data-v="engine"/.test(tgWorkshop(me)) && /From [A-Z]/.test(tgWorkshop(me)) && !/data-v="engine"/.test(tKereta())); }
       /* a save switching before its first race: targets follow the supplier engine (2.15.3) */
       { seedRnd(7); let g = newProCareer('T', 'pace', 9, 'f1'); const p = g.drivers[g.pi], t = g.teams[p.team];

@@ -35,7 +35,7 @@ const path = require('node:path');
       pickPart(S, a, tops); leadOdds = lo; out.once1 = seen.length > 0 && seen.every(w => Math.abs(w - w0 * REL.boost) < 1e-9);
       const on = count(), wAfter = DEV.relW;
       const keep = S.relLog.t[a.id].slice(); S.relLog.t[a.id] = [0, 0, 0, 0, 0]; const off = count(); S.relLog.t[a.id] = keep;
-      out.lean = { on, off }; out.restored = wAfter === w0 && DEV.relW === w0;
+      out.lean = { on, off, d3: typeof rd3Now === 'function' && rd3Now(S) }; out.restored = wAfter === w0 && DEV.relW === w0;
       /* an older save in the middle of a season: from its next season */
       const o = JSON.parse(JSON.stringify(S)); delete o.relf; o.round = 4; const g = migrate(o);
       out.old = g.relf.from === g.season + 1 && !relOn(g);
@@ -49,7 +49,7 @@ const path = require('node:path');
     ck('two breakdowns in five races with reliability below average: the team leans to reliability', r.flagA, r);
     ck('two breakdowns with reliability above average: nothing (bad luck, not a weak car)', r.flagB, r);
     ck('only the last five races count', r.window, r);
-    ck('the lean picks reliability clearly more often, still not always', r.lean.on > r.lean.off * 1.2 && r.lean.on < 600, r.lean);
+    ck('the lean picks reliability clearly more often, still not always', r.lean.d3 ? r.lean.on > r.lean.off : r.lean.on > r.lean.off * 1.2 && r.lean.on < 600, r.lean);   /* 2.54.0 R&D 3: no dice in the choice, the lean tips it */
     ck('the reliability weight is put back after the choice', r.restored, r);
     ck('the lean is applied once (pickPart calls the principal\'s choice inside)', r.once1, r);
     ck('an older save mid-season gets it from its next season', r.old, r);

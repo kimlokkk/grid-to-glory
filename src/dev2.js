@@ -141,7 +141,7 @@ function devInSeason(S, round, log) {            /* panggil selepas pusingan ke-
   if (lead) leadIncome(S, round);
   S.teams.forEach(function (t) {
     var d = t.dev;
-    if (d.next == null) { d.next = pickPart(S, t, tops); d.prog = 0; d.thN = gauss() * (lead ? leadLerp(LEAD.timeSd, (typeof tpsR === 'function' ? tpsR(t, 'r') : leadTPRating(t))) : 0.2); }
+    if (d.next == null) { d.next = pickPart(S, t, tops); d.prog = 0; d.thN = (typeof rd3Now === 'function' && rd3Now(S)) ? 0 : gauss() * (lead ? leadLerp(LEAD.timeSd, (typeof tpsR === 'function' ? tpsR(t, 'r') : leadTPRating(t))) : 0.2);   /* R&D 3: no timing dice */ }
     if (d.banked) return;
     var inc = (lead ? (typeof chnRate === 'function' ? chnRate(S) : LEAD.rate) * leadFbRate(S, t) : DEV.rate) * ((typeof rd3Now === 'function' && rd3Now(S)) ? 1 : rr(0.75, 1.25)) * (0.85 + 0.15 * d.staff / 1.0) * (typeof facBuild === 'function' ? facBuild(S, t) : 1);
     if (typeof rshOn === 'function' && rshOn(S)) { var rsh = rshShare(S, t, ranks, round, last); rshAdd(S, t, inc * rsh); inc *= 1 - rsh; }   /* 2.17: part of the work goes to next year's car (research106.js) */
@@ -159,7 +159,7 @@ function devInSeason(S, round, log) {            /* panggil selepas pusingan ke-
         var af = Math.min(1, av / cost0); sz *= af; t.fin.cash -= cost0 * af; t.fin.spent += cost0 * af;
       }
       devPackage(S, t, sz, ranks, tops, log, { k: d.next, fm: rush ? 1.45 : big ? 0.75 : 1, rush: rush, big: big });
-      d.prog = 0; d.rum = false; d.next = pickPart(S, t, tops); d.thN = gauss() * (lead ? leadLerp(LEAD.timeSd, (typeof tpsR === 'function' ? tpsR(t, 'r') : leadTPRating(t))) : 0.2);
+      d.prog = 0; d.rum = false; d.next = pickPart(S, t, tops); d.thN = (typeof rd3Now === 'function' && rd3Now(S)) ? 0 : gauss() * (lead ? leadLerp(LEAD.timeSd, (typeof tpsR === 'function' ? tpsR(t, 'r') : leadTPRating(t))) : 0.2);   /* R&D 3: no timing dice */
     } else if (!d.rum && d.prog >= th - DEV.rate * 1.1 && log) { d.rum = true; log.push({ t: t.id, rumour: true, k: d.next, big: th >= 1.9 }); }
   });
 }

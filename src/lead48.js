@@ -98,7 +98,18 @@ function leadBest(a) { var b = 0; for (var i = 1; i < a.length; i++) if (a[i] > 
    each judge the parts with their own error (it falls with rating, and the director also benefits from good driver feedback). The principal leans on the
    director's advice with some probability, otherwise follows his own judgement. So a weak principal is wrong more often but not stupid:
    he mixes up two parts that are close, he does not pour a package into a part that is already maxed. */
+/* 2.54.0 R&D 3: the part choice without dice. A judge with error sg sees only part of the gap to the best car (1 - sg of it, at least 10%),
+   so a weak one falls back on the team's habits (R&D philosophy) and a strong one goes for the part that is really slowest */
+function leadSee(t, tops, sg) {
+  var d = t.dev, c = clamp(1 - sg, 0.1, 1);
+  return leadBest(PARTS.map(function (k) { return Math.pow(d.phil[k] * (3 + c * Math.max(0, tops[k] - t.car[k])) * (k === 'rel' ? DEV.relW : 1), 1.4); }));
+}
 function leadPickPart(S, t, tops) {
+  if (typeof rd3Now === 'function' && rd3Now(S)) {   /* the principal goes with the director unless they clearly read the car better */
+    var o3 = leadOdds(S, t), best3 = leadSee(t, tops, 0), own3 = leadSee(t, tops, o3.sTP), adv3 = leadSee(t, tops, o3.sTD), k3 = o3.sTP * 1.25 < o3.sTD ? own3 : adv3;
+    if (k3 !== adv3) leadOverrule(S, t, PARTS[adv3], PARTS[k3], adv3 === best3);
+    return PARTS[k3];
+  }
   var d = t.dev, o = leadOdds(S, t), w = PARTS.map(function (k) { return d.phil[k] * (3 + Math.max(0, tops[k] - t.car[k])) * (k === 'rel' ? DEV.relW : 1); });
   var base = w.map(function (x) { return Math.pow(x, 1.4) * Math.exp(LEAD.eps * gauss()); }), best = leadBest(base);
   var judge = function (sg) { return leadBest(base.map(function (x) { return x * Math.exp(sg * gauss()); })); };
