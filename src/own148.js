@@ -13,10 +13,14 @@
                 and cuts OWN.fundCut of the engineers (news). Sim 16 careers: with two seasons, 18 of 32 funds quit; now OWN.fundRun 3.
      Resale     a team its investors walked away from is for sale at once (tko147: no 7-of-8 count and no gap, still at most two
                 a winter) and a maker is OWN.resale likelier to buy it (Midland -> Spyker -> Force India).
+     Outfit     (kind 'race': Haas, Brawn GP) the most common buyer of a small team: little money (OWN.raceMoney 6, 5, 4,
+                3, 2), but upgrades OWN.raceGain x better and OWN.raceFail x the failures for as long as it owns the team; never quits.
+                A fund now buys mostly broke teams: P(fund) = (1 - P(maker)) x OWN.fundBroke (broke) or OWN.fundElse, never a resale.
    The sale talk news hints at the buyer's kind. The story pack and the team profile name the owner's kind and style.
    OWN.off restores the old owners (kind is a name only). */
 var OWN = { v: 1, off: false, base: 0.45, pres: 0.08, win: 0.12, broke: 0.2, lo: 0.15, hi: 0.85,
-  makerTD: 76, makerStaff: 0.04, makerFac: 1.3, fundMoney: [0, 4, 10, 18, 26], fundWait: 3, fundRun: 3, fundCut: 0.05, resale: 0.3 };
+  makerTD: 76, makerStaff: 0.04, makerFac: 1.3, fundMoney: [0, 4, 10, 18, 26], fundWait: 3, fundRun: 3, fundCut: 0.05, resale: 0.3,
+  fundBroke: 0.5, fundElse: 0.08, raceMoney: [2, 3, 4, 5, 6], raceGain: 1.12, raceFail: 0.8 };
 function ownMakerP(S, t) {
   var cash = S.teams.map(function (x) { return x.fin ? x.fin.cash : 0; }), i = S.teams.indexOf(t);
   var broke = t.fin && cash.filter(function (v) { return v < cash[i]; }).length < 2;
@@ -28,10 +32,22 @@ function ownMakerP(S, t) {
 function ownKind(S, t) {
   var c = S.tko && (S.tko.kinds = S.tko.kinds || {}), x = c && c[t.id];
   if (x && x.s >= S.season - 1) return x.k;
-  var u = typeof hashS === 'function' ? hashS('ownk|' + S.season + '|' + t.id) : 0.5, k = u < ownMakerP(S, t) ? 'maker' : 'fund';
+  var u = typeof hashS === 'function' ? hashS('ownk|' + S.season + '|' + t.id) : 0.5, pm = ownMakerP(S, t);
+  var cash = S.teams.map(function (y) { return y.fin ? y.fin.cash : 0; }), i = S.teams.indexOf(t), broke = t.fin && cash.filter(function (v) { return v < cash[i]; }).length < 2;
+  var pf = t.tko && t.tko.quit ? 0 : (1 - pm) * (broke ? OWN.fundBroke : OWN.fundElse);   /* a fund buys a broke team; never one a fund just left */
+  var k = u < pm ? 'maker' : u < pm + pf ? 'fund' : 'race';
   if (c) c[t.id] = { s: S.season, k: k };
   return k;
 }
+/* 2.52: racing outfits (Haas, Brawn GP): new owners for the takeover list */
+if (typeof TKO_OWNERS !== 'undefined') [
+  { n: 'Brandt', sh: 'BRD', c: '#d4482c', k: 'race', on: 'Brandt Engineering' }, { n: 'Moreau', sh: 'MOR', c: '#3a6fd8', k: 'race', on: 'Moreau Precision' },
+  { n: 'Lindqvist', sh: 'LIN', c: '#7a8b99', k: 'race', on: 'Lindqvist Motorsport' }, { n: 'Okafor', sh: 'OKA', c: '#2e9e5b', k: 'race', on: 'Okafor Engineering' },
+  { n: 'Castellan', sh: 'CAS', c: '#b8862f', k: 'race', on: 'Castellan Precision' }
+].forEach(function (o) { if (!TKO_OWNERS.some(function (x) { return x.sh === o.sh; })) TKO_OWNERS.push(o); });
+if (typeof tkoOwnerName === 'function') { (function () { var o0 = tkoOwnerName; tkoOwnerName = function (o) { return o && o.on ? o.on : o0.apply(this, arguments); }; })(); }
+/* the outfit's knowledge: upgrades come out better and break less, for as long as it owns the team */
+if (typeof leadPackage === 'function') { (function () { var l0 = leadPackage; leadPackage = function (S, t) { var r = l0.apply(this, arguments); try { if (!OWN.off && r && t && t.tko && t.tko.kind === 'race' && t.tko.own) { r.q *= OWN.raceGain; r.fail *= OWN.raceFail; } } catch (e) { } return r; }; })(); }
 (function () {
   if (typeof tkoPickOwner !== 'function') return;
   var p0 = tkoPickOwner;
@@ -60,8 +76,8 @@ function ownWinter(S) {
   S.teams.forEach(function (t) {
     var k = t.tko; if (!k || !k.own) return;
     /* a fund's money instead of the usual: tkoApply paid TKO.money this winter, put the difference right */
-    if (k.kind === 'fund' && k.paid === S.season && t.fin && t.fin.owner && t.fin.owner.s === S.season && k.fixed !== S.season) {
-      var want = OWN.fundMoney[k.left] || 0, d = want - t.fin.owner.v;   /* k.left was already lowered by tkoApply */
+    if ((k.kind === 'fund' || k.kind === 'race') && k.paid === S.season && t.fin && t.fin.owner && t.fin.owner.s === S.season && k.fixed !== S.season) {
+      var want = (k.kind === 'fund' ? OWN.fundMoney : OWN.raceMoney)[k.left] || 0, d = want - t.fin.owner.v;   /* k.left was already lowered by tkoApply */
       t.fin.fund += d; t.fin.cash += d; t.fin.owner.v = want; k.fixed = S.season;
     }
     if (k.kind === 'maker' && k.left > 0 && t.fac) t.fac.push = (t.fac.push || 0) * OWN.makerFac;
@@ -86,7 +102,7 @@ function ownWinter(S) {
       if (!OWN.off && S && S.tko && typeof tkoOn === 'function' && tkoOn(S)) {
         S.teams.forEach(function (t) { if (t.tko && t.tko.s === S.season && !t.tko.own) ownOnSale(S, t); });
         ownWinter(S);
-        (S.news || []).forEach(function (x) { if (x && x.kick === 'TAKEOVER' && x.s === S.season && x.sub && !x.own) { var t = S.teams[x.t]; if (t && t.tko) { x.own = 1; x.sub += ' ' + ownStyle(t.tko.kind); } } });
+        (S.news || []).forEach(function (x) { if (x && x.kick === 'TAKEOVER' && x.s === S.season && x.sub && !x.own) { var t = S.teams[x.t]; if (t && t.tko) { x.own = 1; if (t.tko.kind === 'race') x.sub = x.sub.replace(', an investment group,', ', a racing engineering outfit,'); x.sub += ' ' + ownStyle(t.tko.kind); } } });
       }
     } catch (e) { }
     return r;
@@ -94,6 +110,7 @@ function ownWinter(S) {
 })();
 function ownStyle(k) {
   return k === 'maker' ? 'A car maker builds for the long run: a stronger technical department, more engineers and faster factory growth, the money spread over five seasons.'
+    : k === 'race' ? 'A racing engineering outfit runs it lean: little money, but people who know cars, so its upgrades come out better and break less, and it stays for the long haul.'
     : 'An investment group wants results fast: big money in the first seasons, but little patience if the team stays at the back.';
 }
 /* sale talk hints at the buyer; the profile and the story pack name the kind */
@@ -103,7 +120,7 @@ function ownStyle(k) {
     finishRace = function (S) {
       var r = f0.apply(this, arguments);
       try {
-        if (!OWN.off && S && S.news) S.news.forEach(function (x) { if (x && x.kick === 'SALE TALK' && !x.own) { var t = S.teams[x.t]; if (!t) return; x.own = 1; x.sub += ownKind(S, t) === 'maker' ? ' A car maker is said to be interested.' : ' An investment group is said to be circling.'; } });
+        if (!OWN.off && S && S.news) S.news.forEach(function (x) { if (x && x.kick === 'SALE TALK' && !x.own) { var t = S.teams[x.t]; if (!t) return; x.own = 1; var kk = ownKind(S, t); x.sub += kk === 'maker' ? ' A car maker is said to be interested.' : kk === 'race' ? ' A racing engineering outfit is said to be interested.' : ' An investment group is said to be circling.'; } });
       } catch (e) { }
       return r;
     };
