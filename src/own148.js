@@ -42,7 +42,7 @@ function ownKind(S, t) {
 /* 2.52: racing outfits (Haas, Brawn GP): new owners for the takeover list */
 if (typeof TKO_OWNERS !== 'undefined') [
   { n: 'Brandt', sh: 'BRD', c: '#d4482c', k: 'race', on: 'Brandt Engineering' }, { n: 'Moreau', sh: 'MOR', c: '#3a6fd8', k: 'race', on: 'Moreau Precision' },
-  { n: 'Lindqvist', sh: 'LIN', c: '#7a8b99', k: 'race', on: 'Lindqvist Motorsport' }, { n: 'Okafor', sh: 'OKA', c: '#2e9e5b', k: 'race', on: 'Okafor Engineering' },
+  { n: 'Lindqvist', sh: 'LIN', c: '#7a8b99', k: 'race', on: 'Lindqvist Motorsport' }, { n: 'Okafor', sh: 'OKA', c: '#1e6b3a', k: 'race', on: 'Okafor Engineering' },
   { n: 'Castellan', sh: 'CAS', c: '#b8862f', k: 'race', on: 'Castellan Precision' }
 ].forEach(function (o) { if (!TKO_OWNERS.some(function (x) { return x.sh === o.sh; })) TKO_OWNERS.push(o); });
 if (typeof tkoOwnerName === 'function') { (function () { var o0 = tkoOwnerName; tkoOwnerName = function (o) { return o && o.on ? o.on : o0.apply(this, arguments); }; })(); }
@@ -134,3 +134,33 @@ function ownStyle(k) {
     };
   }
 })();
+/* 2.52: every takeover owner gets its own badge (they had initials from a hash) and the five outfits their liveries.
+   A team is named by its owner and kind (tkoName: "<n> F1 Team" for a maker, "<n> Racing" otherwise), so both names are mapped. */
+(function () {
+  if (typeof LOGO_SYM === 'undefined' || typeof TLOGO === 'undefined' || typeof lgS !== 'function') return;
+  var S2 = {
+    kestrel: function () { return lgF('M5 17C15 15 21 21 24 29C27 21 33 15 43 17C36 21 31 27 30 37L24 33L18 37C17 27 12 21 5 17Z'); },
+    orsino: function () { return '<circle cx="24" cy="27" r="11" fill="none" stroke="#fff" stroke-width="4"/>' + lgF('M15 15L17 8L21 12L24 6L27 12L31 8L33 15Z'); },
+    arcturus: function () { return lgF('M24 7L27 21L41 24L27 27L24 41L21 27L7 24L21 21Z') + '<path d="M9 36A20 20 0 0 0 39 36" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>'; },
+    tessaro: function () { return lgS('M12 13H36M24 13V37', 4.2) + lgF('M10 31H17V38H10ZM31 31H38V38H31Z', '#fff', '.75'); },
+    nordvik: function () { return lgS('M14 36V14L34 36V14', 4) + lgF('M24 4L28 11H20Z'); },
+    solenne: function () { var h = '<circle cx="24" cy="24" r="7.5" fill="#fff"/>'; for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4, x1 = 24 + Math.cos(a) * 11, y1 = 24 + Math.sin(a) * 11, x2 = 24 + Math.cos(a) * 17, y2 = 24 + Math.sin(a) * 17; h += lgS('M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1), 3); } return h; },
+    vantor: function () { return lgS('M15 13L24 36L33 13', 4.4) + lgS('M6 20H13M5 26H15', 2.2); },
+    brandt: function () { return lgS('M18 12V36M18 12H26C29.5 12 31 14 31 17.5S29.5 23 26 23H18M18 23H27C31 23 33 25 33 29.5S31 36 27 36H18', 3.6) + lgS('M9 12V36', 2.2); },
+    moreau: function () { return lgS('M11 36V13L24 28L37 13V36', 4) + lgS('M8 41H40', 1.6) + lgS('M14 41V38M24 41V38M34 41V38', 1.4); },
+    lindqvist: function () { return lgS('M17 11V36H33', 4.4) + lgF('M29 10L37 10L31 20L36 20L26 32L29 22L24 22Z'); },
+    okafor: function () { return '<circle cx="22" cy="24" r="11" fill="none" stroke="#fff" stroke-width="4"/>' + lgS('M31 24H42M37 19L42 24L37 29', 3.2); },
+    castellan: function () { return lgF('M12 38V16H17V20H21.5V16H26.5V20H31V16H36V38Z') + '<path d="M21 38V30C21 27.5 27 27.5 27 30V38Z" fill="#00000055"/>'; }
+  };
+  Object.keys(S2).forEach(function (k) { if (!LOGO_SYM[k]) LOGO_SYM[k] = S2[k]; });
+  var shp = { kestrel: 'slant', halvorsen: 'hex', orsino: 'crest', corvane: 'circle', arcturus: 'circle', tessaro: 'rsq', nordvik: 'shield', meridian: 'circle', solenne: 'circle', vantor: 'slant',
+    brandt: 'hex', moreau: 'rsq', lindqvist: 'wideshield', okafor: 'circle', castellan: 'shield' };
+  Object.keys(shp).forEach(function (k) { var n = k.charAt(0).toUpperCase() + k.slice(1); [n + ' F1 Team', n + ' Racing'].forEach(function (nm) { if (!TLOGO[nm]) TLOGO[nm] = [shp[k], k]; }); });
+})();
+if (typeof TKO_LIV !== 'undefined') {
+  TKO_LIV.BRD = { s: '#1a1a1a', a: '#ffffff', p: 'duo', pod: 's', halo: 's' };
+  TKO_LIV.MOR = { s: '#ffffff', a: '#ff6b2c', p: 'pin', pod: 'b', halo: 'a' };
+  TKO_LIV.LIN = { s: '#11161c', a: '#e8ff3a', p: 'split', pod: 's', halo: 'a' };
+  TKO_LIV.OKA = { s: '#f2e8c9', a: '#0f1330', p: 'hoops', pod: 'b', halo: 's' };
+  TKO_LIV.CAS = { s: '#2a1f14', a: '#f4efe6', p: 'ribbon', pod: 's', halo: 'a' };
+}
