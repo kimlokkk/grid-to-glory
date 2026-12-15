@@ -60,7 +60,7 @@ function chnFac(S, t, k) {
 }
 function chnAtr(S, t, winter) {
   if (typeof atrOn !== 'function' || !atrOn(S, winter ? S.season + 1 : null) || typeof atrPct !== 'function') return 1;
-  return 1 + CHN.atrK * (atrPct(S, t, winter) - (ATR.top + ATR.bot) / 2);
+  return 1 + CHN.atrK * (winter && typeof rd3Now === 'function' && rd3Now(S) ? RD3.wAtr : 1) * (atrPct(S, t, winter) - (ATR.top + ATR.bot) / 2);
 }
 /* R&D is uncertain (a wind tunnel can mislead); a good director narrows the spread of outcomes */
 function chnDice(t) { var r = typeof leadRating === 'function' ? leadRating('td', t.dev.td) : 50, w = CHN.diceW[0] + (CHN.diceW[1] - CHN.diceW[0]) * clamp(r, 0, 100) / 100; return rr(1 - w, 1 + w); }
@@ -70,7 +70,7 @@ function chnGain(S, t, k, size, back, lp, opt) {
   var bud = typeof rd2On === 'function' && rd2On(S, winter ? S.season + 1 : null) ? RD2.bud : DEV.budA + DEV.budB * t.prestige;
   var people = (lp ? lp.q : 1) * Math.pow(d.td, CHN.td) * Math.pow(d.staff, CHN.staff) * Math.pow(d.tp.skill, CHN.tp);
   var det = typeof rd3Now === 'function' && rd3Now(S), room = Math.pow(Math.max(0.5, (typeof rd3Ceil === 'function' ? rd3Ceil(S, k) : DEV.ceil) - t.car[k]) / DEV.div, CHN.room);   /* R&D 3: the ceiling moves with the field, no dice (rd150.js) */
-  var eff = 1 + CHN.catchUp * back;
+  var eff = 1 + CHN.catchUp * back * (det && winter ? RD3.wCatch : 1);   /* R&D 3: next year's car is the research the team did, with only part of the in-season catch-up */
   var know = 1 + CHN.kW * ((kn[k] == null ? 0.5 : kn[k]) - 0.5);
   var g = size * bud * people * room * eff * chnAtr(S, t, winter) * chnFac(S, t, k) * know * (det ? 1 : chnDice(t)) * (winter ? CHN.winK : CHN.inK);
   if (CHN.brk > 0 && !det) {
