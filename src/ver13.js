@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.51.0', date: '15 Dec 2026', save: 2 };
+var APEX = { ver: '2.52.0', date: '15 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.52.0', d: 'New owners with an identity', date: '15 Dec 2026', l: [
+    'Who buys a team now depends on the team. A car maker goes for a team with a name and a history of wins. It brings a strong technical director, more engineers, faster factory growth and money over five seasons.',
+    'New: racing engineering outfits, small companies of people who know cars, like Haas or Brawn GP. They are the most common buyer of a small team. Little money, but their upgrades come out better and break less, and they stay for good.',
+    'Investment groups are rarer and mostly buy a team that is broke. They put big money in early but have little patience: three seasons in the bottom three and they stop paying, cut engineers and put the team up for sale again. It is sold the next winter, never to another fund.',
+    'The sale talk hints at the kind of buyer. Every takeover owner has its own badge, colours and livery, including five new outfits: Brandt, Moreau, Lindqvist, Okafor and Castellan.'
+  ] },
   { v: '2.51.0', d: 'Sale talk before a takeover', date: '15 Dec 2026', l: [
     'With four races left, a team heading for a takeover makes the news: "up for sale" when the deal is certain, "could be sold this winter" when it depends on where the team finishes, with the place it has to stay in. The buyer is named in the winter.'
   ] },
