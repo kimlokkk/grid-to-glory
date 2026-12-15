@@ -23,7 +23,7 @@ function engWorks(S, sup) { return S.teams[SUPW[sup]]; }
 /* team kilang membangunkan enjin: pelanggan dapat sebahagian */
 function engShare(S, t, gain) {
   if (!t.eng || !t.eng.works) return;
-  S.teams.forEach(function (c) { if (c.eng && !c.eng.works && c.eng.sup === t.eng.sup) c.car.engine = clamp(c.car.engine + gain * (gain > 0 ? FAC.share : FAC.shareLoss), 45, 99); });
+  S.teams.forEach(function (c) { if (c.eng && !c.eng.works && c.eng.sup === t.eng.sup) c.car.engine = clamp(c.car.engine + gain * (gain > 0 ? FAC.share : FAC.shareLoss), 45, typeof partHi === 'function' ? partHi('engine', S) : 99); });
 }
 /* dipanggil dari devWinter sebelum purata liga dikekalkan */
 function e4Winter(S, log) {
@@ -45,9 +45,9 @@ function e4Winter(S, log) {
     var w = engWorks(S, c.eng.sup), mine2 = sr.indexOf(c.eng.sup);
     if (mine2 >= 2 && rnd() < FAC.swP * (c.dev && c.dev.tp && c.dev.tp.amb >= 2 ? 1.3 : 1)) {
       var better = sr.filter(function (s) { return sr.indexOf(s) < mine2 && (nc[s] || 0) < FAC.maxCust; })[0];
-      if (better) { var old = c.eng.sup; nc[old]--; nc[better] = (nc[better] || 0) + 1; c.eng.sup = better; c.eng.since = S.season + 1; w = engWorks(S, better); c.car.engine = clamp(0.6 * c.car.engine + 0.4 * (w.car.engine - FAC.offset), 45, 99); if (log) log.push({ eng: true, t: c.id, f: old, to: better }); return; }
+      if (better) { var old = c.eng.sup; nc[old]--; nc[better] = (nc[better] || 0) + 1; c.eng.sup = better; c.eng.since = S.season + 1; w = engWorks(S, better); c.car.engine = clamp(0.6 * c.car.engine + 0.4 * (w.car.engine - FAC.offset), 45, typeof partHi === 'function' ? partHi('engine', S) : 99); if (log) log.push({ eng: true, t: c.id, f: old, to: better }); return; }
     }
-    c.car.engine = clamp((1 - FAC.pull) * c.car.engine + FAC.pull * (w.car.engine - FAC.offset), 45, 99);
+    c.car.engine = clamp((1 - FAC.pull) * c.car.engine + FAC.pull * (w.car.engine - FAC.offset), 45, typeof partHi === 'function' ? partHi('engine', S) : 99);
   });
 }
 /* pinjaman: dipanggil dari finSeason */

@@ -99,7 +99,7 @@ function prtBuild(S, t, id, car, exp) {
 function prtFit(S, t, it, car, fr) {   /* fr: the first race the part runs in */
   var st = S.mgr.prt, half = it.g / 2, part = prtPart(it.p), ds = mwMine(S, t);
   st.inst[car][it.k] = (st.inst[car][it.k] || 0) + it.g;
-  t.car[it.k] = clamp(t.car[it.k] + half, 45, 99);
+  t.car[it.k] = clamp(t.car[it.k] + half, 45, typeof partHi === 'function' ? partHi(it.k, S) : 99);
   if (it.k === 'engine' && typeof engShare === 'function') engShare(S, t, half);
   (st.fit = st.fit || []).push({ id: it.id, p: it.p, car: car, g: it.g, est: it.est, fr: fr, seen: !!it.seen });
   prtSay(st, S, part.n + ' fitted to ' + (ds[car] ? lastName(ds[car]) + '\'s car' : 'car ' + (car + 1)) + '.');

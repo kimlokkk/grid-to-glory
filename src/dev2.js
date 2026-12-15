@@ -88,14 +88,16 @@ function devPackage(S, t, size, ranks, tops, log, opt) {
   if (opt && opt.fm != null) fail *= opt.fm;
   var lp = lead ? leadPackage(S, t) : null; if (lp) fail *= lp.fail;
   var gain;
-  if (rnd() < fail) gain = -rr(0.3, 1.4) * (0.6 + back);                         /* naik taraf gagal, pasukan belakang lebih berani maka lebih risiko */
+  var det3 = (typeof rd3Now === 'function' && rd3Now(S));   /* R&D 3: no failure roll; the risk makes every package of that kind smaller instead (rd150.js) */
+  if (!det3 && rnd() < fail) gain = -rr(0.3, 1.4) * (0.6 + back);                         /* naik taraf gagal, pasukan belakang lebih berani maka lebih risiko */
   else if (typeof chnOn === 'function' && chnOn(S, opt && opt.winter ? S.season + 1 : null)) gain = chnGain(S, t, k, size, back, lp, opt);   /* 2.17: the balance chain (chain104.js) */
-  else gain = size * bud * (lp ? lp.q : t.dev.td) * Math.pow(t.dev.staff, lp ? LEAD.staffG : DEV.staffG) * Math.pow(t.dev.tp.skill, lp ? LEAD.tpG : DEV.tpG) * eff * rr(0.5, 1.6 + 0.5 * back) * (DEV.ceil - t.car[k]) / DEV.div * (typeof facMul === 'function' ? facMul(t, k) : 1) * (typeof atrMul === 'function' ? atrMul(S, t, !!(opt && opt.winter)) : 1);
+  else gain = size * bud * (lp ? lp.q : t.dev.td) * Math.pow(t.dev.staff, lp ? LEAD.staffG : DEV.staffG) * Math.pow(t.dev.tp.skill, lp ? LEAD.tpG : DEV.tpG) * eff * rr(0.5, 1.6 + 0.5 * back) * ((typeof rd3Ceil === 'function' ? rd3Ceil(S, k) : DEV.ceil) - t.car[k]) / DEV.div * (typeof facMul === 'function' ? facMul(t, k) : 1) * (typeof atrMul === 'function' ? atrMul(S, t, !!(opt && opt.winter)) : 1);
   if (lead && gain > 0) gain *= (opt && opt.k && !opt.winter ? LEAD.gainIn : LEAD.gainWin);
   if (lead) { if (gain > 0) gain *= clamp(leadFbGain(S, t) * (mine && S.mode === 'pro' ? 1 + abilityEffects(S, S.cal[Math.min(S.round, S.cal.length - 1)]).feedback : 1), 0.8, 1.25); }
   else if (mine && gain > 0) gain *= S.mode === 'pro' ? clamp((1 + (S.drivers[S.pi].fb - 70) / 150) * (1 + abilityEffects(S, S.cal[Math.min(S.round, S.cal.length - 1)]).feedback), 0.8, 1.25) : 1 + (S.drivers[S.pi].fb - 70) / 150;            /* maklum balas pemandu bantu */
   if (gain > 0 && typeof devCap === 'function') gain = devCap(S, gain, !!(opt && opt.winter) || !opt);   /* soft cap on one package (2.6.9): no more +30 in a single upgrade */
-  t.car[k] = clamp(t.car[k] + gain, 45, 99);
+  if (det3 && gain > 0) gain *= 1 - clamp(fail, 0, 0.6) * RD3.failK;
+  t.car[k] = clamp(t.car[k] + gain, 45, typeof partHi === 'function' ? partHi(k, S) : 99);
   if (k === 'engine' && typeof engShare === 'function') engShare(S, t, gain);
   if (log) log.push({ t: t.id, k: k, g: gain, mode: mode, rush: !!(opt && opt.rush), big: !!(opt && opt.big) });
   return { k: k, g: gain };
@@ -141,7 +143,7 @@ function devInSeason(S, round, log) {            /* panggil selepas pusingan ke-
     var d = t.dev;
     if (d.next == null) { d.next = pickPart(S, t, tops); d.prog = 0; d.thN = gauss() * (lead ? leadLerp(LEAD.timeSd, (typeof tpsR === 'function' ? tpsR(t, 'r') : leadTPRating(t))) : 0.2); }
     if (d.banked) return;
-    var inc = (lead ? (typeof chnRate === 'function' ? chnRate(S) : LEAD.rate) * leadFbRate(S, t) : DEV.rate) * rr(0.75, 1.25) * (0.85 + 0.15 * d.staff / 1.0) * (typeof facBuild === 'function' ? facBuild(S, t) : 1);
+    var inc = (lead ? (typeof chnRate === 'function' ? chnRate(S) : LEAD.rate) * leadFbRate(S, t) : DEV.rate) * ((typeof rd3Now === 'function' && rd3Now(S)) ? 1 : rr(0.75, 1.25)) * (0.85 + 0.15 * d.staff / 1.0) * (typeof facBuild === 'function' ? facBuild(S, t) : 1);
     if (typeof rshOn === 'function' && rshOn(S)) { var rsh = rshShare(S, t, ranks, round, last); rshAdd(S, t, inc * rsh); inc *= 1 - rsh; }   /* 2.17: part of the work goes to next year's car (research106.js) */
     d.prog = (d.prog || 0) + inc;
     /* TP bijak tutup projek musim ni bila jauh dari sasaran, simpan untuk kereta tahun depan */
@@ -205,13 +207,18 @@ function devWinter(S, log) {
     if (pro) { S.regMinor = regNextMinor(S, kind); S.regLast = { kind: kind, season: S.season + 1 }; }
     if (log) log.push({ reg: true, kind: kind, parts: rgParts });
   }
-  S.teams.forEach(function (t) { var wsz = (typeof leadOn === 'function' && leadOn(S, S.season + 1) && t.dev.tp ? leadWinterSize(S, t) : DEV.winter) + (t.dev.bank || 0) + (t.dev.prog || 0) * 0.5 / DEV.std; if (typeof finWinter === 'function' && t.fin) wsz *= finWinter(t, wsz, typeof leadOn === 'function' && leadOn(S, S.season + 1) ? (typeof chnCostMul === 'function' ? chnCostMul(S, S.season + 1) : LEAD.costMul) : 1); devPackage(S, t, wsz, ranks, tops, log, { winter: 1 }); t.dev.bank = 0; t.dev.prog = 0; t.dev.banked = false; t.dev.regReady = false; t.dev.regDecided = false; t.dev.rum = false; t.dev.next = null; });
+  var rd3w = (typeof rd3Now === 'function' && rd3Now(S));
+  if (rd3w) {   /* R&D 3 (rd150.js): the field back to its average level first, then next year's car = the old car + the research and the unfinished project; no free package */
+    if (DEV.meanKeep) PARTS.forEach(function (k) { var d = S.target[k] - leagueMean(S, k); S.teams.forEach(function (t) { t.car[k] = clamp(t.car[k] + d, 45, partHi(k, S)); }); });
+    var tops3 = {}; PARTS.forEach(function (k) { tops3[k] = Math.max.apply(null, S.teams.map(function (t) { return t.car[k]; })); });
+    S.teams.forEach(function (t) { var carry = (t.dev.bank || 0) + (t.dev.prog || 0) * 0.5 / DEV.std; if (carry > 0) t.dev.rbank = (t.dev.rbank || 0) + carry * RD3.carryK; if (typeof rshPackage === 'function') rshPackage(S, t, ranks, tops3, log); t.dev.bank = 0; t.dev.prog = 0; t.dev.banked = false; t.dev.regReady = false; t.dev.regDecided = false; t.dev.rum = false; t.dev.next = null; });
+  } else S.teams.forEach(function (t) { var wsz = (typeof leadOn === 'function' && leadOn(S, S.season + 1) && t.dev.tp ? leadWinterSize(S, t) : DEV.winter) + (t.dev.bank || 0) + (t.dev.prog || 0) * 0.5 / DEV.std; if (typeof finWinter === 'function' && t.fin) wsz *= finWinter(t, wsz, typeof leadOn === 'function' && leadOn(S, S.season + 1) ? (typeof chnCostMul === 'function' ? chnCostMul(S, S.season + 1) : LEAD.costMul) : 1); devPackage(S, t, wsz, ranks, tops, log, { winter: 1 }); t.dev.bank = 0; t.dev.prog = 0; t.dev.banked = false; t.dev.regReady = false; t.dev.regDecided = false; t.dev.rum = false; t.dev.next = null; });
   if (typeof e4Winter === 'function') e4Winter(S, log);
-  if (DEV.meanKeep) PARTS.forEach(function (k) { var d = S.target[k] - leagueMean(S, k); S.teams.forEach(function (t) { t.car[k] = clamp(t.car[k] + d, 45, 99); }); });
+  if (DEV.meanKeep) PARTS.forEach(function (k) { var d = S.target[k] - leagueMean(S, k); S.teams.forEach(function (t) { t.car[k] = clamp(t.car[k] + d, 45, partHi(k, S)); }); });
   if (DEV.sdTarget) {
     var sd = Math.sqrt(S.teams.reduce(function (a, t) { var m = teamPower(t) - 0; return a + m * m; }, 0) / S.teams.length - Math.pow(S.teams.reduce(function (a, t) { return a + teamPower(t); }, 0) / S.teams.length, 2));
-    var f = clamp(DEV.sdTarget / Math.max(0.5, sd), 0.9, 1.5);
-    PARTS.forEach(function (k) { var m = leagueMean(S, k); S.teams.forEach(function (t) { t.car[k] = clamp(m + (t.car[k] - m) * f, 45, 99); }); });
+    var f = clamp(DEV.sdTarget / Math.max(0.5, sd), 0.9, rd3w ? RD3.sdCap : 1.5);   /* R&D 3: the spread step only reins in a runaway, it no longer stretches a close field */
+    PARTS.forEach(function (k) { var m = leagueMean(S, k); S.teams.forEach(function (t) { t.car[k] = clamp(m + (t.car[k] - m) * f, 45, partHi(k, S)); }); });
   }
   setTargets(S);
   if (typeof rgFinish === 'function') rgFinish(S, rgCtx, reg, log);
@@ -277,13 +284,13 @@ function regBalance(S, kind, champId, lastId, before, merit) {
   function strength(t) { return teamPower(t) + (kind === 'major' ? 0.8 : 0.5) * crew(t); }
   function rankOf(t) { var st = strength(t); return 1 + S.teams.filter(function (o) { return o !== t && strength(o) > st; }).length; }
   if (merit) {   /* phase B: no handicap for the champion; only the slowest team gets a smaller lift on a major change */
-    if (kind === 'major' && last.id !== champId) { var lr = regRatings(last), g0 = 0, lift0 = (lr.td >= REGB.liftTD || lr.ready ? REGB.lift - 1 : REGB.lift) - Math.round(regPrep(last) * 2);   /* a slow team that already has a good director, or prepared in time, gets more help */ while (rankOf(last) > lift0 && g0++ < 40) PARTS.forEach(function (k) { last.car[k] = clamp(last.car[k] + 1, 45, 99); }); }
+    if (kind === 'major' && last.id !== champId) { var lr = regRatings(last), g0 = 0, lift0 = (lr.td >= REGB.liftTD || lr.ready ? REGB.lift - 1 : REGB.lift) - Math.round(regPrep(last) * 2);   /* a slow team that already has a good director, or prepared in time, gets more help */ while (rankOf(last) > lift0 && g0++ < 40) PARTS.forEach(function (k) { last.car[k] = clamp(last.car[k] + 1, 45, partHi(k, S)); }); }
     return;
   }
   var drop = kind === 'major' ? (rnd() < 0.5 ? 5 : 6) : before[champId] + 1 + Math.floor(rnd() * 3);
   drop = clamp(Math.round(drop - regPrep(champ) * (kind === 'major' ? 3 : 1)), 2, 10);
-  var guard = 0; while (rankOf(champ) < drop && guard++ < 40) PARTS.forEach(function (k) { champ.car[k] = clamp(champ.car[k] - 1, 45, 99); });
-  if (kind === 'major' && last.id !== champId) { guard = 0; var lift = 7 - Math.round(regPrep(last) * 2); while (rankOf(last) > lift && guard++ < 40) PARTS.forEach(function (k) { last.car[k] = clamp(last.car[k] + 1, 45, 99); }); }
+  var guard = 0; while (rankOf(champ) < drop && guard++ < 40) PARTS.forEach(function (k) { champ.car[k] = clamp(champ.car[k] - 1, 45, partHi(k, S)); });
+  if (kind === 'major' && last.id !== champId) { guard = 0; var lift = 7 - Math.round(regPrep(last) * 2); while (rankOf(last) > lift && guard++ < 40) PARTS.forEach(function (k) { last.car[k] = clamp(last.car[k] + 1, 45, partHi(k, S)); }); }
 }
 function regNextMinor(S, kind) {
   var major = S.regYear, y = S.season + 1 + 2 + Math.floor(rnd() * 2);

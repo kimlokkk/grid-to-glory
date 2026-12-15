@@ -69,11 +69,11 @@ function chnGain(S, t, k, size, back, lp, opt) {
   var winter = !!(opt && opt.winter), d = t.dev, kn = chnKnow(S, t);
   var bud = typeof rd2On === 'function' && rd2On(S, winter ? S.season + 1 : null) ? RD2.bud : DEV.budA + DEV.budB * t.prestige;
   var people = (lp ? lp.q : 1) * Math.pow(d.td, CHN.td) * Math.pow(d.staff, CHN.staff) * Math.pow(d.tp.skill, CHN.tp);
-  var room = Math.pow(Math.max(0.5, DEV.ceil - t.car[k]) / DEV.div, CHN.room);
+  var det = typeof rd3Now === 'function' && rd3Now(S), room = Math.pow(Math.max(0.5, (typeof rd3Ceil === 'function' ? rd3Ceil(S, k) : DEV.ceil) - t.car[k]) / DEV.div, CHN.room);   /* R&D 3: the ceiling moves with the field, no dice (rd150.js) */
   var eff = 1 + CHN.catchUp * back;
   var know = 1 + CHN.kW * ((kn[k] == null ? 0.5 : kn[k]) - 0.5);
-  var g = size * bud * people * room * eff * chnAtr(S, t, winter) * chnFac(S, t, k) * know * chnDice(t) * (winter ? CHN.winK : CHN.inK);
-  if (CHN.brk > 0) {
+  var g = size * bud * people * room * eff * chnAtr(S, t, winter) * chnFac(S, t, k) * know * (det ? 1 : chnDice(t)) * (winter ? CHN.winK : CHN.inK);
+  if (CHN.brk > 0 && !det) {
     var n = S.teams.length, rk = Math.round(back * (n - 1)) + 1, gamble = d.target != null && rk - d.target >= 2;
     var tdR = typeof leadRating === 'function' ? leadRating('td', d.td) : 50;
     if (rnd() < CHN.brk * (gamble ? CHN.brkG : 1) * (0.5 + tdR / 100)) { g *= CHN.brkMul; t._brk = { s: winter ? S.season + 1 : S.season, r: winter ? 0 : (S.round || 0) + 1, k: k }; }
@@ -98,7 +98,7 @@ function chnWinter(S) {
   if (CHN.sd > 0) {
     var pw = S.teams.map(function (t) { return teamPower(t); }), mu = pw.reduce(function (a, b) { return a + b; }, 0) / pw.length;
     var sdv = Math.sqrt(pw.reduce(function (a, b) { return a + (b - mu) * (b - mu); }, 0) / pw.length), f = clamp(CHN.sd / Math.max(0.5, sdv), 0.9, 1);
-    if (f < 1) ['aero', 'chassis'].forEach(function (k) { var m = leagueMean(S, k); S.teams.forEach(function (t) { t.car[k] = clamp(m + (t.car[k] - m) * f, 45, 99); }); });
+    if (f < 1) ['aero', 'chassis'].forEach(function (k) { var m = leagueMean(S, k); S.teams.forEach(function (t) { t.car[k] = clamp(m + (t.car[k] - m) * f, 45, typeof partHi === 'function' ? partHi(k, S) : 99); }); });
   }
   /* era: aero and chassis only (the engine follows its manufacturer, reliability is not pace) */
   var base = S.chn.base || (S.chn.base = {}), era = S.chn.era || 0;
@@ -114,7 +114,7 @@ function chnWinter(S) {
       sub: S.chn.dsec.d > 0 ? 'Every factory found time over the winter. Lap records are under threat.' : (major ? 'A clean sheet for every team. The cars start slower and the gains come back as the teams learn the rules.' : 'The rule changes cost the whole field some time.') }); }
   if (shift) ['aero', 'chassis'].forEach(function (k) {
     if (S.target && S.target[k] != null) S.target[k] = major ? base[k] : S.target[k] + shift;
-    S.teams.forEach(function (t) { t.car[k] = clamp(t.car[k] + shift, 45, 99); });
+    S.teams.forEach(function (t) { t.car[k] = clamp(t.car[k] + shift, 45, typeof partHi === 'function' ? partHi(k, S) : 99); });
   });
 }
 (function () {
