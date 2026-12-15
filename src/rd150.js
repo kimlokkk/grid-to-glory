@@ -18,7 +18,7 @@
      engines    the manufacturers' power units: the same moving ceiling, no luck in the rate
    What still moves at random: the regulation re-roll of a new rules era (real uncertainty), people (staff drift, the director
    market) and the principal's judgement of the season. Gated by S.rd3: new careers at once, older saves from their next winter. */
-var RD3 = { v: 1, off: false, gap: 24, hi: 140, failK: 1.0, sdCap: 1.0, mfrGap: 24, carryK: 1.0, wCatch: 0, wAtr: 0, regK: 1.39 };   /* regK: the regulation trigger spread (rdw140) x this: the field after the winter is about 1.39 x wider than it was (7.3 against 5.2 fastest-to-average) */   /* wCatch, wAtr: share of the in-season catch-up and wind tunnel allowance effect that the winter research gets */
+var RD3 = { v: 1, off: false, gap: 24, hi: 140, failK: 1.0, sdCap: 1.0, mfrGap: 24, carryK: 1.0, wCatch: 0, wAtr: 0, regK: 1.15 };   /* regK: the regulation trigger spread (rdw140) x this. The field after the winter is wider (fastest to average 6.9 against 5.3); x1.39 made major rules rare (1.1 in 12 seasons) and dynasties long, x1.15 keeps them as before (1.9) */   /* wCatch, wAtr: share of the in-season catch-up and wind tunnel allowance effect that the winter research gets */
 var RD3_W = 0;   /* > 0 while the winter runs (devWinter), so the gates read the coming season */
 function rd3On(G, yr) {
   return !!(!RD3.off && G && G.rd3 && G.rd3.v >= 1 && (yr != null ? yr : G.season) >= G.rd3.from && typeof rshOn === 'function' && rshOn(G, yr) && typeof chnOn === 'function' && chnOn(G, yr));
@@ -38,7 +38,6 @@ function rd3Q(t) { var r = leadRating('td', t.dev.td), hit = leadLerp(LEAD.hit, 
 function rd3MfrCeil(G) { var ms = typeof mfrLive === 'function' ? mfrLive(G) : []; if (!ms.length) return MFR.ceil; return ms.reduce(function (a, m) { return a + m.pu; }, 0) / ms.length + RD3.mfrGap; }
 (function () {
   if (typeof devWinter === 'function') { var w0 = devWinter; devWinter = function () { RD3_W++; try { return w0.apply(this, arguments); } finally { RD3_W--; } }; }
-  if (typeof leadPackage === 'function') { var lp0 = leadPackage; leadPackage = function (G, t) { if (!rd3Now(G)) return lp0.apply(this, arguments); return { q: rd3Q(t), fail: leadLerp(LEAD.failTD, leadRating('td', t.dev.td)) }; }; }
   if (typeof newProCareer === 'function') { var n0 = newProCareer; newProCareer = function () { var g = n0.apply(this, arguments); try { rd3Migrate(g, true); } catch (e) { } return g; }; }
   if (typeof newCareer === 'function') { var c0 = newCareer; newCareer = function () { var g = c0.apply(this, arguments); try { rd3Migrate(g, true); } catch (e) { } return g; }; }
   if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { rd3Migrate(g); } catch (e) { } return g; }; }

@@ -72,6 +72,7 @@ function leadFbRate(S, t) { return 1 + (leadFeedback(S, t) - 70) / LEAD.fbRate; 
 function leadLerp(pair, rating) { return pair[0] + (pair[1] - pair[0]) * clamp(rating, 0, 100) / 100; }
 /* the director's effect on one package: a gain factor (hit / normal / miss) and a failure multiplier */
 function leadPackage(S, t) {
+  if (typeof rd3Now === 'function' && rd3Now(S)) return { q: rd3Q(t), fail: leadLerp(LEAD.failTD, leadRating('td', t.dev.td)) };   /* R&D 3: the odds as a steady multiplier, no dice (rd150.js); wrappers (owners) still apply */
   var r = leadRating('td', t.dev.td), hit = leadLerp(LEAD.hit, r), miss = leadLerp(LEAD.miss, r), u = rnd();
   return { q: u < hit ? LEAD.hitMul : u < hit + miss ? LEAD.missMul : 1, fail: leadLerp(LEAD.failTD, r) };
 }

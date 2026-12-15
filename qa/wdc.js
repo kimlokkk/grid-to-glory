@@ -23,8 +23,8 @@ const path = require('node:path');
         const p1 = S.teams.map(t => teamPace(t)), m0 = p0.reduce((x, y) => x + y) / p0.length, m1 = p1.reduce((x, y) => x + y) / p1.length; return p0.reduce((s, v, i) => s + Math.abs((p1[i] - m1) - (v - m0)), 0) / p0.length; };
       o.mv = [+moved(true).toFixed(2), +moved(false).toFixed(2)]; o.less = o.mv[1] < o.mv[0];
       /* in-season packages are untouched */
-      S = JSON.parse(base); startNewSeason(S, S.drivers[S.pi].team, 1, null, {}); const t = S.teams[4], snap = JSON.stringify(S.teams.map(x => x.car));
-      const one = off => { S.teams.forEach((x, i) => x.car = JSON.parse(snap)[i]); WDC.off = off; seedRnd(9); try { devPackage(S, t, 1.6, powerRank(S), { aero: 99, engine: 99, chassis: 99, rel: 99 }, null, { k: 'aero' }); } finally { WDC.off = false; } return t.car.aero; };
+      S = JSON.parse(base); startNewSeason(S, S.drivers[S.pi].team, 1, null, {}); const t = S.teams[4], snap = JSON.stringify(S.teams.map(x => x.car)), kn0 = JSON.stringify(t.dev.kn || null);
+      const one = off => { S.teams.forEach((x, i) => x.car = JSON.parse(snap)[i]); t.dev.kn = JSON.parse(kn0) || undefined; WDC.off = off;   /* knowledge too: a package teaches the team, and R&D 3 has no failure roll to hide that */ seedRnd(9); try { devPackage(S, t, 1.6, powerRank(S), { aero: 99, engine: 99, chassis: 99, rel: 99 }, null, { k: 'aero' }); } finally { WDC.off = false; } return t.car.aero; };
       o.inSeason = one(true) === one(false);
       return o;
     });
