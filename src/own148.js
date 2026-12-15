@@ -10,16 +10,18 @@
                 facilities grow OWN.makerFac x faster, the usual money (TKO.money: 20, 16, 12, 8, 4 over five seasons).
      Fund       money first: OWN.fundMoney (26, 18, 10, 4, 0) instead, the usual staff, and little patience: after
                 OWN.fundWait seasons, if the team is still in the bottom three in both of the last two, the fund stops paying
-                and cuts OWN.fundCut of the engineers (news). The team can be sold again by the takeover rule later.
+                and cuts OWN.fundCut of the engineers (news). Sim 16 careers: with two seasons, 18 of 32 funds quit; now OWN.fundRun 3.
+     Resale     a team its investors walked away from is for sale at once (tko147: no 7-of-8 count and no gap, still at most two
+                a winter) and a maker is OWN.resale likelier to buy it (Midland -> Spyker -> Force India).
    The sale talk news hints at the buyer's kind. The story pack and the team profile name the owner's kind and style.
    OWN.off restores the old owners (kind is a name only). */
 var OWN = { v: 1, off: false, base: 0.45, pres: 0.08, win: 0.12, broke: 0.2, lo: 0.15, hi: 0.85,
-  makerTD: 76, makerStaff: 0.04, makerFac: 1.3, fundMoney: [0, 4, 10, 18, 26], fundWait: 3, fundCut: 0.05 };
+  makerTD: 76, makerStaff: 0.04, makerFac: 1.3, fundMoney: [0, 4, 10, 18, 26], fundWait: 3, fundRun: 3, fundCut: 0.05, resale: 0.3 };
 function ownMakerP(S, t) {
   var cash = S.teams.map(function (x) { return x.fin ? x.fin.cash : 0; }), i = S.teams.indexOf(t);
   var broke = t.fin && cash.filter(function (v) { return v < cash[i]; }).length < 2;
   var m = typeof teamMeta === 'function' ? teamMeta(t) || t : t, won = (m.wins0 || 0) + (t.wins || 0) + (t.sh || []).reduce(function (a, h) { return a + (h.wins || 0); }, 0) > 0;
-  return clamp(OWN.base + OWN.pres * ((t.prestige || 3) - 3) + (won ? OWN.win : 0) - (broke ? OWN.broke : 0), OWN.lo, OWN.hi);
+  return clamp(OWN.base + OWN.pres * ((t.prestige || 3) - 3) + (won ? OWN.win : 0) - (broke ? OWN.broke : 0) + (t.tko && t.tko.quit ? OWN.resale : 0), OWN.lo, OWN.hi);
 }
 /* decided once (the sale talk or the sale, whichever comes first) and kept, so the rumour and the buyer agree even when the
    second sale of a winter is made after the new season has started */
@@ -65,12 +67,12 @@ function ownWinter(S) {
     if (k.kind === 'maker' && k.left > 0 && t.fac) t.fac.push = (t.fac.push || 0) * OWN.makerFac;
     /* a fund that sees no result walks away from the budget */
     if (k.kind === 'fund' && !k.quit && S.season - k.s >= OWN.fundWait) {
-      var n = S.teams.length, last2 = (t.sh || []).filter(function (h) { return h.s >= S.season - 2 && h.s <= S.season - 1 && h.s >= k.s; });
-      if (last2.length === 2 && last2.every(function (h) { return h.pos >= n - (typeof TK2 !== 'undefined' ? TK2.bot : 3) + 1; })) {
+      var n = S.teams.length, last2 = (t.sh || []).filter(function (h) { return h.s >= S.season - OWN.fundRun && h.s <= S.season - 1 && h.s >= k.s; });
+      if (last2.length === OWN.fundRun && last2.every(function (h) { return h.pos >= n - (typeof TK2 !== 'undefined' ? TK2.bot : 3) + 1; })) {
         k.quit = S.season; var lost = k.left; k.left = 0;
         if (t.dev) t.dev.staff = Math.max(0.8, (t.dev.staff || 1) - OWN.fundCut);
         if (typeof pushNews === 'function') pushNews(S, { k: 'garage', kick: 'OWNERS', t: t.id, s: S.season, r: 0, head: k.owner + ' pulls the plug at ' + t.name,
-          sub: 'Two more seasons in the bottom three and the investors have had enough: no more owner money' + (lost ? ' (' + lost + ' season' + (lost === 1 ? '' : 's') + ' of it left)' : '') + ', and engineers are let go. The team could change hands again.' });
+          sub: OWN.fundRun + ' seasons in the bottom three and the investors have had enough: no more owner money' + (lost ? ' (' + lost + ' season' + (lost === 1 ? '' : 's') + ' of it left)' : '') + ', and engineers are let go. The team is for sale.' });
       }
     }
   });

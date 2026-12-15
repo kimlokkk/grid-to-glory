@@ -26,15 +26,22 @@ function tk2Count(S, t) {
   var c0 = tkoCandidate;
   tkoCandidate = function (S) {
     if (TK2.off) return c0.apply(this, arguments);
-    if (!tkoOn(S) || S.season < TKO.from || S.season < S.tko.from || S.season - (S.tko.last || -99) < TK2.gap) return null;
+    if (!tkoOn(S) || S.season < TKO.from || S.season < S.tko.from) return null;
+    var open = S.season - (S.tko.last || -99) >= TK2.gap;
     var cash = S.teams.map(function (t) { return t.fin ? t.fin.cash : 0; }), fac = S.teams.map(function (t) { return t.fac ? t.fac.lvl : 3; });
     var low = function (a, i) { return a.filter(function (v) { return v < a[i]; }).length < TKO.low; };
-    var c = S.teams.map(function (t, i) { var q = tk2Count(S, t); return q.k >= TK2.need && (low(cash, i) || low(fac, i)) ? { t: t, k: q.k, sum: q.sum } : null; }).filter(Boolean);
-    if (!c.length) return null;
+    /* 2.52: a team whose investors walked away is for sale at once, gap or not (own148 sets t.tko.quit) */
+    var D = S.teams.filter(function (t) { return t.tko && t.tko.quit && t.tko.quit <= S.season; }).map(function (t) { return { t: t, k: 99, sum: 0, why: 'its investors walked away' }; });
+    var c = !open ? [] : S.teams.map(function (t, i) { if (D.some(function (d) { return d.t === t; })) return null; var q = tk2Count(S, t); return q.k >= TK2.need && (low(cash, i) || low(fac, i)) ? { t: t, k: q.k, sum: q.sum } : null; }).filter(Boolean);
     c.sort(function (a, b) { return b.k - a.k || b.sum - a.sum; });
-    S.tko.why = c[0].k + ' of the last ' + TK2.win + ' seasons in the bottom three';
+    c = D.concat(c);
+    if (!c.length) return null;
+    c.forEach(function (x) { if (!x.why) x.why = x.k + ' of the last ' + TK2.win + ' seasons in the bottom three'; });
+    S.tko.why = c[0].why;
     S.tko.pend2 = null;
-    if (TK2.max > 1 && c[1]) { var t2 = c[1].t; S.tko.pend2 = { id: t2.id, s: S.season + 1, why: c[1].k + ' of the last ' + TK2.win + ' seasons in the bottom three' }; if (t2.fac) t2.fac.push = Math.max(t2.fac.push || 0, TKO.fac[TKO.years - 1]); }
+    if (TK2.max > 1 && c[1]) { var t2 = c[1].t; S.tko.pend2 = { id: t2.id, s: S.season + 1, why: c[1].why }; if (t2.fac) t2.fac.push = Math.max(t2.fac.push || 0, TKO.fac[TKO.years - 1]); }
+    /* a forced sale does not start the five-season gap for the normal ones */
+    S.tko.lastPrev = S.tko.last; S.tko.distOnly = c.slice(0, TK2.max).every(function (x) { return x.k === 99; }) ? S.season + 1 : 0;
     return c[0].t;
   };
   /* the news line said "after 6 seasons in the bottom two" */
@@ -52,6 +59,7 @@ function tk2Count(S, t) {
             (S.news || []).forEach(function (x) { if (x && x.kick === 'TAKEOVER' && x.t === t2.id && x.s === S.season && x.sub) x.sub = x.sub.replace('after ' + TKO.run + ' seasons in the bottom two', 'after ' + p2.why); }); }
         }
       } catch (e) { }
+      try { if (S && S.tko && S.tko.distOnly === S.season) { S.tko.last = S.tko.lastPrev; S.tko.distOnly = 0; } } catch (e) { }
       try {
         if (!TK2.off && S && S.tko && S.tko.why && S.news) S.news.forEach(function (x) { if (x && x.kick === 'TAKEOVER' && x.s === S.season && x.sub) x.sub = x.sub.replace('after ' + TKO.run + ' seasons in the bottom two', 'after ' + S.tko.why); });
       } catch (e) { }
@@ -60,19 +68,20 @@ function tk2Count(S, t) {
   }
 })();
 if (typeof tkoPackText === 'function') { (function () { var p0 = tkoPackText; tkoPackText = function (S) { var t = p0.apply(this, arguments); try {
-  if (!TK2.off) t = t.replace(/Takeover rule: [^\n]*/, 'Takeover rule: a team in the bottom three of the constructors in ' + TK2.need + ' of the last ' + TK2.win + ' seasons, with the least money or facilities, gets new owners (from S' + TKO.from + '; up to ' + TK2.max + ' teams in one winter, then none for ' + TK2.gap + ' seasons' + (S.tko && S.tko.last > 0 ? '; last in S' + (S.tko.last + 1) : '') + ').' + (function () { var c = S.teams.map(function (x) { var q = tk2Count(S, x); return q.k >= TK2.need - 2 ? x.short + ' ' + q.k + '/' + TK2.win : null; }).filter(Boolean); return c.length ? ' Bottom-three seasons now: ' + c.join(', ') + '.' : ''; })());
+  if (!TK2.off) t = t.replace(/Takeover rule: [^\n]*/, 'Takeover rule: a team in the bottom three of the constructors in ' + TK2.need + ' of the last ' + TK2.win + ' seasons, with the least money or facilities, or a team whose investors walked away, gets new owners (from S' + TKO.from + '; up to ' + TK2.max + ' teams in one winter, then none for ' + TK2.gap + ' seasons' + (S.tko && S.tko.last > 0 ? '; last in S' + (S.tko.last + 1) : '') + ').' + (function () { var c = S.teams.map(function (x) { var q = tk2Count(S, x); return q.k >= TK2.need - 2 ? x.short + ' ' + q.k + '/' + TK2.win : null; }).filter(Boolean); return c.length ? ' Bottom-three seasons now: ' + c.join(', ') + '.' : ''; })());
 } catch (e) { } return t; }; })(); }
 /* 2.51.0: a warning before the sale. With TK2.warn rounds or fewer left, a team that would qualify if the season ended now
    (this season's place from the constructors' table) gets a news item, once a season: "could be sold" when it still hangs on
    the final table, "up for sale" when this season no longer matters. The buyer is not named until the winter. */
 TK2.warn = 4;
 function tk2Watch(S) {
-  if (TK2.off || !tkoOn(S) || S.season < TKO.from || S.season < S.tko.from || S.season - (S.tko.last || -99) < TK2.gap) return [];
+  if (TK2.off || !tkoOn(S) || S.season < TKO.from || S.season < S.tko.from) return [];
+  var open = S.season - (S.tko.last || -99) >= TK2.gap;
   var n = S.teams.length, tab = teamStandings(S), cash = S.teams.map(function (t) { return t.fin ? t.fin.cash : 0; }), fac = S.teams.map(function (t) { return t.fac ? t.fac.lvl : 3; });
   var low = function (a, i) { return a.filter(function (v) { return v < a[i]; }).length < TKO.low; };
-  var L = [];
+  var L = S.teams.filter(function (t) { return t.tko && t.tko.quit && t.tko.quit <= S.season; }).map(function (t) { return { t: t, k: 99, sure: true, dist: true }; });
   S.teams.forEach(function (t, i) {
-    if (!(low(cash, i) || low(fac, i))) return;
+    if (!open || L.some(function (x) { return x.t === t; }) || !(low(cash, i) || low(fac, i))) return;
     var past = tk2Count(S, t).k, pos = tab.indexOf(t) + 1, now = pos >= n - TK2.bot + 1 ? 1 : 0;   /* the season under way is not in t.sh yet */
     if (past + now >= TK2.need) L.push({ t: t, k: past + now, sure: past >= TK2.need, pos: pos });
   });
@@ -94,7 +103,7 @@ function tk2Watch(S) {
             var t = x.t, bot = n3(S);
             pushNews(S, { k: 'garage', kick: 'SALE TALK', t: t.id,
               head: x.sure ? t.name + ' is up for sale' : t.name + ' could be sold this winter',
-              sub: t.name + ' has spent ' + (x.sure ? x.k : x.k - 1) + ' of the last ' + (x.sure ? TK2.win : TK2.win - 1) + ' seasons in the bottom three' + (x.sure ? '. The owners are talking to buyers; the deal is expected over the winter.' : ' and is P' + x.pos + ' now. Finish in the bottom three (P' + bot + ' or lower) and new owners take over in the winter.') });
+              sub: x.dist ? t.name + '\'s investors walked away last winter. The team is on the market and a buyer is expected over the winter.' : t.name + ' has spent ' + (x.sure ? x.k : x.k - 1) + ' of the last ' + (x.sure ? TK2.win : TK2.win - 1) + ' seasons in the bottom three' + (x.sure ? '. The owners are talking to buyers; the deal is expected over the winter.' : ' and is P' + x.pos + ' now. Finish in the bottom three (P' + bot + ' or lower) and new owners take over in the winter.') });
           });
         }
       }
