@@ -10,7 +10,7 @@
                      prepare, and a little more often the champion (the boldest idea).
    Both are drawn once per change, in the winter the new cars are built, and told in the news. Gated by regMeritOn (Pro careers with
    Leadership regs); CPT.off puts the old draw back. */
-var CPT = { v: 1, off: false, brkP: 0.10, brkPrep: 1.6, brkBack: 1.5, brkMax: 0.30, brkA: 12, dudP: 0.08, dudPrep: 1.6, dudChamp: 1.5, dudMax: 0.25, dudA: 9, dudN: 2 };   /* brkA, dudA: aero and chassis points on the new car (engine follows its maker) */
+var CPT = { v: 1, off: false, brkP: 0.10, brkPrep: 1.6, brkBack: 1.5, brkMax: 0.30, brkA: 16, dudP: 0.08, dudPrep: 1.6, dudChamp: 1.5, dudMax: 0.25, dudA: 12, dudN: 2 };   /* brkA, dudA: aero and chassis points on the new car (engine follows its maker). Sim, 16 careers x 20 seasons, about 3 majors each: a breakthrough team gains 2.7 places on average (6 of 36 became champions), a miss costs 1.5 (every champion hit, 5 of 5, lost the title); at +12 / -9 it was 1.8 and 1.3 */
 function cptRoll(S) {
   var Y = S.season + 1; if (S.cpt && S.cpt.s === Y) return S.cpt;
   var byPts = S.teams.slice().sort(function (a, b) { return b.pts - a.pts; }), champ = byPts[0] ? byPts[0].id : -1, top3 = byPts.slice(0, 3).map(function (t) { return t.id; });

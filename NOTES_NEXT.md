@@ -378,6 +378,13 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.55.0 (16 Dec 2026): new cars, new chances (cpt151.js)
+- On a major change (merit regs, regMeritOn) `cptRoll` draws once per winter, in random team order: one breakthrough at most (P 0.10, x1.6 if the team prepared, x1.5 if it was outside last season's top 3, max 0.30) and up to two misses (P 0.08, x1.6 if not prepared, x1.5 for the champion, max 0.25). News kick 'NEW CARS' (`n.cpt` 'brk' / 'dud'); `t.dev.cpt = {s, k}`.
+- `cptApply` (devWinter wrapper, outermost) moves aero and chassis by +16 / -12 on the car the team will race, after the research and the field reset. Inside the concept (regConcept) the same step was buried: +16 there moved a breakthrough team one place on average.
+- Sim, 16 careers x 20 seasons: breakthrough +2.7 places on average, 6 of 36 became champions; a miss -1.5, every champion hit (5 of 5) lost the title. Dynasty length is not changed by it (6.4 -> 7.2-7.7 longest streak, noise): titles follow money and people, not the regs.
+- Tried and dropped in this version: eras fixed at 5-6 seasons (RD.majMin/majMax). Sim: longest title streak 6.4 -> 8.1 (max 18), because a major on a timer resets the field to the richest teams before the midfield has caught up.
+- Test: qa/cpt.js (11).
+
 ## 2.52.0 (15 Dec 2026): owners with an identity (own148.js)
 - Before: owner kind was a name; all got TKO.money, the same staff and growth; badges were hashed initials.
 - Kind: P(maker) = .45 + .08(prestige-3) + .12 (ever won) - .2 (broke) [+ .3 on a resale], clamp .15-.85; P(fund) = (1-Pm) x (.5 broke / .08 else, 0 on a resale); rest outfit ('race'). Hash of season|team, cached in S.tko.kinds from the first ask (sale talk) so rumour and buyer agree.

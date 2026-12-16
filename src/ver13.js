@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.54.0', date: '15 Dec 2026', save: 2 };
+var APEX = { ver: '2.55.0', date: '16 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.55.0', d: 'New cars, new chances', date: '16 Dec 2026', l: [
+    "A major regulation change can now bring a breakthrough: at most one team finds something in the new rules that the others missed, and starts the new era with a big step (about half a second a lap). A team that prepared for the rules, and one that was not at the front, has the better chance.",
+    "It can also bring a miss: up to two teams read the rules wrong and start the era well off the pace (about 0.35 s a lap). Any team can miss, a team that did not prepare more often, the champion a little more often too.",
+    "Both are decided in the winter the new cars are built and told in the news. Minor changes are not affected."
+  ] },
   { v: '2.54.0', d: 'R&D: develop this car, research the next one', date: '15 Dec 2026', l: [
     "Next year's car now starts from this year's car. In the winter a team adds what it researched during the season, plus half of a package it had not finished. There is no free winter package any more, so a team that is ahead stays ahead unless the others out-research it.",
     "Every round the factory splits its work between Develop (this car) and Research (next year's car). The R&D programme card on the team screen shows the split race by race, what is banked for next year, and where the research goes.",
