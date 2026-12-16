@@ -378,6 +378,11 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.57.0 (16 Dec 2026): who the new owners are (opf153.js)
+- `OWN_PROF[sh]` = { hq, est, bio, why } for all 15 TKO_OWNERS (6 makers, 4 funds, 5 outfits). `opfOf(t)` by the team's current short code when it has `t.tko`.
+- linMeta wrapper writes the blurb (owner, hq, founded, bio, why, which team it bought, the factory town and year) and `m.owner`. tkoApply wrapper adds "Who they are: ..." to that season's TAKEOVER news (only new takeovers; old news is not rewritten). sprTeams adds an Owners block.
+- qa/lin.js now 19 checks.
+
 ## 2.56.1 (16 Dec 2026): fix, bought teams in the dossier (lin152.js)
 - teamMeta returns `linMeta(t)` for a renamed team, so every reader (profile, pdTeamHTML, tgHistory, teamHQMeta, paddock list, own148) gets the factory base and no pre-name records. Before, paddock42 and team28 fell back to the team object (`teamMeta(t) || t`) and printed `t.base` (the car's base numbers) as "[object Object]"; team28 could throw on `base.endsWith`.
 - pdTeamHTML and tgHistory also count records under the current name only (`linCut`) and show the Formerly card (dossier: a panel after Season archive).

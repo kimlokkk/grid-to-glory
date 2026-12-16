@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.56.1', date: '16 Dec 2026', save: 2 };
+var APEX = { ver: '2.57.0', date: '16 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.57.0', d: 'Who the new owners are', date: '16 Dec 2026', l: [
+    "Every company that can buy a team now has a profile: where it is based, when it was founded, what it does and why it came to F1. Six car makers, four investment groups and five racing outfits, all fictional.",
+    "A bought team's story on the team profile and the dossier is its owner's, with the factory it races from. New takeover news says who the buyers are, and the story pack lists the owners."
+  ] },
   { v: '2.56.1', d: 'Fix: bought teams in the dossier', date: '16 Dec 2026', l: [
     "The team dossier, trophy room and HQ header of a team that was bought showed \"[object Object]\" where the factory base goes. They now show the base, Est. with the season the new name began, the records under the new name and the Formerly card."
   ] },
