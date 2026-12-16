@@ -10,7 +10,7 @@
                      prepare, and a little more often the champion (the boldest idea).
    Both are drawn once per change, in the winter the new cars are built, and told in the news. Gated by regMeritOn (Pro careers with
    Leadership regs); CPT.off puts the old draw back. */
-var CPT = { v: 1, off: false, brkP: 0.10, brkPrep: 1.6, brkBack: 1.5, brkMax: 0.30, brkC: 9, dudP: 0.08, dudPrep: 1.6, dudChamp: 1.5, dudMax: 0.25, dudC: 7, dudN: 2 };
+var CPT = { v: 1, off: false, brkP: 0.10, brkPrep: 1.6, brkBack: 1.5, brkMax: 0.30, brkA: 12, dudP: 0.08, dudPrep: 1.6, dudChamp: 1.5, dudMax: 0.25, dudA: 9, dudN: 2 };   /* brkA, dudA: aero and chassis points on the new car (engine follows its maker) */
 function cptRoll(S) {
   var Y = S.season + 1; if (S.cpt && S.cpt.s === Y) return S.cpt;
   var byPts = S.teams.slice().sort(function (a, b) { return b.pts - a.pts; }), champ = byPts[0] ? byPts[0].id : -1, top3 = byPts.slice(0, 3).map(function (t) { return t.id; });
@@ -31,17 +31,25 @@ function cptRoll(S) {
   return S.cpt;
 }
 function cptOn(S) { return !CPT.off && S && S.mode === 'pro' && typeof regMeritOn === 'function' && regMeritOn(S); }
+/* the step lands on the car the team will race, once the whole winter is done (the research and the field's reset would bury it
+   inside the concept: sim, a +16 concept moved a breakthrough team one place on average) */
+function cptApply(S) {
+  var c = S.cpt; if (!c || c.s !== S.season + 1 || c.done) return; c.done = 1;
+  var hi = function (k) { return typeof partHi === 'function' ? partHi(k, S) : 99; };
+  S.teams.forEach(function (t) {
+    var d = t.id === c.brk ? CPT.brkA : c.dud.indexOf(t.id) >= 0 ? -CPT.dudA : 0; if (!d) return;
+    ['aero', 'chassis'].forEach(function (k) { t.car[k] = clamp(t.car[k] + d, 45, hi(k)); });
+  });
+}
 (function () {
-  if (typeof regConcept !== 'function') return;
-  var c0 = regConcept;
-  regConcept = function (S, t, draw) {
+  if (typeof regConcept === 'function') { var c0 = regConcept; regConcept = function (S, t, draw) {
     var o = c0.apply(this, arguments);
-    try {
-      if (!draw || !cptOn(S) || !(S.season + 1 >= S.regYear)) return o;   /* the draw on a major change only */
-      var r = cptRoll(S);
-      if (r.brk === t.id) { o.c += CPT.brkC; o.parts.brk = CPT.brkC; }
-      else if (r.dud.indexOf(t.id) >= 0) { o.c -= CPT.dudC; o.parts.dud = -CPT.dudC; }
-    } catch (e) { }
+    try { if (draw && cptOn(S) && S.season + 1 >= S.regYear) cptRoll(S); } catch (e) { }   /* drawn with the new concepts, on a major change only */
     return o;
-  };
+  }; }
+  if (typeof devWinter === 'function') { var w0 = devWinter; devWinter = function (S) {
+    var r = w0.apply(this, arguments);
+    try { if (cptOn(S) || (S && S.cpt && S.cpt.s === S.season + 1)) cptApply(S); } catch (e) { }
+    return r;
+  }; }
 })();
