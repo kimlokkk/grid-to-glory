@@ -11,7 +11,7 @@ var SPL = { v: 1, off: false, keep: 16, years: 5 };
 function splInit(S) { if (!S.spl || S.spl.v !== 1) S.spl = { v: 1, pace: [], moves: [], ret: [] }; return S.spl; }
 function splPace(S, at) {
   if (SPL.off || !S || !S.teams || S.mode !== 'pro') return;
-  var L = splInit(S), row = { s: S.season, at: at, p: S.teams.map(function (t) { var c = t.car || {}; return [t.id, Math.round(teamPace(t) * 10) / 10, Math.round(c.aero || 0), Math.round(c.engine || 0), Math.round(c.chassis || 0), Math.round(c.rel || 0)]; }) };
+  var L = splInit(S), row = { s: S.season, at: at, p: S.teams.map(function (t) { var c = t.car || {}; return [t.id, Math.round(teamPace(t) * 10) / 10, Math.round(c.aero || 0), Math.round(c.engine || 0), Math.round(c.chassis || 0), Math.round(c.rel || 0), Math.round(eraPts(S) * 10) / 10]; }) };   /* [6]: the era points at the time (2.53, era149.js); rows before 2.53 have none and show raw */
   L.pace = L.pace.filter(function (x) { return !(x.s === row.s && x.at === at); }).concat([row]).filter(function (x) { return x.s > S.season - SPL.keep; });
 }
 function splWinter(S) {
@@ -76,9 +76,9 @@ function splYearsText(S) {
     var rk = function (row) { var o = {}; row.p.slice().sort(function (a, b) { return b[1] - a[1]; }).forEach(function (x, i) { o[x[0]] = i + 1; }); return o; };
     var ranks = rows.map(rk);
     S.teams.slice().sort(function (a, b) { return teamPace(b) - teamPace(a); }).forEach(function (t) {
-      var bits = rows.map(function (row, i) { var x = row.p.filter(function (y) { return y[0] === t.id; })[0]; return x ? 'S' + row.s + ' ' + row.at + ' ' + x[1] + ' (#' + ranks[i][t.id] + ')' : null; }).filter(Boolean);
+      var bits = rows.map(function (row, i) { var x = row.p.filter(function (y) { return y[0] === t.id; })[0]; return x ? 'S' + row.s + ' ' + row.at + ' ' + (Math.round((x[1] + (x[6] || 0)) * 10) / 10) + ' (#' + ranks[i][t.id] + ')' : null; }).filter(Boolean);
       var c = t.car || {};
-      L.push('- ' + t.short + ': ' + bits.join(' → ') + ' · now ' + teamPace(t).toFixed(1) + ' (aero ' + Math.round(c.aero) + ', engine ' + Math.round(c.engine) + ', chassis ' + Math.round(c.chassis) + ', reliability ' + Math.round(c.rel) + ')');
+      L.push('- ' + t.short + ': ' + bits.join(' → ') + ' · now ' + eraPace(t).toFixed(1) + ' (aero ' + Math.round(eraShow(c.aero, 'aero')) + ', engine ' + Math.round(eraShow(c.engine, 'engine')) + ', chassis ' + Math.round(eraShow(c.chassis, 'chassis')) + ', reliability ' + Math.round(c.rel) + ')');
     });
   }
   /* staff moves */

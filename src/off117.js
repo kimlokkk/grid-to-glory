@@ -23,6 +23,12 @@ function offRead(S, t) {
   if (typeof leadPickPart === 'function') { var p0 = leadPickPart; leadPickPart = function (S, t, tops) {
     if (!offMine(S, t)) return p0.apply(this, arguments);
     var o = offState(S); if (o.part === 'auto' || (o.part === 'engine' && typeof engCustomer === 'function' && engCustomer(t))) return p0.apply(this, arguments);
+    if (typeof rd3Now === 'function' && rd3Now(S)) {   /* R&D 3: the director's advice without dice (lead48 leadSee) */
+      var od3 = leadOdds(S, t), adv3 = leadSee(t, tops, od3.sTD), ki3 = o.part === 'td' ? adv3 : PARTS.indexOf(o.part); if (ki3 < 0) ki3 = adv3;
+      if (ki3 !== adv3) leadOverrule(S, t, PARTS[adv3], PARTS[ki3], adv3 === leadSee(t, tops, 0));
+      o.n = (o.n || 0) + 1; if (ki3 !== adv3) o.over = (o.over || 0) + 1;
+      return PARTS[ki3];
+    }
     var d = t.dev, od = leadOdds(S, t), w = PARTS.map(function (k) { return d.phil[k] * (3 + Math.max(0, tops[k] - t.car[k])) * (k === 'rel' ? DEV.relW : 1); });
     var base = w.map(function (x) { return Math.pow(x, 1.4) * Math.exp(LEAD.eps * gauss()); }), best = leadBest(base);
     var advice = leadBest(base.map(function (x) { return x * Math.exp(od.sTD * gauss()); }));

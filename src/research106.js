@@ -88,7 +88,9 @@ function rshSplit(S, t, tops, plan) {
   var ks = (typeof engCustomer === 'function' && engCustomer(t)) ? ['aero', 'chassis'] : ['aero', 'engine', 'chassis'];
   if (RSH.even) { var e = {}; ks.forEach(function (k) { e[k] = 1 / ks.length; }); return e; }
   var ph = t.dev && t.dev.phil || {}, sg = 0.35; if (!plan) try { if (typeof leadOdds === 'function' && typeof leadOn === 'function' && leadOn(S)) sg = leadOdds(S, t).sTD; } catch (e) { }
-  var w = ks.map(function (k) { var top = tops && tops[k] != null ? tops[k] : t.car[k]; return Math.pow((ph[k] || 1) * (3 + Math.max(0, top - t.car[k])), 1.4) * (plan ? 1 : Math.exp(sg * gauss())); });   /* plan: no judgement noise, for the R&D card (no random numbers on screen) */
+  var det = typeof rd3Now === 'function' && rd3Now(S);   /* R&D 3: no judgement dice; a strong director focuses on the right parts, a weak one spreads the work evenly */
+  var w = ks.map(function (k) { var top = tops && tops[k] != null ? tops[k] : t.car[k]; return Math.pow((ph[k] || 1) * (3 + Math.max(0, top - t.car[k])), 1.4) * (plan || det ? 1 : Math.exp(sg * gauss())); });
+  if (det) { var tw = w.reduce(function (a, b) { return a + b; }, 0), fo = 0.4 + 0.6 * leadRating('td', t.dev.td) / 100; w = w.map(function (x) { return (1 - fo) * tw / w.length + fo * x; }); }   /* plan: no judgement noise, for the R&D card (no random numbers on screen) */
   var tot = w.reduce(function (a, b) { return a + b; }, 0), fl = RSH.floor, free = 1 - fl * ks.length, o = {};
   ks.forEach(function (k, i) { o[k] = +(fl + free * w[i] / tot).toFixed(3); });
   return o;

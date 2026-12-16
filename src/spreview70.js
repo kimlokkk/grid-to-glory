@@ -26,7 +26,7 @@ function sprTeams(S) {
   return teamStandings(S).map(function (t, i) {
     var p0 = S.paceS && S.paceS.s === S.season ? S.paceS.p[t.id] : null, f = t.fin || {}, L = typeof upgList === 'function' ? upgList(S, S.season).filter(function (x) { return x[1] === t.id && x[0]; }) : [];
     var parts = ['P' + (i + 1) + ' ' + (typeof spxDisp === 'function' ? spxDisp(t) : t.name) + ' (' + t.short + ') ' + t.pts + ' pts, ' + t.wins + ' wins',
-      'car pace ' + (p0 != null ? p0.toFixed(1) + ' -> ' : '') + teamPace(t).toFixed(1) + ' (#' + teamPaceRank(S, t.id) + ')',
+      'car pace ' + (p0 != null ? (p0 + eraPts(S)).toFixed(1) + ' -> ' : '') + eraPace(t).toFixed(1) + ' (#' + teamPaceRank(S, t.id) + ')',
       L.length + ' upgrade' + (L.length === 1 ? '' : 's') + (L.length ? ' (+' + L.filter(function (x) { return x[3] >= 0; }).reduce(function (a, x) { return a + x[3]; }, 0).toFixed(1) + ')' : ''),
       'spent $' + Math.round(f.spent || 0) + 'M of $' + Math.round(f.fund || 0) + 'M'];
     if (t.dev && t.dev.tp) parts.push('principal ' + t.dev.tp.name + (t.dev.tp.exd ? ' (former driver)' : ''));

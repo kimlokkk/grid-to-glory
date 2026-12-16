@@ -46,7 +46,8 @@ const path = require('node:path');
       /* 4c. director: probability, not certainty */
       { const W = S.teams[4], draw = (r) => { W.dev.td = leadMul('td', r); let q = 0, f = 0, hit = 0, N = 6000; for (let i = 0; i < N; i++) { const p = leadPackage(S, W); q += p.q; f += p.fail; if (p.q > 1) hit++; } return { q: q / N, fail: f / N, hit: hit / N }; };
         const lo = draw(0), hi = draw(100), mid = draw(50);
-        ck('a good director: more hits, less failure, better average package; a weak one the reverse; nobody certain', hi.q > lo.q + 0.25 && hi.fail < lo.fail * 0.6 && hi.hit > lo.hit * 3 && hi.hit < 0.7 && lo.hit > 0.03 && Math.abs(mid.q - 1) < 0.08, { lo, mid, hi }); }
+        if (typeof rd3Now === 'function' && rd3Now(S)) ck('R&D 3: the director is a steady multiplier (no dice): a good one builds better and fails less, the middle about x1', hi.q > lo.q + 0.25 && hi.fail < lo.fail * 0.6 && Math.abs(mid.q - 1) < 0.08 && [lo, mid, hi].every(x => x.hit === 0 || x.hit === 1), { lo, mid, hi });
+        else ck('a good director: more hits, less failure, better average package; a weak one the reverse; nobody certain', hi.q > lo.q + 0.25 && hi.fail < lo.fail * 0.6 && hi.hit > lo.hit * 3 && hi.hit < 0.7 && lo.hit > 0.03 && Math.abs(mid.q - 1) < 0.08, { lo, mid, hi }); }
       /* 4d. principal: when to stop and readiness for new rules */
       { const W = S.teams[5], ranks = {}; S.teams.forEach(t => ranks[t.id] = 5); ranks[W.id] = W.dev.target + 4;
         const rate = (r) => { W.dev.tp.skill = leadMul('tp', r); let ok = 0; for (let i = 0; i < 2000; i++) { W.dev.banked = false; if (leadShelve(S, W, ranks, seasonMilestone(S, 7), false)) ok++; } return ok / 2000; };

@@ -28,7 +28,7 @@ function mfrPower(S, m) { return m.boost && m.boost > S.season ? Math.max(1.15 +
 /* healthy enough to be a manufacturer's works team */
 function mfrSound(t, med) { return !!(t.fin && !(t.fin.loan > 0.5) && (t.fin.fund || 0) >= med); }
 /* set every team's engine from its manufacturer */
-function mfrSync(S) { mfrLive(S).forEach(function (m) { S.teams.forEach(function (t) { if (t.eng && t.eng.sup === m.name) t.car.engine = clamp(m.pu - (t.eng.works ? 0 : MFR.cust), 45, 99); }); }); }
+function mfrSync(S) { mfrLive(S).forEach(function (m) { S.teams.forEach(function (t) { if (t.eng && t.eng.sup === m.name) t.car.engine = clamp(m.pu - (t.eng.works ? 0 : MFR.cust), 45, typeof partHi === 'function' ? partHi('engine', S) : 99); }); }); }
 function mfrInit(S) {
   if (S.mfr) return S.mfr;
   if (typeof facInit === 'function') facInit(S);
@@ -43,7 +43,8 @@ function mfrInit(S) {
 }
 /* one round of development for every manufacturer (called after each race) */
 function mfrRound(S) {
-  mfrLive(S).forEach(function (m) { var u = mfrU(S, m.name + '|r' + S.round); m.pu = Math.min(99, m.pu + MFR.roundK * mfrPower(S, m) * Math.max(0, MFR.ceil - m.pu) / 12 * (0.6 + 0.8 * u)); });
+  var d3 = typeof rd3Now === 'function' && rd3Now(S), ce = d3 ? rd3MfrCeil(S) : MFR.ceil, hi = d3 ? partHi('engine', S) : 99;   /* R&D 3: a ceiling that moves with the field, no luck in the rate */
+  mfrLive(S).forEach(function (m) { var u = d3 ? 0.5 : mfrU(S, m.name + '|r' + S.round); m.pu = Math.min(hi, m.pu + MFR.roundK * mfrPower(S, m) * Math.max(0, ce - m.pu) / 12 * (0.6 + 0.8 * u)); });
   mfrSync(S);
 }
 function mfrNews(S, t, head, sub) { if (typeof pushNews === 'function') pushNews(S, { k: 'world', t: t ? t.id : null, s: S.season + 1, r: 0, story: { kick: 'TECHNICAL', kc: 'k-tech', col: t ? t.color : '#8b5cf6', team: t || null, head: head, sub: sub } }); }
@@ -59,7 +60,8 @@ function mfrWinter(S, log, mean0) {
   ts.forEach(function (t, i) { pos[t.id] = i + 1; });
   /* a new set of rules: the PU is what the works team's car came out with */
   if (major) ms.forEach(function (m) { var w = mfrWorks(S, m); m.pu = w ? w.car.engine : (1 - MFR.regMix) * m.pu + MFR.regMix * ((S.target ? S.target.engine : 80) + (mfrPower(S, m) - 1) * 6 + (mfrU(S, m.name + 'reg') - 0.5) * 6); });
-  ms.forEach(function (m) { m.pu = Math.min(99, m.pu + MFR.winterK * mfrPower(S, m) * Math.max(0, MFR.ceil - m.pu) / 12 * (0.7 + 0.6 * mfrU(S, m.name + 'w'))); });
+  var d3 = typeof rd3Now === 'function' && rd3Now(S), ce = d3 ? rd3MfrCeil(S) : MFR.ceil, hi = d3 ? partHi('engine', S) : 99;
+  ms.forEach(function (m) { m.pu = Math.min(hi, m.pu + MFR.winterK * mfrPower(S, m) * Math.max(0, ce - m.pu) / 12 * (0.7 + 0.6 * (d3 ? 0.5 : mfrU(S, m.name + 'w')))); });
   /* fees */
   S.teams.forEach(function (t) {
     if (!t.eng || t.eng.works || !t.fin) return; var f = t.fin, fee = Math.min(MFR.fee, Math.max(0, f.fund));

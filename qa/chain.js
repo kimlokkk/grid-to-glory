@@ -68,7 +68,7 @@ const path = require('node:path');
           const d = t.dev; d.rs = { s: S.season, sh: 0.15, pts: 0, wo: null, h: [] }; d.next = 'aero'; d.prog = 5; d.banked = false; const cash = t.fin.cash, fund = t.fin.fund; t.fin.cash = -50; t.fin.fund = 1;
           const keepAv = finAvail; finAvail = () => 0; try { devInSeason(S, 3, []); } finally { finAvail = keepAv; t.fin.cash = cash; t.fin.fund = fund; }
           out.brk.path = d.prog <= 3.4 && d.rs.brk > 0; }
-        t.dev.rs = { s: S.season, sh: 0.9, pts: 8, wo: { r: 9 }, h: [] }; out.rpk.est = rshEst(S, t); out.rpk.card = new RegExp('≈ ' + out.rpk.est.toFixed(2) + ' s').test(rdpHTML(t, true)); }
+        t.dev.rs = { s: S.season, sh: 0.9, pts: 8, wo: { r: 9 }, h: [] }; out.rpk.est = rshEst(S, t); out.rpk.card = new RegExp('≈ ' + (out.rpk.est + (rd3Now(S) ? rd3Carry(S, t) : 0)).toFixed(2) + ' s').test(rdpHTML(t, true)); }   /* 2.54.0 R&D 3: the card adds the unfinished project */
         /* 2.18.0: the research split follows the weak parts and the director (floor 20% a part), the card shows the plan without dice */
         { const tops2 = {}; ['aero', 'engine', 'chassis'].forEach(k => tops2[k] = Math.max(...S.teams.map(x => x.car[k]))); const keep = { a: t.car.aero, c: t.car.chassis };
           t.car.aero = tops2.aero - 12; t.car.chassis = tops2.chassis; const r1 = rnd; let n = 0; rnd = () => { n++; return r1(); };

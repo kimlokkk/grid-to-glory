@@ -1,6 +1,21 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.52.0', date: '15 Dec 2026', save: 2 };
+var APEX = { ver: '2.54.0', date: '15 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.54.0', d: 'R&D: develop this car, research the next one', date: '15 Dec 2026', l: [
+    "Next year's car now starts from this year's car. In the winter a team adds what it researched during the season, plus half of a package it had not finished. There is no free winter package any more, so a team that is ahead stays ahead unless the others out-research it.",
+    "Every round the factory splits its work between Develop (this car) and Research (next year's car). The R&D programme card on the team screen shows the split race by race, what is banked for next year, and where the research goes.",
+    "No more dice in car development: packages do not fail on a roll, there are no lucky breakthroughs, the timing and the part a team works on are decided, not rolled, and the engine makers improve without luck. A strong technical director gets more out of every package and every hour of research; a weak one wastes some of it and works more from habit than from where the car is slow.",
+    "The 99 wall is gone. Aero, engine and chassis can go past 99 (reliability still stops at 99). A part can only get so far ahead of the grid average, so nobody runs away for ever.",
+    "Because the grid is now further apart after the winter, a rules change needs a slightly bigger gap before it is called (fastest car about 6.5 points ahead of the average for minor rules, 7.9 for major).",
+    "Tested on 16 careers of 12 seasons each, against the old rules: the leader after the winter is about 7.5 points ahead of the average (was 5.3) and 1.5 ahead of second place (was 0.8). The winter keeps about 89% of the gap (was 75%). Three different champions in 12 seasons, as before.",
+    "Older saves switch to the new R&D from their next season."
+  ] },
+  { v: '2.53.0', d: 'Car ratings that climb through an era', date: '15 Dec 2026', l: [
+    "Car ratings no longer drop every winter. Over the winter the whole grid finds lap time, and the ratings now show it: every tenth of a second the field gains adds 2.2 to every car's aero, engine, chassis and car pace. Through a rules era the numbers keep climbing, past 100 and well beyond.",
+    "When major new rules come in, the cars are slower and the numbers fall with them, then start climbing again. Minor rule changes cost a little.",
+    "Every car gets the same era points, so gaps, places and the race itself are unchanged. Reliability is not speed and keeps its own scale. The car pace ladder shows what the era adds, in points and in seconds a lap.",
+    "Tested over 12 seasons: the grid started around 67 to 91, reached about 132 to 146 near the end of a long era, and fell back to about 87 to 93 when new rules arrived."
+  ] },
   { v: '2.52.0', d: 'New owners with an identity', date: '15 Dec 2026', l: [
     'Who buys a team now depends on the team. A car maker goes for a team with a name and a history of wins. It brings a strong technical director, more engineers, faster factory growth and money over five seasons.',
     'New: racing engineering outfits, small companies of people who know cars, like Haas or Brawn GP. They are the most common buyer of a small team. Little money, but their upgrades come out better and break less, and they stay for good.',

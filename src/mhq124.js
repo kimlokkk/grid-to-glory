@@ -84,7 +84,7 @@ function mhqCar(S, t) {
   var h = '<div class="card"><span class="mhq-sec">The car against the grid</span>';
   PARTS.forEach(function (k) {
     var vals = S.teams.map(function (x) { return x.car[k]; }), best = Math.max.apply(null, vals), rk = 1 + vals.filter(function (v) { return v > t.car[k]; }).length, v = t.car[k];
-    h += '<div class="mhq-part"><div class="row"><b>' + MHQ.part[k] + (k === 'engine' && cust ? ' <small class="dim">customer</small>' : '') + '</b><span class="mono">' + Math.round(v) + ' <span class="dim">· #' + rk + '</span></span></div>' + mhqBar(v - 40, 60, rk <= 3 ? 'var(--mhq-good)' : rk >= 8 ? 'var(--mhq-bad)' : null, best - 40) + '</div>';
+    h += '<div class="mhq-part"><div class="row"><b>' + MHQ.part[k] + (k === 'engine' && cust ? ' <small class="dim">customer</small>' : '') + '</b><span class="mono">' + Math.round(eraShow(v, k)) + ' <span class="dim">· #' + rk + '</span></span></div>' + mhqBar(v - 40, 60, rk <= 3 ? 'var(--mhq-good)' : rk >= 8 ? 'var(--mhq-bad)' : null, best - 40) + '</div>';
   });
   h += '<p class="mhq-note" style="margin-top:6px">The line marks the best on the grid.</p></div>';
   /* project */

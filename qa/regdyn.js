@@ -11,7 +11,8 @@ const path = require('node:path');
     const rows = await pg.evaluate(() => {
       const rows = [], ck = (n, p, d) => rows.push({ n, p: !!p, d });
       const field = D => { S.teams.forEach(t => { t.car.aero = t.car.chassis = 80; if (t.eng || true) t.car.engine = 80; }); const t = S.teams[3]; t.car.aero = t.car.chassis = t.car.engine = 80 + D / 0.9; };
-      const winter = D => { S.round = seasonRounds(S); field(D); const pt = S.drivers[S.pi].team, rs = rdSpread; endSeason(S); rdSpread = () => D; try { startNewSeason(S, pt, 1, null, {}); } finally { rdSpread = rs; } };   /* 2.44.1: judged after the winter, on the new cars: D is the field the winter leaves */
+      const K = () => (typeof rd3Now === 'function' && rd3Now(S)) ? RD3.regK : 1;   /* 2.54.0: R&D 3 raises both thresholds by RD3.regK, so the scenario spreads scale with it */
+      const winter = D0 => { const D = D0 * K(); S.round = seasonRounds(S); field(D); const pt = S.drivers[S.pi].team, rs = rdSpread; endSeason(S); rdSpread = () => D; try { startNewSeason(S, pt, 1, null, {}); } finally { rdSpread = rs; } };   /* 2.44.1: judged after the winter, on the new cars: D is the field the winter leaves */
       seedRnd(5); S = newProCareer('Rd', 'pace', 7, 'f1'); const s0 = S.season;
       ck('a new career decides from its first winter', rdOn(S) && S.rdyn.from === s0 && S.rdyn.last === s0 - 1, S.rdyn);
       ck('no change announced at the start, and the line says how it works', !rdPending(S) && /fastest car gets too far ahead/.test(rdLine(S)), rdLine(S));
@@ -20,7 +21,7 @@ const path = require('node:path');
       winter(11);
       const l1 = S.rdyn.log.slice(-1)[0];
       ck('spread 11 -> major decided for two seasons on', l1.k === 'major' && l1.y === s0 + 2 && l1.why === 'spread', l1);
-      ck('judged after the winter, on the new cars', l1.w === 1 && l1.D === 11 && S.rdyn.start && S.rdyn.start.s === S.season && S.rdyn.start.D === 11, { l1, st: S.rdyn.start });
+      ck('judged after the winter, on the new cars', l1.w === 1 && Math.abs(l1.D - 11 * K()) < 0.06 && S.rdyn.start && S.rdyn.start.s === S.season && Math.abs(S.rdyn.start.D - 11 * K()) < 0.06, { l1, st: S.rdyn.start });
       ck('it is announced a full season ahead', rdPending(S) === 'major' && S.news.some(n => n.k === 'regnews' && n.kind === 'major' && n.eff === s0 + 2) && /Major regulation change confirmed for season/.test(rdLine(S)), rdLine(S));
       const cars0 = S.teams.map(t => t.car.aero);
       winter(11);
