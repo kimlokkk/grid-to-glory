@@ -20,10 +20,12 @@ function rdWinter(S) {
   if (n && n.s === Y) return null;
   var last = S.rdyn.last, lastMaj = S.rdyn.maj, gap = Y - last, kind = null, why = 'quiet';
   var k3 = typeof rd3Now === 'function' && rd3Now(S) ? RD3.regK : 1;   /* R&D 3: the winter no longer squeezes the field, so the spread that calls for new rules is scaled to the new level */
-  if (gap >= RD.minGap) {
-    if (D >= RD.major * k3) { kind = 'major'; why = 'spread'; }
+  var age = Y - lastMaj, mMin = RD.majMin || 0, mMax = RD.majMax || 99;   /* 2.55: an era lasts RD.majMin to RD.majMax seasons */
+  if (age >= mMax) { kind = 'major'; why = 'due'; }
+  else if (gap >= RD.minGap) {
+    if (D >= RD.major * k3 && age >= mMin) { kind = 'major'; why = 'spread'; }
     else if (D >= RD.minor * k3) { kind = 'minor'; why = 'spread'; }
-    else if (gap >= RD.maxGap) { kind = Y - lastMaj >= RD.majAge ? 'major' : 'minor'; why = 'due'; }
+    else if (gap >= RD.maxGap) { kind = age >= RD.majAge ? 'major' : 'minor'; why = 'due'; }
   } else why = 'recent';
   S.rdyn.log = (S.rdyn.log || []).concat([{ s: N, D: D, k: kind, y: kind ? Y : null, why: why, w: 1 }]).slice(-30);
   S.rdyn.next = kind ? { k: kind, s: Y, D: D, why: why } : null;
