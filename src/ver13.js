@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.55.0', date: '16 Dec 2026', save: 2 };
+var APEX = { ver: '2.56.0', date: '16 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.56.0', d: 'A bought team keeps its factory, not its records', date: '16 Dec 2026', l: [
+    "When a team is sold and races under a new name, its titles, wins and season history start from zero under that name, as F1 counts it. The old team keeps its records.",
+    "The team profile shows a Formerly card for each earlier name: its years, titles, wins (including the ones from before your career), who bought it, and its own season table in its old colours.",
+    "The factory base stays, Founded shows the season the new name began, and the story pack names each team's earlier names and owner."
+  ] },
   { v: '2.55.0', d: 'New cars, new chances', date: '16 Dec 2026', l: [
     "A major regulation change can now bring a breakthrough: at most one team finds something in the new rules that the others missed, and starts the new era with a big step (about half a second a lap). A team that prepared for the rules, and one that was not at the front, has the better chance.",
     "It can also bring a miss: up to two teams read the rules wrong and start the era well off the pace (about 0.35 s a lap). Any team can miss, a team that did not prepare more often, the champion a little more often too.",

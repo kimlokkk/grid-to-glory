@@ -378,6 +378,11 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.56.0 (16 Dec 2026): lineage, a bought team keeps its factory, not its records (lin152.js)
+- Before: the profile counted the old team's career seasons as the new team's (titles, wins, History) and dropped the data.js records (teamMeta matches by name), and `t.was` was never shown.
+- `linSegs(t)` builds the names a team raced under from `t.was` (from / until). The teamProfileHTML wrapper filters `t.sh` to the current name and gives a stand-in teamMeta (base kept, founded 'S' + first season, no old titles or wins, blurb with owner and factory), then adds a Formerly card per old name (the first one keeps TEAMS[id] titles / wins0 / founded) before the Close button.
+- sprTeams appends a Lineage block. Test: qa/lin.js (11).
+
 ## 2.55.0 (16 Dec 2026): new cars, new chances (cpt151.js)
 - On a major change (merit regs, regMeritOn) `cptRoll` draws once per winter, in random team order: one breakthrough at most (P 0.10, x1.6 if the team prepared, x1.5 if it was outside last season's top 3, max 0.30) and up to two misses (P 0.08, x1.6 if not prepared, x1.5 for the champion, max 0.25). News kick 'NEW CARS' (`n.cpt` 'brk' / 'dud'); `t.dev.cpt = {s, k}`.
 - `cptApply` (devWinter wrapper, outermost) moves aero and chassis by +16 / -12 on the car the team will race, after the research and the field reset. Inside the concept (regConcept) the same step was buried: +16 there moved a breakthrough team one place on average.
