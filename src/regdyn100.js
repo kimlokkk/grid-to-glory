@@ -63,8 +63,8 @@ function rdLine(S) {
   if (!rdOn(S)) return null;
   var pend = rdPending(S), n = S.rdyn.next, lastY = S.rdyn.last, due = lastY != null ? lastY + RD.maxGap : null;
   if (pend) return (pend === 'major' ? 'Major' : 'Minor') + ' regulation change confirmed for season ' + (S.season + 1) + '.';
-  if (n && n.s > S.season) return (n.k === 'major' ? 'Major' : 'Minor') + ' regulation change confirmed for season ' + n.s + (n.why === 'due' ? ' (five seasons since the last one).' : ' (the field is too spread out).');
-  return 'No regulation change announced. The rules change when the fastest car gets too far ahead of the field, judged on the new cars after each winter (minor from ' + RD.minor + ' points of car pace over the average, major from ' + RD.major + '), and at least every ' + RD.maxGap + ' seasons' + (due ? ': season ' + due + ' at the latest' : '') + '.' + (S.rdyn.start && S.rdyn.start.s === S.season ? ' This season\'s cars started ' + S.rdyn.start.D + ' apart.' : '');
+  if (n && n.s > S.season) return (n.k === 'major' ? 'Major' : 'Minor') + ' regulation change confirmed for season ' + n.s + (n.why === 'due' ? (n.k === 'major' && RD.majMax ? ' (a rules era lasts ' + (RD.majMin || RD.majMax) + ' to ' + RD.majMax + ' seasons).' : ' (five seasons since the last one).') : ' (the field is too spread out).');
+  return 'No regulation change announced. The rules change when the fastest car gets too far ahead of the field, judged on the new cars after each winter (minor from ' + RD.minor + ' points of car pace over the average, major from ' + RD.major + '), and at least every ' + RD.maxGap + ' seasons' + (due ? ': season ' + due + ' at the latest' : '') + '.' + (RD.majMax && S.rdyn.maj != null ? ' A rules era lasts ' + (RD.majMin || RD.majMax) + ' to ' + RD.majMax + ' seasons: new cars by season ' + (S.rdyn.maj + RD.majMax) + ' at the latest.' : '') + (S.rdyn.start && S.rdyn.start.s === S.season ? ' This season\'s cars started ' + S.rdyn.start.D + ' apart.' : '');
 }
 function rdInit(S, fresh) {
   if (!S || S.mode !== 'pro' || S.rdyn || !S.world || !S.world.era) return;
