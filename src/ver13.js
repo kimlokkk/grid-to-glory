@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.56.0', date: '16 Dec 2026', save: 2 };
+var APEX = { ver: '2.56.1', date: '16 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.56.1', d: 'Fix: bought teams in the dossier', date: '16 Dec 2026', l: [
+    "The team dossier, trophy room and HQ header of a team that was bought showed \"[object Object]\" where the factory base goes. They now show the base, Est. with the season the new name began, the records under the new name and the Formerly card."
+  ] },
   { v: '2.56.0', d: 'A bought team keeps its factory, not its records', date: '16 Dec 2026', l: [
     "When a team is sold and races under a new name, its titles, wins and season history start from zero under that name, as F1 counts it. The old team keeps its records.",
     "The team profile shows a Formerly card for each earlier name: its years, titles, wins (including the ones from before your career), who bought it, and its own season table in its old colours.",

@@ -11973,8 +11973,11 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.56.0', date: '16 Dec 2026', save: 2 };
+var APEX = { ver: '2.56.1', date: '16 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.56.1', d: 'Fix: bought teams in the dossier', date: '16 Dec 2026', l: [
+    "The team dossier, trophy room and HQ header of a team that was bought showed \"[object Object]\" where the factory base goes. They now show the base, Est. with the season the new name began, the records under the new name and the Formerly card."
+  ] },
   { v: '2.56.0', d: 'A bought team keeps its factory, not its records', date: '16 Dec 2026', l: [
     "When a team is sold and races under a new name, its titles, wins and season history start from zero under that name, as F1 counts it. The old team keeps its records.",
     "The team profile shows a Formerly card for each earlier name: its years, titles, wins (including the ones from before your career), who bought it, and its own season table in its old colours.",
@@ -28957,16 +28960,35 @@ function linCard(S, t) {
   });
   return h;
 }
+/* what teamMeta gives for a renamed team: the factory (base, the year it opened in the blurb), no records from before the name */
+function linMeta(t) {
+  var segs = linSegs(t), cur = segs[segs.length - 1], orig = linOrig(t);
+  return { name: t.name, base: orig ? orig.base : '', founded: 'S' + cur.from, titles: 0, wins0: 0, lin: true,
+    blurb: (t.tko && t.tko.owner ? 'Owned by ' + t.tko.owner + ' since S' + cur.from + '. ' : '') + 'Races from the factory that was ' + segs[segs.length - 2].name + (orig && orig.founded ? ', opened in ' + orig.founded : '') + '.' };
+}
+function linRenamed(t) { return !!(t && t.was && t.was.length && !t.spec); }
+/* run f with t.sh cut to the seasons under the current name */
+function linCut(t, f) { if (!linRenamed(t)) return f(); var sh = t.sh, cur = linSegs(t).pop(); t.sh = (sh || []).filter(function (r) { return linIn(cur, r.s); }); try { return f(); } finally { t.sh = sh; } }
 (function () {
+  /* 2.56.1: every screen that reads the team's data.js entry (profile, team dossier, trophy room, HQ, paddock list) gets the lineage
+     view; before, a renamed team fell back to the team object and showed its car numbers as the base ("[object Object]") */
+  if (typeof teamMeta === 'function') { var tm0 = teamMeta; teamMeta = function (t) { if (linRenamed(t)) return linMeta(t); return tm0.apply(this, arguments); }; }
   if (typeof teamProfileHTML === 'function') { var p0 = teamProfileHTML; teamProfileHTML = function (id) {
-    var t = typeof S !== 'undefined' && S.teams ? S.teams[id] : null;
-    if (!t || !t.was || !t.was.length || t.spec) return p0.apply(this, arguments);
-    var segs = linSegs(t), cur = segs[segs.length - 1], orig = linOrig(t), sh = t.sh, tm = teamMeta, h;
-    t.sh = (sh || []).filter(function (r) { return linIn(cur, r.s); });   /* records under the current name only */
-    teamMeta = function (x) { return x === t ? { base: orig && orig.base, founded: 'S' + cur.from, titles: 0, wins0: 0, blurb: (t.tko && t.tko.owner ? 'Owned by ' + t.tko.owner + ' since S' + cur.from + '. ' : '') + 'Races from the factory that was ' + segs[segs.length - 2].name + (orig && orig.founded ? ', opened in ' + orig.founded : '') + '.' } : tm.apply(this, arguments); };
-    try { h = p0.apply(this, arguments); } finally { t.sh = sh; teamMeta = tm; }
-    var card = linCard(S, t), i = h.lastIndexOf('<button class="btn wide" data-act="mclose">');
+    var t = typeof S !== 'undefined' && S.teams ? S.teams[id] : null, self = this, args = arguments;
+    if (!linRenamed(t)) return p0.apply(this, arguments);
+    var h = linCut(t, function () { return p0.apply(self, args); }), card = linCard(S, t), i = h.lastIndexOf('<button class="btn wide" data-act="mclose">');
     return i >= 0 ? h.slice(0, i) + card + h.slice(i) : h + card;
+  }; }
+  if (typeof pdTeamHTML === 'function') { var d0 = pdTeamHTML; pdTeamHTML = function (r) {
+    var t = null; try { t = pdView(r.league).teams[r.index]; } catch (e) { }
+    if (!linRenamed(t)) return d0.apply(this, arguments);
+    var self = this, args = arguments, pp = pdPanel;
+    pdPanel = function (title) { var h = pp.apply(this, arguments); return title === 'Season archive' ? h + pp('Formerly', 'The same factory, earlier names', linCard(S, t).replace('<h4>Formerly</h4>', ''), 'pd-span') : h; };
+    try { return linCut(t, function () { return d0.apply(self, args); }); } finally { pdPanel = pp; }
+  }; }
+  if (typeof tgHistory === 'function') { var g0 = tgHistory; tgHistory = function (t) {
+    var self = this, args = arguments; if (!linRenamed(t)) return g0.apply(this, arguments);
+    return linCut(t, function () { return g0.apply(self, args); }) + '<section class="card team-panel">' + linCard(S, t) + '</section>';
   }; }
   if (typeof sprTeams === 'function') { var s0 = sprTeams; sprTeams = function (G) {
     var r = s0.apply(this, arguments);

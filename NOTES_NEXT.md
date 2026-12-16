@@ -378,6 +378,10 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.56.1 (16 Dec 2026): fix, bought teams in the dossier (lin152.js)
+- teamMeta returns `linMeta(t)` for a renamed team, so every reader (profile, pdTeamHTML, tgHistory, teamHQMeta, paddock list, own148) gets the factory base and no pre-name records. Before, paddock42 and team28 fell back to the team object (`teamMeta(t) || t`) and printed `t.base` (the car's base numbers) as "[object Object]"; team28 could throw on `base.endsWith`.
+- pdTeamHTML and tgHistory also count records under the current name only (`linCut`) and show the Formerly card (dossier: a panel after Season archive).
+
 ## 2.56.0 (16 Dec 2026): lineage, a bought team keeps its factory, not its records (lin152.js)
 - Before: the profile counted the old team's career seasons as the new team's (titles, wins, History) and dropped the data.js records (teamMeta matches by name), and `t.was` was never shown.
 - `linSegs(t)` builds the names a team raced under from `t.was` (from / until). The teamProfileHTML wrapper filters `t.sh` to the current name and gives a stand-in teamMeta (base kept, founded 'S' + first season, no old titles or wins, blurb with owner and factory), then adds a Formerly card per old name (the first one keeps TEAMS[id] titles / wins0 / founded) before the Close button.
