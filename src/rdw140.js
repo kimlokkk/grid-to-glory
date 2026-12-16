@@ -10,11 +10,6 @@
    Thresholds moved onto the new scale: minor from 5.3 (about p75), major from 6.5 (about p88). The 3-season minimum, the
    5-season maximum and the 8-season major age are unchanged. No random numbers in the decision. ===== */
 RD.minor = 5.3; RD.major = 6.5;
-/* 2.55.0: a rules era lasts 5 to 6 seasons. Sim, 8 careers x 20 seasons (R&D 3): before, eras ran 3 to 17 seasons (seven of 16 only 3);
-   now 5 (7 of 20) or 6 (13 of 20). A major change can come from the 5th season of an era when the field is spread out (even two seasons
-   after a minor change), and comes in the 6th whatever the field. A change due from the 5th season is the major one (no minor change a
-   season before new cars). */
-RD.majMin = 5; RD.majMax = 6; RD.majAge = 6;
 function rdWinter(S) {
   if (!S || !S.rdyn || S.playerRetired || !rdOn(S) || S.round !== 0 || S.rdyn.dec2 === S.season) return null;
   var e = S.world.era, N = S.season, Y = N + 1, D = Math.round(rdSpread(S) * 10) / 10, n = S.rdyn.next;
@@ -33,7 +28,6 @@ function rdWinter(S) {
     else if (D >= RD.minor * k3) { kind = 'minor'; why = 'spread'; }
     else if (gap >= RD.maxGap) { kind = age >= RD.majAge ? 'major' : 'minor'; why = 'due'; }
   } else why = 'recent';
-  if (kind === 'minor' && RD.majMin && age >= mMin) kind = 'major';   /* no minor change in the last season of an era: the new cars come instead */
   S.rdyn.log = (S.rdyn.log || []).concat([{ s: N, D: D, k: kind, y: kind ? Y : null, why: why, w: 1 }]).slice(-30);
   S.rdyn.next = kind ? { k: kind, s: Y, D: D, why: why } : null;
   if (kind) S.rdyn.last = Y;
