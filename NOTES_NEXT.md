@@ -378,6 +378,19 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.60.0 (17 Dec 2026): abilities change between races (abl156.js)
+
+- Before: `abilityLock` (called from `trainingPrepare` at the first weekend) wrote a season lock, and `abilityEditable` was
+  true only at round 0 before that lock or at the season review.
+- Now `abilityEditable` is wrapped: also true between races of a running season (round 1..last-1, no `game.live`, and
+  `p.mind.locked.key` is not this round's `trainingKey`). A weekend starts when `trainingPrepare` writes `p.mind.locked`.
+- `abilityPriority` is wrapped: a change made between races rewrites `p.abilities.locked.ids` with `selectedAbilities(p)`,
+  so `activeAbilityIds` and `abilityEffects` use it from the next weekend. A neutral lock (mid-season migrated save) is
+  replaced too, so such a save gets its abilities back from the next race.
+- Driver page wording: "Locked for this weekend"; help text updated. `ABL2.off = true` restores the season lock.
+- Balance: this is a buff. Swapping in Raincraft for wet weekends only is now possible. AI drivers do not use loadouts.
+- QA: qa/abl.js (12 checks).
+
 ## 2.59.0 (17 Dec 2026): national helmet designs, Malaysia (nat155.js)
 
 - `HNAT` holds national designs ({k, country, n, base, num:[fill, stroke], det, art}). Two for Malaysia: MY1 Jalur Gemilang

@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.59.0', date: '17 Dec 2026', save: 2 };
+var APEX = { ver: '2.60.0', date: '17 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.60.0', d: 'Change your abilities between races', date: '17 Dec 2026', l: [
+    'Your ability loadout no longer locks for the whole season. It locks when a race weekend starts and opens again once the race is over.',
+    'Between races you can swap abilities in and out, for example Raincraft for a wet weekend. The next weekend uses the new loadout.',
+    'During a weekend, including a race saved halfway, the loadout stays locked.'] },
   { v: '2.59.0', d: 'Wear the flag: national helmets', date: '17 Dec 2026', l: [
     'Two Malaysian helmet designs in the editor: Jalur Gemilang (stripes, blue crown, crescent and 14-point star) and Harimau Malaya (yellow with black tiger stripes and a crest).',
     'They sit at the top of the design list, in career creation and in the pre-season redesign. Picking a classic design or Surprise me goes back to your own colours.',
