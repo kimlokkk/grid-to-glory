@@ -378,6 +378,20 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.59.0 (17 Dec 2026): national helmet designs, Malaysia (nat155.js)
+
+- `HNAT` holds national designs ({k, country, n, base, num:[fill, stroke], det, art}). Two for Malaysia: MY1 Jalur Gemilang
+  (natMyFlag: 7 red stripes sweeping back to the chin, blue crown, crescent and 14-point star, blue number roundel) and MY2
+  Harimau Malaya (natMyTiger: yellow base, black tapered tiger blades, crest on the crown).
+- Stored as `helm.nat` on the player's helmet. `helmetSVG` is wrapped: with a known `nat` it draws the national art, the HDET
+  detail in the design's colour, the number, the finish and the visor; any other key falls back to the classic helmet.
+- Kept out of `HPAT` on purpose: AI helmets pick a pattern by hash modulo `HPAT.length`, so adding to HPAT would change every
+  AI helmet. HPAT stays at 21.
+- `helmEditorHTML` is wrapped: national designs first under "<country> · national designs", then "Classic designs". Actions
+  `hx-nat` (pre-season redesign) and `w8-nat` (career creation); `hx-pat`, `hx-rand`, `w8-pat`, `w8-rand` clear `nat`.
+- Adding another country: push entries to HNAT with a new `country`; the editor groups them by country.
+- QA: qa/nat.js (13 checks, real clicks spaced past the modal's 650 ms ghost-click guard).
+
 ## 2.58.0 (17 Dec 2026): young talent, the team-mate duel against expectation (yt154.js)
 - Why: yt113 scored each duel +1 / -1 whoever the team-mate was. Player S21 (Kestrel): Ruben van Dam (24, rating 84.7, pot 86) next to the player lost ~95% of duels, season score -0.55, and lost a ceiling point in 18/20 sims.
 - Now each duel scores 2 x (won - e), e = 1 / (1 + exp(-(rating gap) / YT2.k)); implemented as a correction after the old scoring (`a[3] += -tanh(gap / 2k)`) so the two team-mates' sums stay exact mirrors (qa/yt.js). Raw finishes ahead kept in `a[4]` for `ytMateLine`.

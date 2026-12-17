@@ -74,6 +74,7 @@ run "R&D 3: develop and research, no dice, no 99 wall" rd3 200 'RESULT ([0-9]+)/
 run "New cars: breakthrough and concept miss" cpt 300 'RESULT ([0-9]+)/\1$'
 run "Lineage: a bought team keeps its factory, not its records" lin 300 'RESULT ([0-9]+)/\1$'
 run "Young talent: the team-mate duel against expectation" yt2 300 'RESULT ([0-9]+)/\1$'
+run "National helmet designs (Malaysia)" nat 300 'RESULT ([0-9]+)/\1$'
 run "Balance sheet and factory: lines add up, fits a phone" fin 200 'ERRS \[\]'
 run "Prestige panel: dossier and Team HQ, projection matches the winter" pres 300 'ERRS \[\]'
 run "Keyboard: every mini game to the end without the mouse" keys 300 'ERRS \[\]'

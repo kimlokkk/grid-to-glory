@@ -4562,3 +4562,8 @@ details.set-run > .stack { margin-top: 10px; }
 .spc-years span i { font-style: normal; font-weight: 500; opacity: .6; font-size: 11px; }
 .spc-scroll { overflow-x: auto; } .spc-t { width: 100%; } .spc-t tbody tr[data-act] { cursor: pointer; }
 .spc-t th { font: 600 10.5px var(--mono); text-transform: uppercase; opacity: .6; text-align: left; } .spc-t th.r { text-align: right; }
+/* 2.59.0 national helmet designs (nat155.js) */
+.nat-head{grid-column:1/-1;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin:4px 0 -2px}
+.nat-head:first-child{margin-top:0}
+.nat-pat{outline-offset:2px}
+.nat-note{margin:0 0 8px}
