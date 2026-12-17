@@ -378,6 +378,15 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.58.0 (17 Dec 2026): young talent, the team-mate duel against expectation (yt154.js)
+- Why: yt113 scored each duel +1 / -1 whoever the team-mate was. Player S21 (Kestrel): Ruben van Dam (24, rating 84.7, pot 86) next to the player lost ~95% of duels, season score -0.55, and lost a ceiling point in 18/20 sims.
+- Now each duel scores 2 x (won - e), e = 1 / (1 + exp(-(rating gap) / YT2.k)); implemented as a correction after the old scoring (`a[3] += -tanh(gap / 2k)`) so the two team-mates' sums stay exact mirrors (qa/yt.js). Raw finishes ahead kept in `a[4]` for `ytMateLine`.
+- k = 11.75 fitted (log loss) on 2,767 AI team-mate duels from the player's S20R22 save: 4-point gap ~58%, 8 points ~66%. AI team-mate gaps rarely pass 8.
+- Sims (player calibrated +0.22 s/lap, the real S20 result): Ruben at Kestrel, duel -0.95 -> -0.44, season -0.55 -> -0.29, ceiling kept 20/20 (old: -1 in 18/20), growth +0.14 -> +0.34. Grid, 8 careers x 6 seasons from S20R22: ceiling moves 124 -> 123 (up +111/+110, down -35/-31), pot 92+ drivers 5.6 -> 5.5, rated 90+ 2.6 -> 2.3 (noise); the player's young team-mates' season score -0.37 -> -0.14.
+- Still slightly negative next to the player: the player beats his rating (human skill), which the rating gap cannot know.
+- Gate `S.yt2.from`: new careers at once, saves at round 0 this season, others next season. `YT2.off` restores the old rule. qa/yt2.js 9 checks.
+- Mentor (career23 careerMentor) unchanged: +1 team-mate relation and x1.03 growth, too small to measure (20 sims: identical).
+
 ## 2.57.0 (16 Dec 2026): who the new owners are (opf153.js)
 - `OWN_PROF[sh]` = { hq, est, bio, why } for all 15 TKO_OWNERS (6 makers, 4 funds, 5 outfits). `opfOf(t)` by the team's current short code when it has `t.tko`.
 - linMeta wrapper writes the blurb (owner, hq, founded, bio, why, which team it bought, the factory town and year) and `m.owner`. tkoApply wrapper adds "Who they are: ..." to that season's TAKEOVER news (only new takeovers; old news is not rewritten). sprTeams adds an Owners block.

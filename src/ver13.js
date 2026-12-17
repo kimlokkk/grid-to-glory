@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.57.0', date: '16 Dec 2026', save: 2 };
+var APEX = { ver: '2.58.0', date: '17 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.58.0', d: 'Young drivers: a fair team-mate duel', date: '17 Dec 2026', l: [
+    "A young driver's season is judged half against his car and half against his team-mate, and it moves his ceiling. Until now every race behind the team-mate counted the same, whoever the team-mate was, so a young driver next to a world champion lost a point of ceiling for losing races anyone would lose.",
+    "Each duel is now measured against what the rating gap says should happen. Equal team-mates count as before; losing to a much better team-mate costs little, and beating him counts for a lot. Across the grid the number of rising and falling ceilings is unchanged.",
+    "Saves in a season that has started get it from next season."
+  ] },
   { v: '2.57.0', d: 'Who the new owners are', date: '16 Dec 2026', l: [
     "Every company that can buy a team now has a profile: where it is based, when it was founded, what it does and why it came to F1. Six car makers, four investment groups and five racing outfits, all fictional.",
     "A bought team's story on the team profile and the dossier is its owner's, with the factory it races from. New takeover news says who the buyers are, and the story pack lists the owners."
