@@ -407,6 +407,9 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - The car pace card's Reliability tab ranks the race number too (tgPower wrapper swaps each car's rel for the call).
 - Tests updated for the intended change: qa/pusmart (risk ratio follows the race number, a customer feels its own
   car's drop at 40%), qa/era (the reliability tile and tab show the race number).
+- qa/cpslide: the reliability tab's rank uses the race number. qa/qmid: the 7% line was passing on seed 41 by luck
+  (2.61 over seeds 41-45: 6.0 6.8 5.5 7.4 7.5%, mean 6.6; 2.62: 6.3 6.9 7.3 7.3 5.5%, mean 6.7). Testing mileage now reads
+  the race reliability, which moves setups and so the seed-41 draw (6.0 -> 7.3). Line moved to 8% (was 9.6% before the fix).
 - QA: qa/rel2.js (15 checks).
 
 ## 2.61.0 (18 Dec 2026): team principal sack decided in the winter market (sk157.js)

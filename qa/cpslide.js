@@ -11,7 +11,8 @@ const path = require('node:path');
       seedRnd(12); S = newProCareer('QA', 'pace', 7, 'f1'); closeModal(); UI.screen = 'hub'; UI.tab = 'team'; render();
       const card = document.querySelector('.cp-card'), t = S.teams[S.drivers[S.pi].team];
       const tabs = [...card.querySelectorAll('.cp-tab')].map(b => b.dataset.v), slides = [...card.querySelectorAll('.cp-slide')].map(s => s.dataset.k);
-      const rank = k => { const L = S.teams.slice().sort((a, b) => b.car[k] - a.car[k]); return L.indexOf(t) + 1; };
+      const val = (x, k) => k === 'rel' && typeof relEff === 'function' ? relEff(S, x) : x.car[k];   /* 2.62: the reliability tab ranks the race number (rel158) */
+      const rank = k => { const L = S.teams.slice().sort((a, b) => val(b, k) - val(a, k)); return L.indexOf(t) + 1; };
       const tabPos = k => +card.querySelector('.cp-tab[data-v="' + k + '"] em').textContent.replace('#', '');
       const sl = k => [...card.querySelectorAll('.cp-slide[data-k="' + k + '"] .cp-row b')].map(b => +b.textContent);
       return { tabs, slides, ranks: ['aero', 'engine', 'chassis', 'rel'].every(k => tabPos(k) === rank(k)), pace: tabPos('pace') === teamPaceRank(S, t.id),
