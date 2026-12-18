@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.61.0', date: '18 Dec 2026', save: 2 };
+var APEX = { ver: '2.62.0', date: '18 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.62.0', d: 'Reliability: the power unit and the car', date: '18 Dec 2026', l: [
+    'Reliability now has two halves. Each engine maker has its power unit reliability, shared by its works team and all its customers. Each team keeps its own car reliability (hydraulics, gearbox, brakes, cooling, electrics) and develops it as before.',
+    'A works team reads 50% power unit and 50% car. A customer reads 60% power unit, 40% car: it has no say in the power unit and often buys the gearbox too.',
+    'A power unit keeps its standing through a rules era, so a weak one stays weak until new rules. New makers start below the field.',
+    'How long a power unit lasts depends on the power unit alone. A mechanical retirement now says what failed: the power unit, or the car (hydraulics, gearbox, brakes, cooling, electrics).',
+    'The Team page shows both halves under Reliability.'] },
   { v: '2.61.0', d: 'Fix: a sacked team principal really leaves', date: '18 Dec 2026', l: [
     'When a team parted ways with its principal over the winter, he stayed in charge for another whole season, and sometimes the man just hired was the one blamed. The winter market ran before the decision was taken.',
     'The decision now comes first, so the team names a successor in the same winter.',

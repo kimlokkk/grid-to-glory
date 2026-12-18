@@ -378,6 +378,31 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.62.0 (18 Dec 2026): reliability = power unit + team car (rel158.js)
+
+- Idea from the player: reliability should go with the engine. Real F1 (hybrid era): roughly 40-60% of mechanical DNFs are
+  power unit (ICE, turbo, MGU-H/K, battery, control electronics); the rest are the team's car (hydraulics, brakes, fuel
+  system, cooling, suspension, wiring). Gearbox sits between (Haas, Williams, Aston buy theirs from the PU maker).
+- Model: `m.rr` per manufacturer (power unit reliability, 40-99) and `m.rq` (its standing against the field for the rules
+  era, +-8). `t.car.rel` stays the team's own car reliability, developed as before. `relEff(S, t)`: works 0.5 PU + 0.5 car,
+  customer 0.6 PU + 0.4 car (REL2.wW / wC).
+- Read by: the race failure chance (engine2), the PU-management risk (pu81), pre-season testing (tst110), the old sim (sim.js).
+  `puLife` reads the PU alone. `f.mk` = 'pu' | 'car' on a mechanical retirement; the log tag adds the part (radio, pit wall).
+  The reason text stays 'Mechanical failure' (relfocus, pu50, focus69, press all match on it).
+- Start (rel2Init): rr = the works team's rel (works teams unchanged on day one), else the customers' average; a maker that
+  enters after the gate starts REL2.newGap (6) below the field. rq = rr - field mean, clamped +-8.
+- Moves (rel2Sync, after devRound and devWinter): rr += the field's mean change since the last sync + pull towards
+  (mean + rq + budget term) at 1% a round, 10% a winter. Major rules: rq = 0.5 rq + hash dice up to +-6, pull 50%.
+  First version had no rq and a 3%/25% pull: makers converged (Brennhart - Lumiere 8 -> 2.4 in 3 seasons), because most
+  makers sit at the mfrPower cap. With rq the gap holds through the era.
+- Team page (Car): the Reliability tile and the header show the race number; the tile line reads "Power unit N · car M".
+- Gate `S.rel2`: new careers at once; older saves this season if before the first race, else next season.
+- Sim, player's S22R0 save, 12 seeds x 4 seasons, AI driving every car:
+  mechanical DNFs per car per season: old 0.84, new 0.80 (56% power unit).
+  per team per season: old 1.04 (BRE) to 2.71 (FAI); new 1.25 (BRE) to 2.04 (FAI); KES 1.23 -> 1.62 (Lumiere's PU is the
+  weakest, and a customer's own reliability work now counts 40%). Brennhart keeps ~8 over Lumiere through 4 seasons.
+- QA: qa/rel2.js (15 checks).
+
 ## 2.61.0 (18 Dec 2026): team principal sack decided in the winter market (sk157.js)
 
 - Bug: with Leadership, `drvNewSeason` -> `mktRun` -> `leadMarket` (the staff market) runs BEFORE `devWinter`. devWinter's

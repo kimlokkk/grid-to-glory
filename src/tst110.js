@@ -33,7 +33,7 @@ function tstRun(S) {
   var teeth = tstMajor(S) ? TST.teeth : tstMinor(S) ? TST.teeth / 2 : 0;
   var rows = S.teams.map(function (t) {
     var amb = t.dev && t.dev.tp ? t.dev.tp.amb : 0, plan = amb >= 2 ? 'bold' : amb <= 0 ? 'calm' : 'mid', laps = 0, fails = 0, issues = [], best = 999, bestD = null, bestDay = 0;
-    var lam = TST.fail * Math.max(0.2, (100 - t.car.rel) / TST.relRef) + teeth;
+    var lam = TST.fail * Math.max(0.2, (100 - (typeof relEffOf === 'function' ? relEffOf(t) : t.car.rel)) / TST.relRef) + teeth;
     var ds = S.drivers.filter(function (d) { return d.team === t.id && !d.res; }).slice(0, 2);
     var cp = carPerf3(t, c, P2.v3);
     for (var day = 0; day < TST.days; day++) {
