@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.60.0', date: '17 Dec 2026', save: 2 };
+var APEX = { ver: '2.61.0', date: '18 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.61.0', d: 'Fix: a sacked team principal really leaves', date: '18 Dec 2026', l: [
+    'When a team parted ways with its principal over the winter, he stayed in charge for another whole season, and sometimes the man just hired was the one blamed. The winter market ran before the decision was taken.',
+    'The decision now comes first, so the team names a successor in the same winter.',
+    'Saves at the start of a season with a principal still waiting to leave are fixed on load: in Season 22, Lumière replace Stefan Gruber.'] },
   { v: '2.60.0', d: 'Change your abilities between races', date: '17 Dec 2026', l: [
     'Your ability loadout no longer locks for the whole season. It locks when a race weekend starts and opens again once the race is over.',
     'Between races you can swap abilities in and out, for example Raincraft for a wet weekend. The next weekend uses the new loadout.',

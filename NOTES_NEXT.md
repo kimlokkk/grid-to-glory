@@ -378,6 +378,22 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.61.0 (18 Dec 2026): team principal sack decided in the winter market (sk157.js)
+
+- Bug: with Leadership, `drvNewSeason` -> `mktRun` -> `leadMarket` (the staff market) runs BEFORE `devWinter`. devWinter's
+  sack rule (final WCC rank - target >= DEV.sackGap, chance DEV.sack) only set `tp._fire` and posted "part ways ... will search
+  for a successor in the winter market", but that market had already run (often re-signing him). He was let go a year
+  late, and when the market had just replaced a principal, the new man got the flag. Measured from the player's S21R22 save,
+  40 winters: old order 20/20 sacks did not happen that winter; new order 26/26 replaced the same winter, 0 left flagged.
+- Fix: a `leadMarket` wrapper runs the same rule first (on the final standings and the season's target, before the
+  market's `setTargets`), sets `_fire` and posts the sack news; the market then pays the fee, releases him and appoints
+  from the pool with its own "appoint" news. `devWinter` skips its sack loop when `sk2Skip(S)` (one-line guard in dev2.js).
+  The player-manager's own principal is untouched (brd119's board rule).
+- Load repair (`migrate` wrapper, `sk2Repair`): at round 0, an AI principal still flagged is released and replaced via
+  `sk2Appoint` (the market's hiring steps), and his stale season interview news is removed. Mid-season saves are left
+  to the end-of-season market. Player save S22R0: Lumière, Stefan Gruber -> Luca Lorenz (all-rounder, 54).
+- `SK2.off = true` restores the old order. QA: qa/sk2.js (11 checks).
+
 ## 2.60.0 (17 Dec 2026): abilities change between races (abl156.js)
 
 - Before: `abilityLock` (called from `trainingPrepare` at the first weekend) wrote a season lock, and `abilityEditable` was

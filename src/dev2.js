@@ -184,6 +184,7 @@ function devWinter(S, log) {
   }
   /* TP yang gagal teruk dipecat */
   S.teams.forEach(function (t) {
+    if (typeof sk2Skip === 'function' && sk2Skip(S)) return;   /* 2.61: with Leadership the sack is decided in the winter market, which runs first (sk157.js) */
     if (ranks[t.id] - t.dev.target >= DEV.sackGap && rnd() < DEV.sack) { var old = t.dev.tp.name;
       if (typeof leadOn === 'function' && leadOn(S, S.season + 1)) { t.dev.tp._fire = 1; if (log) log.push({ sack: true, t: t.id, old: old, nw: null }); return; }   /* Leadership: he goes into the pool and the team hires from the pool in the winter market */
       t.dev.tp = newTP(t);
