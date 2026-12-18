@@ -69,6 +69,15 @@ function rel2Migrate(g, fresh) {
 (function () {
   /* the power unit lasts as long as the power unit is reliable */
   if (typeof puLife === 'function') { var pl0 = puLife; puLife = function (t) { var G = typeof S !== 'undefined' ? S : null, pu = G && t && G.teams && G.teams[t.id] === t ? rel2PU(G, t) : null; if (pu == null) return pl0.apply(this, arguments); return clamp(PU.life * (1 + (pu - 75) / 100), PU.lifeMin, PU.lifeMax); }; }
+  /* pre-season testing reads the race reliability: the gate is set before a new career's first test (it runs inside newProCareer) */
+  if (typeof tstRun === 'function') { var tr0 = tstRun; tstRun = function (G) { try { if (G && !G.rel2 && !G.round) rel2Migrate(G, true); rel2Init(G); } catch (e) { } return tr0.apply(this, arguments); }; }
+  /* the car pace card: its Reliability tab ranks what the race reads (each car swapped in for the call, then put back) */
+  if (typeof tgPower === 'function') { var pw0 = tgPower; tgPower = function () {
+    if (!rel2On(S)) return pw0.apply(this, arguments);
+    var keep = S.teams.map(function (x) { return x.car.rel; }), ef = S.teams.map(function (x) { return relEff(S, x); });
+    try { S.teams.forEach(function (x, i) { x.car.rel = ef[i]; }); return pw0.apply(this, arguments).replace('Reliability: finishing races, not speed', 'Reliability: finishing races, not speed (power unit and car)'); }
+    finally { S.teams.forEach(function (x, i) { x.car.rel = keep[i]; }); }
+  }; }
   if (typeof devRound === 'function') { var dr0 = devRound; devRound = function (S) { var r = dr0.apply(this, arguments); try { rel2Sync(S, false); } catch (e) { } return r; }; }
   if (typeof devWinter === 'function') { var dw0 = devWinter; devWinter = function (S, log) { var r = dw0.apply(this, arguments); try { var major = !!(log && log.some(function (e) { return e.reg && (e.kind || 'major') === 'major'; })); if (S.rel2 && S.rel2.from <= S.season + 1 && S.rel2.m == null) S.rel2.m = rel2Mean(S); var s0 = S.season; S.season = s0 + 1; try { rel2Sync(S, true, major); } finally { S.season = s0; } } catch (e) { } return r; }; }
   if (typeof newProCareer === 'function') { var np0 = newProCareer; newProCareer = function () { var g = np0.apply(this, arguments); try { rel2Migrate(g, true); rel2Init(g); } catch (e) { } return g; }; }

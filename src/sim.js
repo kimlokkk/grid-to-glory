@@ -119,7 +119,7 @@ function makeRace(S, ci, gridIds, w, o) {
   var R = { manual: !!o.manual, c: c, ci: ci, lap: 0, sc: 0, w: w, wet: w.start < 0 ? w.int * 0.9 : 0, cars: [], order: [], out: [], log: [], fl: { t: 999, di: -1, lap: 0 }, done: false, overtakes: 0, scLaps: 0, scCount: 0, lastImp: 0, cls: null };
   gridIds.forEach(function (di, i) {
     var d = S.drivers[di], team = S.teams[d.team];
-    var car = { di: di, d: d, t: team, team: d.team, perf: carPerf(team, c), rel: typeof relEffOf === 'function' ? relEffOf(team) : team.car.rel, total: 0, last: 0, best: 999, comp: 'M', age: 0, eff: 0, mode: 1, stops: 0, used: {}, plan: [], pitNext: null, pitTime: null, dnf: null, lapsDone: 0, grid: i + 1, pen: 0, fuel: c.laps * 1.035, fmix: 1, fuelWarn: false, isP: di === S.pi, nt: 0, raw: 0, pitting: false, spin: 0, warned: false, lastPit: 0 };
+    var car = { di: di, d: d, t: team, team: d.team, perf: carPerf(team, c), rel: typeof relEff === 'function' ? relEff(S, team) : team.car.rel, total: 0, last: 0, best: 999, comp: 'M', age: 0, eff: 0, mode: 1, stops: 0, used: {}, plan: [], pitNext: null, pitTime: null, dnf: null, lapsDone: 0, grid: i + 1, pen: 0, fuel: c.laps * 1.035, fmix: 1, fuelWarn: false, isP: di === S.pi, nt: 0, raw: 0, pitting: false, spin: 0, warned: false, lastPit: 0 };
     var react = (o.reacts && o.reacts[di] != null) ? o.reacts[di] : 0.23 + gauss() * 0.035;
     car.total = i * 0.5 + (react - 0.22) * 3 + gauss() * 0.2;
     if (car.isP) {

@@ -21,7 +21,7 @@ function pusRisk(S, d) {
   var t = S.teams[d.team], r = S.round || 0, ppr;
   if (r >= 4) ppr = (d.pts || 0) / r;
   else { var rk = typeof teamPaceRank === 'function' ? teamPaceRank(S, t.id) : 5; ppr = PUS.ppr[clamp(rk, 1, PUS.ppr.length) - 1]; }
-  var k = typeof P2 !== 'undefined' && P2.mechK ? (100 - (typeof relEffOf === 'function' ? relEffOf(t) : t.car.rel)) * P2.mechK * ((typeof heatOn === 'function' && heatOn(S)) ? PUS.heat : 1) : PUS.dnf / 25;
+  var k = typeof P2 !== 'undefined' && P2.mechK ? (100 - (typeof relEff === 'function' ? relEff(S, t) : t.car.rel)) * P2.mechK * ((typeof heatOn === 'function' && heatOn(S)) ? PUS.heat : 1) : PUS.dnf / 25;
   return { k: k, stake: clamp(PUS.stake[0] + ppr / PUS.stake[1], PUS.stake[0], PUS.stake[2]) };
 }
 function pusRaceCost(c, w, life, x) {

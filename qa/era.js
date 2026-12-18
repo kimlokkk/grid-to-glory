@@ -35,10 +35,10 @@ const path = require('node:path');
       ck('the pace ladder shows car pace plus the era', rowsL.every((r, i) => r.querySelector('b').textContent === (teamPace(list[i]) + ep).toFixed(1)), rowsL.map(r => r.querySelector('b').textContent));
       ck('the gaps in the ladder are unchanged (raw differences)', rowsL.every((r, i) => list[i] === t || r.querySelector('.cp-d').textContent === ((teamPace(list[i]) - teamPace(t) > 0 ? '+' : '') + (teamPace(list[i]) - teamPace(t)).toFixed(1))));
       const aero = card.querySelector('.cp-slide[data-k="aero"] .cp-row.on b'), rel = card.querySelector('.cp-slide[data-k="rel"] .cp-row.on b');
-      ck('part tabs carry the era, reliability does not', aero.textContent === (t.car.aero + ep).toFixed(1) && rel.textContent === t.car.rel.toFixed(1), [aero.textContent, rel.textContent]);
+      ck('part tabs carry the era, reliability does not', aero.textContent === (t.car.aero + ep).toFixed(1) && rel.textContent === (typeof relEff === 'function' ? relEff(S, t) : t.car.rel).toFixed(1), [aero.textContent, rel.textContent]);
       ck('the ladder says what the era adds, and explains it', /Era [+-][\d.]+: the whole grid laps [\d.]+ s (faster|slower) than in S\d+/.test(card.textContent) && /carry the era/.test(card.innerHTML));
       UI.teamSub = 'car'; render(); const bp = document.querySelector('.tg-bp');
-      const tile = bp && [...bp.querySelectorAll('.tg-bp-tile-v b')].map(b => +b.textContent), want = TG_PARTS.map(k => Math.round(eraShow(t.car[k[0]], k[0])));
+      const tile = bp && [...bp.querySelectorAll('.tg-bp-tile-v b')].map(b => +b.textContent), want = TG_PARTS.map(k => k[0] === 'rel' && typeof relEff === 'function' ? Math.round(relEff(S, t)) : Math.round(eraShow(t.car[k[0]], k[0])));   /* 2.62: the reliability tile is the race number (rel158) */
       ck('the blueprint shows the era rating and the same car pace', bp && JSON.stringify(tile.sort()) === JSON.stringify(want.sort()) && bp.querySelector('.tg-bp-pace b').textContent === eraPace(t).toFixed(1), [tile, want]);
       ck('the blueprint bars stay on the raw values', [...bp.querySelectorAll('.tg-bp-tile > i u')].every(u => parseFloat(u.style.width) <= 100));
       const sp = storyPackText('latest'), m = sp.match(/Your car: .* car pace ([\d.]+) \(#\d+ of 10\)/);

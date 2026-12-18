@@ -401,6 +401,12 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
   mechanical DNFs per car per season: old 0.84, new 0.80 (56% power unit).
   per team per season: old 1.04 (BRE) to 2.71 (FAI); new 1.25 (BRE) to 2.04 (FAI); KES 1.23 -> 1.62 (Lumiere's PU is the
   weakest, and a customer's own reliability work now counts 40%). Brennhart keeps ~8 over Lumiere through 4 seasons.
+- Pre-season testing runs inside newProCareer (tst110 wrapper) before rel158's wrappers, so a tstRun wrapper sets the
+  gate first; otherwise the first test read the old number and a re-run differed (qa/tst caught it). tst110, pu81 and
+  sim.js pass their own S to relEff (relEffOf, which reads the global S, is only for the race loop).
+- The car pace card's Reliability tab ranks the race number too (tgPower wrapper swaps each car's rel for the call).
+- Tests updated for the intended change: qa/pusmart (risk ratio follows the race number, a customer feels its own
+  car's drop at 40%), qa/era (the reliability tile and tab show the race number).
 - QA: qa/rel2.js (15 checks).
 
 ## 2.61.0 (18 Dec 2026): team principal sack decided in the winter market (sk157.js)

@@ -29,7 +29,8 @@ const path = require('node:path');
       /* 2.18.0: the real failure risk (team reliability, engine heat) and what the driver stands to lose (from the player's S14 save: Galli) */
       { const t = S.teams[d.team], rel0 = t.car.rel, pts0 = d.pts, r0 = S.round;
         S.round = 10; d.pts = 0; t.car.rel = 90; const a1 = pusRisk(S, d); t.car.rel = 65; const a2 = pusRisk(S, d); d.pts = 150; const a3 = pusRisk(S, d);
-        ck('a less reliable car fails more often, and a driver with more points to lose prices a DNF higher', a2.k > a1.k * 2 && a3.stake > a2.stake * 2 && a3.stake <= PUS.stake[2], { a1, a2, a3 });
+        const e1 = (() => { t.car.rel = 90; const v = typeof relEff === 'function' ? relEff(S, t) : 90; t.car.rel = 65; return v; })(), e2 = typeof relEff === 'function' ? relEff(S, t) : 65;   /* 2.62: the race reads the power unit and the car (rel158) */
+        ck('a less reliable car fails more often, and a driver with more points to lose prices a DNF higher', e2 < e1 && Math.abs(a2.k / a1.k - (100 - e2) / (100 - e1)) < 1e-9 && a3.stake > a2.stake * 2 && a3.stake <= PUS.stake[2], { a1, a2, a3 });
         const rr = rnd; let n = 0; rnd = () => { n++; return rr(); };
         P.units = [{ w: 1.12, races: 6, f: 0 }, { w: 0.935, races: 5, f: 0 }, { w: 0.28, races: 2, f: 3 }]; S.round = seasonRounds(S) - 8; t.car.rel = 70; d.pts = 12 * S.round;
         let pk, pk2; try { pk = puPlan(S, d, S.cal[S.round]); pk2 = puPlan(S, d, S.cal[S.round]); } finally { rnd = rr; }
