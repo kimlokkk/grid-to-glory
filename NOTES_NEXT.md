@@ -393,6 +393,10 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
   `sk2Appoint` (the market's hiring steps), and his stale season interview news is removed. Mid-season saves are left
   to the end-of-season market. Player save S22R0: Lumière, Stefan Gruber -> Luca Lorenz (all-rounder, 54).
 - `SK2.off = true` restores the old order. QA: qa/sk2.js (11 checks).
+- qa/rd3 "winter builds the same cars whatever the seed" now compares aero and chassis only (the research build, still
+  identical across seeds). The engine column already varied by seed before 2.61 (0.25 between seeds 1 and 6): customer
+  engines follow supplier switches and manufacturer budgets, which depend on principal ambition and funds. The old check
+  passed on seeds 1/2 by luck; moving the sack earlier only reshuffled the random stream.
 
 ## 2.60.0 (17 Dec 2026): abilities change between races (abl156.js)
 

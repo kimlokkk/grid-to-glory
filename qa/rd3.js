@@ -33,7 +33,10 @@ const path = require('node:path');
       const snap = JSON.stringify(S);
       seedRnd(1); S = JSON.parse(snap); winter(); const A = cars(), gapA = pace(S.teams[2]) - S.teams.reduce((a, t) => a + pace(t), 0) / S.teams.length, rank = teamPaceRank(S, 2), relMax = Math.max(...S.teams.map(t => t.car.rel));
       seedRnd(2); S = JSON.parse(snap); winter(); const B = cars();
-      const diff = Math.max(...A.map((r, i) => Math.max(...r.slice(0, 3).map((v, j) => Math.abs(v - B[i][j])))));
+      /* aero and chassis: the research build. The engine is left out: a customer's engine follows its supplier, and supplier
+         switches and the manufacturers' budgets follow people and money (principal ambition, funds), which do move by seed
+         (0.25 between seeds 1 and 6 before 2.61 as well). */
+      const diff = Math.max(...A.map((r, i) => Math.max(...[0, 2].map(j => Math.abs(r[j] - B[i][j])))));
       ck('the winter builds the same cars whatever the seed (no dice)', diff < 0.15, diff);
       ck('the leader is still the fastest car after the winter', rank === 1, rank);
       ck('and keeps most of its gap (at least 60%)', gapA >= 0.6 * gap0, [gap0, gapA]);
