@@ -378,6 +378,25 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.63.0 (18 Dec 2026): heritage teams rescued, takeovers in the manager career (her159.js)
+- Player: Brennhart and Valerio are "Mercedes and Ferrari in our universe". Real F1: Fiat bought Ferrari (1969), Dorilton bought
+  Williams (2020), McLaren changed owners; the name stayed. Tyrrell (BAR) and Jordan (Midland) were renamed.
+- Rule unchanged (7 of 8 in the bottom three plus least money or facilities). In the S21R22 save BRE was bottom three once in
+  18 seasons (worst P8), VAL twice (worst P9): a rescue is rare.
+- herOf(t): TEAMS[t.id].name in HER.names and never renamed. tkoApply wrapped: the owner, money, staff, director come from
+  tko82/own148/opf153 as before, then name/short/colour restored, t.was restored, t.tko.her and t.tko.osh (owner code) set,
+  S.tko.list entry to = the same name with her: 1, news head "rescued ... the name stays", kick RESCUE at the end of the winter
+  (tko147/own148/opf153 look for TAKEOVER first). ownKind: a heritage team never gets 'race'. tkoPickOwner: an owner holding a
+  heritage team is not free. opfOf reads the owner profile by t.tko.osh. tkoPanelNote: "Heritage team ..." line, "Rescued by".
+  Sale talk: "needs new owners", "The name is not for sale". Story pack takeover rule names the heritage teams.
+- Fix: tkoOn was false for the whole manager career (S.sit carries mgr: 1), so no takeover and no fund walking away after the
+  player retired. tkoOn wrapped: in the manager career it reads as if S.sit were not set (HER.mgr). tkoHire never replaces the
+  player as principal. In the manager career the news says "Contracts stay" (it said "Your contract stays as it is").
+- tko82's news line read ". more engineers" when no director or principal was hired: capitalised.
+- Sim S21R22, retire, 12 seasons, 6 seeds: old 0 takeovers in every seed; new 2-3 (FAI S26 in all six; WHI S31 in all six;
+  KAZ S31 in two; VAL rescued S31 in one, by a car maker).
+- QA: qa/her.js (10 checks).
+
 ## 2.62.0 (18 Dec 2026): reliability = power unit + team car (rel158.js)
 
 - Idea from the player: reliability should go with the engine. Real F1 (hybrid era): roughly 40-60% of mechanical DNFs are

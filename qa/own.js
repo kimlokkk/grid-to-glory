@@ -10,7 +10,7 @@ const path = require('node:path');
     const r = await pg.evaluate(() => {
       const o = {};
       seedRnd(61); S = newProCareer('QA Own', 'pace', 7, 'f1'); closeModal();
-      const mine = S.drivers[S.pi].team, ot = S.teams.filter(t => t.id !== mine);
+      const mine = S.drivers[S.pi].team, ot = S.teams.filter(t => t.id !== mine && !(typeof herOf === 'function' && herOf(t)));   /* 2.63: heritage teams are rescued (qa/her.js) */
       /* who buys: kinds spread over many seasons; the same season and team always the same */
       const cnt = { maker: 0, race: 0, fund: 0 }; const T = ot[0];
       for (let s = 1; s <= 300; s++) { S.season = s; S.tko.kinds = {}; cnt[ownKind(S, T)]++; }
