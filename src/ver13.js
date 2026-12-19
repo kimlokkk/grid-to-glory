@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.67.1', date: '19 Dec 2026', save: 2 };
+var APEX = { ver: '2.68.0', date: '19 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.68.0', d: 'The story pack while you wait for a team', date: '19 Dec 2026', l: [
+    'Your principal section in the story pack gives your F1 record (titles, wins, podiums, poles) instead of totals that counted the junior years, and each track\'s "Your record here" now says it is your record as a driver.',
+    'A new THE WAIT section between jobs: how long you have been away, when you join the list, the latest a team will call, the rating you join with, the jobs to watch, the teams that remember you and the offer when there is one.',
+    'The paddock pass shows the rating you will join the list with (~72 for most champions). The old reserve-year sim can no longer run in the manager career, and the save keeps a short log of every watch, skip and winter.'] },
   { v: '2.67.1', d: 'Skipping the season takes a second tap', date: '19 Dec 2026', l: [
     'Between principal jobs, "Skip to the end of the season" now asks for a second tap and sits further from the Watch the race button, so one stray tap no longer runs the whole season.'] },
   { v: '2.67.0', d: 'Season, cars and pit walls between jobs', date: '19 Dec 2026', l: [

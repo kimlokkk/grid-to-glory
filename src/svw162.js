@@ -48,7 +48,8 @@ function svwPass() {
   var m = S.mgr, p = S.bench || S.drivers[-1], me = mgrPerson(S), home = S.teams[m.home] || S.teams[0], out = svwAway(S);
   var stage = m.offer ? 'Offer on the table' : m.stage === 'gap' ? 'A year away' : 'In the candidates\' pool';
   var f1 = svwF1(S), r = me ? leadR('tp', me) : null, rep = me && typeof stfRep === 'function' ? Math.round(stfRep(S, me)) : null, due = m.since + SPC.cap;
-  var box = r != null ? '<div class="hp-lic-ovr"><small>TP</small><b>' + r + '</b><em>rating</em></div>' : '<div class="hp-lic-ovr"><small>Titles</small><b>' + f1.ti + '</b><em>F1 titles</em></div>';
+  var pv = r == null && typeof svwPreview === 'function' ? svwPreview(S) : null;
+  var box = r != null ? '<div class="hp-lic-ovr"><small>TP</small><b>' + r + '</b><em>rating</em></div>' : pv ? '<div class="hp-lic-ovr"><small>TP</small><b>~' + pv.r + '</b><em>from S' + m.joinAt + '</em></div>' : '<div class="hp-lic-ovr"><small>Titles</small><b>' + f1.ti + '</b><em>F1 titles</em></div>';
   var s1 = rep != null ? '<div class="hp-stat"><small>Reputation</small><b>' + rep + '</b><span>titles, wins, your name</span></div>' : '<div class="hp-stat"><small>F1 wins</small><b>' + f1.w + '</b><span>' + f1.s + ' F1 seasons</span></div>';
   return '<article class="hp-lic svw-lic" style="--tc:' + (home ? home.color : '#c9a646') + '"><span class="hp-lic-num" aria-hidden="true">TP</span>' +
     '<header><span>Paddock pass</span><span>' + esc(stage) + '</span></header>' +
@@ -215,4 +216,65 @@ function svwHub() {
     HP.timers.push(setTimeout(function () { b.classList.add('out'); snd('go'); }, 60 + 5 * 210 + 240));
     HP.timers.push(setTimeout(function () { hpStop(); r0(d, b); }, 60 + 5 * 210 + 240 + 320));
   };
+})();
+
+/* ===== 2.68.0: the story pack between jobs, the rating you will join with, a record of every skip =====
+   - The principal section said "(175 wins, 14 titles as a driver)": S.mgr.w counts the junior years too. It now gives the
+     F1 record from the archive. "Your record here" at each track becomes "Your record here as a driver".
+   - THE WAIT, a section of its own while there is no team (or an offer is open): seasons away, the list, the latest call,
+     the rating (before joining: about the one the rookie formula will give, stfRookie with no side effects), the jobs to watch,
+     the teams that remember you, the offer.
+   - Paddock pass: before the list the big box shows that rating as ~N (player save: 72 before, 75 after the first winter on the list).
+   - A season that ran all at once (player, S23) could not be replayed from the save: every race was the manager's own
+     race code, no reserve-year sim. S.mgr.acts keeps the last 30 watch/skip/winter calls (season, round, version, time) so
+     the next one can be read from the save. The old reserve-year "complete the year" sim is blocked in the manager career. */
+function svwPreview(S) {
+  var m = S.mgr, me = mgrPerson(S);
+  if (me) return { r: leadR('tp', me), pot: typeof staffShow === 'function' ? staffShow(me.pot) : me.pot, now: true };
+  if (typeof STF === 'undefined' || !STF.rookie || typeof hgauss !== 'function') return null;
+  var R = STF.rookie, fb = m.fb != null ? m.fb : 70, cons = m.cons != null ? m.cons : 70, ns = m.ns || 0;
+  var r = clamp(Math.round(R.base + Math.max(0, fb - 70) * R.fb + Math.max(0, cons - 70) * R.cons + Math.min(ns, 15) * R.season + hgauss(m.name + '|tpr2') * R.sd), R.lo, R.hi);
+  var pot = clamp(Math.round(r + R.pot[0] + hashS(m.name + '|tpp2') * (R.pot[1] - R.pot[0])), r, R.potHi);
+  var show = function (x) { return typeof staffShow === 'function' ? staffShow(x) : x; };
+  return { r: show(r), pot: show(pot), now: false };
+}
+function svwWait(S) {
+  var m = S.mgr, me = mgrPerson(S), L = [], out = spcOut(S), pv = svwPreview(S), r = function (t) { return t.dev && t.dev.tp ? leadR('tp', t.dev.tp) : 0; };
+  L.push('Status: ' + (m.offer ? 'an offer is on the table' : m.stage === 'gap' ? 'a year away from the paddock; joins the list of principal candidates in the winter before S' + m.joinAt : 'on the list of principal candidates, no team yet') + ' · season ' + (out + 1) + ' away (since S' + m.since + ')');
+  if (!SPC.off && !m.offer) L.push('The call: if no team calls first, a team that needs a principal (slower half of the grid, weakest pit wall) calls by the winter before S' + (m.since + SPC.cap) + '. Every winter a team that needs a principal looks at the list.');
+  if (pv) L.push((pv.now ? 'Rating as principal: ' + pv.r : 'Rating as principal when he joins the list: about ' + pv.r + ' (a rookie principal: set by his feedback, consistency and F1 seasons; his first winter on the list can add a few points)') + ' · potential about ' + pv.pot + ' · the principals on the grid now rate ' + Math.min.apply(null, S.teams.map(r)) + ' to ' + Math.max.apply(null, S.teams.map(r)));
+  var weak = S.teams.slice().sort(function (a, b) { return r(a) - r(b); }).slice(0, 3);
+  L.push('Jobs to watch (weakest pit walls): ' + weak.map(function (t) { var p = t.dev && t.dev.tp; return t.name + ' (' + (p ? p.name + ' ' + r(t) + (p.con && p.con.end != null ? ', contract to S' + p.con.end : '') : 'no principal') + ', constructors P' + (teamStandings(S).indexOf(t) + 1) + ')'; }).join('; '));
+  var bond = me && me.exBond || svwBond(S), bl = Object.keys(bond).map(function (k) { return { t: S.teams[+k], v: bond[k] }; }).filter(function (x) { return x.t; }).sort(function (a, b) { return b.v - a.v; });
+  if (bl.length) L.push('Teams that remember him (a tie helps when they need a principal, 0-20): ' + bl.map(function (x) { return x.t.short + ' ' + x.v; }).join(', '));
+  if (m.offer) {
+    var ot = S.teams[m.offer.team], prk = S.teams.slice().sort(function (a, b) { return teamPace(b) - teamPace(a); }).indexOf(ot) + 1;
+    L.push('The offer: ' + ot.name + ' want him as team principal · car pace #' + prk + ' of ' + S.teams.length + ' · prestige ' + (ot.prestige != null ? ot.prestige.toFixed(1) : '-') + ' · drivers ' + S.drivers.filter(function (d) { return d.team === ot.id; }).map(function (d) { return d.name + ' (' + ovr(d) + ')'; }).join(', '));
+  }
+  return L.join('\n');
+}
+(function () {
+  if (typeof spManager === 'function') { var sm0 = spManager; spManager = function (S) {
+    var x = sm0.apply(this, arguments);
+    try { var m = S.mgr; if (!m.fresh) { var f = svwF1(S); x = x.replace(/ \(\d+ wins, \d+ titles as a driver\)/, ' (as a driver in F1: ' + f.ti + ' world titles, ' + f.w + ' wins, ' + f.pd + ' podiums, ' + f.pl + ' poles in ' + f.s + ' seasons)'); } } catch (e) { }
+    return x;
+  }; }
+  if (typeof storyPackText === 'function') { var t0 = storyPackText; storyPackText = function () {
+    var x = t0.apply(this, arguments);
+    try {
+      if (SVW.off || !mgrOn(S) || x.indexOf('## ME, THE TEAM PRINCIPAL') < 0) return x;
+      x = x.replace(/^ {2}Your record here: /gm, '  Your record here as a driver: ');
+      if (!mgrTeam(S) || S.mgr.offer) { var w = svwWait(S), at = x.indexOf('\n## ', x.indexOf('## ME, THE TEAM PRINCIPAL') + 5); if (w && at > 0) x = x.slice(0, at) + '\n## THE WAIT\n' + w + '\n' + x.slice(at); }
+    } catch (e) { }
+    return x;
+  }; }
+  if (typeof careerLegacyIdle === 'function') { var li0 = careerLegacyIdle; careerLegacyIdle = function (g) { if (typeof mgrOn === 'function' && mgrOn(g)) return false; return li0.apply(this, arguments); }; }
+  if (typeof A === 'undefined') return;
+  ['mgr-race', 'mgr-ff', 'mgr-winter'].forEach(function (k) {
+    var a0 = A[k]; if (!a0) return;
+    A[k] = function (d, b) {
+      try { if (S && S.mgr && (k !== 'mgr-ff' || !b || !b.classList || !b.classList.contains('svw-skip') || b.getAttribute('data-armed'))) { var lg = S.mgr.acts = S.mgr.acts || []; lg.push([k.slice(4), S.season, S.round, APEX.ver, Date.now()]); if (lg.length > 30) lg.splice(0, lg.length - 30); } } catch (e) { }
+      return a0.apply(this, arguments);
+    };
+  });
 })();

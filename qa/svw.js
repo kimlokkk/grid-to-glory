@@ -27,11 +27,15 @@ const path = require('node:path');
       A['svw-tab']({ v: 'staff' }); o.staff = q('.svw-pl .cp-row') === S.teams.length && q('.svw-pw') === S.teams.length && q('.svw-pw.weak') === 3;
       A['svw-tab']({ v: 'career' }); o.career = q('.svw-rec') === 1 && act('hof-export') && act('sp-open');
       A['svw-tab']({ v: 'home' });
-      /* the race buttons */
+      /* the story pack between jobs, the rating preview, the reserve-year sim blocked */
+      const pk = storyPackText('latest'), f1 = svwF1(S);
+      o.pack = /## THE WAIT\n/.test(pk) && pk.indexOf('as a driver in F1: ' + f1.ti + ' world titles, ' + f1.w + ' wins') > 0 && !/titles as a driver\)/.test(pk) && /Jobs to watch/.test(pk) && /by the winter before S\d+/.test(pk);
+      o.pv = app().querySelector('.svw-lic .hp-lic-ovr').textContent; o.preview = /^TP~\d+fromS\d+$/.test(app().querySelector('.svw-lic .hp-lic-ovr').textContent.replace(/\s+/g, ''));
+      const rd0 = S.round; o.legacy = careerLegacyIdle(S, 'simulator') === false && S.round === rd0;
       const r0 = S.round; A['mgr-race']({ lights: '1' }, app().querySelector('[data-act="mgr-race"]')); o.race = S.round === r0 + 1 && q('.svw-pod') === 1;
       const sk = app().querySelector('.svw-skip'), r1 = S.round; sk.click(); o.arm = S.round === r1 && sk.classList.contains('armed') && /Tap again/.test(sk.textContent); sk.click();
       o.ff = S.round === seasonRounds(S) && act('mgr-winter') && !act('mgr-race');
-      const s0 = S.season; A['mgr-winter'](); o.winter = S.season === s0 + 1 && S.round === 0 && q('.svw-hub') === 1;
+      o.acts = (S.mgr.acts || []).map(a => a[0]).join(','); const s0 = S.season; A['mgr-winter'](); o.winter = S.season === s0 + 1 && S.round === 0 && q('.svw-hub') === 1;
       /* an offer: answer first, then the team view */
       while (S.round < seasonRounds(S)) mgrRace(S); endSeason(S); startNewSeason(S, null, null);
       const cap = SPC.cap; SPC.cap = 0; if (!S.mgr.offer && S.mgr.stage === 'pool') spcCall(S, S.season); SPC.cap = cap; render();
@@ -46,8 +50,9 @@ const path = require('node:path');
     ck('home: race hero with watch and skip, paddock pass, timing tower, jobs to watch', r.home && r.homeClean, r);
     ck('every tab renders, is marked on, no undefined or NaN, no sideways scroll', Object.values(r.tabs).every(t => t.on && t.len > 40 && t.clean && t.wide), r.tabs);
     ck('season tab is the driver\'s (sections, standings) with a spectator\'s numbers and the watch button; career tab: record, story pack, Hall of Fame', r.season && r.stand && r.career, r);
+    ck('story pack: the F1 record, THE WAIT (call, rating, jobs, ties); pass shows the rating to come; reserve-year sim blocked', r.pack && r.preview && r.legacy, r);
     ck('cars: pace ladder with no car of your own, a card per car; pit walls: principal ladder, a card per team, three jobs to watch', r.cars && r.staff, r);
-    ck('watch runs one race and shows the podium; skip asks for a second tap, then runs to the end; the winter starts the next season', r.race && r.arm && r.ff && r.winter, r);
+    ck('watch runs one race and shows the podium; skip asks for a second tap, then runs to the end; the winter starts the next season', r.race && r.arm && r.ff && r.winter && r.acts === 'winter,race,ff', r);
     ck('an offer comes first and holds the race; off switch restores the old page; accepting opens the team view', r.offer && r.off && r.accept, r);
   } catch (e) { errors.push(e.message); }
   finally { await browser.close(); }
