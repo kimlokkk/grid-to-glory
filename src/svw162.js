@@ -103,12 +103,69 @@ function svwCalendar() {
   }
   return '<section class="spc-card"><small>Calendar · S' + S.season + ' · ' + S.round + ' / ' + n + ' done · tap a winner for the result</small><div class="krows">' + rows + '</div></section>';
 }
-function svwSeason(c) { return '<div class="stack spc svw-page">' + spcTabDrivers(c) + spcTabTeams(c) + svwCalendar() + '</div>'; }
+/* Season: the driver's own Season tab (calendar, results, standings, news, world, records), with a spectator's numbers */
+function svwSeason(c) {
+  var h; try { h = hMusim(); } catch (e) { return '<div class="stack spc svw-page">' + spcTabDrivers(c) + spcTabTeams(c) + svwCalendar() + '</div>'; }
+  var a = h.indexOf('<div class="sc-stats">'), b = a >= 0 ? h.indexOf('<div class="sc-prog"', a) : -1;
+  if (a >= 0 && b > a) {
+    var ds = driverStandings(S), ts = teamStandings(S), d1 = ds[0], d2 = ds[1], t1 = ts[0], gap = d1 && d2 ? d1.pts - d2.pts : 0;
+    h = h.slice(0, a) + '<div class="sc-stats svw-ss"><div><small>Leader</small><b>' + (S.round && d1 ? esc(d1.name.split(' ').slice(-1)[0]) : '–') + '</b></div><div><small>Gap to P2</small><b>' + (S.round ? gap + ' pts' : '–') + '</b></div><div><small>Constructors</small><b>' + (S.round && t1 ? esc(t1.short) : '–') + '</b></div></div>' + h.slice(b);
+  }
+  h = h.replace('<button class="btn pri" data-act="tab" data-v="utama">Go to the race weekend →</button>', S.mgr.offer ? '' : '<button class="btn pri" data-act="mgr-race">Watch the race →</button>');
+  h = h.replace(/data-act="tab" data-v="musim"/g, 'data-act="svw-tab" data-v="season"').replace(/data-act="tab" data-v="[a-z]+"/g, 'data-act="svw-tab" data-v="home"');
+  return h.replace('Your championship · ', 'Championship · ').replace('Running alongside your season', 'Running alongside the F1 season');
+}
+/* Cars: the driver's car pace ladder with no car of your own (gaps to the fastest), then every car in the garage */
+function svwLadder() {
+  var list = S.teams.slice().sort(function (a, b) { return teamPace(b) - teamPace(a); }), top = teamPace(list[0]), low = Math.min(50, teamPace(list[list.length - 1]) - 5);
+  var snap = S.paceS && S.paceS.s === S.season ? S.paceS : null, ep = typeof eraPts === 'function' ? eraPts(S) : 0, el = typeof eraLine === 'function' ? eraLine(S) : '', sh = function (v, k) { return typeof eraShow === 'function' ? eraShow(v, k) : v; };
+  var rows = list.map(function (x, i) {
+    var v = teamPace(x), d = v - top, tr = '';
+    if (snap && typeof paceRankOf === 'function') { var mv = paceRankOf(snap.p, x.id) - (i + 1); tr = mv > 0 ? '<em class="cp-up">▲' + mv + '</em>' : mv < 0 ? '<em class="cp-dn">▼' + (-mv) + '</em>' : '<em class="cp-eq">–</em>'; }
+    return '<div class="cp-row" style="--c:' + x.color + '"><em class="cp-pos">' + (i + 1) + '</em><span class="cp-tm">' + esc(x.short) + '</span><span class="cp-bar"><i style="width:' + clamp((v - low) / Math.max(0.1, top - low) * 100, 4, 100) + '%"></i></span><b>' + (v + ep).toFixed(1) + '</b><span class="cp-d">' + (i ? d.toFixed(1) : 'TOP') + '</span>' + (snap ? tr : '') + '</div>';
+  }).join('');
+  var part = function (k) {
+    var L = S.teams.slice().sort(function (a, b) { return b.car[k] - a.car[k]; }), hi = L[0].car[k], lo = Math.min(50, L[L.length - 1].car[k] - 5);
+    return '<div class="cp-rows">' + L.map(function (x, i) { var v = x.car[k]; return '<div class="cp-row" style="--c:' + x.color + '"><em class="cp-pos">' + (i + 1) + '</em><span class="cp-tm">' + esc(x.short) + '</span><span class="cp-bar"><i style="width:' + clamp((v - lo) / Math.max(0.1, hi - lo) * 100, 4, 100) + '%"></i></span><b>' + sh(v, k).toFixed(1) + '</b><span class="cp-d">' + (i ? (v - hi).toFixed(1) : 'TOP') + '</span></div>'; }).join('') + '</div>';
+  };
+  var PN = [['aero', 'Aero', 'wings and floor'], ['engine', 'Engine', 'power unit'], ['chassis', 'Chassis', 'suspension and balance'], ['rel', 'Reliability', 'finishing races, not speed']];
+  var slides = [{ k: 'pace', n: 'Pace', html: '<div class="cp-rows' + (snap ? ' cp-trend' : '') + '">' + rows + '</div>', foot: 'Gap: each car against the fastest' + (el ? ' · ' + el : '') + (snap ? ' · arrows: places gained or lost since round ' + (snap.r + 1) : '') }]
+    .concat(PN.map(function (p) { return { k: p[0], n: p[1], html: part(p[0]), foot: p[1] + ': ' + p[2] + ' · gap to the best' }; }));
+  return '<section class="f1g cp-card svw-cp" style="--tc:' + list[0].color + '"><header class="f1g-h"><span class="f1g-chip">PACE</span><div><small>Grid · aero, engine, chassis</small><h3>Car pace ladder</h3></div><span class="f1g-per"><b>' + esc(list[0].short) + '</b><small>FASTEST</small></span></header>' +
+    '<div class="cp-tabs" role="tablist">' + slides.map(function (x, i) { return '<button class="cp-tab' + (i ? '' : ' on') + '" data-act="cp-go" data-v="' + x.k + '" role="tab">' + x.n + '</button>'; }).join('') + '</div>' +
+    '<div class="cp-track">' + slides.map(function (x) { return '<div class="cp-slide" data-k="' + x.k + '">' + x.html + '<p class="f1g-foot">' + x.foot + '</p></div>'; }).join('') + '</div></section>';
+}
+function svwGarage(c) {
+  var snap = S.paceS && S.paceS.s === S.season ? S.paceS : null, ep = typeof eraPts === 'function' ? eraPts(S) : 0, sh = function (v, k) { return typeof eraShow === 'function' ? eraShow(v, k) : v; };
+  var best = {}; ['aero', 'engine', 'chassis', 'rel'].forEach(function (k) { best[k] = Math.max.apply(null, S.teams.map(function (t) { return t.car[k]; })); });
+  return '<section class="svw-garage"><header class="svw-gh"><small>The garage · S' + S.season + '</small><h3>Every car on the grid</h3></header><div class="svw-cars">' + c.pace.map(function (t, i) {
+    var v = teamPace(t), dv = snap && snap.p[t.id] != null ? +(v - snap.p[t.id]).toFixed(1) : null, ts = teamStandings(S).indexOf(t) + 1;
+    var bars = [['aero', 'Aero'], ['engine', 'Engine'], ['chassis', 'Chassis'], ['rel', 'Rel.']].map(function (k) { var x = t.car[k[0]]; return '<span class="svw-cb' + (x >= best[k[0]] ? ' best' : '') + '"><span>' + k[1] + '</span><i><u style="width:' + clamp((x - 45) / 54 * 100, 4, 100) + '%"></u></i><b>' + Math.round(sh(x, k[0])) + (x >= best[k[0]] ? ' ★' : '') + '</b></span>'; }).join('');
+    return '<button class="svw-car" style="--tc:' + t.color + '" ' + spcTeamA(t) + '><span class="svw-car-rk">' + (i + 1) + '</span><span class="svw-car-top">' + (typeof teamLogoT === 'function' ? teamLogoT(t, 22) : '') + '<b>' + esc(t.name) + '</b></span>' +
+      '<span class="svw-car-art">' + carSVG(t, 230) + '</span><span class="svw-car-k"><span><small>Pace</small><b>' + (v + ep).toFixed(1) + '</b>' + (dv != null && dv !== 0 ? '<em class="' + (dv > 0 ? 'up' : 'dn') + '">' + (dv > 0 ? '▲ +' : '▼ ') + dv + '</em>' : '') + '</span><span><small>Standing</small><b>P' + ts + '</b></span><span><small>Points</small><b>' + t.pts + '</b></span></span>' +
+      '<span class="svw-car-bars">' + bars + '</span></button>';
+  }).join('') + '</div></section>';
+}
 function svwCars(c) {
   var y = typeof spcTabYears === 'function' ? spcTabYears(c) : '', i = y.indexOf('<section class="spc-card"><small>Car pace at the start'), j = i >= 0 ? y.indexOf('</section>', i) : -1;
-  return '<div class="stack spc svw-page">' + spcTabCars(c) + (i >= 0 && j > i ? y.slice(i, j + 10) : '') + '</div>';
+  return '<div class="svw-page svw-carpage">' + svwLadder() + svwGarage(c) + (i >= 0 && j > i ? '<div class="spc">' + y.slice(i, j + 10) + '</div>' : '') + '</div>';
 }
-function svwStaff(c) { return '<div class="stack spc svw-page">' + spcTabStaff(c) + '</div>'; }
+/* Pit walls: the ladder of principals, then every team's pit wall as a card */
+function svwStaff(c) {
+  var r = function (t) { return t.dev && t.dev.tp ? leadR('tp', t.dev.tp) : 0; }, rd = function (t) { return t.dev && t.dev.tdp ? leadR('td', t.dev.tdp) : 0; };
+  var L = S.teams.slice().sort(function (a, b) { return r(b) - r(a); }), weak = S.teams.slice().sort(function (a, b) { return r(a) - r(b); }).slice(0, 3), hi = r(L[0]) || 1, lo = Math.min(40, r(L[L.length - 1]) - 5);
+  var since = function (p) { var h = (p.hist || []).filter(function (x) { return x.e == null; })[0]; return h ? h.s : null; };
+  var ladder = '<section class="f1g cp-card svw-pl" style="--tc:' + L[0].color + '"><header class="f1g-h"><span class="f1g-chip">PIT WALL</span><div><small>Team principals · rating</small><h3>Principal ladder</h3></div><span class="f1g-per"><b>' + r(L[0]) + '</b><small>BEST</small></span></header><div class="cp-rows">' +
+    L.map(function (t, i) { var p = t.dev && t.dev.tp, v = r(t); return '<div class="cp-row svw-plr" style="--c:' + t.color + '"><em class="cp-pos">' + (i + 1) + '</em><span class="cp-tm">' + esc(t.short) + '</span><span class="svw-pln">' + (p ? esc(p.name) + (p.me ? ' (you)' : '') : '—') + '<span class="cp-bar"><i style="width:' + clamp((v - lo) / Math.max(1, hi - lo) * 100, 4, 100) + '%"></i></span></span><b>' + (p ? v : '—') + '</b></div>'; }).join('') +
+    '</div><p class="f1g-foot">A team that needs a principal looks at the list every winter · the three weakest are the jobs to watch</p></section>';
+  var cards = '<section class="svw-garage"><header class="svw-gh"><small>Who runs each team · tap for the dossier</small><h3>The pit walls</h3></header><div class="svw-pws">' + L.map(function (t) {
+    var p = t.dev && t.dev.tp, d = t.dev && t.dev.tdp, ps = p ? since(p) : null, w = weak.indexOf(t) >= 0;
+    var person = function (q, role, v, k) { return q ? '<span class="svw-pp"><span class="svw-ring" style="--v:' + clamp(v, 0, 100) + '"><b>' + v + '</b></span><span><small>' + role + '</small><b>' + esc(q.name) + (q.me ? ' <em>you</em>' : '') + '</b><i>' + (q.nat && typeof flagE === 'function' ? flagE(q.nat) + ' ' : '') + (q.age ? 'age ' + q.age : '') + (q.con && q.con.end != null ? ' · contract to S' + q.con.end : '') + (k && ps ? ' · since S' + ps : '') + '</i></span></span>' : '<span class="svw-pp empty"><small>' + role + '</small><b>Vacant</b></span>'; };
+    return '<button class="svw-pw' + (w ? ' weak' : '') + '" style="--tc:' + t.color + '" ' + spcTeamA(t) + '><span class="svw-pw-h">' + (typeof teamLogoT === 'function' ? teamLogoT(t, 24) : '') + '<b>' + esc(t.name) + '</b>' + (w ? '<em>Job to watch</em>' : '') + '</span>' +
+      person(p, 'Team principal', r(t), 1) + person(d, 'Technical director', rd(t), 0) + '</button>';
+  }).join('') + '</div></section>';
+  return '<div class="svw-page svw-carpage">' + ladder + cards + '</div>';
+}
 function svwCareer(c) {
   var m = S.mgr, me = mgrPerson(S), bond = me && me.exBond || svwBond(S), h = '<div class="stack spc svw-page">';
   var f1 = svwF1(S);

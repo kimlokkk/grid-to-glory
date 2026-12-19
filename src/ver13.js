@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.66.0', date: '19 Dec 2026', save: 2 };
+var APEX = { ver: '2.67.0', date: '19 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.67.0', d: 'Season, cars and pit walls between jobs', date: '19 Dec 2026', l: [
+    'Season between principal jobs is now the driver\'s Season tab: calendar, results, standings, news, world and records, with the leader, the gap to P2 and the constructors\' leader instead of your own points, and a Watch the race button.',
+    'Cars: the car pace ladder (pace and every part, gaps to the fastest, places gained since round 1), then every car on the grid as a card with its livery, pace, standing, points and parts.',
+    'Pit walls: a principal ladder, then every team\'s principal and technical director with rating rings, age, contract and years in charge. The three weakest pit walls are marked as jobs to watch.'] },
   { v: '2.66.0', d: 'The years between jobs look like the driver\'s hub', date: '19 Dec 2026', l: [
     'Without a team in the manager career the game now uses the driver\'s hub: the side menu on a computer, the bottom bar on a phone, and five tabs: Home, Season, Cars, Pit walls and Career.',
     'Home: the next race with the start lights (watch it, or skip to the end of the season), your paddock pass with your F1 record, seasons away and the latest call, the timing tower, the jobs to watch, the last podium and coming up.',
