@@ -330,14 +330,14 @@ function leadMarket(S, N, ord) {
     pool[kind] = pool[kind].filter(function (q) {
       q.age++; q.idle = (q.idle || 0) + 1; var r = leadAgeP(q, kind, N);
       var out = (q.age >= LEADP.retire[kind] && rnd() < 0.5) || (q.idle >= LEADP.idleQuit && r < 45);
-      if (out) { q.status = 'retired'; pool.ret.push({ n: q.name, k: kind, nat: q.nat, age: q.age, s: N, r: Math.round(r) }); }
+      if (out) { q.status = 'retired'; pool.ret.push({ n: q.name, k: kind, nat: q.nat, age: q.age, s: N, r: Math.round(r), h: (q.hist || []).map(function (x) { return [x.s, x.e == null ? N - 1 : x.e, x.t]; }) }); }   /* h (2.64): the job record, kept for the Hall of Fame */
       return !out;
     });
     pool[kind].forEach(function (q) { used[q.name] = 1; });
   });
   if (pool.ret.length > 60) pool.ret = pool.ret.slice(-60);
   if (pool.fresh) { pool.fresh = false; for (var q0 = 0; q0 < 8; q0++) pool.td.push(leadNewPerson(S, 'td', used, true)); for (var q1 = 0; q1 < 6; q1++) pool.tp.push(leadNewPerson(S, 'tp', used, true)); }
-  var leave = function (p, kind, t, why) { p.status = 'retired'; pool.ret.push({ n: p.name, k: kind, nat: p.nat, age: p.age, s: N, r: leadRating(kind, p.skill), t: t.id, why: why }); var h = p.hist && p.hist[p.hist.length - 1]; if (h && h.e == null) h.e = N - 1; };
+  var leave = function (p, kind, t, why) { p.status = 'retired'; pool.ret.push({ n: p.name, k: kind, nat: p.nat, age: p.age, s: N, r: leadRating(kind, p.skill), t: t.id, why: why, h: (p.hist || []).map(function (x) { return [x.s, x.e == null ? N - 1 : x.e, x.t]; }) }); var h = p.hist && p.hist[p.hist.length - 1]; if (h && h.e == null) h.e = N - 1; };
   /* directors: rating follows the age curve, the oldest retire, a director who was overruled too often may walk out */
   var tdPool = pool.td.map(function (q) { return { p: q, from: -1 }; }), tdOpen = {}; pool.td = [];
   S.teams.forEach(function (t) {

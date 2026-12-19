@@ -4567,3 +4567,6 @@ details.set-run > .stack { margin-top: 10px; }
 .nat-head:first-child{margin-top:0}
 .nat-pat{outline-offset:2px}
 .nat-note{margin:0 0 8px}
+/* 2.64.0: Hall of Fame export (hof160.js) */
+.hof-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.hof-row .dim { font-size: 13px; }
