@@ -1,6 +1,8 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.67.0', date: '19 Dec 2026', save: 2 };
+var APEX = { ver: '2.67.1', date: '19 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.67.1', d: 'Skipping the season takes a second tap', date: '19 Dec 2026', l: [
+    'Between principal jobs, "Skip to the end of the season" now asks for a second tap and sits further from the Watch the race button, so one stray tap no longer runs the whole season.'] },
   { v: '2.67.0', d: 'Season, cars and pit walls between jobs', date: '19 Dec 2026', l: [
     'Season between principal jobs is now the driver\'s Season tab: calendar, results, standings, news, world and records, with the leader, the gap to P2 and the constructors\' leader instead of your own points, and a Watch the race button.',
     'Cars: the car pace ladder (pace and every part, gaps to the fastest, places gained since round 1), then every car on the grid as a card with its livery, pace, standing, points and parts.',

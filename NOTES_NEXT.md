@@ -378,6 +378,12 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.67.1 (19 Dec 2026): two-tap skip on the spectator hero
+- Player: tapped the race in Malaysia (R1) and the whole season ran. Not reproduced: one tap on Watch the race (iPhone 13
+  emulation, lights on, webdriver hidden) runs one race, on Home and in the Season tab. Likely a stray tap on the full-width
+  skip link 26 px under the button. A['mgr-ff'] wrapped: from .svw-skip the first tap arms it ("Tap again to run all N
+  races", red, 4 s), the second runs it; other callers unchanged. The link is now centred, content width, 22 px lower.
+
 ## 2.67.0 (19 Dec 2026): spectator Season, Cars and Pit walls like the driver's (svw162.js)
 - Player: "Season pun nak macam driver, ada section semua, cars ui cantik macam driver car pace, pit walls pun susun cantik."
 - Season: hMusim() itself (all its wrappers: sections, standings browser, world, archive). The sc-stats block (player points,

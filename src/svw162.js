@@ -42,7 +42,7 @@ function svwHero() {
     '<div class="hp-hero-art">' + hpTrackSVG(ci) + '</div>' +
     (S.mgr.offer ? '<p class="svw-hold">Answer the offer first: the season waits for you.</p>' :
       '<button class="hp-go" data-act="mgr-race" data-lights="1"><span class="hp-lights" aria-hidden="true">' + lights + '</span><span class="hp-go-t">Watch the race<small>Lights out, then the result</small></span><span class="hp-go-arrow">→</span></button>' +
-      '<button class="svw-skip" data-act="mgr-ff">Skip to the end of the season ›</button>') + '</section>';
+      '<button class="svw-skip" data-act="mgr-ff" type="button">Skip to the end of the season ›</button>') + '</section>';
 }
 function svwPass() {
   var m = S.mgr, p = S.bench || S.drivers[-1], me = mgrPerson(S), home = S.teams[m.home] || S.teams[0], out = svwAway(S);
@@ -197,6 +197,13 @@ function svwHub() {
   vMgr = function () { if (S && svwOn(S)) { try { return svwHub(); } catch (e) { } } return v0.apply(this, arguments); };
   if (typeof A === 'undefined') return;
   A['svw-tab'] = function (d) { UI.svwTab = d.v; render(); window.scrollTo(0, 0); };
+  /* skipping the rest of the season takes a second tap: the link sits under the watch button and one stray tap ran the whole season */
+  var f0 = A['mgr-ff'];
+  if (f0) A['mgr-ff'] = function (d, b) {
+    if (!b || !b.classList || !b.classList.contains('svw-skip') || b.getAttribute('data-armed')) return f0(d, b);
+    var left = seasonRounds(S) - S.round; b.setAttribute('data-armed', '1'); b.classList.add('armed'); b.textContent = 'Tap again to run all ' + left + ' races ›';
+    setTimeout(function () { try { if (b.isConnected) { b.removeAttribute('data-armed'); b.classList.remove('armed'); b.textContent = 'Skip to the end of the season ›'; } } catch (e) { } }, 4000);
+  };
   /* the same five red lights as the driver's start button; a second tap skips them */
   var r0 = A['mgr-race'];
   if (r0) A['mgr-race'] = function (d, b) {

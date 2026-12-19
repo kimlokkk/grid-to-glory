@@ -29,7 +29,8 @@ const path = require('node:path');
       A['svw-tab']({ v: 'home' });
       /* the race buttons */
       const r0 = S.round; A['mgr-race']({ lights: '1' }, app().querySelector('[data-act="mgr-race"]')); o.race = S.round === r0 + 1 && q('.svw-pod') === 1;
-      A['mgr-ff'](); o.ff = S.round === seasonRounds(S) && act('mgr-winter') && !act('mgr-race');
+      const sk = app().querySelector('.svw-skip'), r1 = S.round; sk.click(); o.arm = S.round === r1 && sk.classList.contains('armed') && /Tap again/.test(sk.textContent); sk.click();
+      o.ff = S.round === seasonRounds(S) && act('mgr-winter') && !act('mgr-race');
       const s0 = S.season; A['mgr-winter'](); o.winter = S.season === s0 + 1 && S.round === 0 && q('.svw-hub') === 1;
       /* an offer: answer first, then the team view */
       while (S.round < seasonRounds(S)) mgrRace(S); endSeason(S); startNewSeason(S, null, null);
@@ -46,7 +47,7 @@ const path = require('node:path');
     ck('every tab renders, is marked on, no undefined or NaN, no sideways scroll', Object.values(r.tabs).every(t => t.on && t.len > 40 && t.clean && t.wide), r.tabs);
     ck('season tab is the driver\'s (sections, standings) with a spectator\'s numbers and the watch button; career tab: record, story pack, Hall of Fame', r.season && r.stand && r.career, r);
     ck('cars: pace ladder with no car of your own, a card per car; pit walls: principal ladder, a card per team, three jobs to watch', r.cars && r.staff, r);
-    ck('watch runs one race and shows the podium; skip runs to the end; the winter starts the next season', r.race && r.ff && r.winter, r);
+    ck('watch runs one race and shows the podium; skip asks for a second tap, then runs to the end; the winter starts the next season', r.race && r.arm && r.ff && r.winter, r);
     ck('an offer comes first and holds the race; off switch restores the old page; accepting opens the team view', r.offer && r.off && r.accept, r);
   } catch (e) { errors.push(e.message); }
   finally { await browser.close(); }
