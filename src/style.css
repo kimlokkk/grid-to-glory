@@ -4666,3 +4666,37 @@ details.set-run > .stack { margin-top: 10px; }
 .svw-hr i { display: block; font-style: normal; font-size: 12px; color: var(--dim); }
 .svw-t4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } @media (max-width: 420px) { .svw-t4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .svw-offer h3 { font-family: var(--disp); font-size: 22px; font-style: italic; text-transform: uppercase; letter-spacing: 0; line-height: 1.1; color: var(--fg); margin: 4px 0 12px; }
+/* 2.67.0: spectator cars and pit walls */
+.svw-carpage { display: grid; gap: 14px; margin-top: 4px; }
+.svw-carpage > .f1g { margin-bottom: 0; }
+.svw-gh small { display: block; font: 600 10px var(--mono); letter-spacing: 1.6px; text-transform: uppercase; color: var(--dim); }
+.svw-gh h3 { margin: 2px 0 10px; font: italic 800 22px/1.05 var(--disp); text-transform: uppercase; }
+.svw-cars, .svw-pws { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.svw-car { all: unset; box-sizing: border-box; cursor: pointer; position: relative; overflow: hidden; display: grid; gap: 8px; align-content: start; padding: 14px 14px 12px; border-radius: 16px; color: #fff; background: linear-gradient(90deg, var(--tc) 0 4px, transparent 4px), radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--tc) 40%, transparent), transparent 60%), linear-gradient(170deg, #1b1d29, #101119 75%); box-shadow: 0 10px 22px #0b10202e; border: 1px solid #ffffff12; }
+.svw-car:hover, .svw-car:focus-visible { transform: translateY(-2px); box-shadow: 0 14px 28px #0b102040; }
+.svw-car-rk { position: absolute; right: 12px; top: 2px; font: italic 800 54px/1 var(--disp); color: #ffffff12; }
+.svw-car-top { display: flex; align-items: center; gap: 8px; } .svw-car-top b { font: italic 800 17px/1.1 var(--disp); text-transform: uppercase; }
+.svw-car-art { display: flex; justify-content: center; padding: 4px 0; filter: drop-shadow(0 8px 10px #0008); } .svw-car-art svg { max-width: 100%; height: auto; }
+.svw-car-k { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.svw-car-k > span { display: grid; padding: 7px 8px; border-radius: 10px; background: #ffffff0d; }
+.svw-car-k small { font: 600 9px var(--mono); letter-spacing: 1.2px; text-transform: uppercase; color: #9aa3ba; } .svw-car-k b { font: 700 18px var(--mono); }
+.svw-car-k em { font: 700 10px var(--mono); font-style: normal; } .svw-car-k em.up { color: #2fe0a0; } .svw-car-k em.dn { color: #ff6b6b; }
+.svw-car-bars { display: grid; gap: 5px; }
+.svw-cb { display: grid; grid-template-columns: 56px minmax(0, 1fr) 44px; gap: 8px; align-items: center; font: 600 11px var(--mono); color: #c9d0e0; }
+.svw-car-bars i { height: 6px; border-radius: 3px; background: #ffffff12; overflow: hidden; } .svw-car-bars u { display: block; height: 100%; border-radius: 3px; background: var(--tc); }
+.svw-cb > span { white-space: nowrap; } .svw-cb b { text-align: right; color: #fff; white-space: nowrap; } .svw-cb.best b { color: #ffd24a; } .svw-cb b em { font-style: normal; font-size: 10px; margin-left: 3px; }
+.svw-ss b { font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .svw-ss > div { min-width: 0; }
+.svw-plr { grid-template-columns: 24px 40px minmax(0, 1fr) 34px; height: auto; min-height: 30px; padding: 3px 6px 3px 4px; }
+.svw-pln { display: grid; gap: 3px; font: 600 11px var(--mono); color: #e9edf6; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.svw-pw { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); border-top: 5px solid var(--tc); box-shadow: 0 6px 16px #1b234010; }
+.svw-pw:hover, .svw-pw:focus-visible { border-color: var(--tc); }
+.svw-pw.weak { background: linear-gradient(180deg, color-mix(in srgb, var(--a2) 14%, var(--panel)), var(--panel) 50%); }
+.svw-pw-h { display: flex; align-items: center; gap: 8px; } .svw-pw-h b { font: italic 800 16px/1.1 var(--disp); text-transform: uppercase; flex: 1; min-width: 0; }
+.svw-pw-h em { font: 700 10px var(--mono); font-style: normal; letter-spacing: .8px; text-transform: uppercase; padding: 3px 7px; border-radius: 6px; background: var(--a2); color: var(--onA2); white-space: nowrap; }
+.svw-pp { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px; border-radius: 12px; background: var(--panel2); }
+.svw-pp > span:last-child { display: grid; min-width: 0; } .svw-pp small { font: 600 9px var(--mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--dim); }
+.svw-pp b { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .svw-pp b em { font: 700 10px var(--mono); font-style: normal; padding: 1px 5px; border-radius: 4px; background: var(--acc); color: #fff; }
+.svw-pp i { font-style: normal; font-size: 12px; color: var(--dim); }
+.svw-pp.empty { grid-template-columns: 1fr; }
+.svw-ring { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--tc) calc(var(--v) * 1%), var(--line) 0); }
+.svw-ring b { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--panel2); font: 800 16px var(--mono); }

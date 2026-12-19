@@ -21,7 +21,10 @@ const path = require('node:path');
       /* every tab */
       o.tabs = {};
       ['season', 'cars', 'staff', 'career', 'settings', 'home'].forEach(t => { A['svw-tab']({ v: t }); o.tabs[t] = { on: !!app().querySelector('.svw-hub [data-v="' + t + '"].on'), len: app().querySelector('.hmain').textContent.length, clean: clean(), wide: wide() }; });
-      A['svw-tab']({ v: 'season' }); o.season = q('.svw-k') === seasonRounds(S) && q('.spc-row') >= S.drivers.filter(d => d.team != null && d.team >= 0).length;
+      A['svw-tab']({ v: 'season' }); o.season = q('.hub-sections') === 1 && q('.sc-head .svw-ss') === 1 && act('mgr-race') && !/data-act="tab"/.test(app().innerHTML);
+      A['hub-section']({ v: 'standings' }); o.stand = q('.svw-hub') === 1 && q('.svw-hub [data-v="season"].on') >= 1 && /Championship · /.test(app().textContent); A['hub-section']({ v: 'calendar' });
+      A['svw-tab']({ v: 'cars' }); o.cars = q('.svw-cp .cp-row') >= S.teams.length && q('.svw-car') === S.teams.length && !/>YOU</.test(app().innerHTML);
+      A['svw-tab']({ v: 'staff' }); o.staff = q('.svw-pl .cp-row') === S.teams.length && q('.svw-pw') === S.teams.length && q('.svw-pw.weak') === 3;
       A['svw-tab']({ v: 'career' }); o.career = q('.svw-rec') === 1 && act('hof-export') && act('sp-open');
       A['svw-tab']({ v: 'home' });
       /* the race buttons */
@@ -41,7 +44,8 @@ const path = require('node:path');
     ck('the driver hub frame: side menu, top bar, bottom bar with five tabs; the season just ended offers the winter', r.frame && r.over, r);
     ck('home: race hero with watch and skip, paddock pass, timing tower, jobs to watch', r.home && r.homeClean, r);
     ck('every tab renders, is marked on, no undefined or NaN, no sideways scroll', Object.values(r.tabs).every(t => t.on && t.len > 40 && t.clean && t.wide), r.tabs);
-    ck('season tab: drivers, constructors, the whole calendar; career tab: record, story pack, Hall of Fame', r.season && r.career, r);
+    ck('season tab is the driver\'s (sections, standings) with a spectator\'s numbers and the watch button; career tab: record, story pack, Hall of Fame', r.season && r.stand && r.career, r);
+    ck('cars: pace ladder with no car of your own, a card per car; pit walls: principal ladder, a card per team, three jobs to watch', r.cars && r.staff, r);
     ck('watch runs one race and shows the podium; skip runs to the end; the winter starts the next season', r.race && r.ff && r.winter, r);
     ck('an offer comes first and holds the race; off switch restores the old page; accepting opens the team view', r.offer && r.off && r.accept, r);
   } catch (e) { errors.push(e.message); }

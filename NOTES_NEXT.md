@@ -378,6 +378,19 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.67.0 (19 Dec 2026): spectator Season, Cars and Pit walls like the driver's (svw162.js)
+- Player: "Season pun nak macam driver, ada section semua, cars ui cantik macam driver car pace, pit walls pun susun cantik."
+- Season: hMusim() itself (all its wrappers: sections, standings browser, world, archive). The sc-stats block (player points,
+  best finish, podiums: all 0 for the ghost) becomes leader / gap to P2 / constructors' leader; "Go to the race weekend"
+  (data-act tab) becomes mgr-race (none with an offer open); other data-act="tab" go to svw-tab; "Your championship" wording.
+  hub-section keeps working: render goes to vMgr, which reads UI.musimView.
+- Cars: svwLadder (tgPower's markup and cp-go slider, no "you": gap to the fastest, TOP on P1), svwGarage (a dark card per
+  car: carSVG, pace with the change since round 1, standing, points, four part bars with a star on the best), the season pace
+  table from spcTabYears.
+- Pit walls: principal ladder (f1g), then a card per team (sorted by principal rating): TP and TD with rating rings
+  (conic-gradient), flag, age, contract, "since" from the open hist entry; the three weakest principals marked.
+- QA: qa/svw.js now 7 checks.
+
 ## 2.66.0 (19 Dec 2026): spectator years in the driver hub style (svw162.js)
 - Player: "View manager career takde team ni boring. Aku nak sebiji macam driver punya style, tapi ubah untuk aku tengok apa yang aku boleh tengok."
 - vMgr wrapped outermost (after spc144): with the manager career on and no team, or an offer open, it returns svwHub(), the
