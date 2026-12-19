@@ -8,7 +8,7 @@ const path = require('node:path');
     const pg = await browser.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push(e.message));
     await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForFunction(() => STORE.ready);
     const r = await pg.evaluate(() => {
-      const o = {};
+      const o = {}; if (typeof SVW !== 'undefined') SVW.off = true;   /* 2.66: this tests the spc144 page; the hub style is qa/svw.js */
       seedRnd(48); S = newProCareer('QA Spc', 'pace', 7, 'f1'); closeModal(); S.career.wins = 30; S.career.titles = 2; S.career.starts = 150;
       while (S.round < seasonRounds(S)) sitRace(S);
       o.enter = mgrEnter(S); UI.screen = 'hub';
