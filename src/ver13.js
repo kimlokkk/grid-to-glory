@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.65.0', date: '19 Dec 2026', save: 2 };
+var APEX = { ver: '2.66.0', date: '19 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.66.0', d: 'The years between jobs look like the driver\'s hub', date: '19 Dec 2026', l: [
+    'Without a team in the manager career the game now uses the driver\'s hub: the side menu on a computer, the bottom bar on a phone, and five tabs: Home, Season, Cars, Pit walls and Career.',
+    'Home: the next race with the start lights (watch it, or skip to the end of the season), your paddock pass with your F1 record, seasons away and the latest call, the timing tower, the jobs to watch, the last podium and coming up.',
+    'Season has every driver, every team and the calendar with each round\'s winner. Career has your F1 record, the teams that remember you, the champions since you stopped, the story pack and the Hall of Fame. An offer comes first on Home and holds the season until you answer.'] },
   { v: '2.65.0', d: 'A send-off when you retire', date: '19 Dec 2026', l: [
     'The retirement screen is new: your helmet and name in your last team\'s colours, a trophy for every world title, your F1 wins, podiums, poles, starts and legacy in big numbers.',
     'The legend: every all-time record you hold and by how much, your best season and your biggest title margin. Then every season on a timeline and every team you drove for, with titles and wins.',

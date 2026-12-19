@@ -378,6 +378,22 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.66.0 (19 Dec 2026): spectator years in the driver hub style (svw162.js)
+- Player: "View manager career takde team ni boring. Aku nak sebiji macam driver punya style, tapi ubah untuk aku tengok apa yang aku boleh tengok."
+- vMgr wrapped outermost (after spc144): with the manager career on and no team, or an offer open, it returns svwHub(), the
+  vHub frame (hub6: snav, htop, bnav) with its own tabs (UI.svwTab, A['svw-tab']): home, season, cars, staff, career, settings
+  (settings in the side menu and the gear only). Prefix svw: spx is the sponsor module (spx55).
+- Home uses home32's hp-* pieces: hero (next race, mgr-race with the start lights, mgr-ff; season over: mgr-winter; offer
+  open: a hold note instead of the buttons), paddock pass (hp-lic: TP rating or F1 titles before the pool, reputation or F1
+  wins, year away, the call by since+SPC.cap), timing tower top 6 with the constructors' leader, jobs to watch (three weakest
+  pit walls), last podium, hpNext (calendar link to the season tab), news. Entry animations once per round (HP.seen).
+- F1 numbers from the archive (svwF1); S.mgr.w/starts/pods count junior years too. Ties to old teams from S.mgr.sh as
+  mgrMakePerson sets them, when there is no principal record yet.
+- Season: spcTabDrivers, spcTabTeams, a calendar with each round's winner (rr-open). Cars: spcTabCars plus the season
+  pace table from spcTabYears. Pit walls: spcTabStaff. Career: F1 record and season chips, ties, S.mgr.hist, spcTabYears
+  (champions, story pack, Hall of Fame).
+- SVW.off restores the spc144 page. QA: qa/svw.js (6 checks).
+
 ## 2.65.0 (19 Dec 2026): retirement send-off screen (rtx161.js)
 - Player: "page bila retire tu, ui dia cantikkan, gempakkan. Sebab sekarang ni layu je" (4 plain cards).
 - vRetire wrapped (pro mode, after mgr116's wrapper; it rebuilds the page, so mgr116's string insert is not needed there).
