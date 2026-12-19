@@ -115,7 +115,7 @@ function puCardHTML() {
   return '<section class="pu-bay" style="--tc:' + t.color + '"><header><div><small>Power unit bay</small><h3>Pick your engine</h3></div><div class="pu-alloc" title="Season allocation"><span>' + dots + '</span><small>' + P.units.length + '/' + PU.units + ' USED</small></div></header>' +
     '<div class="pu-track ' + kind[1] + '"><b>' + kind[0] + '</b><span>' + esc(c.name) + ' · wear costs ' + (c.pw >= 0.55 ? 'more' : c.pw <= 0.4 ? 'less' : 'the usual') + ' here</span></div>' +
     '<p class="pu-radio"><b>RADIO</b>' + esc(puWhy(S, d, ci, sug)) + '.</p><div class="pu-grid">' + tiles + '</div>' +
-    '<p class="pu-foot">Race pace only, never qualifying · reliability ' + Math.round(t.car.rel) + ' → about ' + puLife(t).toFixed(1) + ' races a unit</p></section>';
+    '<p class="pu-foot">Race pace only, never qualifying · ' + (typeof rel2PU === 'function' && rel2PU(S, t) != null ? 'power unit reliability ' + Math.round(rel2PU(S, t)) : 'reliability ' + Math.round(t.car.rel)) + ' → about ' + puLife(t).toFixed(1) + ' races a unit</p></section>';
 }
 if (typeof A !== 'undefined') A['pu-pick'] = function (x) { S.puPick = { s: S.season, r: S.round, i: +x.v }; if (typeof save === 'function') save(); render(); };
 (function () {
@@ -137,7 +137,7 @@ function puTeamHTML(t) {
     return '<div class="pu-drow"><div class="pu-dn"><b>' + esc(d.name) + (d === S.drivers[S.pi] ? ' <i>YOU</i>' : '') + '</b><span class="pu-alloc"><span>' + dots + '</span></span><small>' + P.units.length + '/' + PU.units + ' used' + (P.pens ? ' · <b class="bad">' + P.pens + ' penalt' + (P.pens === 1 ? 'y' : 'ies') + '</b>' : '') + '</small></div><div class="pu-mus">' + units + '</div></div>';
   }).join('');
   return '<section class="pu-bay pu-team" style="--tc:' + t.color + '"><header><div><small>Power units · season ' + S.season + '</small><h3>Engine health</h3></div><div class="pu-life"><b>' + puLife(t).toFixed(1) + '</b><small>RACES A UNIT</small></div></header>' + rows +
-    '<p class="pu-foot">Reliability ' + Math.round(t.car.rel) + ' sets how long a unit lasts · beyond ' + PU.units + ' units: −' + PU.pen + ' grid</p></section>';
+    '<p class="pu-foot">' + (typeof rel2PU === 'function' && rel2PU(S, t) != null ? 'Power unit reliability ' + Math.round(rel2PU(S, t)) : 'Reliability ' + Math.round(t.car.rel)) + ' sets how long a unit lasts · beyond ' + PU.units + ' units: −' + PU.pen + ' grid</p></section>';
 }
 (function () {
   if (typeof hTeam === 'function') { var t0 = hTeam; hTeam = function () { var h = t0.apply(this, arguments), t = typeof myTeam === 'function' ? myTeam() : null, box = puTeamHTML(t); if (!box) return h; var k = h.indexOf('<div class="team-development tg-col">'); return k >= 0 ? h.slice(0, k) + box + h.slice(k) : h; }; }

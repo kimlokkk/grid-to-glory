@@ -471,18 +471,19 @@ function retire(R, f, reason, pFull, pVsc) {
   var p0 = raceOrderPos(R, f);
   f.fin = true; f.dnf = reason; f.tFin = 1e9; f.dnfS = f.s; R.nDNF++;
   if (reason === 'Mechanical failure') R.nMech++; else R.nCrash++;
-  R.log.push({ t: R.t, lap: f.lap, k: 'dnf', b: f.di, p0: p0, tags: [reason] });
+  var tags = [reason]; if (reason === 'Mechanical failure' && f.mk) tags.push(f.mk === 'pu' ? 'power unit' : ['hydraulics', 'gearbox', 'brakes', 'cooling', 'electrics'][(f.di + f.lap) % 5]);   /* 2.62: which side failed (rel158.js) */
+  R.log.push({ t: R.t, lap: f.lap, k: 'dnf', b: f.di, p0: p0, tags: tags });
   maybeSC(R, pFull, pVsc);
 }
 function incidents(R, trk) {
   var T = TICKS_PER_LAP, wet = R.wet;
   trk.forEach(function (f) {
     if (f.fin || f.hold > 0) return;
-    var d = f.d, pm = (100 - f.t.car.rel - (f.relOff || 0)) * P2.mechK * (1 + f.eff * 0.003) / T * (f.pu ? puFail(R, f) : 1) * (R.heat ? 1 + P2.heat.fail * Math.max(0, f.engT - P2.heat.hot) : 1);
+    var d = f.d, pm = (100 - (typeof relEffOf === 'function' ? relEffOf(f.t) : f.t.car.rel) - (f.relOff || 0)) * P2.mechK * (1 + f.eff * 0.003) / T * (f.pu ? puFail(R, f) : 1) * (R.heat ? 1 + P2.heat.fail * Math.max(0, f.engT - P2.heat.hot) : 1);
     var cv = 0.7 * d.cons + 0.3 * f.a.restart, pe = (P2.mistV === 2 ? P2.mistK2 * (P2.mistF + Math.pow(Math.max(0, 100 - cv) / P2.mistC, P2.mistP)) : P2.mistK * (1 + (100 - cv) / 30)) * (R.sc ? 1 : [0.7, 1, 1.5][f.push]) * (1 + Math.max(0, tyreHeat(f) - 0.78) * 3 + Math.max(0, 0.2 - tyreHealth(f, R)) * 2) * (1 + wet * 2.5 * (1 + (100 - (0.6 * d.wet + 0.4 * f.a.adapt)) / 40)) * (1 + (f.a.risk - 50) / 170) * (f.lap <= 1 ? 3 : 1) * (f.gA < 0.8 ? 1.3 : 1) * (R.sc ? 0.1 : 1) / T;
     pe *= combinedRisk(R, f);
     var r = rnd();
-    if (r < pm) retire(R, f, 'Mechanical failure', P2.scMech, P2.scMech);
+    if (r < pm) { if (typeof rel2Kind === 'function') f.mk = rel2Kind(f.t, r / pm); retire(R, f, 'Mechanical failure', P2.scMech, P2.scMech); }
     else if (r < pm + pe) {
       R.nSpin++; f.evalSpins = (f.evalSpins || 0) + 1;
       if (rnd() < P2.crashPerSpin * (1 + wet)) retire(R, f, 'Crash', P2.scCrash, P2.scCrash * 0.4);

@@ -225,8 +225,8 @@ function readLog(R) {
       if (e.b === p.di) radio(R, 'Pit: ' + TYN[e.comp] + ', lost ' + e.loss.toFixed(1) + 's.' + (e.stack ? ' Double stack: you waited ' + e.stack.toFixed(1) + 's for your teammate.' : e.loss < R.c.pit * 0.4 ? ' ' + pick(RADIO.fastpit) : ''), 'e', 1);
       else if (posOfDi(R, e.b) <= 5 || e.tags.indexOf('undercut') >= 0 && Math.abs(posOfDi(R, e.b) - posOf(R, p)) <= 2) radio(R, b.code + ' pits (' + TYN[e.comp] + (e.tags[1] ? ', ' + (WHYS[e.tags[1]] || e.tags[1]) : '') + ').', 'i');
     } else if (e.k === 'dnf') {
-      if (e.b === p.di) { cap('DNF', 'lost'); radio(R, e.tags[0] + '. ' + pick(RADIO.dnf), 'x', 1); }
-      else radio(R, b.code + ' retires: ' + e.tags[0].toLowerCase() + '.', 'i', 1);
+      if (e.b === p.di) { cap('DNF', 'lost'); radio(R, e.tags[0] + (e.tags[1] ? ' (' + e.tags[1] + ')' : '') + '. ' + pick(RADIO.dnf), 'x', 1); }
+      else radio(R, b.code + ' retires: ' + e.tags[0].toLowerCase() + (e.tags[1] ? ' (' + e.tags[1] + ')' : '') + '.', 'i', 1);
     } else if (e.k === 'spin' && e.b === p.di) { cap('Spun!', 'lost'); radio(R, 'You spun. Deep breath, carry on.', 'x', 1); }
     else if (e.k === 'sc' || e.k === 'vsc') { cap(e.k === 'sc' ? 'Safety car' : 'Virtual safety car', 'sc'); radio(R, (e.k === 'sc' ? pick(RADIO.sc) : 'VSC. Keep to the delta, no overtaking.'), 'sc', 1); }
     else if (e.k === 'restart') { radio(R, 'Safety car in this lap. Get ready for the restart!', 'sc'); if (asking() && S.settings.mini && !RUN.fast && !p.fin && !p.dnf && p.hold <= 0) restartGame(R, p); }

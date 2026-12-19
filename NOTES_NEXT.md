@@ -378,6 +378,59 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.63.0 (18 Dec 2026): heritage teams rescued, takeovers in the manager career (her159.js)
+- Player: Brennhart and Valerio are "Mercedes and Ferrari in our universe". Real F1: Fiat bought Ferrari (1969), Dorilton bought
+  Williams (2020), McLaren changed owners; the name stayed. Tyrrell (BAR) and Jordan (Midland) were renamed.
+- Rule unchanged (7 of 8 in the bottom three plus least money or facilities). In the S21R22 save BRE was bottom three once in
+  18 seasons (worst P8), VAL twice (worst P9): a rescue is rare.
+- herOf(t): TEAMS[t.id].name in HER.names and never renamed. tkoApply wrapped: the owner, money, staff, director come from
+  tko82/own148/opf153 as before, then name/short/colour restored, t.was restored, t.tko.her and t.tko.osh (owner code) set,
+  S.tko.list entry to = the same name with her: 1, news head "rescued ... the name stays", kick RESCUE at the end of the winter
+  (tko147/own148/opf153 look for TAKEOVER first). ownKind: a heritage team never gets 'race'. tkoPickOwner: an owner holding a
+  heritage team is not free. opfOf reads the owner profile by t.tko.osh. tkoPanelNote: "Heritage team ..." line, "Rescued by".
+  Sale talk: "needs new owners", "The name is not for sale". Story pack takeover rule names the heritage teams.
+- Fix: tkoOn was false for the whole manager career (S.sit carries mgr: 1), so no takeover and no fund walking away after the
+  player retired. tkoOn wrapped: in the manager career it reads as if S.sit were not set (HER.mgr). tkoHire never replaces the
+  player as principal. In the manager career the news says "Contracts stay" (it said "Your contract stays as it is").
+- tko82's news line read ". more engineers" when no director or principal was hired: capitalised.
+- Sim S21R22, retire, 12 seasons, 6 seeds: old 0 takeovers in every seed; new 2-3 (FAI S26 in all six; WHI S31 in all six;
+  KAZ S31 in two; VAL rescued S31 in one, by a car maker).
+- QA: qa/her.js (10 checks).
+
+## 2.62.0 (18 Dec 2026): reliability = power unit + team car (rel158.js)
+
+- Idea from the player: reliability should go with the engine. Real F1 (hybrid era): roughly 40-60% of mechanical DNFs are
+  power unit (ICE, turbo, MGU-H/K, battery, control electronics); the rest are the team's car (hydraulics, brakes, fuel
+  system, cooling, suspension, wiring). Gearbox sits between (Haas, Williams, Aston buy theirs from the PU maker).
+- Model: `m.rr` per manufacturer (power unit reliability, 40-99) and `m.rq` (its standing against the field for the rules
+  era, +-8). `t.car.rel` stays the team's own car reliability, developed as before. `relEff(S, t)`: works 0.5 PU + 0.5 car,
+  customer 0.6 PU + 0.4 car (REL2.wW / wC).
+- Read by: the race failure chance (engine2), the PU-management risk (pu81), pre-season testing (tst110), the old sim (sim.js).
+  `puLife` reads the PU alone. `f.mk` = 'pu' | 'car' on a mechanical retirement; the log tag adds the part (radio, pit wall).
+  The reason text stays 'Mechanical failure' (relfocus, pu50, focus69, press all match on it).
+- Start (rel2Init): rr = the works team's rel (works teams unchanged on day one), else the customers' average; a maker that
+  enters after the gate starts REL2.newGap (6) below the field. rq = rr - field mean, clamped +-8.
+- Moves (rel2Sync, after devRound and devWinter): rr += the field's mean change since the last sync + pull towards
+  (mean + rq + budget term) at 1% a round, 10% a winter. Major rules: rq = 0.5 rq + hash dice up to +-6, pull 50%.
+  First version had no rq and a 3%/25% pull: makers converged (Brennhart - Lumiere 8 -> 2.4 in 3 seasons), because most
+  makers sit at the mfrPower cap. With rq the gap holds through the era.
+- Team page (Car): the Reliability tile and the header show the race number; the tile line reads "Power unit N · car M".
+- Gate `S.rel2`: new careers at once; older saves this season if before the first race, else next season.
+- Sim, player's S22R0 save, 12 seeds x 4 seasons, AI driving every car:
+  mechanical DNFs per car per season: old 0.84, new 0.80 (56% power unit).
+  per team per season: old 1.04 (BRE) to 2.71 (FAI); new 1.25 (BRE) to 2.04 (FAI); KES 1.23 -> 1.62 (Lumiere's PU is the
+  weakest, and a customer's own reliability work now counts 40%). Brennhart keeps ~8 over Lumiere through 4 seasons.
+- Pre-season testing runs inside newProCareer (tst110 wrapper) before rel158's wrappers, so a tstRun wrapper sets the
+  gate first; otherwise the first test read the old number and a re-run differed (qa/tst caught it). tst110, pu81 and
+  sim.js pass their own S to relEff (relEffOf, which reads the global S, is only for the race loop).
+- The car pace card's Reliability tab ranks the race number too (tgPower wrapper swaps each car's rel for the call).
+- Tests updated for the intended change: qa/pusmart (risk ratio follows the race number, a customer feels its own
+  car's drop at 40%), qa/era (the reliability tile and tab show the race number).
+- qa/cpslide: the reliability tab's rank uses the race number. qa/qmid: the 7% line was passing on seed 41 by luck
+  (2.61 over seeds 41-45: 6.0 6.8 5.5 7.4 7.5%, mean 6.6; 2.62: 6.3 6.9 7.3 7.3 5.5%, mean 6.7). Testing mileage now reads
+  the race reliability, which moves setups and so the seed-41 draw (6.0 -> 7.3). Line moved to 8% (was 9.6% before the fix).
+- QA: qa/rel2.js (15 checks).
+
 ## 2.61.0 (18 Dec 2026): team principal sack decided in the winter market (sk157.js)
 
 - Bug: with Leadership, `drvNewSeason` -> `mktRun` -> `leadMarket` (the staff market) runs BEFORE `devWinter`. devWinter's

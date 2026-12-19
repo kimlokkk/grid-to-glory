@@ -123,7 +123,7 @@ function mwReadLog(S, M) {
     if (e.k === 'pass' && mine(e.b)) mwSay(M, name(e.b) + ' passes ' + name(e.a) + ' for P' + e.pa + '.', 0, 'up');
     else if (e.k === 'pass' && mine(e.a)) mwSay(M, name(e.a) + ' loses a place to ' + name(e.b) + '.', 0, 'down');
     else if (e.k === 'pit' && mine(e.b)) mwSay(M, name(e.b) + ' pits for ' + (COMP[e.comp] ? COMP[e.comp].n.toLowerCase() : e.comp) + ' (' + (e.loss || 0).toFixed(1) + ' s).', 0, 'pit');
-    else if (e.k === 'dnf' && mine(e.b)) mwSay(M, name(e.b) + ' is out: ' + ((e.tags || [])[0] || 'retired') + '.', 1, 'bad');
+    else if (e.k === 'dnf' && mine(e.b)) mwSay(M, name(e.b) + ' is out: ' + ((e.tags || [])[0] || 'retired') + ((e.tags || [])[1] ? ' (' + e.tags[1] + ')' : '') + '.', 1, 'bad');
     else if (e.k === 'dnf' && e.p0 <= 6) mwSay(M, name(e.b) + ' retires from P' + e.p0 + '.', 0, '');
     else if (e.k === 'spin' && mine(e.b)) mwSay(M, name(e.b) + ' has spun.', 1, 'bad');
     else if (e.k === 'contact' && (mine(e.b) || mine(e.a))) mwSay(M, 'Contact: ' + name(e.b) + ' and ' + name(e.a) + '.', 1, 'bad');

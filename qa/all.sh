@@ -77,6 +77,8 @@ run "Young talent: the team-mate duel against expectation" yt2 300 'RESULT ([0-9
 run "National helmet designs (Malaysia)" nat 300 'RESULT ([0-9]+)/\1$'
 run "Abilities change between races" abl 300 'RESULT ([0-9]+)/\1$'
 run "Team principal sack in the winter market" sk2 300 'RESULT ([0-9]+)/\1$'
+run "Reliability: power unit and the team's car" rel2 300 'RESULT ([0-9]+)/\1$'
+run "Heritage teams rescued, takeovers in the manager career" her 300 'RESULT ([0-9]+)/\1$'
 run "Balance sheet and factory: lines add up, fits a phone" fin 200 'ERRS \[\]'
 run "Prestige panel: dossier and Team HQ, projection matches the winter" pres 300 'ERRS \[\]'
 run "Keyboard: every mini game to the end without the mouse" keys 300 'ERRS \[\]'

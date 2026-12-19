@@ -10,7 +10,7 @@ const path = require('node:path');
     const r = await pg.evaluate(() => {
       const o = {};
       seedRnd(51); S = newProCareer('QA Tk2', 'pace', 7, 'f1'); closeModal();
-      const mine = S.drivers[S.pi].team, n = S.teams.length, others = S.teams.filter(t => t.id !== mine), A = others[0], B = others[1], C = others[2];
+      const mine = S.drivers[S.pi].team, n = S.teams.length, others = S.teams.filter(t => t.id !== mine && !(typeof herOf === 'function' && herOf(t)))   /* 2.63: heritage teams are rescued, not renamed (qa/her.js) */, A = others[0], B = others[1], C = others[2];
       S.season = 12; S.round = seasonRounds(S); S.tko.from = 1;
       /* A: the old Alpenwerk pattern (one P7 in eight); B: bottom three every season; C: bottom three 6 of 8 */
       const pat = { [A.id]: [n, n - 2, n - 3, n, n, n - 2, n, n - 1], [B.id]: [n - 1, n, n, n - 2, n - 2, n, n - 2, n], [C.id]: [n - 2, n - 4, n - 2, n - 5, n - 2, n - 2, n - 1, n - 2] };
@@ -33,7 +33,7 @@ const path = require('node:path');
       o.pack = /bottom three of the constructors in 7 of the last 8/.test(pack) && /up to 2 teams in one winter/.test(pack);
       /* 2.51: the warning, four rounds out, once a season */
       seedRnd(52); S = newProCareer('QA Tk2w', 'pace', 7, 'f1'); closeModal();
-      const m2 = S.drivers[S.pi].team, ot = S.teams.filter(t => t.id !== m2), W1 = ot[0], W2 = ot[1], nn = S.teams.length;
+      const m2 = S.drivers[S.pi].team, ot = S.teams.filter(t => t.id !== m2 && !(typeof herOf === 'function' && herOf(t))), W1 = ot[0], W2 = ot[1], nn = S.teams.length;
       S.season = 12; S.tko.from = 1;
       const pw = { [W1.id]: [nn, nn - 2, nn - 3, nn, nn, nn - 2, nn], [W2.id]: [nn - 1, nn, nn, nn - 2, nn - 2, nn, nn - 2] };
       let fr2 = 1; S.teams.forEach(t => { t.sh = []; const p = pw[t.id]; for (let k = 0; k < 7; k++) t.sh.push({ s: 5 + k, pos: p ? p[k] : (fr2 + k) % (nn - 3) + 1 }); if (!p) fr2++; if (t.fin) t.fin.cash = pw[t.id] ? -5 : 40; t.pts = pw[t.id] ? 0 : 500; });
