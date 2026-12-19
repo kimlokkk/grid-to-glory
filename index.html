@@ -5727,7 +5727,7 @@ function makeRace(S, ci, gridIds, w, o) {
   var R = { manual: !!o.manual, c: c, ci: ci, lap: 0, sc: 0, w: w, wet: w.start < 0 ? w.int * 0.9 : 0, cars: [], order: [], out: [], log: [], fl: { t: 999, di: -1, lap: 0 }, done: false, overtakes: 0, scLaps: 0, scCount: 0, lastImp: 0, cls: null };
   gridIds.forEach(function (di, i) {
     var d = S.drivers[di], team = S.teams[d.team];
-    var car = { di: di, d: d, t: team, team: d.team, perf: carPerf(team, c), rel: team.car.rel, total: 0, last: 0, best: 999, comp: 'M', age: 0, eff: 0, mode: 1, stops: 0, used: {}, plan: [], pitNext: null, pitTime: null, dnf: null, lapsDone: 0, grid: i + 1, pen: 0, fuel: c.laps * 1.035, fmix: 1, fuelWarn: false, isP: di === S.pi, nt: 0, raw: 0, pitting: false, spin: 0, warned: false, lastPit: 0 };
+    var car = { di: di, d: d, t: team, team: d.team, perf: carPerf(team, c), rel: typeof relEff === 'function' ? relEff(S, team) : team.car.rel, total: 0, last: 0, best: 999, comp: 'M', age: 0, eff: 0, mode: 1, stops: 0, used: {}, plan: [], pitNext: null, pitTime: null, dnf: null, lapsDone: 0, grid: i + 1, pen: 0, fuel: c.laps * 1.035, fmix: 1, fuelWarn: false, isP: di === S.pi, nt: 0, raw: 0, pitting: false, spin: 0, warned: false, lastPit: 0 };
     var react = (o.reacts && o.reacts[di] != null) ? o.reacts[di] : 0.23 + gauss() * 0.035;
     car.total = i * 0.5 + (react - 0.22) * 3 + gauss() * 0.2;
     if (car.isP) {
@@ -6682,18 +6682,19 @@ function retire(R, f, reason, pFull, pVsc) {
   var p0 = raceOrderPos(R, f);
   f.fin = true; f.dnf = reason; f.tFin = 1e9; f.dnfS = f.s; R.nDNF++;
   if (reason === 'Mechanical failure') R.nMech++; else R.nCrash++;
-  R.log.push({ t: R.t, lap: f.lap, k: 'dnf', b: f.di, p0: p0, tags: [reason] });
+  var tags = [reason]; if (reason === 'Mechanical failure' && f.mk) tags.push(f.mk === 'pu' ? 'power unit' : ['hydraulics', 'gearbox', 'brakes', 'cooling', 'electrics'][(f.di + f.lap) % 5]);   /* 2.62: which side failed (rel158.js) */
+  R.log.push({ t: R.t, lap: f.lap, k: 'dnf', b: f.di, p0: p0, tags: tags });
   maybeSC(R, pFull, pVsc);
 }
 function incidents(R, trk) {
   var T = TICKS_PER_LAP, wet = R.wet;
   trk.forEach(function (f) {
     if (f.fin || f.hold > 0) return;
-    var d = f.d, pm = (100 - f.t.car.rel - (f.relOff || 0)) * P2.mechK * (1 + f.eff * 0.003) / T * (f.pu ? puFail(R, f) : 1) * (R.heat ? 1 + P2.heat.fail * Math.max(0, f.engT - P2.heat.hot) : 1);
+    var d = f.d, pm = (100 - (typeof relEffOf === 'function' ? relEffOf(f.t) : f.t.car.rel) - (f.relOff || 0)) * P2.mechK * (1 + f.eff * 0.003) / T * (f.pu ? puFail(R, f) : 1) * (R.heat ? 1 + P2.heat.fail * Math.max(0, f.engT - P2.heat.hot) : 1);
     var cv = 0.7 * d.cons + 0.3 * f.a.restart, pe = (P2.mistV === 2 ? P2.mistK2 * (P2.mistF + Math.pow(Math.max(0, 100 - cv) / P2.mistC, P2.mistP)) : P2.mistK * (1 + (100 - cv) / 30)) * (R.sc ? 1 : [0.7, 1, 1.5][f.push]) * (1 + Math.max(0, tyreHeat(f) - 0.78) * 3 + Math.max(0, 0.2 - tyreHealth(f, R)) * 2) * (1 + wet * 2.5 * (1 + (100 - (0.6 * d.wet + 0.4 * f.a.adapt)) / 40)) * (1 + (f.a.risk - 50) / 170) * (f.lap <= 1 ? 3 : 1) * (f.gA < 0.8 ? 1.3 : 1) * (R.sc ? 0.1 : 1) / T;
     pe *= combinedRisk(R, f);
     var r = rnd();
-    if (r < pm) retire(R, f, 'Mechanical failure', P2.scMech, P2.scMech);
+    if (r < pm) { if (typeof rel2Kind === 'function') f.mk = rel2Kind(f.t, r / pm); retire(R, f, 'Mechanical failure', P2.scMech, P2.scMech); }
     else if (r < pm + pe) {
       R.nSpin++; f.evalSpins = (f.evalSpins || 0) + 1;
       if (rnd() < P2.crashPerSpin * (1 + wet)) retire(R, f, 'Crash', P2.scCrash, P2.scCrash * 0.4);
@@ -8750,8 +8751,8 @@ function readLog(R) {
       if (e.b === p.di) radio(R, 'Pit: ' + TYN[e.comp] + ', lost ' + e.loss.toFixed(1) + 's.' + (e.stack ? ' Double stack: you waited ' + e.stack.toFixed(1) + 's for your teammate.' : e.loss < R.c.pit * 0.4 ? ' ' + pick(RADIO.fastpit) : ''), 'e', 1);
       else if (posOfDi(R, e.b) <= 5 || e.tags.indexOf('undercut') >= 0 && Math.abs(posOfDi(R, e.b) - posOf(R, p)) <= 2) radio(R, b.code + ' pits (' + TYN[e.comp] + (e.tags[1] ? ', ' + (WHYS[e.tags[1]] || e.tags[1]) : '') + ').', 'i');
     } else if (e.k === 'dnf') {
-      if (e.b === p.di) { cap('DNF', 'lost'); radio(R, e.tags[0] + '. ' + pick(RADIO.dnf), 'x', 1); }
-      else radio(R, b.code + ' retires: ' + e.tags[0].toLowerCase() + '.', 'i', 1);
+      if (e.b === p.di) { cap('DNF', 'lost'); radio(R, e.tags[0] + (e.tags[1] ? ' (' + e.tags[1] + ')' : '') + '. ' + pick(RADIO.dnf), 'x', 1); }
+      else radio(R, b.code + ' retires: ' + e.tags[0].toLowerCase() + (e.tags[1] ? ' (' + e.tags[1] + ')' : '') + '.', 'i', 1);
     } else if (e.k === 'spin' && e.b === p.di) { cap('Spun!', 'lost'); radio(R, 'You spun. Deep breath, carry on.', 'x', 1); }
     else if (e.k === 'sc' || e.k === 'vsc') { cap(e.k === 'sc' ? 'Safety car' : 'Virtual safety car', 'sc'); radio(R, (e.k === 'sc' ? pick(RADIO.sc) : 'VSC. Keep to the delta, no overtaking.'), 'sc', 1); }
     else if (e.k === 'restart') { radio(R, 'Safety car in this lap. Get ready for the restart!', 'sc'); if (asking() && S.settings.mini && !RUN.fast && !p.fin && !p.dnf && p.hold <= 0) restartGame(R, p); }
@@ -11979,8 +11980,18 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.61.0', date: '18 Dec 2026', save: 2 };
+var APEX = { ver: '2.63.0', date: '18 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.63.0', d: 'Heritage teams: Brennhart and Valerio', date: '18 Dec 2026', l: [
+    'Brennhart and Scuderia Valerio are heritage teams. If one sinks far enough to be sold, it is rescued instead: new owners, money, engineers and a stronger director, but the same name, colours, logo and records. The other teams are still sold and renamed as before.',
+    'A heritage team is bought by a car maker or an investment group, never a small racing outfit. The team profile and the story pack say who owns it.',
+    'Fix: once you retired to the pit wall, no team was ever taken over again. Takeovers now go on through your manager career, and if your own team is sold, the new owners keep you as principal.'] },
+  { v: '2.62.0', d: 'Reliability: the power unit and the car', date: '18 Dec 2026', l: [
+    'Reliability now has two halves. Each engine maker has its power unit reliability, shared by its works team and all its customers. Each team keeps its own car reliability (hydraulics, gearbox, brakes, cooling, electrics) and develops it as before.',
+    'A works team reads 50% power unit and 50% car. A customer reads 60% power unit, 40% car: it has no say in the power unit and often buys the gearbox too.',
+    'A power unit keeps its standing through a rules era, so a weak one stays weak until new rules. New makers start below the field.',
+    'How long a power unit lasts depends on the power unit alone. A mechanical retirement now says what failed: the power unit, or the car (hydraulics, gearbox, brakes, cooling, electrics).',
+    'The Team page shows both halves under Reliability.'] },
   { v: '2.61.0', d: 'Fix: a sacked team principal really leaves', date: '18 Dec 2026', l: [
     'When a team parted ways with its principal over the winter, he stayed in charge for another whole season, and sometimes the man just hired was the one blamed. The winter market ran before the decision was taken.',
     'The decision now comes first, so the team names a successor in the same winter.',
@@ -18392,7 +18403,7 @@ function puCardHTML() {
   return '<section class="pu-bay" style="--tc:' + t.color + '"><header><div><small>Power unit bay</small><h3>Pick your engine</h3></div><div class="pu-alloc" title="Season allocation"><span>' + dots + '</span><small>' + P.units.length + '/' + PU.units + ' USED</small></div></header>' +
     '<div class="pu-track ' + kind[1] + '"><b>' + kind[0] + '</b><span>' + esc(c.name) + ' · wear costs ' + (c.pw >= 0.55 ? 'more' : c.pw <= 0.4 ? 'less' : 'the usual') + ' here</span></div>' +
     '<p class="pu-radio"><b>RADIO</b>' + esc(puWhy(S, d, ci, sug)) + '.</p><div class="pu-grid">' + tiles + '</div>' +
-    '<p class="pu-foot">Race pace only, never qualifying · reliability ' + Math.round(t.car.rel) + ' → about ' + puLife(t).toFixed(1) + ' races a unit</p></section>';
+    '<p class="pu-foot">Race pace only, never qualifying · ' + (typeof rel2PU === 'function' && rel2PU(S, t) != null ? 'power unit reliability ' + Math.round(rel2PU(S, t)) : 'reliability ' + Math.round(t.car.rel)) + ' → about ' + puLife(t).toFixed(1) + ' races a unit</p></section>';
 }
 if (typeof A !== 'undefined') A['pu-pick'] = function (x) { S.puPick = { s: S.season, r: S.round, i: +x.v }; if (typeof save === 'function') save(); render(); };
 (function () {
@@ -18414,7 +18425,7 @@ function puTeamHTML(t) {
     return '<div class="pu-drow"><div class="pu-dn"><b>' + esc(d.name) + (d === S.drivers[S.pi] ? ' <i>YOU</i>' : '') + '</b><span class="pu-alloc"><span>' + dots + '</span></span><small>' + P.units.length + '/' + PU.units + ' used' + (P.pens ? ' · <b class="bad">' + P.pens + ' penalt' + (P.pens === 1 ? 'y' : 'ies') + '</b>' : '') + '</small></div><div class="pu-mus">' + units + '</div></div>';
   }).join('');
   return '<section class="pu-bay pu-team" style="--tc:' + t.color + '"><header><div><small>Power units · season ' + S.season + '</small><h3>Engine health</h3></div><div class="pu-life"><b>' + puLife(t).toFixed(1) + '</b><small>RACES A UNIT</small></div></header>' + rows +
-    '<p class="pu-foot">Reliability ' + Math.round(t.car.rel) + ' sets how long a unit lasts · beyond ' + PU.units + ' units: −' + PU.pen + ' grid</p></section>';
+    '<p class="pu-foot">' + (typeof rel2PU === 'function' && rel2PU(S, t) != null ? 'Power unit reliability ' + Math.round(rel2PU(S, t)) : 'Reliability ' + Math.round(t.car.rel)) + ' sets how long a unit lasts · beyond ' + PU.units + ' units: −' + PU.pen + ' grid</p></section>';
 }
 (function () {
   if (typeof hTeam === 'function') { var t0 = hTeam; hTeam = function () { var h = t0.apply(this, arguments), t = typeof myTeam === 'function' ? myTeam() : null, box = puTeamHTML(t); if (!box) return h; var k = h.indexOf('<div class="team-development tg-col">'); return k >= 0 ? h.slice(0, k) + box + h.slice(k) : h; }; }
@@ -21219,7 +21230,7 @@ function pusRisk(S, d) {
   var t = S.teams[d.team], r = S.round || 0, ppr;
   if (r >= 4) ppr = (d.pts || 0) / r;
   else { var rk = typeof teamPaceRank === 'function' ? teamPaceRank(S, t.id) : 5; ppr = PUS.ppr[clamp(rk, 1, PUS.ppr.length) - 1]; }
-  var k = typeof P2 !== 'undefined' && P2.mechK ? (100 - t.car.rel) * P2.mechK * ((typeof heatOn === 'function' && heatOn(S)) ? PUS.heat : 1) : PUS.dnf / 25;
+  var k = typeof P2 !== 'undefined' && P2.mechK ? (100 - (typeof relEff === 'function' ? relEff(S, t) : t.car.rel)) * P2.mechK * ((typeof heatOn === 'function' && heatOn(S)) ? PUS.heat : 1) : PUS.dnf / 25;
   return { k: k, stake: clamp(PUS.stake[0] + ppr / PUS.stake[1], PUS.stake[0], PUS.stake[2]) };
 }
 function pusRaceCost(c, w, life, x) {
@@ -24088,7 +24099,7 @@ function tstRun(S) {
   var teeth = tstMajor(S) ? TST.teeth : tstMinor(S) ? TST.teeth / 2 : 0;
   var rows = S.teams.map(function (t) {
     var amb = t.dev && t.dev.tp ? t.dev.tp.amb : 0, plan = amb >= 2 ? 'bold' : amb <= 0 ? 'calm' : 'mid', laps = 0, fails = 0, issues = [], best = 999, bestD = null, bestDay = 0;
-    var lam = TST.fail * Math.max(0.2, (100 - t.car.rel) / TST.relRef) + teeth;
+    var lam = TST.fail * Math.max(0.2, (100 - (typeof relEff === 'function' ? relEff(S, t) : t.car.rel)) / TST.relRef) + teeth;
     var ds = S.drivers.filter(function (d) { return d.team === t.id && !d.res; }).slice(0, 2);
     var cp = carPerf3(t, c, P2.v3);
     for (var day = 0; day < TST.days; day++) {
@@ -25841,7 +25852,7 @@ function mwReadLog(S, M) {
     if (e.k === 'pass' && mine(e.b)) mwSay(M, name(e.b) + ' passes ' + name(e.a) + ' for P' + e.pa + '.', 0, 'up');
     else if (e.k === 'pass' && mine(e.a)) mwSay(M, name(e.a) + ' loses a place to ' + name(e.b) + '.', 0, 'down');
     else if (e.k === 'pit' && mine(e.b)) mwSay(M, name(e.b) + ' pits for ' + (COMP[e.comp] ? COMP[e.comp].n.toLowerCase() : e.comp) + ' (' + (e.loss || 0).toFixed(1) + ' s).', 0, 'pit');
-    else if (e.k === 'dnf' && mine(e.b)) mwSay(M, name(e.b) + ' is out: ' + ((e.tags || [])[0] || 'retired') + '.', 1, 'bad');
+    else if (e.k === 'dnf' && mine(e.b)) mwSay(M, name(e.b) + ' is out: ' + ((e.tags || [])[0] || 'retired') + ((e.tags || [])[1] ? ' (' + e.tags[1] + ')' : '') + '.', 1, 'bad');
     else if (e.k === 'dnf' && e.p0 <= 6) mwSay(M, name(e.b) + ' retires from P' + e.p0 + '.', 0, '');
     else if (e.k === 'spin' && mine(e.b)) mwSay(M, name(e.b) + ' has spun.', 1, 'bad');
     else if (e.k === 'contact' && (mine(e.b) || mine(e.a))) mwSay(M, 'Contact: ' + name(e.b) + ' and ' + name(e.a) + '.', 1, 'bad');
@@ -29326,6 +29337,210 @@ function sk2Repair(g) {
     };
   }
   if (typeof migrate === 'function') { var m0 = migrate; migrate = function (g) { var r = m0.apply(this, arguments); try { sk2Repair(r || g); } catch (e) { } return r; }; }
+})();
+/* ===== Reliability: power unit + the team's own car (2.62, rel158.js) =====
+   Before: one reliability number per team, developed by the team, and the engine supplier played no part. Four Brennhart
+   customers ranged from 69 to 83 on the same power unit.
+   Now each engine manufacturer has its power unit's reliability (m.rr), shared by its works team and its customers, and
+   each team keeps its own car reliability (t.car.rel: hydraulics, gearbox, brakes, cooling, electrics), which it develops
+   as before. Mechanical failures read the mix:
+     works team   50% power unit, 50% car
+     customer     60% power unit, 40% car   (a customer has no say in the power unit and often buys the gearbox too)
+   The power unit's life (races a unit, grid penalties) reads the power unit alone. A mechanical retirement says which side
+   failed (f.mk = 'pu' or 'car'; the reason text stays 'Mechanical failure' for everything that counts it).
+   The power unit's reliability moves with the field (the grid's average car reliability: in-season gains, the winter,
+   new rules) and is drawn slowly (1% a round, 10% a winter) towards the field plus the manufacturer's own standing for
+   the rules era (m.rq, its gap to the field when the system starts, at most +-8) plus its budget (mfrPower). So a weak
+   power unit stays weak through an era. Major new rules: a new power unit; half the old standing is kept and up to +-6
+   is re-rolled (hash dice), and it moves half way to its new level that winter.
+   Start: the works team's reliability (or its customers' average), so a works team is unchanged on day one; a new
+   manufacturer starts REL2.newGap below the field.
+   Gate S.rel2: new careers at once, older saves this season if before the first race, otherwise next season. */
+var REL2 = { v: 1, off: false, wW: 0.5, wC: 0.6, newGap: 6, pwK: 10, pull: 0.01, pullW: 0.1, regPull: 0.5, regSd: 12, rqMax: 8, rqKeep: 0.5, lo: 40, hi: 99 };
+function rel2On(S) {
+  return !!(!REL2.off && S && S.rel2 && S.rel2.v >= 1 && S.season >= S.rel2.from && S.mfr && S.mfr.m && typeof engOn === 'function' && engOn(S) && typeof mfrLive === 'function');
+}
+function rel2Mean(S) { return S.teams.reduce(function (a, t) { return a + t.car.rel; }, 0) / S.teams.length; }
+function rel2Mfr(S, t) { return t && t.eng && t.eng.sup && S.mfr && S.mfr.m ? S.mfr.m[t.eng.sup] || null : null; }
+/* where a manufacturer's power unit is drawn to: the field, plus its own standing for this rules era (m.rq), plus its budget */
+function rel2Aim(S, m, mean) {
+  var ps = mfrLive(S).map(function (x) { return mfrPower(S, x); }), avg = ps.reduce(function (a, b) { return a + b; }, 0) / Math.max(1, ps.length);
+  return mean + (m.rq || 0) + (mfrPower(S, m) - avg) * REL2.pwK;
+}
+function rel2Init(S) {
+  if (!rel2On(S)) return false;
+  var mean = rel2Mean(S);
+  mfrLive(S).forEach(function (m) {
+    if (m.rr != null) return;
+    var w = mfrWorks(S, m), cs = mfrCust(S, m), fresh = m.enter != null && m.enter > S.rel2.from;   /* a new maker's first power unit */
+    m.rr = +clamp(fresh ? mean - REL2.newGap : w ? w.car.rel : cs.length ? cs.reduce(function (a, t) { return a + t.car.rel; }, 0) / cs.length : mean - REL2.newGap, REL2.lo, REL2.hi).toFixed(2);
+    m.rq = +clamp(m.rr - mean, -REL2.rqMax, REL2.rqMax).toFixed(2);   /* its standing against the field: kept for the rules era */
+  });
+  if (S.rel2.m == null) S.rel2.m = mean;
+  return true;
+}
+/* follow the field: the move of the grid's average since the last sync, plus a pull towards the manufacturer's level */
+function rel2Sync(S, winter, major) {
+  if (!rel2Init(S)) return;
+  var mean = rel2Mean(S), d = mean - S.rel2.m, k = major ? REL2.regPull : winter ? REL2.pullW : REL2.pull;
+  mfrLive(S).forEach(function (m) {
+    /* new rules, a new power unit: its standing is partly re-rolled (some get it right, some do not) */
+    if (major) m.rq = +clamp((m.rq || 0) * REL2.rqKeep + (typeof mfrU === 'function' ? mfrU(S, m.name + '|rr') - 0.5 : 0) * REL2.regSd, -REL2.rqMax, REL2.rqMax).toFixed(2);
+    m.rr = +clamp(m.rr + d + (rel2Aim(S, m, mean) - m.rr) * k, REL2.lo, REL2.hi).toFixed(2);
+  });
+  S.rel2.m = mean;
+}
+/* the power unit's reliability for this team, or null when the system is off */
+function rel2PU(S, t) { if (!rel2On(S)) return null; var m = rel2Mfr(S, t); return m && m.rr != null ? m.rr : null; }
+function rel2W(t) { return t && t.eng && t.eng.works ? REL2.wW : REL2.wC; }
+/* the reliability a race reads */
+function relEff(S, t) { var pu = rel2PU(S, t); if (pu == null) return t.car.rel; var w = rel2W(t); return w * pu + (1 - w) * t.car.rel; }
+function relEffOf(t) { return typeof S !== 'undefined' && S && S.teams && S.teams[t.id] === t ? relEff(S, t) : t.car.rel; }
+/* which side failed, from where the failure roll fell inside the failure chance (u in 0..1) */
+function rel2Kind(t, u) {
+  var G = typeof S !== 'undefined' ? S : null, pu = G ? rel2PU(G, t) : null; if (pu == null) return null;
+  var w = rel2W(t), a = w * (100 - pu), b = (1 - w) * (100 - t.car.rel);
+  return u < a / Math.max(1e-6, a + b) ? 'pu' : 'car';
+}
+function rel2Migrate(g, fresh) {
+  if (!g || g.rel2) return;
+  g.rel2 = { v: REL2.v, from: fresh || !g.round ? g.season : g.season + 1 };
+}
+(function () {
+  /* the power unit lasts as long as the power unit is reliable */
+  if (typeof puLife === 'function') { var pl0 = puLife; puLife = function (t) { var G = typeof S !== 'undefined' ? S : null, pu = G && t && G.teams && G.teams[t.id] === t ? rel2PU(G, t) : null; if (pu == null) return pl0.apply(this, arguments); return clamp(PU.life * (1 + (pu - 75) / 100), PU.lifeMin, PU.lifeMax); }; }
+  /* pre-season testing reads the race reliability: the gate is set before a new career's first test (it runs inside newProCareer) */
+  if (typeof tstRun === 'function') { var tr0 = tstRun; tstRun = function (G) { try { if (G && !G.rel2 && !G.round) rel2Migrate(G, true); rel2Init(G); } catch (e) { } return tr0.apply(this, arguments); }; }
+  /* the car pace card: its Reliability tab ranks what the race reads (each car swapped in for the call, then put back) */
+  if (typeof tgPower === 'function') { var pw0 = tgPower; tgPower = function () {
+    if (!rel2On(S)) return pw0.apply(this, arguments);
+    var keep = S.teams.map(function (x) { return x.car.rel; }), ef = S.teams.map(function (x) { return relEff(S, x); });
+    try { S.teams.forEach(function (x, i) { x.car.rel = ef[i]; }); return pw0.apply(this, arguments).replace('Reliability: finishing races, not speed', 'Reliability: finishing races, not speed (power unit and car)'); }
+    finally { S.teams.forEach(function (x, i) { x.car.rel = keep[i]; }); }
+  }; }
+  if (typeof devRound === 'function') { var dr0 = devRound; devRound = function (S) { var r = dr0.apply(this, arguments); try { rel2Sync(S, false); } catch (e) { } return r; }; }
+  if (typeof devWinter === 'function') { var dw0 = devWinter; devWinter = function (S, log) { var r = dw0.apply(this, arguments); try { var major = !!(log && log.some(function (e) { return e.reg && (e.kind || 'major') === 'major'; })); if (S.rel2 && S.rel2.from <= S.season + 1 && S.rel2.m == null) S.rel2.m = rel2Mean(S); var s0 = S.season; S.season = s0 + 1; try { rel2Sync(S, true, major); } finally { S.season = s0; } } catch (e) { } return r; }; }
+  if (typeof newProCareer === 'function') { var np0 = newProCareer; newProCareer = function () { var g = np0.apply(this, arguments); try { rel2Migrate(g, true); rel2Init(g); } catch (e) { } return g; }; }
+  if (typeof migrate === 'function') { var m0 = migrate; migrate = function (g) { var r = m0.apply(this, arguments); try { var x = r || g; rel2Migrate(x, false); rel2Init(x); } catch (e) { } return r; }; }
+  /* the team page: the reliability tile shows what the race reads, and its two halves */
+  if (typeof tgPart === 'function') { var tp0 = tgPart; tgPart = function (t, k) {
+    if (k !== 'rel' || !rel2On(S)) return tp0.apply(this, arguments);
+    var ef = function (x) { return relEff(S, x); }, sorted = S.teams.slice().sort(function (a, b) { return ef(b) - ef(a); }), rank = sorted.indexOf(t) + 1, n = S.teams.length;
+    return { v: Math.round(ef(t)), s: Math.round(ef(t)), rank: rank, n: n, best: sorted[0], gap: Math.round(ef(sorted[0]) - ef(t)), tone: rank <= Math.ceil(n * 0.3) ? 'good' : rank <= Math.ceil(n * 0.6) ? 'mid' : 'bad' };
+  }; }
+  if (typeof tgBlueprint === 'function') { var bp0 = tgBlueprint; tgBlueprint = function (t) {
+    var h = bp0.apply(this, arguments);
+    try {
+      var pu = rel2PU(S, t); if (pu == null) return h;
+      var half = 'Power unit ' + Math.round(pu) + ' · car ' + Math.round(t.car.rel), ef = relEff(S, t), rk = S.teams.filter(function (x) { return relEff(S, x) > ef; }).length + 1;
+      h = h.replace('<small>Finishing races</small>', '<small>' + half + '</small>');
+      /* the line under the reliability tile (the small caption is hidden on a phone) */
+      var i = h.indexOf('<b>Reliability</b>'), j = i >= 0 ? h.indexOf('<p>', i) : -1;
+      if (j >= 0) h = h.slice(0, j + 3) + half + ' · ' + h.slice(j + 3);
+      /* the header's reliability: what the race reads, ranked the same way as the tile */
+      h = h.replace('reliability ' + Math.round(t.car.rel) + ' (#' + teamRelRank(S, t.id) + ')', 'reliability ' + Math.round(ef) + ' (#' + rk + ')');
+    } catch (e) { }
+    return h;
+  }; }
+})();
+'use strict';
+/* ===== 2.63.0: heritage teams, rescued and never renamed =====
+   A takeover (tko82, rule tko147, owners own148, profiles opf153) renames the team: new name, short code, colours, logo, and its
+   records start again (lin152). Real F1's oldest names never went that way: Fiat bought Ferrari in 1969, Dorilton bought
+   Williams in 2020, McLaren changed owners several times, and the name stayed each time. Brennhart (founded 1962) and Scuderia
+   Valerio (1949) are this game's heritage teams.
+   - A heritage team is taken over by the same rule as any team (bottom three in 7 of 8 seasons with the least money or
+     facilities, or investors who walked away) and gets the same new owner, money, staff and director, but keeps its name,
+     short code, colours, logo and records. The news calls it a rescue; the profile and story pack name the owner.
+   - Its buyer is a car maker or an investment group, never a small racing outfit.
+   - Fix: after the player retired to the pit wall, no takeover ever happened (tkoOn said no while S.sit is set, and S.sit carries
+     mgr: 1 for the whole manager career). The world now keeps its takeover rule while the player is a principal or waiting for
+     a team. A rule-driven takeover of the player's own team keeps the player as principal.
+   HER.off restores the old takeover for these teams; the manager fix stays (HER.mgr false turns it off). */
+var HER = { v: 1, off: false, mgr: true, names: ['Brennhart Motorsport', 'Scuderia Valerio'] };
+function herOf(t) {
+  if (HER.off || !t || t.spec || typeof TEAMS === 'undefined') return false;
+  var m = TEAMS[t.id]; return !!(m && HER.names.indexOf(m.name) >= 0 && t.name === m.name && !(t.was && t.was.length));
+}
+function herMgr(S) { return !!(HER.mgr && S && S.sit && S.sit.mgr && typeof mgrOn === 'function' && mgrOn(S)); }
+(function () {
+  /* the takeover rule runs in the manager career */
+  if (typeof tkoOn === 'function') { var o0 = tkoOn; tkoOn = function (S) {
+    if (!herMgr(S)) return o0.apply(this, arguments);
+    var s = S.sit; S.sit = null; try { return o0.apply(this, arguments); } finally { S.sit = s; }
+  }; }
+  /* new owners keep the player as principal */
+  if (typeof tkoHire === 'function') { var h0 = tkoHire; tkoHire = function (S, t, kind) {
+    if (kind === 'tp' && t && t.dev && t.dev.tp && t.dev.tp.me) return null;
+    return h0.apply(this, arguments);
+  }; }
+  /* a heritage team is bought by a car maker or a fund */
+  if (typeof ownKind === 'function') { var k0 = ownKind; ownKind = function (S, t) {
+    var k = k0.apply(this, arguments);
+    if (k === 'race' && herOf(t)) { k = 'maker'; if (S.tko && S.tko.kinds && S.tko.kinds[t.id]) S.tko.kinds[t.id].k = k; }
+    return k;
+  }; }
+  /* an owner that holds a heritage team is not free for another one */
+  if (typeof tkoPickOwner === 'function') { var p0 = tkoPickOwner; tkoPickOwner = function (S, t) {
+    var add = [];
+    (S && S.teams || []).forEach(function (x) { if (x.tko && x.tko.her && x.tko.osh) { var w = { short: x.tko.osh, her: 1 }; x.was = (x.was || []).concat([w]); add.push([x, w]); } });
+    try { return p0.apply(this, arguments); }
+    finally { add.forEach(function (a) { a[0].was = a[0].was.filter(function (w) { return w !== a[1]; }); if (!a[0].was.length) delete a[0].was; }); }
+  }; }
+  /* the sale itself: same owner, money and people; name, code, colours and records stay */
+  if (typeof tkoApply === 'function') { var a0 = tkoApply; tkoApply = function (S) {
+    var pend = S && S.tko && S.tko.pend, t = pend && pend.s === S.season ? S.teams[pend.id] : null, keep = null;
+    if (t && herOf(t)) keep = { name: t.name, short: t.short, color: t.color, was: t.was ? t.was.slice() : null, osh: pend.o };
+    var n0 = (S.news || []).length, r = a0.apply(this, arguments);
+    try {
+      if (keep && t.tko && t.tko.s === S.season) {
+        var newName = t.name, newSh = t.short;
+        t.name = keep.name; t.short = keep.short; t.color = keep.color;
+        if (keep.was) t.was = keep.was; else delete t.was;
+        t.tko.her = 1; t.tko.osh = keep.osh;
+        (S.tko.list || []).forEach(function (e) { if (e.id === t.id && e.s === S.season && e.to === newName) { e.to = t.name; e.sh = t.short; e.her = 1; } });
+        (S.news || []).forEach(function (x) {
+          if (!x || x.kick !== 'TAKEOVER' || x.t !== t.id || x.s !== S.season || x.her) return;
+          x.her = 1;
+          x.head = t.name + ' rescued: ' + t.tko.owner + ' buys the team, the name stays';
+          x.sub = (x.sub || '').split(newName).join(t.name) + ' A heritage team: the name, colours and records stay.';
+        });
+      }
+      /* tko82's line starts lower case when no director or principal was hired */
+      (S.news || []).forEach(function (x) { if (x && x.kick === 'TAKEOVER' && x.s === S.season && x.sub) x.sub = x.sub.replace('. more engineers', '. More engineers'); });
+      /* the manager career: no driver contract to talk about */
+      if (herMgr(S)) (S.news || []).slice(0, Math.max(0, (S.news || []).length - n0) + 2).forEach(function (x) { if (x && (x.kick === 'TAKEOVER' || x.kick === 'RESCUE') && x.s === S.season && x.sub) x.sub = x.sub.replace(' Your contract stays as it is.', ' Contracts stay.'); });
+    } catch (e) { }
+    return r;
+  }; }
+  /* the news label, once the other winter hooks (tko147, own148, opf153 look for kick TAKEOVER) are done with it */
+  if (typeof startNewSeason === 'function') { var s0 = startNewSeason; startNewSeason = function (S) {
+    var r = s0.apply(this, arguments);
+    try { (S && S.news || []).forEach(function (x) { if (x && x.her && x.kick === 'TAKEOVER') x.kick = 'RESCUE'; }); } catch (e) { }
+    return r;
+  }; }
+  /* who the owner is: profiles are kept by the owner's code, a heritage team keeps its own */
+  if (typeof opfOf === 'function') { var f0 = opfOf; opfOf = function (t) {
+    if (t && t.tko && t.tko.her && t.tko.osh && typeof OWN_PROF !== 'undefined' && OWN_PROF[t.tko.osh]) return OWN_PROF[t.tko.osh];
+    return f0.apply(this, arguments);
+  }; }
+  /* the profile line and the story pack */
+  if (typeof tkoPanelNote === 'function') { var n1 = tkoPanelNote; tkoPanelNote = function (t) {
+    var L = n1.apply(this, arguments);
+    try { if (herOf(t)) L = ['Heritage team: new owners keep the name, colours and records'].concat(L.map(function (x) { return t.tko && t.tko.her ? x.replace(/^Owned by /, 'Rescued by ') : x; })); } catch (e) { }
+    return L;
+  }; }
+  if (typeof tkoPackText === 'function') { var t1 = tkoPackText; tkoPackText = function (S) {
+    var x = t1.apply(this, arguments);
+    try { if (!HER.off && x && /Takeover rule:/.test(x)) x = x.replace(/(Takeover rule: [^\n]*)/, '$1 Heritage teams (' + HER.names.join(', ') + ') are rescued instead: new owners, the same name, colours and records.'); } catch (e) { }
+    return x;
+  }; }
+  /* the sale talk */
+  if (typeof finishRace === 'function') { var r0 = finishRace; finishRace = function (S) {
+    var r = r0.apply(this, arguments);
+    try { (S && S.news || []).forEach(function (x) { if (x && x.kick === 'SALE TALK' && !x.her && S.teams[x.t] && herOf(S.teams[x.t])) { x.her = 1; x.head = x.head.replace(/is up for sale$/, 'needs new owners').replace(/could be sold this winter$/, 'could need new owners this winter'); x.sub = (x.sub || '') + ' The name is not for sale: whoever buys ' + S.teams[x.t].name + ' keeps it.'; } }); } catch (e) { }
+    return r;
+  }; }
 })();
 'use strict';
 /* ===== Era rating (2.53): the car numbers on screen follow the era =====
