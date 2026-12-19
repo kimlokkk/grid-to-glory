@@ -378,6 +378,33 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.68.0 (19 Dec 2026): story pack between jobs, rating preview, action log (svw162.js)
+- Player: the season ran at once after Malaysia, China, menu, story pack, back in. Their S23R22 save: all 22 S23 races in
+  S.rr, no reserve-year trace (career9.comeback unused, no inactive hist row), mgr.endDone 22. So the manager's own race
+  code ran the races (mgr-ff or 20 races). Not replayed: menu / Save data / story pack (every scope, copy) / continue, a
+  page reload, on a fresh career and on their save. Most likely the one-tap skip link (2.67.1 made it two taps).
+  S.mgr.acts now keeps [kind, season, round, version, time] for the last 30 race/ff/winter calls (the skip's arming tap
+  not counted), so the next report can be read from the save. careerLegacyIdle (career23: sims the rest of a season for a
+  reserve year, reached by endSeason with g.sit or the legacy-comeback button) returns false while mgrOn.
+- Story pack: spManager wrapped: "(N wins, N titles as a driver)" from S.mgr (junior years counted: 175 / 14) becomes the
+  archive's F1 record (svwF1: 14 titles, 161 wins). storyPackText wrapped (outermost): "Your record here" → "... as a
+  driver"; with no team or an offer open, a THE WAIT section after the principal section (svwWait): status and seasons
+  away, the latest call (since + SPC.cap), the rating (svwPreview: stfRookie's formula with no side effects before the
+  list, the real one after; their save 72 before, 75 after the first winter, so shown as "about"), potential, the grid's
+  principal range, three weakest pit walls with contract ends, ties (exBond or svwBond), the offer.
+- Paddock pass: TP ~N "from S<joinAt>" in the big box before the list.
+- Player: "Aku nak story pack current race kalau aku run each race". mgrRace wrapped (SVW.rec): qualiGrid2 (P2._qres and
+  P2._qrows kept), runRace2, R.fl, oldShape(R), finishRace, then storyRecord(S, {R, old, qr, q}): rec.x/qs/q/m/lg/hu/dp as in
+  a driver's weekend (kept for SPK.keep seasons like any race). "Lap chart (top 10, and your place)" without a team says
+  "(top 10)". Story pack · this race (sp-open latest) on the last-race card.
+- QA: qa/svw.js 9 checks.
+
+## 2.67.1 (19 Dec 2026): two-tap skip on the spectator hero
+- Player: tapped the race in Malaysia (R1) and the whole season ran. Not reproduced: one tap on Watch the race (iPhone 13
+  emulation, lights on, webdriver hidden) runs one race, on Home and in the Season tab. Likely a stray tap on the full-width
+  skip link 26 px under the button. A['mgr-ff'] wrapped: from .svw-skip the first tap arms it ("Tap again to run all N
+  races", red, 4 s), the second runs it; other callers unchanged. The link is now centred, content width, 22 px lower.
+
 ## 2.67.0 (19 Dec 2026): spectator Season, Cars and Pit walls like the driver's (svw162.js)
 - Player: "Season pun nak macam driver, ada section semua, cars ui cantik macam driver car pace, pit walls pun susun cantik."
 - Season: hMusim() itself (all its wrappers: sections, standings browser, world, archive). The sc-stats block (player points,
