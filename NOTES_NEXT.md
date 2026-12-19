@@ -393,7 +393,15 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
   until a known season; marked with a dagger). Engines only from st.
 - Player's S22R0 save: staff exist from S8 (S.lead.from). BRE principal S8-S13 not recorded (left with no record kept);
   TD Anders Kjellberg S8-S9 placed from his retirement record. 42 KB file.
-- QA: qa/hof.js (7 checks).
+- Player (mid-build): "jadikan dia macam file story pack" and "S8 sepatutnya Mei Lin Teoh TP". The button opens the story pack
+  modal on a new scope Hall of Fame (hofText: the same book as plain text; Copy, Download .txt as
+  grid-to-glory-hall-of-fame-<name>-S<n>.txt, Save as page = the HTML). The story pack modal has the scope button too.
+- Teoh: BRE principal S8-S13, out at S14 (Farah Ismail), retired from the pool in S16. lead48 dropped a person's job record on
+  retirement (pool.ret kept name, age, season; a pool retiree no team at all). Fix: pool.ret entries keep h = [[from, to, team]]
+  (lead48, both retirement paths; guarded line edit). Old saves: S.regReports (rules-change reports, pp.tp/pp.td per team) are a
+  source; a person named in a report and in no job record is placed at that team around that season while no one else covers
+  it and he is not known elsewhere (dagger). Player's save: Teoh shows at BRE S8-S13 (S12 exact).
+- QA: qa/hof.js (9 checks).
 
 ## 2.63.0 (18 Dec 2026): heritage teams rescued, takeovers in the manager career (her159.js)
 - Player: Brennhart and Valerio are "Mercedes and Ferrari in our universe". Real F1: Fiat bought Ferrari (1969), Dorilton bought

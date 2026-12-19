@@ -56,6 +56,19 @@ function hofStaff(S) {
   });
   /* the people in post now, whether or not their job record goes back this far */
   S.teams.forEach(function (t) { var tp = t.dev && t.dev.tp, td = t.dev && t.dev.tdp; if (tp && tp.name) put('tp', S.season, t.id, { n: tp.name, r: typeof leadR === 'function' ? leadR('tp', tp) : null }); if (td && td.name) put('td', S.season, t.id, { n: td.name, r: typeof leadRating === 'function' && t.dev.td != null ? leadRating('td', t.dev.td) : null }); });
+  /* those who retired with their job record (from 2.64) */
+  (P.ret || []).forEach(function (q) { if (!q || !q.h || (q.k !== 'tp' && q.k !== 'td')) return; q.h.forEach(function (x) { for (var s = x[0]; s <= x[1]; s++) put(q.k, s, x[2], { n: q.n, r: q.r }); }); });
+  /* the rules-change reports name every team's principal and director that season */
+  var pts = [];
+  (S.regReports || []).forEach(function (rp) { (rp.teams || []).forEach(function (x) { if (!x || !x.pp || x.id == null) return; ['tp', 'td'].forEach(function (k) { if (!x.pp[k]) return; put(k, rp.season, x.id, { n: x.pp[k], r: x.pp[k + 'r'] }); pts.push([k, rp.season, x.id, x.pp[k], x.pp[k + 'r']]); }); }); });
+  /* a person seen once in a report and in no job record: the seasons around it at that team that nobody else covers */
+  var from0 = S.lead.from || 1, at = {};
+  Object.keys(M).forEach(function (key) { var a = key.split('|'); if (a[0] !== 'eng') at[a[1] + '|' + M[key].n] = 1; });
+  pts.forEach(function (x) {
+    var k = x[0], s0 = x[1], tid = x[2], n = x[3], fill = function (s) { var key = k + '|' + s + '|' + tid; if (M[key] || at[s + '|' + n]) return false; M[key] = { n: n, r: x[4], guess: 1 }; at[s + '|' + n] = 1; return true; };
+    for (var s = s0 - 1; s >= from0 && fill(s); s--) { }
+    for (var s2 = s0 + 1; s2 < S.season && fill(s2); s2++) { }
+  });
   /* those who retired: the seasons before, at their last team, that nobody else covers */
   var from = S.lead.from || 1;
   (P.ret || []).forEach(function (q) {
@@ -136,7 +149,7 @@ function hofHTML(S) {
       HF.map(function (e) { var k = e.career || {}; return '<tr><td>' + esc(e.driver.name) + '</td><td class="n">' + ((e.legacy || {}).f1Titles || 0) + '</td><td class="n">' + (k.starts || 0) + '</td><td class="n">' + (k.wins || 0) + '</td><td class="n">' + (k.pods || 0) + '</td><td>' + esc(e.reason || '') + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
   }
   var from = S.lead && S.lead.from;
-  h += '<footer><p>Principals and technical directors are on record from S' + (from || '?') + ', when the paddock staff system started' + (from > first ? '; earlier seasons show "not recorded"' : '') + '. Ratings next to a name are the rating when hired.' + (guess ? ' † placed at his last team before he retired; the exact first season is not on record.' : '') + ' Engines are on record from version 2.64.</p>' +
+  h += '<footer><p>Principals and technical directors are on record from S' + (from || '?') + ', when the paddock staff system started' + (from > first ? '; earlier seasons show "not recorded"' : '') + '. Ratings next to a name are from when hired (or from the report that names them).' + (guess ? ' † placed from a partial record (a retirement or a rules-change report): the exact seasons are not on record.' : '') + ' Engines are on record from version 2.64.</p>' +
     '<p>Grid to Glory ' + esc(typeof APEX !== 'undefined' ? APEX.ver : '') + ' · exported after S' + S.season + ' R' + S.round + '</p></footer></main></body></html>';
   return h;
 }
@@ -160,7 +173,7 @@ var HOF_CSS = ':root{--bg:#0c0f19;--card:#151a2a;--ink:#eef1f8;--dim:#98a1b8;--l
   '.note,footer{color:var(--dim);font-size:13px}footer{margin:30px 0 10px;border-top:1px solid var(--line);padding-top:10px}' +
   '@media print{body{background:#fff;color:#000}.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card,.board,.tw{break-inside:avoid}}';
 function hofName(S) { var me = hofMe(S), n = S.mgr ? S.mgr.name : me ? me.name : 'career'; return 'grid-to-glory-hall-of-fame-' + (typeof sfSlug === 'function' ? sfSlug(n) : 'career') + '-S' + S.season + '.html'; }
-function hofButton() { return HOF.off ? '' : '<div class="hof-row"><button class="btn sm" data-act="hof-export">Export Hall of Fame</button><span class="dim">One file: champions with their principal and technical director, your career, records.</span></div>'; }
+function hofButton() { return HOF.off ? '' : '<div class="hof-row"><button class="btn sm" data-act="hof-export">Hall of Fame</button><span class="dim">Your career and every champion with his principal and technical director: copy as a story pack, or save as a page.</span></div>'; }
 (function () {
   if (typeof A !== 'undefined') A['hof-export'] = function () {
     if (!S || !S.teams || S.mode !== 'pro') { toast('The Hall of Fame book needs a career.'); return; }
@@ -183,4 +196,65 @@ function hofButton() { return HOF.off ? '' : '<div class="hof-row"><button class
     try { if (arLgSel() === 'f1' && S.mode === 'pro') { var i = h.indexOf('</section>'); if (i >= 0) h = h.slice(0, i + 10) + hofButton() + h.slice(i + 10); } } catch (e) { }
     return h;
   }; }
+})();
+/* ---------- the same book as a story pack: plain text to copy into a chat ---------- */
+function hofText(S) {
+  var D = hofData(S), me = hofMe(S), myName = S.mgr ? S.mgr.name : me ? me.name : '', L = D.L, c = S.career || {}, out = [], guess = false;
+  var who = function (v) { if (!v) return 'not recorded'; if (v.guess) guess = true; return v.n + (v.r != null ? ' (' + v.r + ')' : '') + (v.guess ? ' †' : ''); };
+  var f1 = { s: 0, w: 0, pd: 0, pl: 0 }; L.forEach(function (e) { e.d.forEach(function (x) { if (x.n === myName) { f1.s++; f1.w += x.w || 0; f1.pd += x.pd || 0; f1.pl += x.pl || 0; } }); });
+  var titles = L.filter(function (e) { return e.ch === myName; }).length;
+  out.push('GRID TO GLORY · HALL OF FAME', myName + ' · exported after S' + S.season + ' R' + S.round + ' · version ' + (typeof APEX !== 'undefined' ? APEX.ver : ''),
+    'F1: ' + titles + ' world title' + (titles === 1 ? '' : 's') + ', ' + f1.w + ' wins, ' + f1.pd + ' podiums, ' + f1.pl + ' poles in ' + f1.s + ' seasons' + (c.juniorTitles ? '; ' + c.juniorTitles + ' junior title' + (c.juniorTitles === 1 ? '' : 's') : '') + '.', '');
+  var rows = (S.hist || []).filter(function (r) { return !r.inactive; });
+  if (rows.length) {
+    out.push('## THE DRIVER (season: team, place, points, wins; team-mate; team principal; technical director)');
+    rows.forEach(function (r) {
+      var lg = r.league || 'f1', e = lg === 'f1' ? L.filter(function (x) { return x.s === r.season; })[0] : null;
+      var mate = e ? e.d.filter(function (x) { return x.tm === r.team && x.n !== myName; }).map(function (x) { return x.n + ' P' + x.p; }).join(', ') : '';
+      out.push('S' + r.season + ' ' + lg.toUpperCase() + (r.reserve ? ' reserve' : '') + ': ' + r.team + ', P' + r.pos + (r.pos === 1 ? ' CHAMPION' : '') + ', ' + (r.pts || 0) + ' pts, ' + (r.wins || 0) + ' wins' +
+        (mate ? '; team-mate ' + mate : '') + (lg === 'f1' ? '; principal ' + who(D.st('tp', r.season, r.team)) + '; director ' + who(D.st('td', r.season, r.team)) : ''));
+    });
+    out.push('');
+  }
+  if (S.mgr && (S.mgr.hist || []).length) {
+    out.push('## THE PIT WALL');
+    S.mgr.hist.forEach(function (m) { out.push('S' + m.s + ': ' + (m.t != null ? 'team principal of ' + m.tn + ', constructors P' + m.wcc + ', ' + m.pts + ' pts' : m.stage === 'gap' ? 'a year away' : 'waiting for a team') + '; world champion ' + (m.champ || '?') + (m.champT ? ' (' + m.champT + ')' : '')); });
+    out.push('');
+  }
+  out.push('## WORLD CHAMPIONS (newest first)');
+  L.forEach(function (e) {
+    var w = e.d.filter(function (x) { return x.n === e.ch; })[0] || e.d[0], ru = e.d.filter(function (x) { return x.p === 2; })[0], ct = e.t.filter(function (x) { return x.n === e.cht; })[0] || e.t[0];
+    if (!w) { out.push('S' + e.s + ': ' + (e.ch || '?')); return; }
+    var eng = D.st('eng', e.s, w.tm), line = 'S' + e.s + ': ' + w.n + (w.nat ? ' (' + w.nat + ')' : '') + ', ' + w.tm + ', ' + w.pts + ' pts, ' + w.w + ' wins' + (ru ? ', ' + (w.pts - ru.pts) + ' ahead of ' + ru.n : '') +
+      '. Principal ' + who(D.st('tp', e.s, w.tm)) + ', director ' + who(D.st('td', e.s, w.tm)) + (eng ? ', engine ' + eng.n : '') + '. Constructors: ' + (ct ? ct.n + ' ' + ct.pts + ' pts' : '?');
+    if (ct && ct.sh !== w.tm) line += ' (principal ' + who(D.st('tp', e.s, ct.sh)) + ', director ' + who(D.st('td', e.s, ct.sh)) + ')';
+    out.push(line + (e.ch === myName ? ' [YOU]' : ''));
+  });
+  out.push('');
+  var R = D.rec, b = function (t, list, k) { return list && list.length ? t + ': ' + list.map(function (x) { return x.n + ' ' + x[k]; }).join(', ') : ''; };
+  out.push('## RECORDS', [b('Drivers\' titles', R.dTitles, 't'), b('Wins', R.dWins, 'w'), b('Podiums', R.dPods, 'pd'), b('Poles', R.dPoles, 'pl'), b('Fastest laps', R.dFl, 'fl'), b('Constructors\' titles', R.tTitles, 't'), b('Team wins', R.tWins, 'w')].filter(Boolean).join('\n'));
+  if (R.best && R.best.pts) out.push('Most points in a season: ' + R.best.pts.n + ' ' + R.best.pts.v + ' (S' + R.best.pts.s + '). Most wins in a season: ' + R.best.w.n + ' ' + R.best.w.v + ' (S' + R.best.w.s + ').');
+  var HF = (S.hallOfFame || []).filter(function (e) { return e && e.driver; });
+  if (HF.length) { out.push('', '## RETIRED CAREERS'); HF.forEach(function (e) { var k = e.career || {}; out.push(e.driver.name + ': ' + ((e.legacy || {}).f1Titles || 0) + ' F1 titles, ' + (k.starts || 0) + ' starts, ' + (k.wins || 0) + ' wins, ' + (k.pods || 0) + ' podiums. ' + (e.reason || '')); }); }
+  out.push('', '## NOTES', 'Ratings in brackets are a principal\'s or director\'s rating when hired (or in the report that names them). Staff are on record from S' + ((S.lead && S.lead.from) || '?') + '.' + (guess ? ' † placed from a partial record (a retirement or a rules-change report): the exact seasons are not on record.' : '') + ' Engines are on record from version 2.64.');
+  return out.join('\n');
+}
+(function () {
+  /* a story pack scope of its own; the archive button opens it */
+  if (typeof storyPackText === 'function') { var t0 = storyPackText; storyPackText = function (scope) { if (scope === 'hof' && !HOF.off) return hofText(S); return t0.apply(this, arguments); }; }
+  if (typeof spModalHTML === 'function') { var m0 = spModalHTML; spModalHTML = function () {
+    var h = m0.apply(this, arguments); if (HOF.off || !S || S.mode !== 'pro') return h;
+    var k = 'data-act="sp-scope" data-v="season">Whole season</button>', i = h.indexOf(k), j = i >= 0 ? h.indexOf('</div>', i) : -1;
+    if (j >= 0) h = h.slice(0, j) + '<button class="btn sm ' + (SPK.scope === 'hof' ? 'on' : '') + '" data-act="sp-scope" data-v="hof">Hall of Fame</button>' + h.slice(j);
+    return h.replace('<button class="btn" data-act="sp-dl">Download .txt</button>', '<button class="btn" data-act="sp-dl">Download .txt</button><button class="btn" data-act="hof-page" id="hof-page"' + (SPK.scope === 'hof' ? '' : ' hidden') + '>Save as page</button>');
+  }; }
+  if (typeof spFill === 'function') { var f0 = spFill; spFill = function () { var r = f0.apply(this, arguments); try { var b = document.getElementById('hof-page'); if (b) b.hidden = SPK.scope !== 'hof'; } catch (e) { } return r; }; }
+  if (typeof A !== 'undefined') {
+    A['hof-page'] = A['hof-export'];
+    A['hof-export'] = function () { if (!S || !S.teams || S.mode !== 'pro') { toast('The Hall of Fame needs a career.'); return; } SPK.scope = 'hof'; showModal(spModalHTML()); spFill(); };
+    var d0 = A['sp-dl']; A['sp-dl'] = function () {
+      if (SPK.scope !== 'hof') return d0.apply(this, arguments);
+      var ta = document.getElementById('exp'); if (!ta) return; sfDownload(new Blob([ta.value], { type: 'text/plain;charset=utf-8' }), hofName(S).replace(/\.html$/, '.txt'));
+    };
+  }
 })();

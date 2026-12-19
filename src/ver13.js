@@ -2,9 +2,10 @@
 var APEX = { ver: '2.64.0', date: '19 Dec 2026', save: 2 };
 var CHANGELOG = [
   { v: '2.64.0', d: 'Export your Hall of Fame', date: '19 Dec 2026', l: [
-    'New button on the Archive page (and the Years tab while you wait for a team): Export Hall of Fame. It saves one page that opens in any browser, even offline, and prints to PDF.',
+    'New Hall of Fame button on the Archive page (and the Years tab while you wait for a team). It opens like the story pack: copy it as text into a chat, download it as .txt, or save it as a page that opens in any browser, even offline, and prints to PDF. It is also a scope in the story pack.',
     'Inside: your career season by season with your team-mate and the team principal and technical director you raced for, your years on the pit wall, every world champion with his team\'s principal, director and engine, the constructors\' champions, and the all-time records.',
-    'From now on every finished season keeps the whole grid\'s principals, directors and engines, so the book is exact. Older seasons are rebuilt from people\'s job records: staff names exist from the season the paddock staff system started.'] },
+    'From now on every finished season keeps the whole grid\'s principals, directors and engines, so the book is exact. Older seasons are rebuilt from people\'s job records and the rules-change reports: staff names exist from the season the paddock staff system started.',
+    'Fix: a principal or director who retired lost his whole job record, so he vanished from the history of the teams he ran. It is kept now.'] },
   { v: '2.63.0', d: 'Heritage teams: Brennhart and Valerio', date: '18 Dec 2026', l: [
     'Brennhart and Scuderia Valerio are heritage teams. If one sinks far enough to be sold, it is rescued instead: new owners, money, engineers and a stronger director, but the same name, colours, logo and records. The other teams are still sold and renamed as before.',
     'A heritage team is bought by a car maker or an investment group, never a small racing outfit. The team profile and the story pack say who owns it.',
