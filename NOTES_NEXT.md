@@ -378,6 +378,23 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.64.0 (19 Dec 2026): Hall of Fame export, one HTML file (hof160.js)
+- Player: "export hall of fame, siapa team dia and staff dia masa tu, compile jadi satu file".
+- Button "Export Hall of Fame" under the archive hero (F1 view) and in the spectator Years tab. Saves
+  grid-to-glory-hall-of-fame-<name>-S<n>.html (share sheet on phones, download elsewhere). Self-contained page (flags inline,
+  no scripts), light/dark, prints to PDF.
+- Content: hero with F1 titles/wins/podiums/poles/seasons from the archive (S.career counts junior races too); the driver table
+  (S.hist: team, place, team-mate with his place, the team principal and technical director that season); the pit wall
+  (S.mgr.hist); one card per champion season (WDC with flag and team, margin over P2, his team's principal, director, engine;
+  the WCC team and its principal/director when it is another team); records (arRecords); retired careers (S.hallOfFame).
+- Recording: arRecord wrapped, the F1 entry of the season gets st = per team {sh, n, tp, tpr, td, tdr, eng}.
+- Rebuild for seasons without st (hofStaff): job records (hist with s/e) of every principal and director at a team or in the
+  pool, the people in post now, then pool.ret (a retired person at his last team, backwards from the season before he retired,
+  until a known season; marked with a dagger). Engines only from st.
+- Player's S22R0 save: staff exist from S8 (S.lead.from). BRE principal S8-S13 not recorded (left with no record kept);
+  TD Anders Kjellberg S8-S9 placed from his retirement record. 42 KB file.
+- QA: qa/hof.js (7 checks).
+
 ## 2.63.0 (18 Dec 2026): heritage teams rescued, takeovers in the manager career (her159.js)
 - Player: Brennhart and Valerio are "Mercedes and Ferrari in our universe". Real F1: Fiat bought Ferrari (1969), Dorilton bought
   Williams (2020), McLaren changed owners; the name stayed. Tyrrell (BAR) and Jordan (Midland) were renamed.
