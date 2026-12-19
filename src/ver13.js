@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.68.0', date: '19 Dec 2026', save: 2 };
+var APEX = { ver: '2.68.1', date: '19 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.68.1', d: 'No phantom champion from your last season', date: '19 Dec 2026', l: [
+    'Becoming a principal filed your last season as a driver without you in it: everyone below you moved up a place, and the runner-up was filed as that year\'s champion. Driver profiles, career titles and the season browser counted that phantom title (Adrián Iglesias showed one title too many in a game where the player won S22).',
+    'Your last season is now written with you in it, and saves that already carry the shifted record are repaired once when loaded, from each driver\'s own season line.'
+  ] },
   { v: '2.68.0', d: 'The story pack while you wait for a team', date: '19 Dec 2026', l: [
     'Your principal section in the story pack gives your F1 record (titles, wins, podiums, poles) instead of totals that counted the junior years, and each track\'s "Your record here" now says it is your record as a driver.',
     'A new THE WAIT section between jobs: how long you have been away, when you join the list, the latest a team will call, the rating you join with, the jobs to watch, the teams that remember you and the offer when there is one.',

@@ -82,6 +82,7 @@ run "Heritage teams rescued, takeovers in the manager career" her 300 'RESULT ([
 run "Hall of Fame export" hof 300 'RESULT ([0-9]+)/\1$'
 run "Retirement send-off screen" rtx 300 'RESULT ([0-9]+)/\1$'
 run "Spectator hub" svw 300 'RESULT ([0-9]+)/\1$'
+run "World record at the pit-wall move" whx 300 'RESULT ([0-9]+)/\1$'
 run "Balance sheet and factory: lines add up, fits a phone" fin 200 'ERRS \[\]'
 run "Prestige panel: dossier and Team HQ, projection matches the winter" pres 300 'ERRS \[\]'
 run "Keyboard: every mini game to the end without the mouse" keys 300 'ERRS \[\]'
