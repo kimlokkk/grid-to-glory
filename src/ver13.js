@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.64.0', date: '19 Dec 2026', save: 2 };
+var APEX = { ver: '2.65.0', date: '19 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.65.0', d: 'A send-off when you retire', date: '19 Dec 2026', l: [
+    'The retirement screen is new: your helmet and name in your last team\'s colours, a trophy for every world title, your F1 wins, podiums, poles, starts and legacy in big numbers.',
+    'The legend: every all-time record you hold and by how much, your best season and your biggest title margin. Then every season on a timeline and every team you drove for, with titles and wins.',
+    'The next chapter (team principal, a new rookie or protégé, a new world) as big choices, and your legacy: the Hall of Fame book and the backups in one place.'] },
   { v: '2.64.0', d: 'Export your Hall of Fame', date: '19 Dec 2026', l: [
     'New Hall of Fame button on the Archive page (and the Years tab while you wait for a team). It opens like the story pack: copy it as text into a chat, download it as .txt, or save it as a page that opens in any browser, even offline, and prints to PDF. It is also a scope in the story pack.',
     'Inside: your career season by season with your team-mate and the team principal and technical director you raced for, your years on the pit wall, every world champion with his team\'s principal, director and engine, the constructors\' champions, and the all-time records.',

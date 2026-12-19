@@ -378,6 +378,21 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.65.0 (19 Dec 2026): retirement send-off screen (rtx161.js)
+- Player: "page bila retire tu, ui dia cantikkan, gempakkan. Sebab sekarang ni layu je" (4 plain cards).
+- vRetire wrapped (pro mode, after mgr116's wrapper; it rebuilds the page, so mgr116's string insert is not needed there).
+  Hero: last team colour glow, helmetSVG of the player, flag, name, reason and age, S-span; a gold cup per title with the season
+  and a team-colour underline; six big numbers (titles gold, F1 wins/podiums/poles from the archive, starts and legacy from the
+  retirement entry). The legend: all-time records held (arRecords top with the gap to P2), best season (most wins), biggest
+  title margin, junior titles. Season by season: a bar per S.hist row (height by place, star for a title, junior faded),
+  horizontal scroll. The teams: one card per F1 team with seasons, titles and wins (name at the time via t.was). The next
+  chapter: principal (featured, same condition as mgr116), rookie (name input, protégé list), new world. The legacy:
+  Hall of Fame book (hof-export), export, back up records (the old "Export Hall of Fame" JSON), restore; the device's
+  retired careers.
+- The retire page calls careerRetire like the old one. RTX.off restores the old page.
+- qa/career.js and qa/junior.js fail on 2.64 too; both are retired in qa/all.sh.
+- QA: qa/rtx.js (6 checks).
+
 ## 2.64.0 (19 Dec 2026): Hall of Fame export, one HTML file (hof160.js)
 - Player: "export hall of fame, siapa team dia and staff dia masa tu, compile jadi satu file".
 - Button "Export Hall of Fame" under the archive hero (F1 view) and in the spectator Years tab. Saves
