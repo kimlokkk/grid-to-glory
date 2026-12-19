@@ -77,7 +77,7 @@ function svwJobs() {
 function svwPodium(c) {
   var last = c.last; if (!last) return '';
   var li = S.rr.indexOf(last);
-  return '<article class="spc-card svw-pod"><small>Last race · round ' + (last.r + 1) + '</small><h3>' + esc(CIRCUITS[last.ci].name) + '</h3><div class="spc-podium">' + last.c.slice(0, 3).map(function (r, k) { var t = S.teams[r[1]]; return '<div class="p' + (k + 1) + '" style="--tc:' + (t ? t.color : '#888') + '"><b>' + (k + 1) + '</b><span>' + esc(r[0]) + '</span><i>' + (t ? t.short : '') + '</i></div>'; }).join('') + '</div><button class="btn sm" data-act="rr-open" data-v="' + li + '">Full result</button></article>';
+  return '<article class="spc-card svw-pod"><small>Last race · round ' + (last.r + 1) + '</small><h3>' + esc(CIRCUITS[last.ci].name) + '</h3><div class="spc-podium">' + last.c.slice(0, 3).map(function (r, k) { var t = S.teams[r[1]]; return '<div class="p' + (k + 1) + '" style="--tc:' + (t ? t.color : '#888') + '"><b>' + (k + 1) + '</b><span>' + esc(r[0]) + '</span><i>' + (t ? t.short : '') + '</i></div>'; }).join('') + '</div><div class="row"><button class="btn sm" data-act="rr-open" data-v="' + li + '">Full result</button><button class="btn sm pri" data-act="sp-open" data-v="latest">Story pack · this race</button></div></article>';
 }
 function svwNext() { var h = typeof hpNext === 'function' ? hpNext() : ''; return h.replace('data-act="tab" data-v="kal"', 'data-act="svw-tab" data-v="season"'); }
 function svwOffer(c) {
@@ -264,6 +264,7 @@ function svwWait(S) {
     try {
       if (SVW.off || !mgrOn(S) || x.indexOf('## ME, THE TEAM PRINCIPAL') < 0) return x;
       x = x.replace(/^ {2}Your record here: /gm, '  Your record here as a driver: ');
+      if (!mgrTeam(S)) x = x.replace(/Lap chart \(top 10, and your place\)/g, 'Lap chart (top 10)');
       if (!mgrTeam(S) || S.mgr.offer) { var w = svwWait(S), at = x.indexOf('\n## ', x.indexOf('## ME, THE TEAM PRINCIPAL') + 5); if (w && at > 0) x = x.slice(0, at) + '\n## THE WAIT\n' + w + '\n' + x.slice(at); }
     } catch (e) { }
     return x;
@@ -277,4 +278,29 @@ function svwWait(S) {
       return a0.apply(this, arguments);
     };
   });
+})();
+
+/* ===== 2.68.0: every race you watch is recorded in full for the story pack =====
+   A manager's race (mgrRace → sitRace) handed finishRace a slim result, so the story pack had the classification only:
+   "Qualifying: times not recorded", "Race log: not recorded". The race is now run the same way (qualiGrid2 → runRace2 →
+   finishRace, the same draws) and then storyRecord gets what the driver's weekend gives it: Q1/Q2/Q3 times, the grid,
+   tyres and stops, the race log (passes, pit stops, safety cars, contacts, retirements), held-up battles.
+   Story pack · this race on the last-race card. SVW.rec false restores the slim record.
+   Player: "Aku nak story pack current race kalau aku run each race". */
+SVW.rec = true;
+(function () {
+  if (typeof mgrRace !== 'function' || typeof oldShape !== 'function') return;
+  var mr0 = mgrRace;
+  mgrRace = function (S) {
+    if (!SVW.rec || !mgrOn(S) || S.round >= seasonRounds(S)) return mr0.apply(this, arguments);
+    mgrGhost(S);
+    var ci = S.cal[S.round]; P2._qres = null; P2._qrows = null;
+    var grid = qualiGrid2(S, ci), qr = P2._qres, q = P2._qrows ? P2._qrows.slice() : null;
+    var R = runRace2(S, ci, grid, {}), fl = null;
+    R.cars.forEach(function (f) { if (!f.dnf && f.best < 900 && (!fl || f.best < fl.best)) fl = f; });
+    R.fl = { di: fl ? fl.di : -1, t: fl ? fl.best : 0 };
+    var old = oldShape(R);
+    finishRace(S, old, 0);
+    try { if (typeof storyRecord === 'function') storyRecord(S, { R: R, old: old, qr: qr, q: q }); } catch (e) { }
+  };
 })();

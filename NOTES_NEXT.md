@@ -393,7 +393,11 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
   list, the real one after; their save 72 before, 75 after the first winter, so shown as "about"), potential, the grid's
   principal range, three weakest pit walls with contract ends, ties (exBond or svwBond), the offer.
 - Paddock pass: TP ~N "from S<joinAt>" in the big box before the list.
-- QA: qa/svw.js 8 checks.
+- Player: "Aku nak story pack current race kalau aku run each race". mgrRace wrapped (SVW.rec): qualiGrid2 (P2._qres and
+  P2._qrows kept), runRace2, R.fl, oldShape(R), finishRace, then storyRecord(S, {R, old, qr, q}): rec.x/qs/q/m/lg/hu/dp as in
+  a driver's weekend (kept for SPK.keep seasons like any race). "Lap chart (top 10, and your place)" without a team says
+  "(top 10)". Story pack · this race (sp-open latest) on the last-race card.
+- QA: qa/svw.js 9 checks.
 
 ## 2.67.1 (19 Dec 2026): two-tap skip on the spectator hero
 - Player: tapped the race in Malaysia (R1) and the whole season ran. Not reproduced: one tap on Watch the race (iPhone 13
