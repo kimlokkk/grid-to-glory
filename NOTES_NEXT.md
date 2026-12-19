@@ -378,6 +378,12 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.68.1 (19 Dec 2026): world record at the move to the pit wall
+- Bug: `mgrEnter` gave the player's seat to a stand-in before `worldPrepareAnnual` ran (only at the next `startNewSeason`), so `worldRecord` filed the last driver season without the player. Every F1 driver below him moved up one place in `worldHistory`, the runner-up got `pos 1`, and the stand-in got P20. Counters that read `worldHistory` (`careerByLeague`, `aiabRecord`, `arFromWH`, `gen76`, season browser) showed a phantom title.
+- `src/whx163.js`: wraps `mgrEnter` to run `worldRecord(S,'f1',…)` before the swap and give the stand-in a reserve line (`pos null`, `starts 0`); sets `S.mgr.whx`.
+- Repair (`whxRepair`, on `migrate` and after `worldPrepareAnnual`): for the player's last F1 season in `S.hist`, every driver's `worldHistory` place is reset from his `sh` line, the stand-in becomes a reserve line, and the player's own record gets that season. Waits until the season is written. Not for fresh manager careers.
+- QA: `qa/whx.js` (fixed path, old path repaired at the winter, old path repaired on load).
+
 ## 2.68.0 (19 Dec 2026): story pack between jobs, rating preview, action log (svw162.js)
 - Player: the season ran at once after Malaysia, China, menu, story pack, back in. Their S23R22 save: all 22 S23 races in
   S.rr, no reserve-year trace (career9.comeback unused, no inactive hist row), mgr.endDone 22. So the manager's own race
