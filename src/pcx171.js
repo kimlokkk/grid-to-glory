@@ -285,12 +285,90 @@ function pcxWkCss() {
     '.pcx .mwr.rfull{position:absolute;inset:0;z-index:1;max-width:none}' +
     '</style>';
 }
+/* ---------- the race: a battle strip for each of your cars, like the driver game's ----------
+   Your car in the middle, up to three cars ahead on the left and three behind on the right, placed by the gap in
+   seconds (3 s fills the side), the gap between each pair written under them, DRS when the car ahead is within a
+   second, and below: who is ahead and behind, how far, and whether the gap is closing (per lap). */
+var PCX_TRN = { n: 3, max: 3, ms: 120 };
+function pcxTrnHTML(R) {
+  return '<div class="pcx-trn" id="pcx-trn">' + pwCars(R).map(function (f, i) {
+    var sl = ''; for (var k = 0; k < PCX_TRN.n * 2 + 1; k++) sl += '<div class="pcx-tc" id="pcx-tc' + i + '-' + k + '" style="display:none"></div>';
+    for (k = 0; k < PCX_TRN.n * 2; k++) sl += '<div class="pcx-tg" id="pcx-tg' + i + '-' + k + '" style="display:none"></div>';
+    return '<div class="pcx-trs" style="--c:' + f.t.color + '"><div class="pcx-trh"><b>' + mwrCode(f) + '</b><span id="pcx-trp' + i + '"></span><em id="pcx-trc' + i + '">CLEAN AIR</em></div><div class="pcx-trk"><i class="rd"></i>' + sl + '</div><div class="pcx-tri" id="pcx-tri' + i + '"></div></div>';
+  }).join('') + '</div>';
+}
+function pcxTrnPaint(R) {
+  var box = document.getElementById('pcx-trn'); if (!box || !R) return;
+  var now = Date.now(); if (box._t && now - box._t < PCX_TRN.ms) return; box._t = now;
+  var all = mwrGaps(R), H = R._pcxGh || (R._pcxGh = {}), drsOk = R.lap >= 3 && R.wet < 0.3 && !R.sc, N = PCX_TRN.n;
+  var car = function (f, me) { return '<b class="' + (me ? 'me' : '') + '">' + mwrCode(f) + '</b><span class="cv">' + (typeof carSVG === 'function' ? carSVG(f.t, 90) : '') + '</span>'; };
+  var trend = function (me, o) { var key = me.di + ':' + o.f.di, a = H[key] || (H[key] = []), sNow = me.s; if (!a.length || sNow - a[a.length - 1][0] > 0.2) { a.push([sNow, o.g]); if (a.length > 12) a.shift(); } for (var j = a.length - 1; j >= 0; j--) if (sNow - a[j][0] >= 0.9) return o.g - a[j][1]; return null; };
+  pwCars(R).forEach(function (me, i) {
+    var k0 = -1; all.forEach(function (x, j) { if (x.f === me) k0 = j; });
+    var out = k0 < 0 || me.dnf || me.fin || R.done, ahead = [], behind = [];
+    if (!out) all.forEach(function (x, j) {
+      if (x.f === me || x.f.dnf || x.f.fin || x.f.hold > 0) return;
+      var g = j < k0 ? all[k0].g - x.g : x.g - all[k0].g; if (g > PCX_TRN.max + 0.001) return;
+      (j < k0 ? ahead : behind).push({ f: x.f, g: Math.max(0, g) });
+    });
+    ahead.sort(function (a, b) { return a.g - b.g; }); behind.sort(function (a, b) { return a.g - b.g; }); ahead = ahead.slice(0, N); behind = behind.slice(0, N);
+    var oa = trainPlace(ahead), ob = trainPlace(behind), slots = [];
+    for (var q = N - 1; q >= 0; q--) slots.push(ahead[q] ? { f: ahead[q].f, x: 50 - oa[q] } : null);
+    slots.push({ f: me, x: 50, me: 1 });
+    for (q = 0; q < N; q++) slots.push(behind[q] ? { f: behind[q].f, x: 50 + ob[q] } : null);
+    slots.forEach(function (o, k) {
+      var el = document.getElementById('pcx-tc' + i + '-' + k); if (!el) return;
+      if (!o) { el.style.display = 'none'; el._di = -1; return; }
+      if (el._di !== o.f.di) { el._di = o.f.di; el.innerHTML = car(o.f, o.me); el.className = 'pcx-tc' + (o.me ? ' me' : ''); }
+      el.style.display = ''; el.style.left = o.x + '%';
+    });
+    var gl = function (k, x, g, drs) { var el = document.getElementById('pcx-tg' + i + '-' + k); if (!el) return; if (g == null) { el.style.display = 'none'; return; } el.style.display = ''; el.style.left = x + '%'; el.className = 'pcx-tg' + (g < 0.35 ? ' hot' : '') + (drs ? ' drs' : ''); el.innerHTML = g.toFixed(1) + (drs ? '<i>DRS</i>' : ''); };
+    for (q = 0; q < N; q++) {
+      var xa = 50 - (oa[q] || 0), pa = q ? 50 - oa[q - 1] : 50, xb = 50 + (ob[q] || 0), pb = q ? 50 + ob[q - 1] : 50;
+      gl(q, (xa + pa) / 2, ahead[q] ? ahead[q].g - (q ? ahead[q - 1].g : 0) : null, q === 0 && ahead[q] && ahead[q].g < 1 && drsOk);
+      gl(N + q, (xb + pb) / 2, behind[q] ? behind[q].g - (q ? behind[q - 1].g : 0) : null, false);
+    }
+    var trk = document.getElementById('pcx-tc' + i + '-' + N); if (trk) trk.parentNode.classList.toggle('out', !!out);
+    var hot = !out && ((ahead[0] && ahead[0].g < 1) || (behind[0] && behind[0].g < 1)), ch = document.getElementById('pcx-trc' + i);
+    if (ch) { ch.textContent = out ? (me.dnf ? 'OUT' : 'FINISHED') : me.hold > 0 ? 'IN THE PITS' : R.sc ? (R.sc === 'SC' ? 'SAFETY CAR' : 'VSC') : hot ? 'BATTLE' : 'CLEAN AIR'; ch.className = hot ? 'hot' : ''; }
+    var pp = document.getElementById('pcx-trp' + i); if (pp) pp.textContent = k0 >= 0 && !me.dnf ? 'P' + (k0 + 1) : '';
+    var cell = function (o, isA) {
+      if (!o) return '<div><small>' + (isA ? 'Ahead' : 'Behind') + '</small><span class="dm">Clean air</span></div>';
+      var tr = trend(me, o), good = tr != null && (isA ? tr < -0.05 : tr > 0.05), bad = tr != null && (isA ? tr > 0.05 : tr < -0.05);
+      var ts = tr == null ? '<span class="dm">…</span>' : Math.abs(tr) < 0.05 ? '<span class="dm">steady</span>' : '<span class="' + (good ? 'gd' : bad ? 'bd' : '') + '">' + (tr < 0 ? '▼' : '▲') + Math.abs(tr).toFixed(1) + '/lap</span>';
+      return '<div><small>' + (isA ? 'Ahead' : 'Behind') + '</small><b>' + mwrCode(o.f) + '</b><span class="mono">' + o.g.toFixed(1) + 's</span>' + ts + '</div>';
+    };
+    var inf = document.getElementById('pcx-tri' + i); if (inf) inf.innerHTML = out ? '' : cell(ahead[0], true) + cell(behind[0], false);
+  });
+}
+function pcxTrnCss() {
+  return '<style>' +
+    /* tall screens: the strips sit over their drivers' cards, under a smaller map; short screens: they move under the tower */
+    '.pcx .mwr.rfull{grid-template-columns:minmax(0,1.9fr) minmax(300px,.8fr)!important;grid-template-rows:auto minmax(0,1fr) auto auto!important}.pcx .mwr .rmapc{grid-row:2}.pcx #pcx-trn{grid-column:1;grid-row:3}.pcx .mwr-cards{grid-column:1;grid-row:4}' +
+    '.pcx .mwr-strip{grid-row:2/4;grid-auto-rows:min-content}.pcx .mwr-row{flex:none;min-height:19px}.pcx .mwr #mw-radio,.pcx .mwr .frad{grid-row:4;align-self:end}' +
+    '@media (max-height:860px){.pcx .mwr .rmapc{grid-row:2}.pcx .mwr #mw-radio,.pcx .mwr .frad{grid-column:1;grid-row:3;align-self:auto}.pcx #pcx-trn{grid-column:2;grid-row:4;grid-template-columns:1fr;align-self:end}.pcx .mwr-strip{grid-row:2/4}.pcx-trk{height:56px}}' +
+    '.pcx-trn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pcx-trs{background:#0d1120;border-radius:12px;padding:8px 10px 8px;color:#eef1fa;box-shadow:inset 3px 0 0 var(--c)}' +
+    '.pcx-trh{display:flex;align-items:center;gap:8px;font:800 9.5px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:#8a93b5}.pcx-trh b{font:900 italic 14px/1 var(--disp);color:#fff;letter-spacing:.02em}.pcx-trh span{font:700 11px var(--mono);color:#f5c518}' +
+    '.pcx-trh em{margin-left:auto;font-style:normal;padding:3px 7px;border-radius:999px;background:#ffffff12}.pcx-trh em.hot{background:#e10600;color:#fff}' +
+    '.pcx-trk{position:relative;height:62px;margin-top:4px;overflow:hidden}.pcx-trk.out{opacity:.4}.pcx-trk .rd{position:absolute;left:0;right:0;top:34px;border-top:2px dashed #2a3254}' +
+    '.pcx-tc{position:absolute;top:0;width:13.5%;transform:translateX(-50%);text-align:center;transition:left .35s linear}.pcx-tc.me{z-index:2;transition:none}' +
+    '.pcx-tc b{display:inline-block;font:700 10px/14px var(--disp);letter-spacing:.05em;color:#8a93b5;padding:0 4px;border-radius:5px;margin-bottom:1px}.pcx-tc b.me{background:#f5c518;color:#111}' +
+    '.pcx-tc .cv{display:block;line-height:0;transform:scaleX(-1)}.pcx-tc .cv svg{width:100%;height:auto;display:block}.pcx-tc.me .cv svg{filter:drop-shadow(0 0 3px #f5c518)}' +
+    '.pcx-tg{position:absolute;bottom:0;transform:translateX(-50%);font:700 10.5px var(--mono);color:#c9cfe6;white-space:nowrap;transition:left .35s linear}.pcx-tg.hot{color:#ff6b6b}.pcx-tg i{font:700 8.5px/13px var(--disp);font-style:normal;margin-left:3px;padding:0 4px;border-radius:5px;background:#30a46c;color:#fff;display:inline-block}' +
+    '.pcx-tri{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;min-height:22px}.pcx-tri div{display:flex;align-items:center;gap:6px;background:#ffffff0a;border-radius:7px;padding:4px 7px;font:600 11px var(--body);white-space:nowrap;overflow:hidden}' +
+    '.pcx-tri small{font:700 8.5px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#8a93b5}.pcx-tri b{font:800 italic 12px var(--disp)}.pcx-tri .mono{font:700 11px var(--mono)}.pcx-tri .dm{color:#8a93b5}.pcx-tri .gd{color:#30a46c}.pcx-tri .bd{color:#ff6b6b}.pcx-tri span:last-child{margin-left:auto}' +
+    '</style>';
+}
+(function () {
+  if (typeof mwPaint !== 'function') return; var p0 = mwPaint;
+  mwPaint = function (S, M, full) { var r = p0.apply(this, arguments); try { if (M && M.R && document.getElementById('pcx-trn')) { if (full) document.getElementById('pcx-trn')._t = 0; pcxTrnPaint(M.R); } } catch (e) { } return r; };
+})();
 (function () {
   if (typeof vMw !== 'function') return; var w0 = vMw;
   vMw = function () {
     var M = UI.mw; if (!pcxOn() || !M || !S) return w0.apply(this, arguments);
     var h = w0.apply(this, arguments), t = S.teams[M.team] || offMyTeam(S), inner, css;
-    if (M.step === 'race') { var a = h.indexOf('<div class="mw mhq">'); css = h.slice(0, a); inner = h.slice(a); }
+    if (M.step === 'race') { var a = h.indexOf('<div class="mw mhq">'); css = h.slice(0, a) + pcxTrnCss(); inner = h.slice(a); if (M.R && typeof mwrGaps === 'function' && typeof trainPlace === 'function') inner = inner.replace('<div class="mwr-cards">', pcxTrnHTML(M.R) + '<div class="mwr-cards">'); }
     else { var b = h.indexOf('<div class="top">'), c = h.indexOf('<div class="mwv">'); css = h.slice(0, b); inner = h.slice(c); }
     return css + pcxCss() + pcxWkCss() + '<div class="' + pcxCls() + ' pcx-wkd" style="--tc:' + t.color + '">' + pcxWkTop(S, M) + pcxWkRail(M) + '<main class="pcx-main light wk' + (M.step === 'race' ? ' race' : '') + '">' + inner + '</main></div>';
   };

@@ -45,6 +45,9 @@ const path = require('node:path');
       o.race = !!map && !!tw && box(tw).left > box(map).right && box(cards).top > box(map).top && box(cards).right <= box(map).right + 1 && side();
       o.tower = tw.querySelectorAll('.mwr-row').length === UI.mw.R.cars.length;
       o.map = box(map).width > 700 && box(map).height > 250;
+      /* a battle strip over each of your cars: your car in the middle, the cars around it by the gap */
+      const trs = [...document.querySelectorAll('#pcx-trn .pcx-trs')], mid = [0, 1].map(i => document.getElementById('pcx-tc' + i + '-3'));
+      o.trn = trs.length === 2 && mid.every(e => e && e.style.display !== 'none' && e.style.left === '50%' && e.querySelector('b.me') && e.querySelector('svg')) && [...document.querySelectorAll('#pcx-trn .pcx-tc')].filter(e => e.style.display !== 'none').length > 2 && !!document.querySelector('#pcx-tri0 div') && box(trs[0]).bottom <= box(cards).top + 1;
       A['mw-fin'](); const rs = document.querySelector('.mwv .mwv-res'), rt = document.querySelector('.mwv .qv-tower'); o.wkRes = stepOn('Result') && document.querySelectorAll('.pcx-steps .st.done').length === 4; o.res = !!rs && !!rt && box(rt).left > box(rs).right && Math.abs(box(rt).top - box(rs).top) < 2;
       return o;
     });
@@ -65,6 +68,7 @@ const path = require('node:path');
     ck('PC race: map left, tower right, drivers under the map', r.race);
     ck('PC race: the whole tower', r.tower);
     ck('PC race: a big map', r.map);
+    ck('PC race: a battle strip over each of your cars', r.trn);
     ck('PC weekend: result next to the classification', r.res);
     ck('PC weekend: the rail ticks off the sessions', r.wkRes);
     await pg.close();
