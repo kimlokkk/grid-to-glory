@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.71.0', date: '20 Dec 2026', save: 2 };
+var APEX = { ver: '2.72.0', date: '20 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.72.0', d: 'Principals get headhunted', date: '20 Dec 2026', l: [
+    'A principal under contract used to be safe from other teams. Now, once the winter market is done, one bigger team at most tries to buy out a principal who performs elsewhere: two seasons or more at his team, a team that did well, and clearly better than the principal the bigger team has.',
+    'That can be you. The offer waits on the HQ tab: take the job (their money buys you out, and you start with their board, drivers and car) or stay (your board gains patience and your drivers trust you more). Racing on without an answer means you stay.',
+    'Three races before the end of a season, the paddock tells you when a bigger team already likes your work. AI principals move the same way, and the team left behind hires the best free candidate.'
+  ] },
   { v: '2.71.0', d: 'Drivers answer to your calls', date: '20 Dec 2026', l: [
     'Each of your drivers now keeps a trust in you. A team order he has to swallow, or a new part that goes to the other car first, costs trust, unless he can see why you did it.',
     'He understands when his team-mate is in the title fight and he is not, when his team-mate was on much fresher tyres, and when the part went to the car ahead of him in the championship. He does not when he is the one fighting for the title. Telling the cars to hold position only hurts the contender behind.',

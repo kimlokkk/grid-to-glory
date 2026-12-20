@@ -378,6 +378,13 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.72.0 (20 Dec 2026): principals headhunted (hh168.js)
+- `hhWinter` in a startNewSeason wrapper (round 0, F1, once a season: `S.lead.hh[N]`), after lead48's market. Buyers by prestige, the biggest first; at most one approach a winter.
+- Target (`hhTarget`): another team's principal under contract, under 65, `hhTenure` >= 2 (no history = from the start), buyer prestige >= his team's + 1, team performed (`hhPerf`: last season top 3 or a place better; the player: board target met, from `S.mgr.patLog`), value rating + 0.3 x stfRep >= buyer's principal + 6.
+- AI: hashed chance 0.45 (`N|hh|buyer|name`): `hhMove` buyer pays 0.5 x pay x years left to the team, pays off its own principal (LEADP.fireShare), the team left behind hires the best free candidate; news; `S.lead.hhLog`.
+- Player: hashed 0.7 → `S.mgr.hh = {b, s, from, fee}`, HQ card. Take: hhMove + m.log 'in', new board (pat/bd reset), prt/fbl/off reset. Stay: patience +10, both drivers' trust +3 (mood167). A race run with the offer open = stay (finishRace pre-hook).
+- Rumour (RUMOUR news) after the race 3 from the end when a bigger team already targets the player on this season's form. qa/hh.js 19 checks. `HH.off` restores the old market.
+
 ## 2.71.0 (20 Dec 2026): drivers answer to your calls (mood167.js)
 - `S.mgr.mood = {t: {uid: trust -30..30}, log, pj: {part id judged}, low}`; the player's team only.
 - Title fight (`moodFight`): P4 or better and no more than 40% of 26 x rounds left (this one included) behind the leader.
