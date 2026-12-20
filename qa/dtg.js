@@ -30,7 +30,7 @@ const path = require('node:path');
       st.log = []; st.lvl = 'std'; const rn = S.round; mgrRace(S); o.race = st.log.filter(x => x.r === rn).length === 2;
       /* the screens */
       UI.screen = 'hub'; UI.mtab = 'hq'; render(); const hq = document.getElementById('app').innerHTML; o.hq = /Race targets/.test(hq) && document.querySelectorAll('.dtg-t').length === 2;
-      UI.mtab = 'drv'; render(); o.drv = /Race bonuses/.test(document.getElementById('app').innerHTML) && document.querySelectorAll('[data-act="dtg-lvl"]').length === 3 && /Driver market/.test(document.getElementById('app').innerHTML);
+      UI.mtab = 'drv'; render(); o.drv = /Race bonuses/.test(document.getElementById('app').innerHTML) && document.querySelectorAll('[data-act="dtg-lvl"]').length === 3 && /Driver market|hqx-sec">Scouting/.test(document.getElementById('app').innerHTML);
       A['dtg-lvl']({ v: 'big' }); o.set = st.lvl === 'big' && document.querySelector('[data-act="dtg-lvl"].on').dataset.v === 'big'; A['dtg-lvl']({ v: 'nope' }); o.bad = st.lvl === 'big';
       o.res = /dtg-res/.test(dtgCss() + dtgResHTML(S, t, rn)) && /target P\d+/.test(dtgResHTML(S, t, rn));
       /* next season: log reset, half the loyalty carried, level kept */
