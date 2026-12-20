@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.69.1', date: '20 Dec 2026', save: 2 };
+var APEX = { ver: '2.70.0', date: '20 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.70.0', d: 'Your own academy', date: '20 Dec 2026', l: [
+    'As team principal you now run the team\'s junior academy: up to 6 F2 and F3 drivers aged 22 or younger, $1.5M a season each. Sign one with 🎓 Academy on his Scouting card or in his scout report; the Drivers tab lists your juniors under Scouting, and Scouting has an Academy filter.',
+    'A junior says yes when your team appeals to him enough: the same pull as the driver market, plus a bonus when he shares your flag. A star wants a bigger team; a junior of another academy also needs a team that appeals more than his own, and a $2M release fee.',
+    'Every winter your simulator coaches them (more with a better simulator), never past their potential, so they are ready for F1 sooner. Your scouts know your juniors completely, and a junior leans your way when you offer him a race seat. If another team gives him an F1 race seat, he graduates and leaves.'
+  ] },
   { v: '2.69.1', d: 'Sponsor targets follow the car', date: '20 Dec 2026', l: [
     'A sponsor used to keep the target it signed for the whole contract, even after the car fell back: partners signed when the car was the 2nd best kept asking P3 from a car that is now 8th.',
     'At every season start, once the new car is built, each deal is reviewed. The target becomes the easier of the one it signed and what the new car makes realistic: the board target for the title sponsor, one place more for a partner. It never asks for more than it signed, and goes back toward it if the car returns.',

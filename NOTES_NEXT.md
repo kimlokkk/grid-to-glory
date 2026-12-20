@@ -378,6 +378,12 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.70.0 (20 Dec 2026): your own academy (acd166.js)
+- Juniors already carried `d.acad` (F1 team id, random from mkt12 pickAcad / gen76); market22 ranks a team's own juniors +1. Now the principal edits it for his team: `acdSign`, `acdDrop`, `S.mgr.acd = {paid, ans, log, last, w}`.
+- Eligible: F2/F3 driver or reserve, age <= 22; 6 places; $1.5M a season from `t.fin.cash` at signing and each winter (`t.fin.acdPaid`). Answer: appeal = drvAppeal + drvRepEdge + 8 same flag as the principal, against demand = (pot - 70) x 2.6 + 6 x hgauss; another academy's junior needs our appeal above his team's, plus a $2M fee.
+- Winter (startNewSeason wrapper, round 0, once): every attribute + 0.15 x simulator level (facParts sim), scaled back so rating never passes pot; news "Academy report"; last season's juniors now in an F1 race seat graduate (news; acad cleared when the seat is elsewhere).
+- sctBase returns 3 for own juniors; drvAnswer adds 12 (ACD.loyal) to the appeal for an own junior (turns a "better team / more money" no into yes when that is enough). UI: Academy section after Scouting, Academy filter in Scouting, 🎓 Academy on F2/F3 cards, sign/release in the report. qa/acd.js 16 checks. `ACD.off` restores the old rules.
+
 ## 2.69.1 (20 Dec 2026): sponsor targets follow the car
 - src/spr165.js: `sprReview(S)` at the season start (startNewSeason wrapper, and migrate for a save at round 0), once a season (`S.spx.rv`).
 - Each title/partner deal keeps its signed target in `tgt0`; `tgt = max(tgt0, sprReal)`, where `sprReal` = the team's board target (`t.dev.target`, fallback pace rank) for the title sponsor, +1 for a partner, clamped 1-10. Eases only; returns toward `tgt0` when the car comes back.
