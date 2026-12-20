@@ -23,6 +23,10 @@ const path = require('node:path');
       o.consoleBtns = !!document.querySelector('.pcx-top [data-act="mw-go0"]') && document.querySelectorAll('.pcx-rail [data-act="mhq-tab"]').length === MHQ.tabs.length && document.querySelectorAll('.pcx-dr .nm[data-act="pd-driver"]').length === 2;
       ['car', 'drv', 'staff', 'fin'].forEach(t => { const x = tab(t); const kids = [...x.root.children].filter(e => e.tagName !== 'STYLE' && box(e).height > 0); o.tabs[t] = x.cs.columnCount === '2' && kids.some(e => box(e).left > x.mid) && kids.some(e => box(e).right < x.mid) && side(); });
       o.brand = !!document.querySelector('.pcx-top .pcx-team');
+      /* light is the default, the moon button switches to dark and back, the choice stays on this computer */
+      UI.mtab = 'hq'; render(); const lt0 = document.querySelector('.pcx').classList.contains('lt') && getComputedStyle(document.querySelector('.pcx-p')).backgroundColor === 'rgb(255, 255, 255)';
+      A['pcx-theme'](); const dk = !document.querySelector('.pcx').classList.contains('lt') && getComputedStyle(document.querySelector('.pcx-p')).backgroundColor !== 'rgb(255, 255, 255)' && localStorage.getItem('g2g_pcx_theme') === 'dk';
+      A['pcx-theme'](); o.theme = lt0 && dk && document.querySelector('.pcx').classList.contains('lt') && localStorage.getItem('g2g_pcx_theme') === 'lt' && !!document.querySelector('.pcx-top [data-act="pcx-theme"]');
       let x = tab('staff'); o.tdWide = box(document.querySelector('.stf-mk')).width > x.root.getBoundingClientRect().width * 0.9;
       x = tab('drv'); o.sctWide = box(document.querySelector('.sct')).width > x.root.getBoundingClientRect().width * 0.9;
       UI.mtab = 'sea'; render(); o.sea = box(document.querySelector('.ux-sea')).width > 1000 && side();
@@ -44,6 +48,7 @@ const path = require('node:path');
     ck('PC: team name in the header', r.brand);
     ck('PC: HQ console, six panels, no page scroll', r.console);
     ck('PC: console status bar, rail and driver profiles', r.consoleBtns);
+    ck('PC: console light by default, dark on the switch, remembered', r.theme);
     ck('PC: Director market full width', r.tdWide);
     ck('PC: Scouting full width', r.sctWide);
     ck('PC: Season tab full width', r.sea);
