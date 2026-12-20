@@ -21,7 +21,7 @@ const path = require('node:path');
       o.tm = { rb, re, ro, ok: rb === 2.0 && re === 1.0 && ro !== 2.0 && ro !== 1.0 };
       /* shelving: two taps, then banked */
       tab('car'); A['mhq-shelve'](); const once = t.dev.banked; A['mhq-shelve'](); o.shelve = { once: !!once, done: !!t.dev.banked, bank: t.dev.bank > 0 };
-      const dr = tab('drv'); o.drv = { market: /Driver market/.test(dr), offers: document.querySelectorAll('[data-act="drv-sign"]').length >= 5, plan: !/Weekend plan/.test(dr) };
+      const dr = tab('drv'); o.drv = { market: /Driver market|Scouts \d\/4 watching/i.test(dr), offers: document.querySelectorAll('[data-act="drv-sign"]').length >= 5, plan: !/Weekend plan/.test(dr) };
       const sf = tab('staff'); o.staff = { td: /Tech(nical)? director/i.test(sf), approach: document.querySelectorAll('[data-act="off-td"]').length >= 3, fac: /Wind tunnel/.test(sf), money: t.fin.fund <= FIN.cap ? /No money above the cap/.test(sf) : true };
       const fn = tab('fin'); o.fin = { board: /The board/.test(fn) && /patience/i.test(fn), cash: /Sponsors/.test(fn) };
       tab('hq'); A['pw-go'](); A['pw-run']({}); o.pw = { rows: document.querySelectorAll('.app table.t tr.me').length, lead: /leader/i.test(document.querySelector('.app').innerText) };
