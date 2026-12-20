@@ -1,0 +1,187 @@
+'use strict';
+/* ===== 2.75.0 The manager console (computers only, 1100 x 600 and up; phones keep the HQ they had).
+   Not the phone cards made wider: a desktop screen of its own, the way a pit wall or a management game lays out a PC.
+   Shell      a status bar across the top (team, season and round, the numbers that matter, the race buttons), a slim rail
+              on the left for the tabs, and a work area that fills the window without page scrolling.
+   HQ         a dashboard of panels: the next race, the constructors' table with the board's line, your two drivers,
+              the car against the grid and the design office, objectives, the paddock inbox.
+   The other tabs still use their own screens inside the shell for now. ===== */
+var PCX = { on: true };
+function pcxOn() { return PCX.on && typeof pcOn === 'function' && pcOn(); }
+function pcxCss() {
+  return '<style>' +
+    '.pcx{--xbg:#0a0d19;--xpn:#121729;--xpn2:#181e34;--xln:#232a45;--xdm:#8a93b5;--xink:#eef1fa;--xy:#f5c518;--xgd:#30a46c;--xbd:#e5484d;--xwn:#f5a524;' +
+    'position:fixed;inset:0;z-index:5;display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:58px minmax(0,1fr);background:var(--xbg);color:var(--xink);font:13px/1.35 var(--body)}' +
+    '.pcx *{box-sizing:border-box}.pcx .mono{font-family:var(--mono)}' +
+    /* status bar */
+    '.pcx-top{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:0 16px 0 0;background:#070912;border-bottom:1px solid var(--xln)}' +
+    '.pcx-team{display:flex;align-items:center;gap:10px;height:100%;padding:0 18px;background:var(--tc);color:#fff;min-width:240px;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}' +
+    '.pcx-team .tag{background:#fff;color:var(--tc)}.pcx-team b{font:900 italic 17px/1 var(--disp);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}.pcx-team small{display:block;font:600 10px/1.2 var(--body);opacity:.85;letter-spacing:.04em;text-transform:uppercase}' +
+    '.pcx-rd{display:flex;flex-direction:column;gap:2px;padding-right:8px}.pcx-rd small{font:700 10px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--xdm)}.pcx-rd b{font:800 italic 15px/1 var(--disp);text-transform:uppercase;white-space:nowrap}' +
+    '.pcx-kpis{display:flex;gap:2px;margin-left:auto}.pcx-kpi{padding:6px 14px;border-left:1px solid var(--xln);min-width:96px}.pcx-kpi small{display:block;font:700 9.5px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--xdm);margin-bottom:4px}.pcx-kpi b{font:700 16px/1 var(--mono)}.pcx-kpi em{font:600 11px var(--body);font-style:normal;color:var(--xdm);margin-left:5px}' +
+    '.pcx-act{display:flex;gap:8px}.pcx-btn{border:1px solid var(--xln);background:var(--xpn2);color:var(--xink);border-radius:8px;padding:9px 14px;font:800 italic 12px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap}.pcx-btn:hover{border-color:#3a4470}.pcx-btn.pri{background:#e10600;border-color:#e10600;color:#fff}.pcx-btn.pri:hover{background:#ff1a12}.pcx-btn.gh{background:transparent}' +
+    /* rail */
+    '.pcx-rail{display:flex;flex-direction:column;gap:4px;padding:10px 8px;background:#070912;border-right:1px solid var(--xln)}.pcx-rail button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--xdm);padding:10px 0;border-radius:10px;cursor:pointer;font:700 9.5px/1 var(--body);letter-spacing:.06em;text-transform:uppercase}' +
+    '.pcx-rail button svg{width:22px;height:22px}.pcx-rail button:hover{color:var(--xink);background:#ffffff0d}.pcx-rail button.on{color:#fff;background:var(--xpn2);box-shadow:inset 3px 0 0 var(--xy)}.pcx-rail .sp{flex:1}' +
+    /* work area */
+    '.pcx-main{overflow:auto;padding:14px;min-height:0}.pcx-main.light{background:#f7f4ee;color:#151a33}' +
+    '.pcx-main.light .hub6,.pcx-main.light .snav,.pcx-main.light .bnav{display:none}' +
+    /* panels */
+    '.pcx-p{background:var(--xpn);border:1px solid var(--xln);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}' +
+    '.pcx-ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--xln);background:linear-gradient(180deg,#ffffff06,transparent)}' +
+    '.pcx-ph h3{margin:0;font:800 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:#c9cfe6;display:flex;align-items:center;gap:8px}.pcx-ph h3:before{content:"";width:3px;height:12px;border-radius:2px;background:var(--xy)}' +
+    '.pcx-ph a,.pcx-ph button{border:0;background:none;color:var(--xdm);font:700 11px/1 var(--body);cursor:pointer;padding:0}.pcx-ph a:hover,.pcx-ph button:hover{color:var(--xink)}' +
+    '.pcx-pb{padding:12px 14px;min-height:0;overflow:auto;flex:1}' +
+    /* HQ grid */
+    '.pcx-hq{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);gap:12px;height:100%;min-height:640px}' +
+    '.pcx-hq>.c4{grid-column:span 4}.pcx-hq>.c3{grid-column:span 3}.pcx-hq>.c5{grid-column:span 5}' +
+    /* next race */
+    '.pcx-nx .map{flex:1;min-height:0;display:grid;place-items:center;padding:6px 0}.pcx-nx .map svg{width:100%;max-width:360px;height:100%;max-height:170px}' +
+    '.pcx-nx h2{margin:0;font:900 italic 26px/1.05 var(--disp);text-transform:uppercase;display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcx-nx .loc{color:var(--xdm);margin-top:4px}' +
+    '.pcx-nx .rd{font:800 11px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--xy);margin-bottom:8px}' +
+    '.pcx-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pcx-facts div{background:var(--xpn2);border:1px solid var(--xln);border-radius:8px;padding:8px}.pcx-facts small{display:block;font:700 9.5px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--xdm);margin-bottom:5px}.pcx-facts b{font:700 14px/1 var(--mono)}' +
+    '.pcx-wk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.pcx-wk div{border-top:3px solid var(--xln);padding-top:6px}.pcx-wk div.on{border-color:#e10600}.pcx-wk small{display:block;font:700 9.5px var(--body);color:var(--xdm);letter-spacing:.08em}.pcx-wk b{font:800 italic 13px var(--disp);text-transform:uppercase}' +
+    '.pcx-go{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:12px}.pcx-go .pcx-btn{padding:12px}' +
+    /* tables */
+    '.pcx-t{width:100%;border-collapse:collapse;font-size:12.5px}.pcx-t th{font:700 9.5px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--xdm);text-align:left;padding:0 6px 7px;border-bottom:1px solid var(--xln)}.pcx-t th.r,.pcx-t td.r{text-align:right}' +
+    '.pcx-t td{padding:6px;border-bottom:1px solid #1b2138;white-space:nowrap;color:var(--xink)}.pcx-t th:first-child{width:34px}.pcx-t tr.me td{background:#f5c5181a}.pcx-t tr.me td:first-child{box-shadow:inset 3px 0 0 var(--xy)}.pcx-t td.p{font:700 12px var(--mono);color:var(--xdm);width:26px}' +
+    '.pcx-t .sn{color:#fff}.pcx-t .cb{display:inline-block;width:4px;height:14px;border-radius:2px;background:var(--rc);vertical-align:-2px;margin-right:8px}.pcx-t .sn{font-weight:800}.pcx-t .ln{color:var(--xdm);margin-left:6px;font-size:11.5px}.pcx-t td.n{font:700 12.5px var(--mono)}.pcx-t td.g{font:600 11.5px var(--mono);color:var(--xdm)}' +
+    '.pcx-t tr.tg td{border-bottom:2px dashed var(--xy)}.pcx-tgl{font:700 9.5px var(--body);letter-spacing:.08em;color:var(--xy);text-transform:uppercase;margin-left:6px}' +
+    /* drivers */
+    '.pcx-dr{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--xln)}.pcx-dr:last-of-type{border-bottom:0}' +
+    '.pcx-dr .hm svg{width:52px;height:52px}.pcx-dr .nm b{display:block;font:900 italic 17px/1.05 var(--disp);text-transform:uppercase}.pcx-dr .nm small{color:var(--xdm);font-size:11.5px}' +
+    '.pcx-dr .ov{font:900 italic 28px/1 var(--disp);color:var(--xy);text-align:right}.pcx-dr .ov small{display:block;font:700 9px var(--body);color:var(--xdm);letter-spacing:.08em;font-style:normal}' +
+    '.pcx-ds{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,.8fr);gap:6px}.pcx-ds .tw{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}.pcx-ds .tw small{margin:0;white-space:nowrap}.pcx-ds .tw .pcx-tr{margin:0}.pcx-ds div.pcx-tr{padding:0;border-radius:3px;background:linear-gradient(90deg,#e5484d,#8a93b5 50%,#30a46c);height:6px}.pcx-dr .nm[data-act]{cursor:pointer}.pcx-dr .nm[data-act]:hover b{text-decoration:underline}.pcx-dr .nm em{font:700 10.5px var(--body);font-style:normal;color:var(--xy);margin-left:6px;letter-spacing:.04em}.pcx-ds div{background:var(--xpn2);border-radius:7px;padding:6px 8px}.pcx-ds small{display:block;font:700 9px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--xdm);margin-bottom:4px}.pcx-ds b{font:700 13px/1 var(--mono)}' +
+    '.pcx-fm{display:flex;gap:3px}.pcx-fm i{min-width:24px;padding:0 3px;white-space:nowrap;overflow-wrap:normal;height:18px;border-radius:4px;display:grid;place-items:center;font:700 10px var(--mono);font-style:normal;background:#252c48;color:var(--xdm)}.pcx-fm i.w{background:var(--xy);color:#111}.pcx-fm i.p{background:#1f6f4a;color:#fff}.pcx-fm i.x{background:#5a1d22;color:#ffb3b8}' +
+    '.pcx-tr{height:6px;border-radius:3px;background:linear-gradient(90deg,#e5484d,#8a93b5 50%,#30a46c);position:relative;margin-top:7px}.pcx-tr i{position:absolute;top:-3px;width:4px;height:12px;border-radius:2px;background:#fff;transform:translateX(-2px)}' +
+    /* car */
+    '.pcx-pt{display:grid;grid-template-columns:86px minmax(0,1fr) 56px 44px;gap:8px;align-items:center;padding:6px 0}.pcx-pt span{font:800 italic 12px var(--disp);text-transform:uppercase}.pcx-pt .bar{height:8px;border-radius:4px;background:#252c48;position:relative;overflow:hidden}.pcx-pt .bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--tc)}' +
+    '.pcx-pt b{font:700 12.5px var(--mono);text-align:right}.pcx-pt em{font:700 11px var(--mono);font-style:normal;text-align:right;color:var(--xdm)}.pcx-pt em.hi{color:var(--xgd)}.pcx-pt em.lo{color:var(--xbd)}' +
+    '.pcx-des{margin-top:10px;padding:10px;border-radius:9px;background:var(--xpn2);border:1px solid var(--xln)}.pcx-des small{font:700 9.5px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--xdm)}.pcx-des b{display:block;font:800 italic 15px var(--disp);text-transform:uppercase;margin:3px 0 7px}' +
+    '.pcx-prog{height:7px;border-radius:4px;background:#252c48;overflow:hidden}.pcx-prog i{display:block;height:100%;background:#1fa8e0}.pcx-des .row{display:flex;justify-content:space-between;font:600 11px var(--mono);color:var(--xdm);margin-top:5px}' +
+    /* objectives */
+    '.pcx-ob{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--xln)}.pcx-ob:last-child{border-bottom:0}.pcx-ob .ic{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font:900 12px var(--disp);background:var(--oc,#333);color:#fff}' +
+    '.pcx-ob small{display:block;font:700 9.5px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--xdm)}.pcx-ob b{display:block;font-weight:700;margin-top:2px}.pcx-ob em{font:700 12px var(--mono);font-style:normal}.pcx-ob em.ok{color:var(--xgd)}.pcx-ob em.no{color:var(--xbd)}' +
+    '.pcx-ob .pcx-prog{grid-column:2/-1;margin-top:-2px}.pcx-ob .pcx-prog i{background:var(--oc)}' +
+    /* inbox */
+    '.pcx-nw{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--xln);cursor:pointer}.pcx-nw:hover b{color:#fff;text-decoration:underline}.pcx-nw:last-child{border-bottom:0}' +
+    '.pcx-nw .k{font:800 9px/1 var(--body);letter-spacing:.08em;padding:4px 6px;border-radius:4px;background:var(--kc,#475569);color:#fff;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcx-nw b{font-weight:600;color:#d7dcef;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcx-nw small{font:600 10.5px var(--mono);color:var(--xdm)}' +
+    '.pcx-hh{grid-column:1/-1}' +
+    '</style>';
+}
+function pcxIco(k) { return typeof ico === 'function' ? ico(k) : ''; }
+function pcxTop(S, t) {
+  var n = seasonRounds(S), ts = teamStandings(S), rk = ts.indexOf(t) + 1, tg = t.dev.target, m = brdState(S), f = t.fin || {}, over = S.round >= n;
+  var ci = over ? null : S.cal[S.round], c = ci != null ? (circuitFor(S, ci) || CIRCUITS[ci]) : null;
+  var d = rk - tg, tgc = d <= 0 ? 'var(--xgd)' : d === 1 ? 'var(--xwn)' : 'var(--xbd)';
+  return '<header class="pcx-top"><div class="pcx-team">' + tagT(t) + '<div><b>' + esc(t.name) + '</b><small>Team principal · ' + esc(S.mgr.name || '') + '</small></div></div>' +
+    '<div class="pcx-rd"><small>Season ' + S.season + ' · ' + (over ? 'complete' : 'round ' + (S.round + 1) + ' of ' + n) + '</small><b>' + (c ? esc(c.name) : 'Season over') + '</b></div>' +
+    '<div class="pcx-kpis"><div class="pcx-kpi"><small>Constructors</small><b style="color:' + tgc + '">P' + rk + '</b><em>target P' + tg + '</em></div>' +
+    '<div class="pcx-kpi"><small>Points</small><b>' + t.pts + '</b></div>' +
+    '<div class="pcx-kpi"><small>Cash</small><b>' + (Number.isFinite(f.cash) ? payTxt(f.cash) : '–') + '</b></div>' +
+    '<div class="pcx-kpi"><small>Board</small><b style="color:' + (m.pat >= 60 ? 'var(--xgd)' : m.pat >= BRD.warn ? 'var(--xwn)' : 'var(--xbd)') + '">' + m.pat + '</b><em>/100</em></div></div>' +
+    '<div class="pcx-act">' + (over ? '<button class="pcx-btn pri" data-act="mgr-winter">Go to the winter →</button>' : '<button class="pcx-btn pri" data-act="mw-go0">Race weekend →</button><button class="pcx-btn" data-act="mgr-race">Simulate</button>') + '<button class="pcx-btn gh" data-act="menu">Menu</button></div></header>';
+}
+function pcxRail(tab) {
+  return '<nav class="pcx-rail">' + MHQ.tabs.map(function (x) { return '<button class="' + (tab === x[0] ? 'on' : '') + '" data-act="mhq-tab" data-v="' + x[0] + '">' + pcxIco(x[2]) + '<span>' + x[1] + '</span></button>'; }).join('') + '</nav>';
+}
+function pcxPanel(cls, title, link, body, style) {
+  return '<section class="pcx-p ' + (cls || '') + '"' + (style ? ' style="' + style + '"' : '') + '><div class="pcx-ph"><h3>' + title + '</h3>' + (link ? '<button data-act="mhq-tab" data-v="' + link[0] + '">' + link[1] + ' →</button>' : '') + '</div><div class="pcx-pb">' + body + '</div></section>';
+}
+/* ---------- HQ panels ---------- */
+function pcxNext(S, t) {
+  var n = seasonRounds(S);
+  if (S.round >= n) return pcxPanel('c4 pcx-nx', 'Season complete', null, '<div class="rd">Season ' + S.season + '</div><h2>' + esc(t.name) + ' finished P' + (teamStandings(S).indexOf(t) + 1) + '</h2><div class="pcx-go"><button class="pcx-btn pri" data-act="mgr-winter">Go to the winter →</button></div>');
+  var ci = S.cal[S.round], c = circuitFor(S, ci) || CIRCUITS[ci], rain = Math.round(c.rain * 100), ot = c.ot >= 0.85 ? 'Very hard' : c.ot >= 0.7 ? 'Hard' : c.ot >= 0.55 ? 'Medium' : 'Easy';
+  var prev = (S.rr || []).filter(function (r) { return r.s === S.season - 1 && r.ci === ci; }).pop(), py = '–';
+  if (prev) { var mine = (prev.c || []).filter(function (x) { return x[1] === t.id && x[2] > 0; }).map(function (x) { return x[2]; }).sort(function (a, b) { return a - b; })[0]; py = mine ? 'P' + mine : 'DNF'; }
+  var b = '<div class="rd">Round ' + (S.round + 1) + ' of ' + n + '</div><h2>' + flagSVG(ci, 30) + '<span>' + esc(c.name) + '</span></h2><div class="loc">' + esc(c.loc || '') + '</div>' +
+    '<div class="map">' + circuitSVG(ci, 320, '#f5c518') + '</div>' +
+    '<div class="pcx-wk" style="margin:0 0 10px"><div class="on"><small>FRIDAY</small><b>Practice</b></div><div><small>SATURDAY</small><b>Qualifying</b></div><div><small>SUNDAY</small><b>Race</b></div></div>' +
+    '<div class="pcx-facts"><div><small>Laps</small><b>' + laps2(c) + '</b></div><div><small>Rain</small><b>' + rain + '%</b></div><div><small>Overtaking</small><b style="font-size:12px">' + ot + '</b></div><div><small>Last year</small><b>' + py + '</b></div></div>' +
+    '<div class="pcx-go"><button class="pcx-btn pri" data-act="mw-go0">Race weekend →</button><button class="pcx-btn" data-act="mgr-race">Simulate the race</button></div>';
+  return '<section class="pcx-p c4 pcx-nx"><div class="pcx-ph"><h3>Next race</h3><button data-act="mhq-tab" data-v="sea">Calendar →</button></div><div class="pcx-pb" style="display:flex;flex-direction:column">' + b + '</div></section>';
+}
+function pcxTable(S, t) {
+  var ts = teamStandings(S), lead = ts[0] ? ts[0].pts : 0, tg = t.dev.target;
+  var rows = ts.map(function (x, j) {
+    return '<tr class="' + (x === t ? 'me' : '') + (j + 1 === tg ? ' tg' : '') + '" style="--rc:' + x.color + '"><td class="p">' + (j + 1) + '</td><td><span class="cb"></span><span class="sn">' + esc(x.short) + '</span><span class="ln">' + esc(x.name) + '</span>' + (j + 1 === tg ? '<span class="pcx-tgl">Board target</span>' : '') + '</td><td class="r n">' + x.pts + '</td><td class="r g">' + (j ? '−' + (lead - x.pts) : 'Leader') + '</td></tr>';
+  }).join('');
+  return pcxPanel('c4', 'Constructors · R' + Math.min(S.round, seasonRounds(S)) + '/' + seasonRounds(S), ['sea', 'Standings'], '<table class="pcx-t"><thead><tr><th>Pos</th><th>Team</th><th class="r">Pts</th><th class="r">Gap</th></tr></thead><tbody>' + rows + '</tbody></table>');
+}
+function pcxForm(S, d) {
+  var L = typeof hqxLast === 'function' ? hqxLast(S, d, 5) : [], h = '';
+  for (var i = 0; i < 5; i++) { var p = L[i - (5 - L.length)]; h += i < 5 - L.length ? '<i>–</i>' : p === 0 ? '<i class="x">R</i>' : '<i class="' + (p <= 3 ? 'w' : p <= 10 ? 'p' : '') + '">' + p + '</i>'; }
+  return '<div class="pcx-fm" title="Last five races">' + h + '</div>';
+}
+function pcxDrivers(S, t) {
+  var ds = driverStandings(S), L = mhqMyDrivers(S, t), v = worldView(S, 'f1');
+  var b = L.map(function (d) {
+    var tr = typeof moodOf === 'function' ? moodOf(S, d) : 0, lb = typeof moodLabel === 'function' ? moodLabel(tr)[0] : '', fo = typeof foState === 'function' && typeof focOn === 'function' && focOn(S) ? Math.round(foState(S, d).f) : null, i = v.drivers.indexOf(d);
+    return '<div class="pcx-dr"><span class="hm">' + (typeof helmetSVG === 'function' ? helmetSVG(d, 52) : '') + '</span><div class="nm"' + (i >= 0 ? ' data-act="pd-driver" data-v="f1:' + i + '" title="Full profile"' : '') + '><b>' + esc(d.name) + '</b><small>' + (typeof flagE === 'function' ? flagE(d.nat) + ' ' : '') + (d.age ? d.age + ' yrs' : '') + (d.con ? ' · to S' + d.con.end + ' · ' + payTxt(d.con.pay || 0) + '/yr' : '') + (i >= 0 ? '<em>PROFILE ›</em>' : '') + '</small></div>' +
+      '<div class="ov">' + ovr(d) + '<small>RATING</small></div>' +
+      '<div class="pcx-ds"><div><small>Championship</small><b>P' + (ds.indexOf(d) + 1) + ' · ' + (d.pts || 0) + '</b></div><div><small>Last five</small>' + pcxForm(S, d) + '</div><div><small>Form</small><b>' + (fo != null ? fo : '–') + '</b></div>' +
+      '<div class="tw"><small>Trust · ' + esc(lb) + ' ' + (tr > 0 ? '+' : '') + Math.round(tr) + '</small><div class="pcx-tr"><i style="left:' + (((tr + MOOD.max) / (2 * MOOD.max)) * 100).toFixed(1) + '%"></i></div></div></div>' +
+      '</div>';
+  }).join('');
+  return pcxPanel('c4', 'Your drivers', ['drv', 'Drivers'], b || '<p>No drivers.</p>');
+}
+function pcxCar(S, t) {
+  var parts = [['aero', 'Aero'], ['engine', 'Power unit'], ['chassis', 'Chassis'], ['rel', 'Reliability']], N = S.teams.length;
+  var b = parts.map(function (x) {
+    var k = x[0], vals = S.teams.map(function (u) { return u.car[k]; }), hi = Math.max.apply(null, vals), lo = Math.min.apply(null, vals), v = t.car[k], rk = 1 + vals.filter(function (z) { return z > v; }).length;
+    var w = hi > lo ? 15 + 85 * (v - lo) / (hi - lo) : 100, sh = typeof eraShow === 'function' ? eraShow(v, k) : v;
+    return '<div class="pcx-pt"><span>' + x[1] + '</span><div class="bar"><i style="width:' + w.toFixed(1) + '%"></i></div><b>' + (+sh).toFixed(1) + '</b><em class="' + (rk <= 3 ? 'hi' : rk >= N - 2 ? 'lo' : '') + '">#' + rk + '</em></div>';
+  }).join('');
+  var st = typeof prtOn === 'function' && prtOn(S) ? prtState(S) : null, des = st && st.des;
+  if (des) { var p = prtPart(des.p), need = prtNeed(S, des), pc = clamp(des.done / need, 0, 1);
+    b += '<div class="pcx-des"><small>In the wind tunnel</small><b>' + esc(p.n) + '</b><div class="pcx-prog"><i style="width:' + (pc * 100).toFixed(0) + '%"></i></div><div class="row"><span>' + Math.round(pc * 100) + '%</span><span>' + (st.ready.length ? st.ready.length + ' part' + (st.ready.length === 1 ? '' : 's') + ' ready to build' : 'nothing waiting to build') + '</span></div></div>'; }
+  var r = typeof rshState === 'function' && typeof rshOn === 'function' && rshOn(S) ? rshState(S, t) : null;
+  if (r) b += '<div class="pcx-des"><small>Research · S' + (S.season + 1) + ' car</small><div class="row" style="margin:4px 0 0;color:var(--xink)"><span>' + Math.round(r.sh * 100) + '% of the hours to next year</span><span>' + (typeof rshEst === 'function' ? rshEst(S, t).toFixed(3) + 's banked' : '') + '</span></div></div>';
+  return pcxPanel('c4', 'The car against the grid', ['car', 'Car'], b);
+}
+function pcxObjectives(S, t) {
+  var b = '', m = brdState(S), ts = teamStandings(S), rk = ts.indexOf(t) + 1, tg = t.dev.target;
+  b += '<div class="pcx-ob" style="--oc:#8b5cf6"><span class="ic">BD</span><div><small>Board · target P' + tg + '</small><b>' + (rk <= tg ? 'On target' : (rk - tg) + ' place' + (rk - tg === 1 ? '' : 's') + ' short') + '</b></div><em class="' + (m.pat >= BRD.keep ? 'ok' : 'no') + '">' + m.pat + '/100</em><div class="pcx-prog"><i style="width:' + clamp(m.pat, 0, 100) + '%"></i></div></div>';
+  var ob = typeof golOb === 'function' ? golOb(S) : null;
+  if (ob) { var r = golObNow(S, t, ob), pc = ob.k === 'beat' ? (r.ok ? 100 : 30) : clamp(100 * r.have / Math.max(1, r.need), 0, 100);
+    b += '<div class="pcx-ob" style="--oc:#e10600"><span class="ic">★</span><div><small>Board objective</small><b>' + esc(golObText(S, ob)) + '</b></div><em class="' + (r.ok ? 'ok' : '') + '">' + (ob.k === 'beat' ? 'P' + r.have + ' v P' + r.need : r.have + '/' + r.need) + '</em><div class="pcx-prog"><i style="width:' + pc + '%"></i></div></div>'; }
+  if (typeof golOn === 'function' && golOn(S) && S.round < seasonRounds(S)) {
+    var g = golGoals(S)[t.id];
+    if (g) { var gs = golState(S), met = gs.log.filter(function (x) { return x.met; }).length, w = String(g.sp).split(' ');
+      b += '<div class="pcx-ob" style="--oc:#0f766e"><span class="ic">' + esc((w[0][0] + (w[1] ? w[1][0] : '')).toUpperCase()) + '</span><div><small>' + esc(g.sp) + ' · this race</small><b>' + esc(golText(S, g)) + '</b></div><em class="ok">+' + payTxt(golValue(S, t, g)) + '</em></div>' +
+        '<div class="pcx-ob" style="--oc:#0f766e"><span class="ic">✓</span><div><small>Sponsor goals this season</small><b>' + met + ' of ' + gs.log.length + ' met</b></div><em>' + (typeof spxSum === 'function' ? payTxt(spxSum(S, t)) + '/yr' : '') + '</em></div>'; }
+  }
+  return pcxPanel('c4', 'Objectives', ['fin', 'Money'], b);
+}
+function pcxInbox(S) {
+  var ns = (S.news || []).slice(0, 9);
+  var b = ns.map(function (n) {
+    var st = typeof newsStory === 'function' ? newsStory(n, S) : null; if (!st || !st.head) return '';
+    var k = String(st.kick || 'NEWS').toUpperCase(), col = typeof HQX_K !== 'undefined' && HQX_K[k] ? HQX_K[k] : (st.col || '#475569');
+    return '<div class="pcx-nw" data-act="mhq-tab" data-v="sea" style="--kc:' + col + '"><span class="k">' + esc(k) + '</span><b>' + esc(st.head) + '</b><small>R' + (n.r || 0) + '</small></div>';
+  }).join('');
+  return pcxPanel('c4', 'Paddock inbox', ['sea', 'All news'], b || '<p style="color:var(--xdm)">Nothing yet.</p>');
+}
+function pcxHQ(S, t) {
+  var hh = typeof hhCard === 'function' ? hhCard(S) : '';
+  return (hh ? '<div class="pcx-hh" style="margin-bottom:12px">' + hh + '</div>' : '') + '<div class="pcx-hq" style="--tc:' + t.color + '">' + pcxNext(S, t) + pcxTable(S, t) + pcxDrivers(S, t) + pcxCar(S, t) + pcxObjectives(S, t) + pcxInbox(S) + '</div>';
+}
+(function () {
+  if (typeof vMhq !== 'function') return; var v0 = vMhq;
+  vMhq = function () {
+    if (!pcxOn() || !S || !mhqOn(S)) return v0.apply(this, arguments);
+    var t = offMyTeam(S), tab = UI.mtab || 'hq';
+    if (tab !== 'hq') {
+      /* the other tabs: their own screen inside the console for now */
+      var h = v0.apply(this, arguments), a = h.indexOf('<div class="stack">'), e = h.lastIndexOf('</main>');
+      var inner = a >= 0 && e > a ? h.slice(a, e) : h, css = h.slice(0, h.indexOf('<div class="hub6'));
+      return css + pcxCss() + '<div class="pcx mhq" style="--tc:' + t.color + '">' + pcxTop(S, t) + pcxRail(tab) + '<main class="pcx-main light hmain">' + inner + '</main></div>';
+    }
+    mgrGhost(S);
+    var base = v0.apply(this, arguments), css0 = base.slice(0, base.indexOf('<div class="hub6'));
+    return css0 + pcxCss() + '<div class="pcx mhq" style="--tc:' + t.color + '">' + pcxTop(S, t) + pcxRail(tab) + '<main class="pcx-main">' + pcxHQ(S, t) + '</main></div>';
+  };
+  /* resizing across the breakpoint redraws the screen */
+  try { var was = pcxOn(); window.addEventListener('resize', function () { var now = pcxOn(); if (now !== was) { was = now; if (typeof render === 'function' && S && UI.screen === 'hub') render(); } }); } catch (e) { }
+})();
