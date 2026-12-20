@@ -41,16 +41,16 @@ const path = require('node:path');
       A['mw-q'](); A['mw-q'](); A['mw-q'](); const qs = document.querySelector('.mwv .qv-start'), qg = document.querySelector('.mwv .qv-gridcard'); o.grid = !!qs && !!qg && box(qg).left > box(qs).right;
       A['mw-strat'](); const sg = [...document.querySelectorAll('.mwv .sg-wall')]; o.strat = sg.length === 2 && Math.abs(box(sg[0]).top - box(sg[1]).top) < 2;
       A['mw-go'](); if (UI.mwRaf) { cancelAnimationFrame(UI.mwRaf); UI.mwRaf = 0; } UI.mw.run.pause = true; for (let i = 0; i < 6; i++) mwTick(S, UI.mw); render();
-      const map = document.querySelector('.mwr .rmapc'), tw = document.getElementById('mw-tower'), cards = document.querySelector('.mwr-cards');
-      o.race = !!map && !!tw && box(tw).left > box(map).right && box(cards).top > box(map).top && box(cards).right <= box(map).right + 1 && side();
+      const map = document.querySelector('.mwr .rmapc'), tw = document.getElementById('mw-tower'), cards = document.querySelector('.mwx-bot'), sd = document.querySelector('.mwx-side');
+      o.race = !!map && !!tw && !!cards && !!sd && box(tw).right <= box(map).left + 1 && box(sd).left >= box(map).right - 1 && box(cards).top >= box(map).bottom - 1 && box(cards).left >= box(map).left - 1 && side();
       o.tower = tw.querySelectorAll('.pcx-trw').length === UI.mw.R.cars.length && tw.querySelectorAll('.pcx-trw.me').length === 2 && !!tw.querySelector('.pcx-twh .fg') && tw.querySelectorAll('.pcx-trw .tz i').length === UI.mw.R.cars.length;
       /* the interval / leader switch changes the gaps and does not open the pit wall menu */
       const g2 = () => tw.querySelectorAll('.pcx-trw .gp')[2].textContent; const gi = g2(); tw.querySelector('[data-act="pcx-gap"][data-v="lead"]').click();
       const twl = document.getElementById('mw-tower'); o.gapMode = UI.pcxGap === 'lead' && twl.querySelectorAll('.pcx-trw .gp')[2].textContent !== gi && !UI.mw.sheet; twl.querySelector('[data-act="pcx-gap"][data-v="int"]').click();
       o.map = box(map).width > 700 && box(map).height > 250;
-      /* a battle strip over each of your cars: your car in the middle, the cars around it by the gap */
-      const trs = [...document.querySelectorAll('#pcx-trn .pcx-trs')], mid = [0, 1].map(i => document.getElementById('pcx-tc' + i + '-3'));
-      o.trn = trs.length === 2 && mid.every(e => e && e.style.display !== 'none' && e.style.left === '50%' && e.querySelector('b.me') && e.querySelector('svg')) && [...document.querySelectorAll('#pcx-trn .pcx-tc')].filter(e => e.style.display !== 'none').length > 2 && !!document.querySelector('#pcx-tri0 div') && box(trs[0]).bottom <= box(cards).top + 1;
+      /* a battle strip inside each driver panel: your car in the middle, the cars around it by the gap */
+      const trs = [...document.querySelectorAll('.mwr-card .pcx-trs')], mid = [0, 1].map(i => document.getElementById('pcx-tc' + i + '-3'));
+      o.trn = trs.length === 2 && mid.every(e => e && e.style.display !== 'none' && e.style.left === '50%' && e.querySelector('b.me') && e.querySelector('svg')) && [...document.querySelectorAll('.mwr-card .pcx-tc')].filter(e => e.style.display !== 'none').length > 2 && !!document.querySelector('#pcx-tri0 div') && trs.every(t => box(t).top >= box(cards).top - 1);
       A['mw-fin'](); const rs = document.querySelector('.mwv .mwv-res'), rt = document.querySelector('.mwv .qv-tower'); o.wkRes = stepOn('Result') && document.querySelectorAll('.pcx-steps .st.done').length === 4; o.res = !!rs && !!rt && box(rt).left > box(rs).right && Math.abs(box(rt).top - box(rs).top) < 2;
       return o;
     });
@@ -68,11 +68,11 @@ const path = require('node:path');
     ck('PC weekend: qualifying plans side by side', r.q);
     ck('PC weekend: start and grid side by side', r.grid);
     ck('PC weekend: strategy side by side', r.strat);
-    ck('PC race: map left, tower right, drivers under the map', r.race);
+    ck('PC race: tower left, map in the middle, info right, drivers under the map', r.race);
     ck('PC race: a TV-style timing tower, every car, your two lit, tyres', r.tower);
     ck('PC race: interval / leader switch', r.gapMode);
     ck('PC race: a big map', r.map);
-    ck('PC race: a battle strip over each of your cars', r.trn);
+    ck('PC race: a battle strip inside each driver panel', r.trn);
     ck('PC weekend: result next to the classification', r.res);
     ck('PC weekend: the rail ticks off the sessions', r.wkRes);
     await pg.close();
