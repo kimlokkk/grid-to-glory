@@ -341,12 +341,19 @@ function pcxTrnPaint(R) {
     var inf = document.getElementById('pcx-tri' + i); if (inf) inf.innerHTML = out ? '' : cell(ahead[0], true) + cell(behind[0], false);
   });
 }
+/* short screens: the strips stack under the tower (in its column) so the map keeps some height */
+function pcxTrnSpot() {
+  var t = document.getElementById('pcx-trn'), rc = document.querySelector('.pcx-rc'), card = document.querySelector('.pcx .mwr-cards'); if (!t || !rc || !card) return;
+  var short = window.matchMedia && window.matchMedia('(max-height:860px)').matches;
+  if (short && t.parentNode !== rc) rc.appendChild(t); else if (!short && t.parentNode === rc) card.parentNode.insertBefore(t, card);
+}
+try { window.addEventListener('resize', function () { try { pcxTrnSpot(); } catch (e) { } }); } catch (e) { }
 function pcxTrnCss() {
   return '<style>' +
     /* tall screens: the strips sit over their drivers' cards, under a smaller map; short screens: they move under the tower */
     '.pcx .mwr.rfull{grid-template-columns:minmax(0,1.9fr) minmax(300px,.8fr)!important;grid-template-rows:auto minmax(0,1fr) auto auto!important}.pcx .mwr .rmapc{grid-row:2}.pcx #pcx-trn{grid-column:1;grid-row:3}.pcx .mwr-cards{grid-column:1;grid-row:4}' +
-    '.pcx .mwr-strip{grid-row:2/4;grid-auto-rows:min-content}.pcx .mwr-row{flex:none;min-height:19px}.pcx .mwr #mw-radio,.pcx .mwr .frad{grid-row:4;align-self:end}' +
-    '@media (max-height:860px){.pcx .mwr .rmapc{grid-row:2}.pcx .mwr #mw-radio,.pcx .mwr .frad{grid-column:1;grid-row:3;align-self:auto}.pcx #pcx-trn{grid-column:2;grid-row:4;grid-template-columns:1fr;align-self:end}.pcx .mwr-strip{grid-row:2/4}.pcx-trk{height:56px}}' +
+    '.pcx-rc{grid-column:2;grid-row:2/5;display:flex;flex-direction:column;gap:10px;min-height:0}.pcx .pcx-rc>.mwr-strip{flex:1 1 auto;min-height:0;overflow:auto;display:block!important}.pcx .pcx-rc>#mw-radio{flex:none}' +
+    '@media (max-height:860px){.pcx .mwr .rmapc{grid-row:2/4}.pcx-rc>#pcx-trn{flex:none;grid-template-columns:1fr}.pcx-trk{height:54px}}' +
     '.pcx-trn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pcx-trs{background:#0d1120;border-radius:12px;padding:8px 10px 8px;color:#eef1fa;box-shadow:inset 3px 0 0 var(--c)}' +
     '.pcx-trh{display:flex;align-items:center;gap:8px;font:800 9.5px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:#8a93b5}.pcx-trh b{font:900 italic 14px/1 var(--disp);color:#fff;letter-spacing:.02em}.pcx-trh span{font:700 11px var(--mono);color:#f5c518}' +
     '.pcx-trh em{margin-left:auto;font-style:normal;padding:3px 7px;border-radius:999px;background:#ffffff12}.pcx-trh em.hot{background:#e10600;color:#fff}' +
@@ -363,12 +370,66 @@ function pcxTrnCss() {
   if (typeof mwPaint !== 'function') return; var p0 = mwPaint;
   mwPaint = function (S, M, full) { var r = p0.apply(this, arguments); try { if (M && M.R && document.getElementById('pcx-trn')) { if (full) document.getElementById('pcx-trn')._t = 0; pcxTrnPaint(M.R); } } catch (e) { } return r; };
 })();
+/* ---------- the race: a broadcast-style timing tower ----------
+   The way a TV graphic shows the order: a dark tower, the lap and the flag on top, one slim row per car with the
+   position, the team's colour, the three-letter code, places gained or lost since the start, the interval (or the gap
+   to the leader: the switch on top), the tyre and its age. Pit stops, the fastest lap and retirements are marked,
+   your two cars are lit, and a line marks the points. */
+var PCX_TW = { pts: 10 };
+function pcxTower(S, M) {
+  var R = M.R, all = mwrGaps(R), mine = {}, fl = mwrFL(R), lead = all[0] ? all[0].f : null, mode = UI.pcxGap === 'lead' ? 'lead' : 'int';
+  pwCars(R).forEach(function (f) { mine[f.di] = 1; });
+  var fk = R.done ? 'fin' : R.sc === 'SC' ? 'sc' : R.sc ? 'vsc' : R.wet > PW.wet ? 'wet' : 'grn', fn = { fin: 'FINISH', sc: 'SAFETY CAR', vsc: 'VSC', wet: 'WET', grn: 'GREEN' }[fk];
+  var h = '<div class="pcx-tw"><div class="pcx-twh"><div class="lp"><small>LAP</small><b>' + (R.done ? R.L : Math.min(R.L, Math.max(1, R.lap))) + '</b><span>/' + R.L + '</span></div><i class="fg ' + fk + '">' + fn + '</i>' +
+    '<span class="pcx-gm"><span role="button" tabindex="0" title="Interval to the car ahead" class="' + (mode === 'int' ? 'on' : '') + '" data-act="pcx-gap" data-v="int">INTERVAL</span><span role="button" tabindex="0" title="Gap to the leader" class="' + (mode === 'lead' ? 'on' : '') + '" data-act="pcx-gap" data-v="lead">LEADER</span></span></div><div class="pcx-twr">';
+  all.forEach(function (x, i) {
+    var f = x.f, out = !!f.dnf, pit = f.hold > 0 && !out && !f.fin, st = R.cars.indexOf(f) + 1, ch = out ? 0 : st - (i + 1);
+    var lapped = lead && !out && !f.fin && lead.s - f.s >= 1 ? Math.floor(lead.s - f.s) : 0;
+    var gap = out ? 'OUT' : pit ? 'PIT' : i === 0 ? (R.done ? 'WINNER' : 'LEADER') : lapped ? '+' + lapped + ' LAP' + (lapped > 1 ? 'S' : '') : '+' + (mode === 'lead' ? x.g : x.g - all[i - 1].g).toFixed(mode === 'lead' ? 1 : 3);
+    var age = Math.max(0, f.lap - (f.lastPit > 0 ? f.lastPit : 1)), c = COMP[f.comp] || COMP.M;
+    h += '<div class="pcx-trw' + (mine[f.di] ? ' me' : '') + (out ? ' out' : '') + (i + 1 === PCX_TW.pts ? ' pz' : '') + (i === 0 ? ' p1' : '') + '" style="--tc:' + f.t.color + '">' +
+      '<span class="ps">' + (out ? '–' : i + 1) + '</span><i class="cl"></i><b class="cd">' + mwrCode(f) + '</b>' +
+      '<span class="ch ' + (ch > 0 ? 'up' : ch < 0 ? 'dn' : '') + '">' + (ch > 0 ? '▲' + ch : ch < 0 ? '▼' + (-ch) : '') + '</span>' +
+      (fl === f.di ? '<i class="fl" title="Fastest lap">◷</i>' : '<i></i>') +
+      '<span class="gp' + (pit ? ' pit' : '') + (out ? ' x' : '') + '">' + gap + '</span>' +
+      '<span class="tz" style="--y:' + c.col + '" title="' + c.n + ', ' + age + ' laps"><i>' + f.comp + '</i><small>' + (out ? '' : age) + '</small></span></div>';
+  });
+  return h + '</div></div>';
+}
+function pcxTowerCss() {
+  return '<style>' +
+    '.pcx .mwr-strip{background:#0b0d14!important;border:0!important;border-radius:12px;padding:0!important;color:#fff;box-shadow:0 8px 24px #0b0d1426;cursor:pointer}' +
+    '.pcx-tw{display:flex;flex-direction:column;min-height:100%}' +
+    '.pcx-twh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(90deg,#15192a,#0b0d14);border-bottom:2px solid #e10600;border-radius:12px 12px 0 0}' +
+    '.pcx-twh .lp{display:flex;align-items:baseline;gap:4px}.pcx-twh .lp small{font:800 10px/1 var(--body);letter-spacing:.14em;color:#8a93b5;margin-right:2px}.pcx-twh .lp b{font:900 italic 24px/1 var(--disp)}.pcx-twh .lp span{font:700 13px/1 var(--mono);color:#8a93b5}' +
+    '.pcx-twh .fg{font:800 9.5px/1 var(--body);font-style:normal;letter-spacing:.1em;padding:4px 7px;border-radius:4px;background:#30a46c}.pcx-twh .fg.sc,.pcx-twh .fg.vsc{background:#f5c518;color:#111}.pcx-twh .fg.wet{background:#1fa8e0}.pcx-twh .fg.fin{background:#fff;color:#111}' +
+    '.pcx-twh .pcx-gm{margin-left:auto;flex:none;display:flex;background:#ffffff10;border-radius:6px;padding:2px}.pcx-twh .pcx-gm span{color:#8a93b5;font:800 9px/1 var(--body);letter-spacing:.08em;padding:5px 7px;border-radius:4px;cursor:pointer;white-space:nowrap}.pcx-twh .pcx-gm span.on{background:#fff;color:#111}' +
+    '.pcx-twr{padding:4px 0 6px}' +
+    '.pcx-trw{display:grid;grid-template-columns:30px 4px minmax(42px,auto) 30px 14px minmax(0,1fr) 44px;align-items:center;gap:0 7px;height:27px;padding:0 10px 0 0;font:600 12px var(--mono);position:relative}' +
+    '.pcx-trw+.pcx-trw{border-top:1px solid #ffffff0a}.pcx-trw.pz{border-bottom:1px dashed #e1060099;margin-bottom:1px}' +
+    '.pcx-trw .ps{height:100%;display:grid;place-items:center;font:800 13px/1 var(--disp);color:#fff;background:#ffffff0d}.pcx-trw.p1 .ps{background:#fff;color:#111}' +
+    '.pcx-trw .cl{width:4px;height:16px;border-radius:1px;background:var(--tc)}' +
+    '.pcx-trw .cd{font:800 13.5px/1 var(--disp);letter-spacing:.04em;color:#fff}' +
+    '.pcx-trw .ch{font:700 9.5px/1 var(--mono);color:#8a93b5}.pcx-trw .ch.up{color:#3ddc84}.pcx-trw .ch.dn{color:#ff6b6b}' +
+    '.pcx-trw .fl{font-style:normal;width:14px;height:14px;border-radius:3px;background:#a855f7;color:#fff;font-size:10px;line-height:14px;text-align:center}' +
+    '.pcx-trw .gp{text-align:right;color:#e6e9f5;white-space:nowrap}.pcx-trw .gp.pit{color:#111;background:#2dd4ff;justify-self:end;padding:2px 6px;border-radius:3px;font:800 9.5px/1 var(--body);letter-spacing:.1em}.pcx-trw .gp.x{color:#ff6b6b;font:800 10px var(--body);letter-spacing:.1em}' +
+    '.pcx-trw .tz{display:flex;align-items:center;gap:4px;justify-content:flex-end}.pcx-trw .tz i{width:17px;height:17px;border-radius:50%;border:2.5px solid var(--y);display:grid;place-items:center;font:800 8.5px/1 var(--disp);font-style:normal;color:#fff;box-sizing:border-box}.pcx-trw .tz small{font:600 9.5px var(--mono);color:#8a93b5;min-width:14px;text-align:right}' +
+    '.pcx-trw.me{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 55%,transparent),color-mix(in srgb,var(--tc) 12%,transparent))}.pcx-trw.me .ps{background:#f5c518;color:#111}.pcx-trw.me .cd{color:#fff}' +
+    '.pcx-trw.out{opacity:.45}.pcx-trw.out .cl{background:#555}' +
+    '@media (max-height:860px){.pcx-trw{height:22px}.pcx-twh{padding:7px 10px}.pcx-twh .lp b{font-size:19px}}' +
+    '</style>';
+}
+if (typeof A !== 'undefined') A['pcx-gap'] = function (d) { UI.pcxGap = d.v === 'lead' ? 'lead' : 'int'; var M = UI.mw; if (M && M.R && typeof mwPaint === 'function') mwPaint(S, M, true); };
+(function () {
+  if (typeof mwrStrip !== 'function') return; var s1 = mwrStrip;
+  mwrStrip = function (S, M) { if (!pcxOn() || !M || !M.R || typeof mwrGaps !== 'function') return s1.apply(this, arguments); try { return pcxTower(S, M); } catch (e) { return s1.apply(this, arguments); } };
+})();
 (function () {
   if (typeof vMw !== 'function') return; var w0 = vMw;
   vMw = function () {
     var M = UI.mw; if (!pcxOn() || !M || !S) return w0.apply(this, arguments);
     var h = w0.apply(this, arguments), t = S.teams[M.team] || offMyTeam(S), inner, css;
-    if (M.step === 'race') { var a = h.indexOf('<div class="mw mhq">'); css = h.slice(0, a) + pcxTrnCss(); inner = h.slice(a); if (M.R && typeof mwrGaps === 'function' && typeof trainPlace === 'function') inner = inner.replace('<div class="mwr-cards">', pcxTrnHTML(M.R) + '<div class="mwr-cards">'); }
+    if (M.step === 'race') { var a = h.indexOf('<div class="mw mhq">'); css = h.slice(0, a) + pcxTrnCss() + pcxTowerCss(); inner = h.slice(a); if (M.R && typeof mwrGaps === 'function' && typeof trainPlace === 'function') inner = inner.replace('<div class="mwr-cards">', pcxTrnHTML(M.R) + '<div class="mwr-cards">'); inner = inner.replace(/(<div class="mwr-strip" id="mw-tower"[^>]*><\/div><div id="mw-radio"><\/div>)/, '<div class="pcx-rc">$1</div>'); }
     else { var b = h.indexOf('<div class="top">'), c = h.indexOf('<div class="mwv">'); css = h.slice(0, b); inner = h.slice(c); }
     return css + pcxCss() + pcxWkCss() + '<div class="' + pcxCls() + ' pcx-wkd" style="--tc:' + t.color + '">' + pcxWkTop(S, M) + pcxWkRail(M) + '<main class="pcx-main light wk' + (M.step === 'race' ? ' race' : '') + '">' + inner + '</main></div>';
   };
@@ -394,6 +455,7 @@ function pcxTrnCss() {
       var cs = document.querySelectorAll('.pcx-col'), tb = UI.screen === 'mw' && UI.mw ? 'mw-' + UI.mw.step : UI.mtab;
       if (cs.length) keep = { tab: tb, y: [].map.call(cs, function (c) { return c.scrollTop; }) };
       var out = r0.apply(this, arguments);
+      try { pcxTrnSpot(); } catch (e) { }
       try { if (pcxOn() && S && (mhqOn(S) || UI.screen === 'mw') && document.querySelector('.pcx-main.light')) { pcxPanelize(tb || 'hq'); if (keep && keep.tab === tb) [].forEach.call(document.querySelectorAll('.pcx-col'), function (c, i) { c.scrollTop = keep.y[i] || 0; }); } } catch (e) { }
       return out;
     }; }

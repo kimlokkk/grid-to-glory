@@ -386,7 +386,8 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Theme: `PCX.theme` 'lt' (default) or 'dk', `localStorage g2g_pcx_theme` (try/catch), `A['pcx-theme']`. Tabs and weekend keep a light work area under the dark shell (their cards are drawn for paper).
 - Race strips: `pcxTrnHTML(R)` goes in before `.mwr-cards`; a `mwPaint` wrapper calls `pcxTrnPaint(R)` (every 120 ms) using `mwrGaps` and the driver game's `trainPlace`; cars within `PCX_TRN.max` 3 s, `PCX_TRN.n` 3 a side; the gap trend is kept on `R._pcxGh`. Under 860px tall the strips go under the tower and the radio between the map and the cards.
 - Fix (pc170): `.mwr .rmapc` is a grid item there, so it was `display:block` and `svg.rmap{flex:1}` did nothing: the SVG took its natural height (width x 0.6) and was cropped. It is now a flex column.
-- qa/pc.js 28/28.
+- Tower: an outer `mwrStrip` wrapper returns `pcxTower(S, M)` when `pcxOn()` (rows `.pcx-trw`; `.pcx-tr` and `.md` were taken). Places gained use `R.cars` order, which is the grid order. Tyre age = `f.lap - f.lastPit`. `UI.pcxGap` 'int'|'lead', `A['pcx-gap']`. Tower and radio sit in a `.pcx-rc` flex column (string-wrapped in the `vMw` wrapper); `pcxTrnSpot()` moves the strips under them on screens under 860px tall.
+- qa/pc.js 29/29.
 
 ## 2.74.0 (20 Dec 2026): the manager on a computer (pc170.js)
 - Cause: style.css flows `.hmain > .stack` into 2 CSS columns at 1100px, but each manager tab is one block, so it sat in the left column only (about 560px of 1136).
