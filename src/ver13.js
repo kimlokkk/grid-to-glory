@@ -1,6 +1,17 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.68.2', date: '20 Dec 2026', save: 2 };
+var APEX = { ver: '2.69.1', date: '20 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.69.1', d: 'Sponsor targets follow the car', date: '20 Dec 2026', l: [
+    'A sponsor used to keep the target it signed for the whole contract, even after the car fell back: partners signed when the car was the 2nd best kept asking P3 from a car that is now 8th.',
+    'At every season start, once the new car is built, each deal is reviewed. The target becomes the easier of the one it signed and what the new car makes realistic: the board target for the title sponsor, one place more for a partner. It never asks for more than it signed, and goes back toward it if the car returns.',
+    'The money in the contract does not change. You get a news item when your sponsors ease their targets, and the Money tab shows “Eased from P3” before the first race. Saves at the start of a season are reviewed when you load them.'
+  ] },
+  { v: '2.69.0', d: 'Scouting for the principal', date: '20 Dec 2026', l: [
+    'The Drivers tab has Scouting instead of the market strip: filters for the market, your watchlist, the F1 grid, reserves, F2 and F3 juniors, a sort by rating, stars or age, and a rail of cards (a few at first, more at the end). Tap a card for the scout report.',
+    'You learn a driver in four steps: Unknown (a rating band, no potential), Seen (rating, a range of stars, his type), Scouted (every attribute, the stars, his contract) and Full file (his ceiling and the Paddock file). A driver on the F1 grid starts as Seen, one you raced against as Scouted.',
+    'Four scouts: 👁 Watch puts one on a driver and every race your team runs teaches you more (Seen after 2, Scouted after 5, Full file after 9). What they learn stays learned. A driver whose contract still runs can be watched, and your scouts flag the season he comes on the market.',
+    'An offer to another team\'s driver now makes the news: the approach, then his answer, once a season. It does not change his answer.'
+  ] },
   { v: '2.68.2', d: 'Story pack: a finished season reads as final', date: '20 Dec 2026', l: [
     'In the paddock years of the story pack, the drivers\' line for a season that has run all its rounds now reads "S25 final" instead of "S25 so far".'
   ] },

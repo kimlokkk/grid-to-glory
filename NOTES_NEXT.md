@@ -378,6 +378,19 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.69.1 (20 Dec 2026): sponsor targets follow the car
+- src/spr165.js: `sprReview(S)` at the season start (startNewSeason wrapper, and migrate for a save at round 0), once a season (`S.spx.rv`).
+- Each title/partner deal keeps its signed target in `tgt0`; `tgt = max(tgt0, sprReal)`, where `sprReal` = the team's board target (`t.dev.target`, fallback pace rank) for the title sponsor, +1 for a partner, clamped 1-10. Eases only; returns toward `tgt0` when the car comes back.
+- spxWinter's judge (walk-away at 3+ places short, renewal) uses the eased `tgt`. Deal money is unchanged.
+- News (SPONSOR) for the player's team when a target eases; `spxStatus` shows 'Eased from Pn' at round 0. `SPR.off` restores the old behaviour. qa/spr.js 12 checks.
+
+## 2.69.0 (20 Dec 2026): scouting for the principal (sct164.js)
+- `mhqDrv` wrapper (outermost) swaps the tab137 market strip (`<div class="hqx-sec">Driver market` … `stf-note</p>`) for `sctSection`: filters `SCT.filters`, sort `UI.sctS`, rail of `sctCard` (first `SCT.first`, `sct-more` adds `SCT.more`), the pay / years controls kept (`drv-lvl`, `mhq-y`). Offers still go through `drv-sign` / `drv-cancel`.
+- Knowledge: `sctLevel = min(3, sctBase + steps(points))`, base 3 own drivers, 2 raced against him in F1 in the player's last 9 seasons, 1 on the F1 grid, 0 otherwise; steps at `SCT.need` [2,5,9] points. `S.mgr.sct = {v, w: watched uids (max SCT.slots 4), p: points by uid, n: rumour keys, fl: flags}`. A point per F1 `finishRace` (once per season:round) for each watched uid.
+- Fog: L0 rating band 6 wide by `hashS(uid|sctb)`; L1 stars range by `hashS(uid|scts)`; L2 attributes, contract; L3 ceiling ±1 and Paddock file (`pd-driver`).
+- Rumours (player's choice B): `drvOffer` wrapper, kind sign, real answers only (`a.app != null`): `RUMOUR` approach on a no (once a season), `TRANSFER` on a yes. `startNewSeason` wrapper flags watched F1 drivers whose contract ends that season (`SCOUTING`). No effect on answers.
+- QA: `qa/sct.js` (14 checks).
+
 ## 2.68.2 (20 Dec 2026): story pack wording
 - `svw162.js` storyPackText wrapper: once `S.round >= seasonRounds(S)`, the PADDOCK YEARS line `S<N> so far:` (spl145.js) reads `S<N> final:`.
 
