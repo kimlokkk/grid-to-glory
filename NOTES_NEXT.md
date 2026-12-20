@@ -385,6 +385,7 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Season tab: `['sea','Season','kej']` in `MHQ.tabs`; the `vMhq` wrapper swaps `mhqHQ` for `uxSeason()` (svwSeason with the race button and driver/spectator tab links removed).
 - Research: `prvNextCard` wrapper adds direction, the banked estimate (`rshEst`), rank on the grid, the last race's gain (`t.dev.rs.eh[round-1]`, stored in a finishRace wrapper), the split history and the cost.
 - Parts: `PRT._pair` makes `prtBuildCost` 0.5 a car (`UX.pairCost`) when neither car has the part (`it.pair` marks it). `prt-b2` builds both; `prtRound` runs with the flag so the engineers' build is the pair price. Single-car builds stay 0.55.
+- Fix: the young driver test news (fac12, `k: 'test'` with `n`) showed "undefined" because tst110's testing story takes every `k: 'test'`. A `newsStory` wrapper gives it its JUNIORS story back; a `migrate` wrapper repairs stored stories. Found by the monkey test (seed 7).
 - qa/ux.js 22/22.
 
 ## 2.72.0 (20 Dec 2026): principals headhunted (hh168.js)

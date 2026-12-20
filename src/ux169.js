@@ -214,3 +214,20 @@ function uxBuildBoth(S, t, id, exp) {
   if (typeof A === 'undefined') return;
   A['prt-b2'] = function (d) { if (!prtOn(S)) return; var v = String(d.v).split('|'); if (uxBuildBoth(S, prtTeam(S), +v[0], v[1] === '1')) { save(); render(); } else toast('Not enough money to build it for both cars.'); };
 })();
+
+/* ---------- fix: the young driver test news (k 'test', fac12) lost its headline to the pre-season testing story (tst110), which shares k 'test' ---------- */
+function uxJrTest(n, G) {
+  var t = G && G.teams ? G.teams[n.t] : null; if (!t) return null;
+  return { kick: 'JUNIORS', kc: 'k-int', col: t.color, team: t, head: n.n + ' impresses in young driver test', sub: (typeof flagE === 'function' ? flagE(n.nat) + ' ' : '') + t.name + ' were delighted with the academy driver\u2019s feedback and pace.' };
+}
+(function () {
+  if (typeof newsStory === 'function') { var n0 = newsStory; newsStory = function (n, game) {
+    if (n && n.k === 'test' && !n.head && n.n) { var x = uxJrTest(n, game || S); if (x) return x; }
+    return n0.apply(this, arguments);
+  }; }
+  if (typeof migrate === 'function') { var g0 = migrate; migrate = function () {
+    var g = g0.apply(this, arguments);
+    try { (g && g.news || []).forEach(function (n) { if (n && n.k === 'test' && !n.head && n.n && n.story && !n.story.head) { var x = uxJrTest(n, g); if (x) { n.story.kick = x.kick; n.story.kc = x.kc; n.story.head = x.head; n.story.sub = x.sub; } } }); } catch (e) { }
+    return g;
+  }; }
+})();
