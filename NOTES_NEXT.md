@@ -378,6 +378,15 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.79.0 (20 Dec 2026): the PC race screen laid out like F1 Manager's (mwx175.js)
+
+- PC console only (`pcxOn()`), manager race step. `mwxArrange()` moves the pieces mwr126 / mwf172 / pcx171 already paint: `#mw-tower` into `.mwx-tw` (left, full height), the menu, `#mwr-wx`, `#mwx-trk` and `#mwx-feed` into `.mwx-side` (right), both `.mwr-card` into `.mwx-bot` (under the map) with their `.pcx-trs` battle strip and a strategy timeline (`mwpTimeline`). Pause and speed (`#mwx-ctl`) and Pit Options (`#mwx-pit`) live inside `.rmapc`.
+- mwr126 resets `#mwr`'s className on every paint (flag classes), so `mwxArrange` re-adds `mwx` when the layout is already built.
+- BOX on PC opens Pit Options instead of the inline chooser: pauses the race, engineer's pick preselected (`mwrSug`), table of fitted vs picked (wear, laps it lasts from `mwfLaps`, laps to go, rejoin from `mwfRejoin`, stop cost `pitLossOf`). Confirm = `mw-box di|k`, Cancel = `mw-pick -1`; both resume. Keys 1-5 / Enter / Esc captured while open.
+- CSS selectors are prefixed `.pcx .mwr.mwx` to win over pcx171's `!important` rules. Phones untouched.
+- Not like F1M on purpose: no 3D camera, no Tactics/Timings/Telemetry tabs on the driver panels (everything fits on one panel), the 3-dot modes stay.
+- QA: qa/mwx.js; qa/pc.js race checks updated to the new layout.
+
 ## 2.78.0 (20 Dec 2026): the race is yours, fewer calls, keys (mwc174.js)
 
 - Measured on 6 races, answering stay out to everything: 13-20 calls per 24-lap race before (pit asks every lap once the 2-lap `PW.stay` ran out, plus tyre, team-order and retirement calls), 3-6 now.
