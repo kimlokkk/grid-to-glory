@@ -1,6 +1,20 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.73.0', date: '20 Dec 2026', save: 2 };
+var APEX = { ver: '2.75.0', date: '20 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.75.0', d: 'The manager console', date: '20 Dec 2026', l: [
+    'On a computer (1100 x 600 and up) the manager game is a console of its own: a status bar across the top (team, round, Constructors place against the target, points, cash, the board, the race buttons) and a rail of tabs down the left. Phones keep the HQ they had.',
+    'HQ is a dashboard that fits the window: the next race with its map and facts, the constructors table with the board\'s line, your two drivers (form, trust, full profile), the car against the grid with the wind tunnel, the objectives and the paddock inbox.',
+    'Season, Car, Drivers, Staff and Money: every section becomes a panel with a title bar, laid out in two or three columns that each scroll on their own. The page never scrolls, and a column keeps its place when you sign, build or approach someone.',
+    'The race weekend is in the console too: the rail shows the sessions and ticks them off, practice and qualifying put your two cars side by side with the timing down the right, strategy puts both pit walls next to the sponsor goal and race targets, and the buttons sit along the bottom.',
+    'The race on a computer: a battle strip over each of your drivers, like the one in the driver game: his car in the middle, up to three cars ahead and three behind placed by the gap, the gap between each pair, DRS, and who is ahead and behind with the gap closing or growing per lap. The map gives up the room for it (on short screens the strips sit under the timing tower).',
+    'The race on a computer has a TV-style timing tower: the lap and the flag on top, one slim row per car with the position, team colour, code, places gained or lost since the start, the interval (or the gap to the leader, switch on top), the tyre and its age; pit stops, the fastest lap and retirements marked, your two cars lit, a line under the points.',
+    'Fixed: on a computer the race map was drawn taller than its box and cut off, so you only saw part of the circuit, zoomed in. It now shows the whole circuit.',
+    'Light by default, matching the rest of the game; the moon button in the status bar switches to dark (kept on that computer).'] },
+  { v: '2.74.0', d: 'The manager on a computer', date: '20 Dec 2026', l: [
+    'On a wide screen (1100px and more) every HQ tab lays its cards out in two columns instead of one narrow strip, and the Scouting, Academy and Director market lists run the full width. The team name is back in the header.',
+    'The Season tab uses the whole width, with the races still to come in two columns.',
+    'Race weekend: practice setups, qualifying plans and strategy show your two drivers side by side; the starting grid sits next to your cars; the result sits next to the classification.',
+    'The race: a big map on the left with your two drivers under it, and the whole timing tower on the right with the radio. Phones keep the layout they had.'] },
   { v: '2.73.0', d: 'Easier markets, a Season tab, research and parts you can feel', date: '20 Dec 2026', l: [
     'The Scouting cards and the Director market are a grid you scroll down, not a strip you swipe sideways.',
     'The Director market lists every free director (the pool is bigger too), and former F1 drivers the engineers loved (feedback 76 or more) come back as technical director candidates, tagged Ex-F1 driver.',
