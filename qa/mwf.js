@@ -83,6 +83,7 @@ const path = require('node:path');
       seedRnd(11); S = mgrNewCareer('QA Wall PC', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); mgrRace(S); if (!S.pu) S.pu = { v: PU.v, from: S.season, d: {} };
       S.mgr.mww = { s: S.season, r: S.round, w: { type: 'kering', start: 999, end: 999, int: 0 } }; UI.screen = 'hub'; render(); A['mw-go0'](); A['mw-fp']();
       o.fp = qa('.pcx-col .mwf-dr').length === 2 && document.documentElement.scrollHeight <= innerHeight + 1;
+      const th = getComputedStyle(document.querySelector('.mwf-bar i')); o.thumb = th.backgroundColor !== 'rgba(0, 0, 0, 0)' && parseFloat(th.width) >= 20;
       A['mw-q0'](); const cols = qa('.pcx-col'); o.q = !puOn(S) || (qa('.pcx-col .mwf-pu').length === 2 && !!cols[0].querySelector('.mwf-pu') && !!cols[1].querySelector('.mwf-pu'));
       A['mw-q'](); A['mw-q'](); A['mw-q'](); A['mw-strat'](); o.strat = qa('.pcx-col .mwf-tl').length === 2;
       A['mw-go'](); if (UI.mwRaf) { cancelAnimationFrame(UI.mwRaf); UI.mwRaf = 0; } UI.mw.run.pause = true; for (let i = 0; i < 60; i++) mwTick(S, UI.mw); render();

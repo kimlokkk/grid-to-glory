@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.77.0', date: '20 Dec 2026', save: 2 };
+var APEX = { ver: '2.77.1', date: '20 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.77.1', d: 'Setup sliders you can see', date: '20 Dec 2026', l: [
+    'Race weekend practice: the marker on each setup slider (rear wing, balance, suspension) was see-through, so you could not tell where the setting sat. It is now a solid dot, bigger, on a clearer bar. Same fix for the marker on the qualifying and strategy setup bars and the outline of the race mode you picked.'
+  ] },
   { v: '2.77.0', d: 'The Season tab, built for PC', date: '20 Dec 2026', l: [
     'Results on PC: the race cards sit on the left and the full classification of the race you pick opens beside them, no pop-up. The latest race shows first.',
     'Standings on PC: the drivers and teams tables side by side at full width, names on one line.',
