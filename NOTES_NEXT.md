@@ -378,6 +378,37 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.73.0 (20 Dec 2026): manager quality pass (ux169.js)
+- Markets: `.sct-rail` and `.stf-mk` are grids (CSS appended to `mhqCss`). The Director market (`mhqStaff` wrapper) lists every free director; `LEADP.pool.td` 10 -> 14 (`UX.tdPool`).
+- Ex-driver directors: `uxExTD(S, N)` runs before `exTPJoin` in a `leadMarket` wrapper. Retired F1 drivers with feedback >= 76, 1-3 seasons out, age <= 50, 4+ seasons, at most 2 a winter (60% each). Rating `30 + (fb-70)*1.6 + seasons*0.8 + 8*hgauss`. Marked `x.td`, person `exTD: 1`, `exd` kept; pool.td membership keeps them off the principal list.
+- Dressing room rows (`moodSection` wrapper): `pd-driver f1:i` and `sct-open`.
+- Season tab: `['sea','Season','kej']` in `MHQ.tabs`; the `vMhq` wrapper swaps `mhqHQ` for `uxSeason()` (svwSeason with the race button and driver/spectator tab links removed).
+- Research: `prvNextCard` wrapper adds direction, the banked estimate (`rshEst`), rank on the grid, the last race's gain (`t.dev.rs.eh[round-1]`, stored in a finishRace wrapper), the split history and the cost.
+- Parts: `PRT._pair` makes `prtBuildCost` 0.5 a car (`UX.pairCost`) when neither car has the part (`it.pair` marks it). `prt-b2` builds both; `prtRound` runs with the flag so the engineers' build is the pair price. Single-car builds stay 0.55.
+- Fix: the young driver test news (fac12, `k: 'test'` with `n`) showed "undefined" because tst110's testing story takes every `k: 'test'`. A `newsStory` wrapper gives it its JUNIORS story back; a `migrate` wrapper repairs stored stories. Found by the monkey test (seed 7).
+- qa/ux.js 22/22.
+
+## 2.72.0 (20 Dec 2026): principals headhunted (hh168.js)
+- `hhWinter` in a startNewSeason wrapper (round 0, F1, once a season: `S.lead.hh[N]`), after lead48's market. Buyers by prestige, the biggest first; at most one approach a winter.
+- Target (`hhTarget`): another team's principal under contract, under 65, `hhTenure` >= 2 (no history = from the start), buyer prestige >= his team's + 1, team performed (`hhPerf`: last season top 3 or a place better; the player: board target met, from `S.mgr.patLog`), value rating + 0.3 x stfRep >= buyer's principal + 6.
+- AI: hashed chance 0.45 (`N|hh|buyer|name`): `hhMove` buyer pays 0.5 x pay x years left to the team, pays off its own principal (LEADP.fireShare), the team left behind hires the best free candidate; news; `S.lead.hhLog`.
+- Player: hashed 0.7 → `S.mgr.hh = {b, s, from, fee}`, HQ card. Take: hhMove + m.log 'in', new board (pat/bd reset), prt/fbl/off reset. Stay: patience +10, both drivers' trust +3 (mood167). A race run with the offer open = stay (finishRace pre-hook).
+- Rumour (RUMOUR news) after the race 3 from the end when a bigger team already targets the player on this season's form. qa/hh.js 19 checks. `HH.off` restores the old market.
+
+## 2.71.0 (20 Dec 2026): drivers answer to your calls (mood167.js)
+- `S.mgr.mood = {t: {uid: trust -30..30}, log, pj: {part id judged}, low}`; the player's team only.
+- Title fight (`moodFight`): P4 or better and no more than 40% of 26 x rounds left (this one included) behind the leader.
+- Swap (pwOrder wrapper, the car ahead lets the team-mate by): team-mate in the fight and he is not -1; tyres 5+ laps fresher -3; he is in the fight -12; both -9; no reason -7; the one let through +2. A refused swap costs nothing.
+- Hold (first hold while the pair is within 2.5 s): the car behind in the fight and the car ahead not -5; 5+ laps fresher -2; else understood.
+- Parts (finishRace wrapper, once per part id): a part that ran a race on one car only; the other driver: in the fight while the receiver is not -9; receiver ahead in the championship -1; round <= 2 or level on points -3; he is ahead -6.
+- Effects: form += trust change x 0.6 (focus69 foState); renewal appeal += trust x 0.5 in drvAnswer (kind renew; can turn an answer either way); news at -15 once a season; x0.85 each winter. Radio line through mwSay after mw-to / mw-cb. Drivers tab: Dressing room above Scouting. qa/mood.js 20 checks. `MOOD.off` restores the old rules.
+
+## 2.70.0 (20 Dec 2026): your own academy (acd166.js)
+- Juniors already carried `d.acad` (F1 team id, random from mkt12 pickAcad / gen76); market22 ranks a team's own juniors +1. Now the principal edits it for his team: `acdSign`, `acdDrop`, `S.mgr.acd = {paid, ans, log, last, w}`.
+- Eligible: F2/F3 driver or reserve, age <= 22; 6 places; $1.5M a season from `t.fin.cash` at signing and each winter (`t.fin.acdPaid`). Answer: appeal = drvAppeal + drvRepEdge + 8 same flag as the principal, against demand = (pot - 70) x 2.6 + 6 x hgauss; another academy's junior needs our appeal above his team's, plus a $2M fee.
+- Winter (startNewSeason wrapper, round 0, once): every attribute + 0.15 x simulator level (facParts sim), scaled back so rating never passes pot; news "Academy report"; last season's juniors now in an F1 race seat graduate (news; acad cleared when the seat is elsewhere).
+- sctBase returns 3 for own juniors; drvAnswer adds 12 (ACD.loyal) to the appeal for an own junior (turns a "better team / more money" no into yes when that is enough). UI: Academy section after Scouting, Academy filter in Scouting, 🎓 Academy on F2/F3 cards, sign/release in the report. qa/acd.js 16 checks. `ACD.off` restores the old rules.
+
 ## 2.69.1 (20 Dec 2026): sponsor targets follow the car
 - src/spr165.js: `sprReview(S)` at the season start (startNewSeason wrapper, and migrate for a save at round 0), once a season (`S.spx.rv`).
 - Each title/partner deal keeps its signed target in `tgt0`; `tgt = max(tgt0, sprReal)`, where `sprReal` = the team's board target (`t.dev.target`, fallback pace rank) for the title sponsor, +1 for a partner, clamped 1-10. Eases only; returns toward `tgt0` when the car comes back.

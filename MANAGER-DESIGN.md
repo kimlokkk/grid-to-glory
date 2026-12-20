@@ -107,3 +107,29 @@ Design target stays "believable, not 100% realistic", phone first, short races (
 Sources (searches, Dec 2026): f1manager.com (car development and research guide, beginner's guide, race strategy guide), Epic Games
 Store "Create a team" guide, simracingsetup.com, traxion.gg, GameFAQs (Giok90), Steam community guides. Pages could not be opened
 from this environment (host not allowed); details come from search summaries, so the numbers are approximate.
+
+## 4. Second study (20 Dec 2026): gaps left after steps 1 to 7
+
+Sources this time: F1 Manager 2024 reviews and guides (Bleacher Report, TechRadar, Car Throttle, Shacknews, Epic Games Store
+Create a Team guide, f1manager.com car development and race strategy guides, racinggames.gg sponsors/affiliates feature,
+Frontier forum and Steam wishlist threads). Reviewers praise its Create a Team and Mentality and call its driver dynamics weak.
+
+Checked against our code, in a suggested order (fit with what exists first):
+1. **Your own academy.** S.juniors already carry `acad` (team id), finAcad charges $1.5M each, but the pick is random
+   (mkt12 pickAcad, gen76). The player cannot sign, drop or develop juniors. The reference game has up to 10 affiliates who
+   use the team's facilities. Builds on sct164 (F3 juniors filter) and the Mentality/Scouting buildings (ops139).
+2. **Choose your sponsors.** spxWinter picks every deal for every team; the player only sees the result. Offers in the
+   winter (money against target, years, naming, an upfront payment) for the player's team; the AI keeps spxWinter.
+3. **Drivers answer to your calls.** Team orders (hold/swap), which car gets a new part first (prt129), the bonus level
+   (dtg138) and a No. 1 promise change nothing about a driver's mood today. Tie them to Focus and the loyalty used by
+   drvAnswer for renewals. This is where the reference game is weakest.
+4. **Buying a driver out.** The driver career market has buyouts (market22); the manager has none (drv118: no buyout).
+   A release fee from the budget, refused by top teams for their lead driver.
+5. **Race engineers** (cut from step 3): one per driver, setup speed in practice, the quality of race calls, chemistry.
+6. **Crash damage costs parts.** Damage (2.9.0) ends with the race; the reference game has part condition and spares.
+   Repairs from the budget, a spare count per part, a part worn by a crash fitted with a penalty.
+7. **Long-term board plan** (three seasons) next to the season objectives (gol133).
+8. **Sprint weekends:** none today. Format variety; the engine runs short races already.
+9. **A vote on new rules** among principals before a regulation change (regdyn100).
+10. **Create your own team** as an 11th entry: the reference game's headline, but many places assume 10 teams (target
+    clamps 1-10, 20 cars). Largest and riskiest; takeovers (tko147, own148) already cover part of the fantasy.
