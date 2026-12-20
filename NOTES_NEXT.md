@@ -378,6 +378,15 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.73.0 (20 Dec 2026): manager quality pass (ux169.js)
+- Markets: `.sct-rail` and `.stf-mk` are grids (CSS appended to `mhqCss`). The Director market (`mhqStaff` wrapper) lists every free director; `LEADP.pool.td` 10 -> 14 (`UX.tdPool`).
+- Ex-driver directors: `uxExTD(S, N)` runs before `exTPJoin` in a `leadMarket` wrapper. Retired F1 drivers with feedback >= 76, 1-3 seasons out, age <= 50, 4+ seasons, at most 2 a winter (60% each). Rating `30 + (fb-70)*1.6 + seasons*0.8 + 8*hgauss`. Marked `x.td`, person `exTD: 1`, `exd` kept; pool.td membership keeps them off the principal list.
+- Dressing room rows (`moodSection` wrapper): `pd-driver f1:i` and `sct-open`.
+- Season tab: `['sea','Season','kej']` in `MHQ.tabs`; the `vMhq` wrapper swaps `mhqHQ` for `uxSeason()` (svwSeason with the race button and driver/spectator tab links removed).
+- Research: `prvNextCard` wrapper adds direction, the banked estimate (`rshEst`), rank on the grid, the last race's gain (`t.dev.rs.eh[round-1]`, stored in a finishRace wrapper), the split history and the cost.
+- Parts: `PRT._pair` makes `prtBuildCost` 0.5 a car (`UX.pairCost`) when neither car has the part (`it.pair` marks it). `prt-b2` builds both; `prtRound` runs with the flag so the engineers' build is the pair price. Single-car builds stay 0.55.
+- qa/ux.js 22/22.
+
 ## 2.72.0 (20 Dec 2026): principals headhunted (hh168.js)
 - `hhWinter` in a startNewSeason wrapper (round 0, F1, once a season: `S.lead.hh[N]`), after lead48's market. Buyers by prestige, the biggest first; at most one approach a winter.
 - Target (`hhTarget`): another team's principal under contract, under 65, `hhTenure` >= 2 (no history = from the start), buyer prestige >= his team's + 1, team performed (`hhPerf`: last season top 3 or a place better; the player: board target met, from `S.mgr.patLog`), value rating + 0.3 x stfRep >= buyer's principal + 6.

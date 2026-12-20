@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.72.0', date: '20 Dec 2026', save: 2 };
+var APEX = { ver: '2.73.0', date: '20 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.73.0', d: 'Easier markets, a Season tab, research and parts you can feel', date: '20 Dec 2026', l: [
+    'The Scouting cards and the Director market are a grid you scroll down, not a strip you swipe sideways.',
+    'The Director market lists every free director (the pool is bigger too), and former F1 drivers the engineers loved (feedback 76 or more) come back as technical director candidates, tagged Ex-F1 driver.',
+    'Your own drivers: Full profile and Scout report buttons in the Dressing room.',
+    'The manager HQ has a Season tab: the calendar, results, standings, news, history and world from the driver career.',
+    'Research: the card says where your split is heading and how fast (up to 30 points a race), what is banked for next year\'s car in seconds a lap, how that compares with the grid, what the last race added, the split race by race, and what it costs this year.',
+    'Parts: build a part for both cars at once at the price the AI pays for one package. One car first is still there to test a part, at 55% a car. When you leave a part, the engineers build both cars at the both-cars price.'] },
   { v: '2.72.0', d: 'Principals get headhunted', date: '20 Dec 2026', l: [
     'A principal under contract used to be safe from other teams. Now, once the winter market is done, one bigger team at most tries to buy out a principal who performs elsewhere: two seasons or more at his team, a team that did well, and clearly better than the principal the bigger team has.',
     'That can be you. The offer waits on the HQ tab: take the job (their money buys you out, and you start with their board, drivers and car) or stay (your board gains patience and your drivers trust you more). Racing on without an answer means you stay.',

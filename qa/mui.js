@@ -31,7 +31,7 @@ const path = require('node:path');
       return o;
     });
     ck('no HQ before the player runs a team', r.pool, r);
-    ck('HQ bottom bar: HQ, Car, Drivers, Staff, Money', r.tabs === 'hq,car,drv,staff,fin', r.tabs);
+    ck('HQ bottom bar: HQ, Season, Car, Drivers, Staff, Money', r.tabs === 'hq,sea,car,drv,staff,fin', r.tabs);
     ck('HQ: next race with weekend and simulate, the three numbers, both drivers', r.hq.next && r.hq.kpi && r.hq.drivers, r.hq);
     ck('Car: four parts, the design office and factory, next year\'s car', r.car.parts && r.car.proj && r.car.next, r.car);
     ck('package timing replaces the principal\'s threshold for your team only', r.tm.ok, r.tm);
