@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.77.1', date: '20 Dec 2026', save: 2 };
+var APEX = { ver: '2.78.0', date: '20 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.78.0', d: 'The race is yours', date: '20 Dec 2026', l: [
+    'Fewer calls in the manager race: only your pit window, a safety car and rain stop the race now. Worn tyres, your two cars nose to tail and a retirement come over the radio and the race keeps going (tyre % on each card, team orders in the Orders tab, BOX on each card).',
+    'Stay out means stay out: the engineer asks about a stop once per stint. Say stay out (or carry on past the call) and he will not ask again until that driver has stopped; box him yourself whenever you want. Wait on the rain does the same.',
+    'Keyboard in the race: Space to pause and go, 1 2 3 for the speed. When a call is up, its number answers it and Enter takes the highlighted answer. Esc closes the mode chooser. The keys are shown on a computer.',
+    'Race speed back to how it was: 1x, 3x, 8x.'
+  ] },
   { v: '2.77.1', d: 'Setup sliders you can see', date: '20 Dec 2026', l: [
     'Race weekend practice: the marker on each setup slider (rear wing, balance, suspension) was see-through, so you could not tell where the setting sat. It is now a solid dot, bigger, on a clearer bar. Same fix for the marker on the qualifying and strategy setup bars and the outline of the race mode you picked.'
   ] },

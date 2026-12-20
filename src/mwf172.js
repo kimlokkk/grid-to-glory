@@ -205,7 +205,7 @@ function mwfAskTxt(R, f, x) {
     if (p[0] === 'pbox' || p[0] === 'pstay') {
       var f = car(p[1]); if (!f) return; delete ask[f.di];
       if (p[0] === 'pbox') { var pl = (f.plan || []).slice(), k = pwBox(R, f, p[2]); if (k) { f.plan = pl.filter(function (x) { return x.lap > f.lap + 2; }); mwSay(M, lastName(f.d) + ', box box, ' + COMP[k].n.toLowerCase() + 's.', 0, 'pit'); } }
-      else { pwStay(R, f); mwSay(M, lastName(f.d) + ', stay out. We look again in ' + PW.stay + ' laps.', 0, ''); }
+      else { pwStay(R, f); mwSay(M, lastName(f.d) + ', stay out. Your call: no more pit calls this stint, box him yourself when you want.', 0, ''); }
       M.call = null; if (M.run && !R.done && M.run.pause && !M.run.lights) mwGo(M); else mwPaint(S, M, true);
       return;
     }

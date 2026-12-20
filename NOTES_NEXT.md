@@ -378,6 +378,13 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.78.0 (20 Dec 2026): the race is yours, fewer calls, keys (mwc174.js)
+
+- Measured on 6 races, answering stay out to everything: 13-20 calls per 24-lap race before (pit asks every lap once the 2-lap `PW.stay` ran out, plus tyre, team-order and retirement calls), 3-6 now.
+- `MWC.quiet` (tyre, mates, dnf): a `mwCall` wrapper turns these into radio lines (mates: nothing) and loops on to the next call. A pit call sets `R.pw.mwcMute[di] = f.stops`; an `engineerLap` wrapper drops `R.pw.ask[di]` while the stint is muted. Wait on rain/dry mutes too. A stop (`f.stops++`) ends the mute. The safety car call does not mute.
+- Keys (`mwcKey`, document keydown, race step only, not in inputs or a modal): Space = `mw-pause`, 1-3 = `MW.spd`, with a call up 1-9 click the answer buttons and Enter the `.pri` one, Esc = `mwf-x`. Hints only with `(pointer: fine)`: `<kbd>` numbers through a `mwrCall` wrapper, a line in `#mw-spd` through a `mwPaint` wrapper.
+- `MW.spd` back to `[['1x',2],['3x',6],['8x',16]]` (mwk125's values); the stay-out radio line in mwf172 says no more calls this stint. Test: qa/mwc.js (8 checks).
+
 ## 2.77.1 (20 Dec 2026): setup slider marker visible
 
 - `var(--ink)` is only defined inside `.team-hq.tg` and the paddock pages (`.pd42`, `.pw42`, `.pn42`), not on `:root`. Used as a background it resolved to transparent, so the practice slider dot (`.mwf-bar i`), the `.mwv-trk i` marker and the `.mwf-row.set` border were invisible. They use `var(--fg)` now; the dot is 22px with a white ring and a shadow. qa/mwf.js checks the dot is solid.
