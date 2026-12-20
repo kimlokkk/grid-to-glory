@@ -12114,8 +12114,31 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.69.1', date: '20 Dec 2026', save: 2 };
+var APEX = { ver: '2.73.0', date: '20 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.73.0', d: 'Easier markets, a Season tab, research and parts you can feel', date: '20 Dec 2026', l: [
+    'The Scouting cards and the Director market are a grid you scroll down, not a strip you swipe sideways.',
+    'The Director market lists every free director (the pool is bigger too), and former F1 drivers the engineers loved (feedback 76 or more) come back as technical director candidates, tagged Ex-F1 driver.',
+    'Your own drivers: Full profile and Scout report buttons in the Dressing room.',
+    'The manager HQ has a Season tab: the calendar, results, standings, news, history and world from the driver career.',
+    'Research: the card says where your split is heading and how fast (up to 30 points a race), what is banked for next year\'s car in seconds a lap, how that compares with the grid, what the last race added, the split race by race, and what it costs this year.',
+    'Parts: build a part for both cars at once at the price the AI pays for one package. One car first is still there to test a part, at 55% a car. When you leave a part, the engineers build both cars at the both-cars price.',
+    'Fix: the young driver test news no longer shows "undefined" as its headline.'] },
+  { v: '2.72.0', d: 'Principals get headhunted', date: '20 Dec 2026', l: [
+    'A principal under contract used to be safe from other teams. Now, once the winter market is done, one bigger team at most tries to buy out a principal who performs elsewhere: two seasons or more at his team, a team that did well, and clearly better than the principal the bigger team has.',
+    'That can be you. The offer waits on the HQ tab: take the job (their money buys you out, and you start with their board, drivers and car) or stay (your board gains patience and your drivers trust you more). Racing on without an answer means you stay.',
+    'Three races before the end of a season, the paddock tells you when a bigger team already likes your work. AI principals move the same way, and the team left behind hires the best free candidate.'
+  ] },
+  { v: '2.71.0', d: 'Drivers answer to your calls', date: '20 Dec 2026', l: [
+    'Each of your drivers now keeps a trust in you. A team order he has to swallow, or a new part that goes to the other car first, costs trust, unless he can see why you did it.',
+    'He understands when his team-mate is in the title fight and he is not, when his team-mate was on much fresher tyres, and when the part went to the car ahead of him in the championship. He does not when he is the one fighting for the title. Telling the cars to hold position only hurts the contender behind.',
+    'The radio tells you how he took the call. Trust moves his form at once and counts when his contract is up; it fades a little each winter. The Drivers tab has a Dressing room with each driver\'s trust and the reasons.'
+  ] },
+  { v: '2.70.0', d: 'Your own academy', date: '20 Dec 2026', l: [
+    'As team principal you now run the team\'s junior academy: up to 6 F2 and F3 drivers aged 22 or younger, $1.5M a season each. Sign one with 🎓 Academy on his Scouting card or in his scout report; the Drivers tab lists your juniors under Scouting, and Scouting has an Academy filter.',
+    'A junior says yes when your team appeals to him enough: the same pull as the driver market, plus a bonus when he shares your flag. A star wants a bigger team; a junior of another academy also needs a team that appeals more than his own, and a $2M release fee.',
+    'Every winter your simulator coaches them (more with a better simulator), never past their potential, so they are ready for F1 sooner. Your scouts know your juniors completely, and a junior leans your way when you offer him a race seat. If another team gives him an F1 race seat, he graduates and leaves.'
+  ] },
   { v: '2.69.1', d: 'Sponsor targets follow the car', date: '20 Dec 2026', l: [
     'A sponsor used to keep the target it signed for the whole contract, even after the car fell back: partners signed when the car was the 2nd best kept asking P3 from a car that is now 8th.',
     'At every season start, once the new car is built, each deal is reviewed. The target becomes the easier of the one it signed and what the new car makes realistic: the board target for the title sponsor, one place more for a partner. It never asks for more than it signed, and goes back toward it if the car returns.',
@@ -30692,6 +30715,572 @@ function sprReview(S) {
   if (typeof startNewSeason === 'function') { var s0 = startNewSeason; startNewSeason = function (S) { var r = s0.apply(this, arguments); try { if (r !== false) sprReview(S); } catch (e) { } return r; }; }
   if (typeof migrate === 'function') { var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { sprReview(g); } catch (e) { } return g; }; }
   if (typeof spxStatus === 'function') { var t0 = spxStatus; spxStatus = function (S, t, d) { var r = t0.apply(this, arguments); try { if (d && d.eased === S.season && (S.round || 0) === 0) return ['new', 'Eased from P' + d.tgt0]; } catch (e) { } return r; }; }
+})();
+'use strict';
+/* ===== 2.70.0: your own academy (manager career, the player's team) =====
+   Junior drivers in F2 and F3 already carry an academy (d.acad = an F1 team id), picked at random when they are made
+   (mkt12 pickAcad, gen76), and an F1 team ranks its own juniors a little higher in the market (market22). The player could
+   not touch any of it. Now the principal runs the team's academy:
+   - Sign a junior (F2 or F3, age 22 or less) from the Scouting card or report. Up to ACD.slots at once, ACD.cost a season each,
+     paid from the team's cash at signing and again every winter.
+   - He says yes when the team appeals to him enough: the same appeal as the driver market (constructors' place, prestige,
+     the principal's reputation) plus a home bonus when he shares the principal's flag, against a demand that grows with his
+     potential. A junior of another academy also needs a team that appeals more than his own, and costs a release fee.
+   - Every winter the team's simulator coaches them: each attribute grows by ACD.grow x simulator level (1-5), never past his
+     potential. They reach F1 sooner; the ceiling itself does not move (that stays with yt113/yt154 in F1).
+   - Your scouts know your juniors completely (Full file), and a junior of yours adds ACD.loyal to the team's appeal when you
+     offer him a race seat.
+   - A junior who takes another team's F1 race seat graduates and leaves the academy, with news. ACD.off restores the old rules. */
+var ACD = { v: 1, off: false, slots: 6, cost: 1.5, maxAge: 22, grow: 0.15, loyal: 12, home: 8, fee: 2, keys: ['pace', 'cons', 'race', 'wet', 'tyre'] };
+function acdTeam(S) { return !ACD.off && S && S.world && typeof drvTeam === 'function' ? drvTeam(S) : null; }
+function acdState(S) { var m = S.mgr; if (!m.acd) m.acd = { v: 1, paid: {}, ans: {}, log: [], last: {} }; return m.acd; }
+function acdPool(S) { var out = []; ['f2', 'f3'].forEach(function (l) { var v = worldView(S, l); v.drivers.concat(v.reserves).forEach(function (d) { if (d && d.uid && d.uid !== S.playerUid) out.push(d); }); }); worldView(S, 'f1').reserves.forEach(function (d) { if (d && d.uid && d.uid !== S.playerUid) out.push(d); }); return out; }
+function acdJuniors(S, t) { t = t || acdTeam(S); if (!t) return []; return acdPool(S).filter(function (d) { return d.acad === t.id; }); }
+function acdMine(S, d) { var t = acdTeam(S); return !!(t && d && d.acad === t.id && acdPool(S).indexOf(d) >= 0); }
+function acdLeague(S, d) { var w = typeof sctWhere === 'function' ? sctWhere(S, d) : null; return w ? w.l : null; }
+function acdCan(S, d) { var l = acdLeague(S, d); return (l === 'f2' || l === 'f3') && d.age <= ACD.maxAge; }
+function acdPos(S, d) { var l = acdLeague(S, d); if (!l) return null; var v = worldView(S, l); if (v.drivers.indexOf(d) < 0) return null; var L = v.drivers.slice().sort(function (a, b) { return (b.pts || 0) - (a.pts || 0) || (b.wins || 0) - (a.wins || 0); }); return L.indexOf(d) + 1; }
+function acdDemand(S, d) { return Math.max(0, ((d.pot || ovr(d)) - 70) * 2.6) + 6 * hgauss(d.uid + '|acd|' + S.season); }
+function acdAppeal(S, t, d) { return drvAppeal(S, t) + drvRepEdge(S) + (S.mgr && d.nat && d.nat === S.mgr.nat ? ACD.home : 0); }
+function acdAnswer(S, t, d) {
+  if (!acdCan(S, d)) return { yes: false, why: d.age > ACD.maxAge ? 'too old for an academy' : 'not in F2 or F3' };
+  if (acdJuniors(S, t).length >= ACD.slots) return { yes: false, why: 'the academy is full (' + ACD.slots + ' places)' };
+  var app = acdAppeal(S, t, d), dem = acdDemand(S, d), own = d.acad != null && d.acad !== t.id ? S.teams[d.acad] : null;
+  if (own && drvAppeal(S, own) >= app) return { yes: false, why: 'he stays with the ' + own.name + ' academy', app: Math.round(app), dem: Math.round(dem) };
+  if (app < dem) return { yes: false, why: 'he hopes a bigger team calls', app: Math.round(app), dem: Math.round(dem) };
+  return { yes: true, own: own, app: Math.round(app), dem: Math.round(dem) };
+}
+function acdPay(S, t, v, why) { if (!t.fin) return; t.fin.cash -= v; t.fin.acdPaid = Math.round(((t.fin.acdPaid || 0) + v) * 10) / 10; }
+function acdSign(S, uid) {
+  var t = acdTeam(S), d = sctFind(S, uid); if (!t || !d || acdMine(S, d)) return null;
+  var st = acdState(S), a = acdAnswer(S, t, d); st.ans[uid] = { s: S.season, yes: a.yes, why: a.why || '' };
+  if (!a.yes) return a;
+  var fee = a.own ? ACD.fee : 0; acdPay(S, t, ACD.cost + fee); st.paid[uid] = S.season; d.acad = t.id;
+  st.log.push({ s: S.season, r: S.round || 0, k: 'in', n: d.name, fee: fee });
+  pushNews(S, { k: 'garage', kick: 'ACADEMY', t: t.id, head: d.name + ' joins the ' + t.name + ' academy', sub: (a.own ? 'He leaves the ' + a.own.name + ' academy; a release fee of $' + fee + 'M is paid. ' : '') + 'The ' + (acdLeague(S, d) || '').toUpperCase() + ' driver (' + d.age + ') costs $' + ACD.cost + 'M a season.' });
+  return a;
+}
+function acdDrop(S, uid) {
+  var t = acdTeam(S), d = sctFind(S, uid), st; if (!t || !d || d.acad !== t.id) return false;
+  d.acad = null; st = acdState(S); delete st.paid[uid]; st.log.push({ s: S.season, r: S.round || 0, k: 'out', n: d.name });
+  pushNews(S, { k: 'garage', kick: 'ACADEMY', t: t.id, head: t.name + ' release ' + d.name + ' from the academy', sub: 'The place is free for another junior.' });
+  return true;
+}
+/* the winter: fees, coaching, graduates */
+function acdWinter(S) {
+  var t = acdTeam(S); if (!t || (S.round || 0) !== 0) return; var st = acdState(S); if (st.w === S.season) return; st.w = S.season;
+  var sim = typeof facParts === 'function' ? facParts(t).sim || 3 : 3, g = ACD.grow * sim, rep = [];
+  Object.keys(st.last).forEach(function (uid) {   /* last season's juniors who now race in F1 */
+    var d = sctFind(S, uid); if (!d) return; var v = worldView(S, 'f1'); if (v.drivers.indexOf(d) < 0) return;
+    if (d.team === t.id) pushNews(S, { k: 'garage', kick: 'ACADEMY', t: t.id, s: S.season, r: 0, head: 'Academy graduate ' + d.name + ' races for ' + t.name, sub: 'From your junior programme to your race seat.' });
+    else { pushNews(S, { k: 'garage', kick: 'ACADEMY', t: t.id, s: S.season, r: 0, head: d.name + ' graduates to ' + (S.teams[d.team] || {}).name, sub: 'He leaves your academy for an F1 race seat elsewhere.' }); }
+    if (d.acad === t.id) d.acad = null;
+  });
+  st.last = {};
+  acdJuniors(S, t).forEach(function (d) {
+    if (st.paid[d.uid] !== S.season) { acdPay(S, t, ACD.cost); st.paid[d.uid] = S.season; }
+    var before = rating(d);
+    if (acdLeague(S, d) !== 'f1') ACD.keys.forEach(function (k) { if (typeof d[k] === 'number') d[k] += g; });
+    var cap = d.pot || before; if (rating(d) > cap && rating(d) > before) { var f = Math.max(0, (cap - before) / (rating(d) - before)); ACD.keys.forEach(function (k) { if (typeof d[k] === 'number') d[k] -= g * (1 - f); }); }
+    d.acdG = Math.round((rating(d) - before) * 10) / 10; rep.push(d.name.split(' ').pop() + ' +' + d.acdG.toFixed(1));
+    st.last[d.uid] = 1;
+  });
+  if (rep.length) pushNews(S, { k: 'garage', kick: 'ACADEMY', t: t.id, s: S.season, r: 0, head: 'Academy report: ' + rep.length + ' junior' + (rep.length === 1 ? '' : 's') + ' coached', sub: 'Simulator level ' + Math.round(sim) + '. ' + rep.join(' · ') + '. $' + (ACD.cost * rep.length).toFixed(1) + 'M for the season.' });
+}
+/* the Drivers tab: the academy below Scouting */
+function acdCss() {
+  return '<style>.acd{display:grid;gap:8px}.acd-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 11px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;opacity:.75}.acd-top b{font-family:var(--mono)}' +
+    '.acd-r{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card,#fff);box-shadow:0 1px 0 rgba(0,0,0,.06),0 0 0 1px rgba(127,127,127,.14);cursor:pointer}' +
+    '.acd-r .nm b{display:block;font:800 14px/1.15 var(--body)}.acd-r .nm small{display:block;opacity:.7;font-size:11.5px;margin-top:2px}.acd-r .nm em{font-style:normal;font-family:var(--mono);font-weight:800}' +
+    '.acd-r .rt{text-align:right}.acd-r .rt b{display:block;font:900 20px/1 var(--mono)}.acd-r .rt small{display:block;font-size:11px;margin-top:3px;color:#b8860b}' +
+    '.acd-g{color:#1f9d55}.acd-e{padding:14px;border-radius:14px;border:1px dashed rgba(127,127,127,.35);font-size:13px;line-height:1.45;opacity:.85}' +
+    '.sct-acd{display:inline-flex;align-items:center;gap:4px;font:800 10px/1 var(--mono);padding:4px 7px;border-radius:999px;background:rgba(245,197,24,.22);color:inherit}</style>';
+}
+function acdSection(S, t) {
+  var L = acdJuniors(S, t).sort(function (a, b) { return (b.pot || 0) - (a.pot || 0); }), sim = typeof facParts === 'function' ? Math.round(facParts(t).sim || 3) : 3;
+  var h = acdCss() + '<div class="hqx-sec">Academy<span class="tab7-seats">' + L.length + '/' + ACD.slots + '</span></div><div class="acd"><div class="acd-top"><span>Juniors <b>' + L.length + '/' + ACD.slots + '</b> · <b>$' + (L.length * ACD.cost).toFixed(1) + 'M</b>/season</span><span>Sim <b>L' + sim + '</b> · +' + (ACD.grow * sim).toFixed(2) + '/winter</span></div>';
+  if (!L.length) h += '<div class="acd-e">No juniors yet. In Scouting, open the F2 or F3 filter and tap 🎓 Academy on a driver of ' + ACD.maxAge + ' or younger. Your simulator coaches them every winter, your scouts know them fully, and they lean your way when you offer a race seat.</div>';
+  L.forEach(function (d) {
+    var l = (acdLeague(S, d) || '').toUpperCase(), p = acdPos(S, d), w = sctWhere(S, d);
+    h += '<div class="acd-r" data-act="sct-open" data-v="' + d.uid + '"><span>' + (typeof helmetSVG === 'function' ? helmetSVG(d, 40) : '') + '</span><div class="nm"><b>' + (typeof flagE === 'function' ? flagE(d.nat) + ' ' : '') + esc(d.name) + '</b><small>' + l + (w && w.res ? ' reserve' : p ? ' · P' + p + ' this season' : '') + ' · age ' + d.age + (d.acdG ? ' · <span class="acd-g">+' + d.acdG.toFixed(1) + ' last winter</span>' : '') + '</small></div><div class="rt"><b>' + ovr(d) + '</b><small>' + (typeof sctStarsTxt === 'function' ? sctStarsTxt(potStars(d.pot || ovr(d))) : '') + '</small></div></div>';
+  });
+  return h + '</div>';
+}
+(function () {
+  if (typeof SCT !== 'undefined' && !SCT.filters.some(function (x) { return x[0] === 'ac'; })) SCT.filters.splice(2, 0, ['ac', 'Academy']);
+  if (typeof sctList === 'function') { var l0 = sctList; sctList = function (S, f) { if (f === 'ac') return acdJuniors(S); return l0.apply(this, arguments); }; }
+  if (typeof sctBase === 'function') { var b0 = sctBase; sctBase = function (S, d) { try { if (acdMine(S, d)) return 3; } catch (e) { } return b0.apply(this, arguments); }; }
+  if (typeof drvAnswer === 'function') { var a0 = drvAnswer; drvAnswer = function (S, t, d, kind) {
+    var a = a0.apply(this, arguments);
+    try { if (!ACD.off && kind === 'sign' && d && d.acad === t.id && !a.yes && a.app != null && /better team|more money/.test(a.why || '') && a.app + ACD.loyal >= a.dem) { a.yes = true; a.why = null; a.acd = 1; } else if (!ACD.off && d && d.acad === t.id && a.app != null) a.app += ACD.loyal; } catch (e) { }
+    return a; }; }
+  if (typeof startNewSeason === 'function') { var s0 = startNewSeason; startNewSeason = function (S) { var r = s0.apply(this, arguments); try { if (r !== false && S && S.mgr) acdWinter(S); } catch (e) { } return r; }; }
+  if (typeof mhqDrv === 'function') { var d0 = mhqDrv; mhqDrv = function (S, t) { var h = d0.apply(this, arguments); try { if (acdTeam(S) === t) { var cut = h.indexOf('<p class="sct-note">'); cut = cut >= 0 ? h.indexOf('</div>', h.indexOf('</p>', cut)) + 6 : -1; h = cut > 5 ? h.slice(0, cut) + acdSection(S, t) + h.slice(cut) : h + acdSection(S, t); } } catch (e) { } return h; }; }
+  if (typeof sctCard === 'function') { var c0 = sctCard; sctCard = function (S, d) { var h = c0.apply(this, arguments); try {
+    if (!acdTeam(S)) return h;
+    if (acdMine(S, d)) return /<span class="sct-later">/.test(h) ? h.replace(/<span class="sct-later">[^<]*<\/span>/, '<span class="sct-acd">🎓 Your junior</span>') : h.replace('<span class="sct-from">', '<span class="sct-from">🎓 ');
+    if (acdCan(S, d)) return h.replace(/<span class="sct-later">[^<]*<\/span>/, '<button class="btn sm" data-act="acd-sign" data-v="' + d.uid + '">🎓 Academy</button>');
+  } catch (e) { } return h; }; }
+  if (typeof sctReport === 'function') { var r0 = sctReport; sctReport = function (S, d) { var h = r0.apply(this, arguments); try {
+    if (!acdTeam(S)) return h; var st = acdState(S), a = st.ans[d.uid], note = '', btn = '';
+    if (acdMine(S, d)) { note = 'In your academy since ' + (function () { var x = st.log.filter(function (q) { return q.k === 'in' && q.n === d.name; }).pop(); return x ? 'S' + x.s : 'before you came'; })() + (d.acdG ? '; +' + d.acdG.toFixed(1) + ' from the simulator last winter' : '') + '.'; btn = '<button class="btn" data-act="acd-drop" data-v="' + d.uid + '">🎓 Release</button>'; }
+    else if (acdCan(S, d)) { note = d.acad != null ? 'In the ' + (S.teams[d.acad] || {}).name + ' academy: he needs a team that appeals more, and a $' + ACD.fee + 'M release fee.' : 'Free to join an academy.'; if (a && a.s === S.season && !a.yes) note += ' Your offer this season: no, ' + a.why + '.'; btn = '<button class="btn" data-act="acd-sign" data-v="' + d.uid + '|m">🎓 Sign to academy · $' + ACD.cost + 'M</button>'; }
+    if (note) h = h.replace('</ul></div>', '<li>🎓 ' + esc(note) + '</li></ul></div>');
+    if (btn) h = h.replace('<button class="btn" data-act="mclose">', btn + '<button class="btn" data-act="mclose">');
+  } catch (e) { } return h; }; }
+  if (typeof A !== 'undefined') {
+    A['acd-sign'] = function (x) { var p = String(x.v).split('|'), a = acdSign(S, p[0]); if (!a) return; save(); if (typeof toast === 'function') toast(a.yes ? '🎓 He joins your academy' : '🎓 No: ' + a.why); if (p[1] === 'm' || !a.yes) { var d = sctFind(S, p[0]); if (d) showModal(sctReport(S, d)); } render(); };
+    A['acd-drop'] = function (x) { if (!acdDrop(S, String(x.v))) return; save(); var d = sctFind(S, String(x.v)); if (d) showModal(sctReport(S, d)); render(); };
+  }
+})();
+'use strict';
+/* ===== 2.71.0: drivers answer to your calls (manager career, the player's team) =====
+   Team orders and which car gets a new part first cost nothing before. Now each of your drivers keeps a trust in you
+   (-30 to +30), and a call he has to swallow moves it, unless he can see why you made it:
+   - Swap (he lets his team-mate by): understood when the team-mate is in the title fight and he is not (-1); a little when
+     the team-mate is on tyres 5+ laps fresher (-3); hard when he is the one in the title fight (-12) or both are (-9);
+     otherwise -7. The one let through gains +2.
+   - Hold (told not to attack): only hurts when he is in the title fight and the car ahead is not (-5), or he is on much
+     fresher tyres (-2). Bringing two cars home is understood.
+   - A new part on one car only, after its first race: the other driver understands when the car that got it is ahead of
+     him in the championship (-1); not when he is ahead (-6), or in the title fight while the other is not (-9); -3 early on.
+   "In the title fight": P4 or better in the drivers' championship and no more than 40% of the points still to race
+   (26 a round) behind the leader. A swap the driver refuses (pw120's rule) costs nothing.
+   Trust moves his form at once (x MOOD.form) and counts in renewal talks (x MOOD.renew on the appeal). It fades x0.85
+   each winter. The Drivers tab shows it with the reasons, and the radio says how he took the call. MOOD.off: old rules. */
+var MOOD = { v: 1, off: false, max: 30, form: 0.6, renew: 0.5, fade: 0.85, fresh: 5, share: 0.4,
+  swap: { title: -1, tyre: -3, rival: -12, both: -9, none: -7, gain: 2 }, hold: { rival: -5, tyre: -2 }, part: { lead: -1, early: -3, ahead: -6, rival: -9 } };
+function moodTeam(S) { return !MOOD.off && typeof offMyTeam === 'function' ? offMyTeam(S) : null; }
+function moodState(S) { var m = S.mgr; if (!m.mood) m.mood = { v: 1, t: {}, log: [], pj: {}, low: {} }; return m.mood; }
+function moodOf(S, d) { var st = moodState(S); return st.t[d.uid] || 0; }
+function moodLeft(S) { return Math.max(0, seasonRounds(S) - (S.round || 0)); }   /* rounds still to race, this one included */
+function moodFight(S, d) {
+  var ds = driverStandings(S), i = ds.indexOf(d); if (i < 0 || i > 3) return false;
+  return (ds[0].pts || 0) - (d.pts || 0) <= 26 * moodLeft(S) * MOOD.share;
+}
+function moodWhere(S, d) { var ds = driverStandings(S), i = ds.indexOf(d); return 'P' + (i + 1) + (i > 0 ? ', ' + ((ds[0].pts || 0) - (d.pts || 0)) + ' pts off the lead' : ', leading'); }
+function moodAdd(S, d, dv, k, why) {
+  if (!d || !d.uid || !dv && k !== 'ok') return; var st = moodState(S), t = moodTeam(S);
+  st.t[d.uid] = clamp((st.t[d.uid] || 0) + dv, -MOOD.max, MOOD.max);
+  st.log.push({ s: S.season, r: (S.round || 0) + 1, u: d.uid, n: d.name, k: k, dv: dv, why: why }); if (st.log.length > 40) st.log.shift();
+  if (dv && typeof focOn === 'function' && focOn(S) && typeof foState === 'function') { var fo = foState(S, d); fo.f = +clamp(fo.f + dv * MOOD.form, 0, 100).toFixed(2); }
+  if (t && st.t[d.uid] <= -15 && st.low[d.uid] !== S.season && typeof pushNews === 'function') { st.low[d.uid] = S.season; pushNews(S, { k: 'garage', kick: 'PADDOCK', t: t.id, head: d.name + ' unhappy at ' + t.name, sub: 'He does not like the calls going against him: ' + why + '. It will count when his contract is up.' }); }
+}
+function moodTyre(R, f) { return f && f.lastPit != null ? f.lap - f.lastPit : f ? f.lap : 0; }
+/* a swap: a (ahead) lets b by */
+function moodSwap(S, R, a, b) {
+  var A = a.d, B = b.d, fa = moodFight(S, A), fb = moodFight(S, B), fresh = moodTyre(R, a) - moodTyre(R, b) >= MOOD.fresh, k, dv, why;
+  if (fb && !fa) { k = 'title'; dv = MOOD.swap.title; why = 'understood: ' + lastName(B) + ' fights for the title (' + moodWhere(S, B) + ')'; }
+  else if (fa && fb) { k = 'both'; dv = MOOD.swap.both; why = 'both of them are in the title fight, and you chose ' + lastName(B); }
+  else if (fa) { k = 'rival'; dv = MOOD.swap.rival; why = 'he is the one in the title fight (' + moodWhere(S, A) + ')'; }
+  else if (fresh) { k = 'tyre'; dv = MOOD.swap.tyre; why = 'he accepts it: ' + lastName(B) + ' was on tyres ' + (moodTyre(R, a) - moodTyre(R, b)) + ' laps fresher'; }
+  else { k = 'none'; dv = MOOD.swap.none; why = 'he cannot see a reason: neither of them is in the title fight'; }
+  moodAdd(S, A, dv, 'swap', why); moodAdd(S, B, MOOD.swap.gain, 'gain', 'let through by ' + lastName(A));
+  return lastName(A) + ': ' + (dv >= -1 ? 'Copy. ' : dv >= -3 ? 'OK, understood. ' : 'Seriously?! ') + '(' + why + ')';
+}
+function moodHold(S, R, a, b) {
+  var B = b.d, fb = moodFight(S, B), fa = moodFight(S, a.d), fresh = moodTyre(R, a) - moodTyre(R, b) >= MOOD.fresh;
+  if (fb && !fa) { var why = 'held behind a team-mate who is not in the title fight (' + moodWhere(S, B) + ')'; moodAdd(S, B, MOOD.hold.rival, 'hold', why); return lastName(B) + ': I am the one fighting for the title! (' + why + ')'; }
+  if (fresh) { var w2 = 'held back on tyres ' + (moodTyre(R, a) - moodTyre(R, b)) + ' laps fresher'; moodAdd(S, B, MOOD.hold.tyre, 'hold', w2); return lastName(B) + ': I was quicker, but OK. (' + w2 + ')'; }
+  return lastName(B) + ': Copy, bring them home.';
+}
+/* parts: after the race, a part that ran on one car only is judged once */
+function moodParts(S) {
+  var t = moodTeam(S); if (!t || !S.mgr.prt) return; var st = moodState(S), pr = S.mgr.prt, ds = mwMine(S, t); if (ds.length < 2) return;
+  var byId = {}; (pr.fit || []).forEach(function (f) { if (f.fr != null && f.fr <= S.round) (byId[f.id] = byId[f.id] || {})[f.car] = f; });
+  Object.keys(byId).forEach(function (id) {
+    var x = byId[id]; if (st.pj[id] || (x[0] && x[1])) return; var got = x[0] ? 0 : 1, f = x[got], all = (pr.fit || []).filter(function (q) { return q.id === f.id; });
+    if (all.some(function (q) { return q.car !== got && q.fr != null && q.fr <= f.fr; })) return;
+    st.pj[id] = S.season; var G = ds[got], W = ds[1 - got], part = typeof prtPart === 'function' ? prtPart(f.p).n.toLowerCase() : 'part', L = driverStandings(S), k, dv, why;
+    var fg = moodFight(S, G), fw = moodFight(S, W), ahead = L.indexOf(W) < L.indexOf(G);
+    if (fw && !fg) { k = 'rival'; dv = MOOD.part.rival; why = 'the new ' + part + ' went to ' + lastName(G) + ' while he fights for the title'; }
+    else if (fg && !fw || !ahead && (G.pts || 0) > (W.pts || 0)) { k = 'lead'; dv = MOOD.part.lead; why = 'understood: the new ' + part + ' went to ' + lastName(G) + ', ahead of him in the championship'; }
+    else if ((S.round || 0) <= 2 || (G.pts || 0) === (W.pts || 0)) { k = 'early'; dv = MOOD.part.early; why = 'the new ' + part + ' went to ' + lastName(G) + ' first, with nothing between them yet'; }
+    else { k = 'ahead'; dv = MOOD.part.ahead; why = 'the new ' + part + ' went to ' + lastName(G) + ', though he is ahead in the championship'; }
+    moodAdd(S, W, dv, 'part', why);
+  });
+}
+/* the Drivers tab: the dressing room */
+function moodLabel(v) { return v >= 15 ? ['Loyal', 'g'] : v >= 5 ? ['Happy', 'g'] : v > -5 ? ['Neutral', 'n'] : v > -15 ? ['Unhappy', 'w'] : ['Angry', 'b']; }
+function moodCss() {
+  return '<style>.mood{display:grid;gap:8px}.mood-r{padding:12px;border-radius:14px;background:var(--card,#fff);box-shadow:0 0 0 1px rgba(127,127,127,.14)}.mood-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.mood-h b{font:800 14px/1.2 var(--body)}' +
+    '.mood-t{font:800 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px}.mood-t.g{background:rgba(31,157,85,.16);color:#1f9d55}.mood-t.n{background:rgba(127,127,127,.16)}.mood-t.w{background:rgba(232,140,0,.18);color:#b86e00}.mood-t.b{background:rgba(220,38,38,.16);color:#c81e1e}' +
+    '.mood-bar{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(220,38,38,.35),rgba(127,127,127,.2) 50%,rgba(31,157,85,.35));margin:9px 0 6px}.mood-bar i{position:absolute;top:-3px;width:4px;height:12px;border-radius:2px;background:var(--ink,#151a33);transform:translateX(-2px)}' +
+    '.mood-l{margin:0;padding:0 0 0 16px;font-size:12px;line-height:1.4;opacity:.85}.mood-n{font-size:12px;opacity:.7;margin:0}</style>';
+}
+function moodSection(S, t) {
+  var st = moodState(S), ds = mwMine(S, t); if (!ds.length) return '';
+  var h = moodCss() + '<div class="hqx-sec">Dressing room</div><div class="mood">';
+  ds.forEach(function (d) {
+    var v = moodOf(S, d), lb = moodLabel(v), L = st.log.filter(function (x) { return x.u === d.uid && x.s >= S.season - 1; }).slice(-3).reverse();
+    h += '<div class="mood-r"><div class="mood-h"><b>' + (typeof flagE === 'function' ? flagE(d.nat) + ' ' : '') + esc(d.name) + '</b><span class="mood-t ' + lb[1] + '">' + lb[0] + ' · ' + (v > 0 ? '+' : '') + Math.round(v) + '</span></div><div class="mood-bar"><i style="left:' + ((v + MOOD.max) / (2 * MOOD.max) * 100).toFixed(1) + '%"></i></div>' +
+      (L.length ? '<ul class="mood-l">' + L.map(function (x) { return '<li>R' + x.r + ' · ' + (x.dv > 0 ? '+' : '') + x.dv + ' · ' + esc(x.why) + '</li>'; }).join('') + '</ul>' : '<p class="mood-n">No calls against him yet.</p>') + '</div>';
+  });
+  return h + '<p class="mood-n">Team orders and a new part on one car first cost trust, unless he can see why: a team-mate in the title fight, fresher tyres, the championship order. Trust moves his form and his answer when his contract is up.</p></div>';
+}
+(function () {
+  if (typeof pwOrder === 'function') { var p0 = pwOrder; pwOrder = function (S, R, k) {
+    var pair = null; try { if (moodTeam(S) && R && R.pw && typeof pwPair === 'function') pair = pwPair(R); } catch (e) { }
+    var held = R && R.toHold && R.pw && R.toHold[R.pw.team];
+    var r = p0.apply(this, arguments);
+    try { if (r === true && pair && moodTeam(S)) {
+      if (k === 'swap') R.pw.moodTxt = moodSwap(S, R, pair.a, pair.b);
+      else if (k === 'hold' && !held && Math.abs(pair.a.s - pair.b.s) * (R.c.base || 90) < 2.5) R.pw.moodTxt = moodHold(S, R, pair.a, pair.b);
+    } } catch (e) { }
+    return r; }; }
+  if (typeof A !== 'undefined') ['mw-to', 'mw-cb'].forEach(function (key) { var a0 = A[key]; if (!a0) return; A[key] = function (d) { var r = a0.apply(this, arguments); try { var M = UI.mw; if (M && M.R && M.R.pw && M.R.pw.moodTxt) { mwSay(M, M.R.pw.moodTxt, 1, ''); M.R.pw.moodTxt = null; mwPaint(S, M, true); } } catch (e) { } return r; }; });
+  if (typeof finishRace === 'function') { var f0 = finishRace; finishRace = function (S) { var r = f0.apply(this, arguments); try { if (S && S.mgr && moodTeam(S)) moodParts(S); } catch (e) { } return r; }; }
+  if (typeof drvAnswer === 'function') { var d0 = drvAnswer; drvAnswer = function (S, t, d, kind) {
+    var a = d0.apply(this, arguments);
+    try { if (moodTeam(S) === t && kind === 'renew' && d && a.app != null) { var v = moodOf(S, d) * MOOD.renew; a.app += v; a.mood = Math.round(v);
+      if (a.yes && a.app < a.dem) { a.yes = false; a.why = 'he does not trust your calls'; } else if (!a.yes && a.app >= a.dem && /better team|more money/.test(a.why || '')) { a.yes = true; a.why = null; } } } catch (e) { }
+    return a; }; }
+  if (typeof startNewSeason === 'function') { var s0 = startNewSeason; startNewSeason = function (S) { var r = s0.apply(this, arguments); try { if (r !== false && S && S.mgr && S.mgr.mood) { var st = S.mgr.mood; Object.keys(st.t).forEach(function (u) { st.t[u] = Math.round(st.t[u] * MOOD.fade * 10) / 10; if (Math.abs(st.t[u]) < 0.5) delete st.t[u]; }); st.pj = {}; } } catch (e) { } return r; }; }
+  if (typeof mhqDrv === 'function') { var m0 = mhqDrv; mhqDrv = function (S, t) { var h = m0.apply(this, arguments); try { if (moodTeam(S) === t) { var c = h.indexOf('<div class="hqx-sec">Scouting'); if (c < 0) c = h.indexOf('<div class="hqx-sec">Driver market'); var x = moodSection(S, t); h = c >= 0 ? h.slice(0, c) + x + h.slice(c) : h + x; } } catch (e) { } return h; }; }
+})();
+'use strict';
+/* ===== 2.72.0: principals headhunted, the player included =====
+   The principal market (lead48) only hired from the free pool: a principal under contract was never approached, however
+   well he did. Now, once the winter market is done, at most one bigger team a winter tries to buy out a principal who
+   performs elsewhere:
+   - the buyer has prestige at least HH.prestige above the target's team;
+   - the target has HH.tenure+ seasons at his team, and the team performed last season (top 3, or a place better than the
+     season before; for the player: the board target met);
+   - he is clearly better than the buyer's own principal: rating + HH.rep x reputation, by HH.margin.
+   The biggest buyer with a target goes first, on a hashed chance (HH.chance; HH.me when the target is the player).
+   An AI principal moves at once: the buyer pays his team a fee (HH.fee x pay x years left), pays off its own principal
+   (LEADP.fireShare), and the team he left hires the best free candidate. The player gets an offer on the HQ tab: take
+   it (the same move, a fresh board at the new team) or stay (the board's patience +HH.loyal, the drivers' trust +HH.trust).
+   Starting the next race without an answer means staying. A rumour comes HH.rumour races before the end of the season
+   when a bigger team already likes what it sees. HH.off restores the old market. */
+var HH = { v: 1, off: false, prestige: 1, tenure: 2, margin: 6, rep: 0.3, chance: 0.45, me: 0.7, fee: 0.5, loyal: 10, trust: 3, rumour: 3 };
+function hhOn(S) { return !HH.off && !!(S && S.mode === 'pro' && S.lead && S.teams && typeof leadPool === 'function'); }
+function hhVal(S, p) { return leadRating('tp', p.skill) + HH.rep * (typeof stfRep === 'function' ? stfRep(S, p) : 0); }
+function hhTenure(p, N) { if (p && p.con && !(p.hist && p.hist.length)) return HH.tenure; var h = p && p.hist && p.hist[p.hist.length - 1]; return h && h.e == null ? N - h.s : 0; }   /* no record: there from the start */
+function hhMe(S) { return typeof mgrPerson === 'function' && S.mgr ? mgrPerson(S) : null; }
+function hhPerf(S, t, p) {
+  if (p && p.me && S.mgr) { var pl = (S.mgr.patLog || []).slice(-1)[0]; return !!(pl && pl.rank <= pl.tg); }
+  var sh = t.sh || [], a = sh[sh.length - 1], b = sh[sh.length - 2]; if (!a) return false;
+  return a.pos <= 3 || !!(b && b.pos - a.pos >= 1);
+}
+/* the target a buyer would go for this winter, if any */
+function hhTarget(S, B, N, perf) {
+  var mine = B.dev && B.dev.tp; if (!mine || mine.me) return null; var bv = hhVal(S, mine), best = null, bestV = -1;
+  S.teams.forEach(function (X) {
+    var p = X.dev && X.dev.tp; if (X === B || !p || !p.con || (p.age || 0) >= LEADP.retire.tp - 1) return;
+    if ((B.prestige || 5) < (X.prestige || 5) + HH.prestige || hhTenure(p, N) < HH.tenure) return;
+    if (!(perf ? perf(X, p) : hhPerf(S, X, p))) return;
+    var v = hhVal(S, p); if (v < bv + HH.margin || v <= bestV) return; best = p; bestV = v;
+  });
+  return best;
+}
+function hhTeamOf(S, p) { for (var i = 0; i < S.teams.length; i++) if (S.teams[i].dev && S.teams[i].dev.tp === p) return S.teams[i]; return p && p.team != null ? S.teams[p.team] : null; }
+function hhFee(p, N) { return p && p.con ? Math.round(HH.fee * p.con.pay * Math.max(1, p.con.end - N + 1) * 10) / 10 : 0; }
+function hhMove(S, B, p, N) {
+  var X = hhTeamOf(S, p), pool = leadPool(S), old = B.dev.tp, fee = hhFee(p, N);
+  if (B.fin) B.fin.cash -= fee; if (X && X.fin) X.fin.cash += fee;
+  if (old && old !== p) { var comp = old.con ? Math.round(LEADP.fireShare * old.con.pay * Math.max(0, old.con.end - N + 1) * 10) / 10 : 0; if (B.fin) B.fin.cash -= comp; leadRelease(S, old, N, false); old.status = 'free'; old.idle = 0; pool.tp.push(old); }
+  leadRelease(S, p, N, false); pool.tp = pool.tp.filter(function (q) { return q !== p; });
+  p.con = staffCon(S, p.skill, false); p.con.end = N + p.con.len - 1; B.dev.tp = p; leadHire(S, p, B, N, 'tp');
+  var alt = null;
+  if (X) { alt = pool.tp.filter(function (q) { return q.status !== 'retired' && !q.me; }).sort(function (a, b) { return b.skill - a.skill; })[0] || leadNewPerson(S, 'tp', {}, false);
+    pool.tp = pool.tp.filter(function (q) { return q !== alt; }); alt.con = staffCon(S, alt.skill, false); alt.con.end = N + alt.con.len - 1; X.dev.tp = alt; leadHire(S, alt, X, N, 'tp'); }
+  (S.lead.hhLog = S.lead.hhLog || []).push({ s: N, n: p.name, f: X ? X.id : -1, t: B.id, fee: fee, alt: alt ? alt.name : '' });
+  if (typeof pushNews === 'function') {
+    pushNews(S, { k: 'garage', kick: 'PADDOCK', t: B.id, s: N, r: 0, head: B.name + ' prise ' + p.name + ' away from ' + (X ? X.name : 'his team'), sub: 'A buy-out of about $' + fee + 'M.' + (old && old !== p ? ' ' + old.name + ' is paid off and leaves.' : '') });
+    if (X && alt) pushNews(S, { k: 'garage', kick: 'GARAGE', t: X.id, s: N, r: 0, head: X.name + ' appoint ' + alt.name + ' as team principal', sub: alt.name + ' replaces ' + p.name + ', who left for ' + B.name + '.' });
+  }
+  return { fee: fee, alt: alt, old: old };
+}
+/* the winter: one approach at most, after the market */
+function hhWinter(S) {
+  if (!hhOn(S) || (S.round || 0) !== 0 || leagueOf(S) !== 'f1') return; var N = S.season;
+  if (!S.lead.hh) S.lead.hh = {}; if (S.lead.hh[N]) return; S.lead.hh[N] = 1;
+  var me = hhMe(S), buyers = S.teams.slice().sort(function (a, b) { return (b.prestige || 5) - (a.prestige || 5) || teamStandings(S).indexOf(a) - teamStandings(S).indexOf(b); });
+  for (var i = 0; i < buyers.length; i++) {
+    var B = buyers[i], p = hhTarget(S, B, N); if (!p) continue;
+    if (p === me) { if (!S.mgr || S.mgr.offer || S.mgr.stage !== 'tp' || hashS(N + '|hh|me|' + B.id) >= HH.me) continue;
+      var X0 = hhTeamOf(S, p); S.mgr.hh = { b: B.id, s: N, from: X0 ? X0.id : null, fee: hhFee(p, N) };
+      pushNews(S, { k: 'garage', kick: 'PADDOCK', t: B.id, s: N, r: 0, head: B.name + ' want ' + S.mgr.name + ' as team principal', sub: 'They would buy you out of your ' + (X0 ? X0.name : '') + ' contract (about $' + S.mgr.hh.fee + 'M). The answer is yours, before the first race.' });
+      return; }
+    if (hashS(N + '|hh|' + B.id + '|' + p.name) >= HH.chance) continue;
+    hhMove(S, B, p, N); return;
+  }
+}
+function hhTake(S) {
+  var m = S.mgr, o = m && m.hh, me = hhMe(S); if (!o || !me) return false; var B = S.teams[o.b], X = hhTeamOf(S, me), N = S.season; if (!B || !X) { m.hh = null; return false; }
+  hhMove(S, B, me, N); m.hh = null;
+  m.log.push({ s: N, k: 'in', t: B.id }); m.pat = null; m.bd = null; if (typeof brdState === 'function') brdState(S);
+  delete m.prt; if (m.fbl) { m.fbl.q = {}; m.fbl.team = null; m.fbl.a = null; } if (m.off) { m.off.td = null; m.off.drv = null; } m.stage = 'tp';
+  if (typeof mgrGhost === 'function') mgrGhost(S);
+  pushNews(S, { k: 'garage', kick: 'GARAGE', t: B.id, s: N, r: 0, head: m.name + ' takes over at ' + B.name, sub: 'The buy-out from ' + X.name + ' is done. A new board, new drivers, new expectations.' });
+  return true;
+}
+function hhStay(S, auto) {
+  var m = S.mgr, o = m && m.hh; if (!o) return false; var B = S.teams[o.b], t = typeof offMyTeam === 'function' ? offMyTeam(S) : null; m.hh = null;
+  if (typeof brdState === 'function') { brdState(S); m.pat = clamp(m.pat + HH.loyal, 0, 100); }
+  if (t && typeof moodAdd === 'function' && typeof mwMine === 'function') mwMine(S, t).forEach(function (d) { moodAdd(S, d, HH.trust, 'stay', 'you turned down ' + (B ? B.name : 'a bigger team') + ' to stay'); });
+  pushNews(S, { k: 'garage', kick: 'PADDOCK', t: t ? t.id : null, s: S.season, r: 0, head: m.name + ' stays at ' + (t ? t.name : 'the team'), sub: (auto ? 'No answer before the first race: ' : '') + 'the offer from ' + (B ? B.name : 'a bigger team') + ' is turned down. The board likes the loyalty.' });
+  return true;
+}
+/* late in the season: a rumour when a bigger team already likes what it sees */
+function hhRumour(S) {
+  var me = hhMe(S), t = typeof offMyTeam === 'function' ? offMyTeam(S) : null; if (!hhOn(S) || !me || !t || S.round !== seasonRounds(S) - HH.rumour) return;
+  var N = S.season + 1, st = S.lead.hhR = S.lead.hhR || {}; if (st[S.season]) return;
+  var perf = function (X, p) { return p === me ? teamStandings(S).indexOf(t) + 1 <= (t.dev.target || 10) : hhPerf(S, X, p); };
+  var B = S.teams.slice().sort(function (a, b) { return (b.prestige || 5) - (a.prestige || 5); }).filter(function (b) { return hhTarget(S, b, N, perf) === me; })[0];
+  if (!B) return; st[S.season] = 1;
+  pushNews(S, { k: 'garage', kick: 'RUMOUR', t: B.id, head: B.name + ' keep an eye on ' + S.mgr.name, sub: 'The paddock says ' + B.name + ' like the job you do at ' + t.name + '. Finish the season well and they may call in the winter.' });
+}
+function hhCard(S) {
+  var o = S.mgr && S.mgr.hh; if (!o) return ''; var B = S.teams[o.b], t = typeof offMyTeam === 'function' ? offMyTeam(S) : null; if (!B) return '';
+  var pr = function (x) { return (Math.round((x.prestige || 5) * 10) / 10).toFixed(1); }, rk = function (x) { return typeof teamPaceRank === 'function' ? '#' + teamPaceRank(S, x.id) : ''; }, sh = (B.sh || []).slice(-1)[0];
+  return '<style>.hh{border-radius:18px;padding:16px;color:#fff;background:linear-gradient(135deg,' + (B.color || '#333') + ',#10142a);display:grid;gap:10px;margin-bottom:12px}.hh small{font:800 10.5px/1 var(--mono);letter-spacing:.1em;opacity:.8}.hh h3{margin:0;color:#fff;font:900 italic 20px/1.1 var(--display,var(--body));text-transform:uppercase}.hh p{margin:0;font-size:13px;line-height:1.45;opacity:.9}.hh-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.hh-g div{background:rgba(0,0,0,.25);border-radius:10px;padding:8px}.hh-g b{display:block;font:900 16px/1 var(--mono)}.hh-g em{font-style:normal;font-size:10.5px;opacity:.75}.hh-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hh-b .btn{min-width:0}</style>' +
+    '<div class="hh"><small>AN OFFER · S' + S.season + '</small><h3>' + esc(B.name) + ' want you</h3><p>They would buy you out of your ' + (t ? esc(t.name) : '') + ' contract (about $' + o.fee + 'M, their money). Take it and you start again with their board, drivers and car. Stay and your board and drivers will remember it.</p>' +
+    '<div class="hh-g"><div><b>' + pr(B) + '</b><em>Prestige' + (t ? ' (you ' + pr(t) + ')' : '') + '</em></div><div><b>' + rk(B) + '</b><em>Car' + (t ? ' (you ' + rk(t) + ')' : '') + '</em></div><div><b>' + (sh ? 'P' + sh.pos : '–') + '</b><em>Last season</em></div></div>' +
+    '<div class="hh-b"><button class="btn pri" data-act="hh-take">Take the job</button><button class="btn" data-act="hh-stay">Stay at ' + (t ? esc(t.short || t.name) : 'home') + '</button></div></div>';
+}
+(function () {
+  if (typeof startNewSeason === 'function') { var s0 = startNewSeason; startNewSeason = function (S) { var r = s0.apply(this, arguments); try { if (r !== false && S && S.mode === 'pro') hhWinter(S); } catch (e) { } return r; }; }
+  if (typeof finishRace === 'function') { var f0 = finishRace; finishRace = function (S) { try { if (S && S.mgr && S.mgr.hh) hhStay(S, true); } catch (e) { } var r = f0.apply(this, arguments); try { if (S && S.mgr) hhRumour(S); } catch (e) { } return r; }; }
+  if (typeof mhqHQ === 'function') { var h0 = mhqHQ; mhqHQ = function (S, t) { var h = h0.apply(this, arguments); try { var c = hhCard(S); if (c) h = c + h; } catch (e) { } return h; }; }
+  if (typeof A !== 'undefined') {
+    A['hh-take'] = function () { if (hhTake(S)) { save(); UI.mtab = 'hq'; render(); if (typeof toast === 'function') toast('New job: ' + (offMyTeam(S) || {}).name); } };
+    A['hh-stay'] = function () { if (hhStay(S, false)) { save(); render(); } };
+  }
+})();
+'use strict';
+/* ===== 2.73.0 Manager quality pass (player feedback):
+   1. Markets you scroll down, not sideways: the Scouting cards and the Director market are a 2-column grid (more on wide screens).
+   2. A bigger Director market: every free director is listed (not the best 6), the pool holds 14, and former F1 drivers who read
+      the car well (feedback 76+) come back as technical director candidates instead of principals.
+   3. Your own drivers: the Dressing room rows open the full paddock file and the scout report.
+   4. A Season tab on the manager HQ: the driver's Season screen (calendar, results, standings, news, history, world).
+   5. Research feels like a lever: where the split is heading and how fast, what is banked for next year's car (s/lap, against
+      the grid, and the change since the last race), the split race by race, and what it costs this year's car.
+   6. Parts at the AI's price: "Both cars" builds the part for both cars at the price the AI pays for one package (0.5 a car).
+      One car first is still there for a test (0.55). The engineers' build when you leave it is the both-cars price too. ===== */
+var UX = { tdPool: 14, exTD: { fb: 76, max: 2, gapMin: 1, gapMax: 3, ageMax: 50, seasons: 4, chance: 0.6 }, pairCost: 0.5 };
+
+/* ---------- 1. grids instead of rails ---------- */
+function uxCss() {
+  return '<style>' +
+    '.sct-rail,.stf-mk{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));overflow:visible!important;scroll-snap-type:none!important;margin:0!important;padding:2px 0 4px!important}' +
+    '.sct-rail .sct-c{width:auto!important;min-width:0}.stf-mk .stf-c{flex:none!important;min-width:0}.sct-rail .sct-more{grid-column:1/-1;width:100%;min-height:44px}' +
+    '.mhq .bnav{grid-template-columns:repeat(' + MHQ.tabs.length + ',1fr)}.mhq .bnav button span{font-size:9.5px;letter-spacing:.02em}' +
+    '.ux-ex{background:#151a33!important;color:#ffd166!important}' +
+    '.mood-a{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.mood-a .btn{flex:1;min-width:120px}' +
+    '.ux-rs{display:grid;gap:8px;margin-top:10px}.ux-rs-k{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ux-rs-k div{background:rgba(127,127,127,.09);border-radius:10px;padding:8px}' +
+    '.ux-rs-k small{display:block;font:700 10px/1.2 var(--body);text-transform:uppercase;letter-spacing:.05em;opacity:.65}.ux-rs-k b{font:900 18px/1.2 var(--mono)}.ux-rs-k em{display:block;font:600 11px/1.3 var(--body);font-style:normal;opacity:.75}' +
+    '.ux-up{color:#30a46c}.ux-dn{color:#e5484d}' +
+    '.ux-hist{display:flex;align-items:flex-end;gap:2px;height:38px;padding:2px 0;border-bottom:1px solid rgba(127,127,127,.25)}.ux-hist i{flex:1;background:var(--tc,#6b7cff);border-radius:2px 2px 0 0;min-height:2px;opacity:.85}.ux-hist i.o{background:rgba(127,127,127,.18)}' +
+    '.ux-go{font:600 12px/1.4 var(--body);padding:8px 10px;border-radius:10px;background:rgba(107,124,255,.1)}' +
+    '.ux-both{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.ux-both .btn{width:100%}.ux-or{font:600 11px/1.3 var(--body);opacity:.65;margin:8px 0 0}' +
+    '</style>';
+}
+(function () {
+  if (typeof mhqCss === 'function') { var c0 = mhqCss; mhqCss = function () { return c0.apply(this, arguments) + uxCss(); }; }
+})();
+
+/* ---------- 2. the Director market: all of it, and former drivers ---------- */
+if (typeof LEADP !== 'undefined') LEADP.pool.td = UX.tdPool;
+function uxExTD(S, N) {
+  if (typeof focOn !== 'function' || !focOn(S, N) || !S.retired || !S.lead) return [];
+  var X = UX.exTD, pool = leadPool(S), used = {}, out = [];
+  pool.tp.concat(pool.td).forEach(function (q) { used[q.name] = 1; }); S.teams.forEach(function (t) { if (t.dev.tp) used[t.dev.tp.name] = 1; if (t.dev.tdp) used[t.dev.tdp.name] = 1; });
+  var outS = function (x) { return x.s != null ? x.s : x.exitSeason; };
+  S.retired.filter(function (x) { var s0 = outS(x); return !x.tp && !x.td && x.fb != null && x.fb >= X.fb && s0 != null && N - s0 >= X.gapMin && N - s0 <= X.gapMax && !used[x.name] && (x.league == null || x.league === 'f1'); })
+    .sort(function (a, b) { return b.fb - a.fb; }).forEach(function (x) {
+      if (out.length >= X.max) return;
+      var f1 = (x.sh || []).filter(function (h) { return (typeof shLeague === 'function' ? shLeague(x, h) : h.league || 'f1') === 'f1'; }), cs = x.cs || {}, age = (x.age || 38) + (N - outS(x));
+      var seasons = Math.max(f1.length, Math.round((cs.starts || 0) / (typeof EXTP !== 'undefined' ? EXTP.perSeason : 20)));
+      if (seasons < X.seasons || age > X.ageMax) return;
+      if (hashS(x.name + '|extd|' + N) > X.chance) return;
+      x.td = N;
+      /* the engineers' favourite: how well he read the car decides it, the years in F1 help */
+      var r = clamp(Math.round(30 + (x.fb - 70) * 1.6 + Math.min(seasons, 15) * 0.8 + hgauss(x.name + '|tdr') * 8), 25, 85), pot = clamp(Math.round(r + 6 + hashS(x.name + '|tdp') * 12), r, 97);
+      var hist = f1.map(function (h) { return { s: h.s, t: h.t, tc: h.tc, pos: h.pos, w: h.wins || 0, pts: h.pts || 0 }; }).slice(-20), last = f1[f1.length - 1];
+      var p = { gen: 1, name: x.name, nat: x.nat, age: age, skill: leadMul('td', r), loy: 0.6 + hashS(x.name + '|loy') * 0.4, pot: pot, peak: Math.max(age + 4, LEADP.peak.td), status: 'free', hist: [], idle: 0,
+        exd: { ns: seasons, st: cs.starts || 0, w: cs.wins || 0, ti: cs.titles || 0, tm: last ? last.t : '', uid: x.uid || null, sh: hist, pods: cs.pods || 0, fb: x.fb }, exTD: 1 };
+      leadPerson(S, p, 'td', null); pool.td.push(p); out.push(p);
+      pushNews(S, { k: 'garage', kick: 'PADDOCK', s: N, r: 0, head: x.name + ' returns as a technical director candidate', sub: 'Engineers loved his feedback (' + x.fb + '): after ' + seasons + ' F1 seasons he wants to run the design office.' });
+    });
+  return out;
+}
+(function () {
+  if (typeof leadMarket !== 'function') return; var m0 = leadMarket;
+  leadMarket = function (S, N) {
+    var j = []; try { j = uxExTD(S, N); } catch (e) { }
+    var r = m0.apply(this, arguments);
+    try { j.forEach(function (p) { var t = S.teams.filter(function (x) { return x.dev.tdp === p; })[0]; if (t) pushNews(S, { k: 'garage', kick: 'GARAGE', t: t.id, s: N, r: 0, head: 'Former driver ' + p.name + ' named technical director of ' + t.name, sub: 'He drove ' + p.exd.ns + ' F1 seasons; now the car is his.' }); }); } catch (e) { }
+    return r;
+  };
+})();
+function uxTDChips(q) {
+  var c = [q.age ? q.age + ' yrs' : ''];
+  if (q.exd && q.exTD) c.push('<b class="ux-ex">🏁 Ex-F1 driver</b>');
+  return c.filter(Boolean);
+}
+(function () {
+  if (typeof mhqStaff !== 'function') return; var s0 = mhqStaff;
+  mhqStaff = function (S, t) {
+    var h = s0.apply(this, arguments), tdp = t.dev.tdp;
+    try {
+      var a = h.indexOf('<div class="hqx-sec">Director market'), b = a >= 0 ? h.indexOf('<p class="stf-note">Approaching', a) : -1;
+      if (!tdp || a < 0 || b < 0) return h;
+      var o = offState(S), cur = leadR('td', tdp), cands = (leadPool(S).td || []).slice().sort(function (x, y) { return y.skill - x.skill; });
+      var mk = '<div class="hqx-sec">Director market<span>' + cands.length + ' free</span></div><div class="stf-mk">' + cands.map(function (q) {
+        var r = leadR('td', q), on = o.td && o.td.target === q.name, d = r - cur;
+        return stfCard(r, 'Tech director', q.name, uxTDChips(q), '<span class="' + (d >= 0 ? 'stf-up' : 'stf-dn') + '">' + (d >= 0 ? '▲ +' : '▼ ') + d + ' vs yours</span><button class="btn sm ' + (on ? 'pri' : '') + '" data-act="off-td" data-v="' + (on ? '' : esc(q.name)) + '">' + (on ? '✓ Approached' : 'Approach') + '</button>');
+      }).join('') + '</div>';
+      return h.slice(0, a) + mk + h.slice(b);
+    } catch (e) { return h; }
+  };
+})();
+
+/* ---------- 3. your drivers' full file ---------- */
+(function () {
+  if (typeof moodSection !== 'function') return; var m0 = moodSection;
+  moodSection = function (S, t) {
+    var h = m0.apply(this, arguments); if (!h) return h;
+    try {
+      var v = worldView(S, 'f1'), ds = mwMine(S, t), parts = h.split('<div class="mood-r">');
+      if (parts.length !== ds.length + 1) return h;
+      return parts[0] + ds.map(function (d, k) {
+        var i = v.drivers.indexOf(d), seg = parts[k + 1], btn = '<div class="mood-a">' + (i >= 0 ? '<button class="btn sm" data-act="pd-driver" data-v="f1:' + i + '">Full profile</button>' : '') +
+          (typeof sctReport === 'function' && typeof SCT !== 'undefined' && !SCT.off && d.uid ? '<button class="btn sm" data-act="sct-open" data-v="' + esc(d.uid) + '">Scout report</button>' : '') + '</div>';
+        /* the row closes before the next row or the end note */
+        var e = k === ds.length - 1 ? seg.lastIndexOf('</div><p class="mood-n">Team orders') : seg.lastIndexOf('</div>');
+        return '<div class="mood-r">' + (e >= 0 ? seg.slice(0, e) + btn + seg.slice(e) : seg);
+      }).join('');
+    } catch (e) { return h; }
+  };
+})();
+
+/* ---------- 4. the Season tab ---------- */
+if (typeof MHQ !== 'undefined' && !MHQ.tabs.some(function (x) { return x[0] === 'sea'; })) MHQ.tabs.splice(1, 0, ['sea', 'Season', 'kej']);
+function uxSeason() {
+  var h; try { h = typeof svwSeason === 'function' ? svwSeason(null) : hMusim(); } catch (e) { return '<section class="card"><p>The season screen is not available.</p></section>'; }
+  h = h.replace(/<button class="btn pri" data-act="(mgr-race|tab)"[^>]*>[^<]*<\/button>/g, '');
+  h = h.replace(/data-act="svw-tab" data-v="season"/g, 'data-act="mhq-tab" data-v="sea"').replace(/data-act="svw-tab" data-v="[a-z]+"/g, 'data-act="mhq-tab" data-v="hq"');
+  h = h.replace(/data-act="tab" data-v="musim"/g, 'data-act="mhq-tab" data-v="sea"').replace(/data-act="tab" data-v="[a-z]+"/g, 'data-act="mhq-tab" data-v="hq"');
+  return '<div class="ux-sea">' + h + '</div>';
+}
+(function () {
+  if (typeof vMhq !== 'function') return; var v0 = vMhq;
+  vMhq = function () {
+    if (UI.mtab !== 'sea') return v0.apply(this, arguments);
+    var h0 = mhqHQ, out;
+    mhqHQ = function () { return uxSeason(); };
+    try { out = v0.apply(this, arguments); } finally { mhqHQ = h0; }
+    return out;
+  };
+})();
+
+/* ---------- 5. research you can feel ---------- */
+function uxRsTarget(S, t, r) {
+  var o = offState(S);
+  if (r.wo) return { k: 'wo', v: 100 };
+  if (o.rs === 'auto') return { k: 'auto', v: null };
+  return { k: o.rs, v: Math.round(100 * (o.rs === 'now' ? RSH.base : OFF.research[o.rs] || RSH.base)) };
+}
+function uxRsGrid(S) {
+  return S.teams.map(function (x) { return { t: x, e: rshEst(S, x) }; }).sort(function (a, b) { return b.e - a.e; });
+}
+(function () {
+  if (typeof prvNextCard !== 'function') return; var p0 = prvNextCard;
+  prvNextCard = function (S, t) {
+    var h = p0.apply(this, arguments);
+    try {
+      if (typeof rshState !== 'function' || typeof rshEst !== 'function') return h;
+      var r = rshState(S, t), sh = Math.round(100 * r.sh), tg = uxRsTarget(S, t, r), n = seasonRounds(S), est = rshEst(S, t), G = uxRsGrid(S), rk = 1;
+      G.forEach(function (x, i) { if (x.t === t) rk = i + 1; });
+      var eh = r.eh || [], prev = null; for (var i = S.round - 2; i >= 0 && prev == null; i--) if (eh[i] != null) prev = eh[i];
+      var dlt = prev != null ? est - prev : null, steps = tg.v != null ? Math.ceil(Math.abs(tg.v - sh) / (RSH.step * 100) - 1e-9) : 0;
+      var go = r.wo ? 'Written off at round ' + r.wo.r + ': every wind tunnel hour now goes to next year\'s car.' :
+        tg.k === 'auto' ? 'Auto: the split follows your season, as the other principals do (more to next year late on, or when the season is lost).' :
+        tg.v === sh ? 'At your setting: ' + sh + '% of the wind tunnel hours go to next year\'s car every race.' :
+        'Moving to ' + tg.v + '%: the factory shifts up to ' + Math.round(RSH.step * 100) + ' points a race, so ' + (steps <= 1 ? 'there after the next race.' : 'there in ' + steps + ' races.');
+      var bars = ''; for (var j = 0; j < n; j++) { var v = r.h && r.h[j] != null ? r.h[j] : null; bars += '<i class="' + (v == null ? 'o' : '') + '" style="height:' + (v == null ? 4 : Math.max(4, v)) + '%" title="R' + (j + 1) + (v != null ? ' · ' + v + '%' : '') + '"></i>'; }
+      var add = '<div class="ux-rs" style="--tc:' + t.color + '"><div class="ux-go">' + go + '</div>' +
+        '<div class="ux-rs-k"><div><small>Banked for S' + (S.season + 1) + '</small><b>' + est.toFixed(3) + 's</b><em>a lap faster, estimate</em></div>' +
+        '<div><small>Against the grid</small><b>' + rk + '/' + G.length + '</b><em>' + (rk === 1 ? 'most research banked' : 'behind ' + esc(G[0].t.short) + ' ' + G[0].e.toFixed(3) + 's') + '</em></div>' +
+        '<div><small>Last race</small><b class="' + (dlt != null && dlt >= 0.0005 ? 'ux-up' : '') + '">' + (dlt == null ? '–' : '+' + Math.max(0, dlt).toFixed(3) + 's') + '</b><em>' + (dlt == null ? 'shows after a race' : 'added to next year') + '</em></div></div>' +
+        '<div><small class="dim">Split race by race (to next year)</small><div class="ux-hist">' + bars + '</div></div>' +
+        '<p class="mhq-note" style="margin:0">The cost: this year\'s parts get ' + (100 - sh) + '% of the hours, so new parts come ' + (sh >= 50 ? 'much ' : '') + 'slower. What is banked joins next year\'s car in the winter.</p></div>';
+      var k = h.lastIndexOf('</section>'); return k >= 0 ? h.slice(0, k) + add + h.slice(k) : h + add;
+    } catch (e) { return h; }
+  };
+  if (typeof finishRace === 'function') { var f0 = finishRace; finishRace = function (S) {
+    var out = f0.apply(this, arguments);
+    try { var t = typeof offMyTeam === 'function' ? offMyTeam(S) : null; if (t && typeof rshOn === 'function' && rshOn(S) && t.dev.rs && t.dev.rs.s === S.season) { var r = t.dev.rs; (r.eh = r.eh || [])[S.round - 1] = +rshEst(S, t).toFixed(4); } } catch (e) { }
+    return out;
+  }; }
+})();
+
+/* ---------- 6. parts: both cars at the AI's price ---------- */
+(function () {
+  if (typeof prtBuildCost !== 'function' || typeof PRT === 'undefined') return;
+  var c0 = prtBuildCost; prtBuildCost = function (S, t, it, exp) {
+    var c = c0.apply(this, arguments);
+    return it && (it.pair || (PRT._pair && !it.cars[0] && !it.cars[1])) ? c * UX.pairCost / PRT.carCost : c;
+  };
+  var b0 = prtBuild; prtBuild = function (S, t, id, car, exp) {
+    if (PRT._pair) { var st = prtState(S), it = st.ready.filter(function (x) { return x.id === id; })[0]; if (it && !it.cars[0] && !it.cars[1]) it.pair = 1; }
+    return b0.apply(this, arguments);
+  };
+  /* the engineers' build when you leave it: both cars, the AI's price */
+  var r0 = prtRound; prtRound = function () { PRT._pair = true; try { return r0.apply(this, arguments); } finally { PRT._pair = false; } };
+})();
+function uxBuildBoth(S, t, id, exp) {
+  var st = prtState(S), it = st.ready.filter(function (x) { return x.id === id; })[0]; if (!it || it.cars[0] || it.cars[1]) return false;
+  PRT._pair = true;
+  try {
+    var c = prtBuildCost(S, t, it, exp); if (t.fin && prtAvail(t) < 2 * c - 1e-9) return false;
+    var a = prtBuild(S, t, id, 0, exp), b = prtBuild(S, t, id, 1, exp); return a && b;
+  } finally { PRT._pair = false; }
+}
+(function () {
+  if (typeof prtBuildCard !== 'function') return; var c0 = prtBuildCard;
+  prtBuildCard = function (S, t, st) {
+    var h = c0.apply(this, arguments);
+    try {
+      var av = prtAvail(t);
+      st.ready.forEach(function (it) {
+        if (it.cars[0] || it.cars[1]) return;
+        var m = h.indexOf('data-act="prt-b" data-v="' + it.id + '|0|0"'); if (m < 0) return;
+        var k = h.lastIndexOf('<div class="prv-slots">', m); if (k < 0) return;
+        PRT._pair = true; var bn, be; try { bn = 2 * prtBuildCost(S, t, it, false); be = 2 * prtBuildCost(S, t, it, true); } finally { PRT._pair = false; }
+        var blk = '<div class="ux-both"><button class="btn sm" data-act="prt-b2" data-v="' + it.id + '|0"' + (t.fin && av < bn ? ' disabled' : '') + '>Both cars · ' + payTxt(bn) + '</button><button class="btn sm pri" data-act="prt-b2" data-v="' + it.id + '|1"' + (t.fin && av < be ? ' disabled' : '') + '>Express both · ' + payTxt(be) + '</button></div>' +
+          '<p class="ux-or">Or one car first, to test it (' + Math.round(PRT.carCost * 100) + '% each instead of ' + Math.round(UX.pairCost * 100) + '%):</p>';
+        h = h.slice(0, k) + blk + h.slice(k);
+      });
+      h = h.replace('<p class="mhq-note" style="margin-top:8px">Build: on the car', '<p class="mhq-note" style="margin-top:8px">Both cars: the price the other teams pay for one package. Build: on the car');
+      h = h.replace(/<button class="btn sm pri" data-act="prt-b"/g, '<button class="btn sm" data-act="prt-b"');
+    } catch (e) { }
+    return h;
+  };
+})();
+(function () {
+  if (typeof A === 'undefined') return;
+  A['prt-b2'] = function (d) { if (!prtOn(S)) return; var v = String(d.v).split('|'); if (uxBuildBoth(S, prtTeam(S), +v[0], v[1] === '1')) { save(); render(); } else toast('Not enough money to build it for both cars.'); };
+})();
+
+/* ---------- fix: the young driver test news (k 'test', fac12) lost its headline to the pre-season testing story (tst110), which shares k 'test' ---------- */
+function uxJrTest(n, G) {
+  var t = G && G.teams ? G.teams[n.t] : null; if (!t) return null;
+  return { kick: 'JUNIORS', kc: 'k-int', col: t.color, team: t, head: n.n + ' impresses in young driver test', sub: (typeof flagE === 'function' ? flagE(n.nat) + ' ' : '') + t.name + ' were delighted with the academy driver\u2019s feedback and pace.' };
+}
+(function () {
+  if (typeof newsStory === 'function') { var n0 = newsStory; newsStory = function (n, game) {
+    if (n && n.k === 'test' && !n.head && n.n) { var x = uxJrTest(n, game || S); if (x) return x; }
+    return n0.apply(this, arguments);
+  }; }
+  if (typeof migrate === 'function') { var g0 = migrate; migrate = function () {
+    var g = g0.apply(this, arguments);
+    try { (g && g.news || []).forEach(function (n) { if (n && n.k === 'test' && !n.head && n.n && n.story && !n.story.head) { var x = uxJrTest(n, g); if (x) { n.story.kick = x.kick; n.story.kc = x.kc; n.story.head = x.head; n.story.sub = x.sub; } } }); } catch (e) { }
+    return g;
+  }; }
 })();
 'use strict';
 /* ===== Era rating (2.53): the car numbers on screen follow the era =====
