@@ -265,6 +265,7 @@ function svwWait(S) {
       if (SVW.off || !mgrOn(S) || x.indexOf('## ME, THE TEAM PRINCIPAL') < 0) return x;
       x = x.replace(/^ {2}Your record here: /gm, '  Your record here as a driver: ');
       if (!mgrTeam(S)) x = x.replace(/Lap chart \(top 10, and your place\)/g, 'Lap chart (top 10)');
+      if (S.round >= seasonRounds(S)) x = x.replace(new RegExp('^S' + S.season + ' so far: ', 'm'), 'S' + S.season + ' final: ');   /* 2.68.2: the season is over */
       if (!mgrTeam(S) || S.mgr.offer) { var w = svwWait(S), at = x.indexOf('\n## ', x.indexOf('## ME, THE TEAM PRINCIPAL') + 5); if (w && at > 0) x = x.slice(0, at) + '\n## THE WAIT\n' + w + '\n' + x.slice(at); }
     } catch (e) { }
     return x;
