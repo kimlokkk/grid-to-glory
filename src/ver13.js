@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.68.1', date: '19 Dec 2026', save: 2 };
+var APEX = { ver: '2.68.2', date: '20 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.68.2', d: 'Story pack: a finished season reads as final', date: '20 Dec 2026', l: [
+    'In the paddock years of the story pack, the drivers\' line for a season that has run all its rounds now reads "S25 final" instead of "S25 so far".'
+  ] },
   { v: '2.68.1', d: 'No phantom champion from your last season', date: '19 Dec 2026', l: [
     'Becoming a principal filed your last season as a driver without you in it: everyone below you moved up a place, and the runner-up was filed as that year\'s champion. Driver profiles, career titles and the season browser counted that phantom title (Adrián Iglesias showed one title too many in a game where the player won S22).',
     'Your last season is now written with you in it, and saves that already carry the shifted record are repaired once when loaded, from each driver\'s own season line.'
