@@ -7,6 +7,8 @@ var CHANGELOG = [
     'BOX opens Pit Options: every compound (dry, wet, very wet), what the fitted set has left against a new one, how many laps it lasts at his pace, where he rejoins and what the stop costs. The race waits while it is open. Keys: 1-5 a compound, Enter confirm, Esc cancel.',
     'Qualifying on a computer: the session (Q1 / Q2 / Q3, who goes out, where your cars finished) and the timing down the left, then one column per driver with his result, his run plan and his engine. A driver who goes out keeps his column ("Out in Q1 · starts P16") so his engine is still there to pick. Enter runs the session.',
     'After Q3: the timing on the left, your starting places with both engines under them in the middle, the formation grid on the right. Enter goes on to the strategy.',
+    'Your new parts make one news item, when the first car gets it ("Thornton gets it first", or "Both cars have it" when they go on together). It used to make one for each car, each saying that driver got it first.',
+    'The story pack logs your part when it goes on the car, by name, with the race each car first runs it ("R3 +11.7 aero floor (Thornton from R3, Matthews from R4)"). A design that is through the wind tunnel but not on a car yet is listed as in the factory, no longer as an upgrade you already brought.',
     'Phones keep the screens they had.'
   ] },
   { v: '2.78.0', d: 'The race is yours', date: '20 Dec 2026', l: [
