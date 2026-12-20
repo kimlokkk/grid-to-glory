@@ -378,6 +378,14 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.71.0 (20 Dec 2026): drivers answer to your calls (mood167.js)
+- `S.mgr.mood = {t: {uid: trust -30..30}, log, pj: {part id judged}, low}`; the player's team only.
+- Title fight (`moodFight`): P4 or better and no more than 40% of 26 x rounds left (this one included) behind the leader.
+- Swap (pwOrder wrapper, the car ahead lets the team-mate by): team-mate in the fight and he is not -1; tyres 5+ laps fresher -3; he is in the fight -12; both -9; no reason -7; the one let through +2. A refused swap costs nothing.
+- Hold (first hold while the pair is within 2.5 s): the car behind in the fight and the car ahead not -5; 5+ laps fresher -2; else understood.
+- Parts (finishRace wrapper, once per part id): a part that ran a race on one car only; the other driver: in the fight while the receiver is not -9; receiver ahead in the championship -1; round <= 2 or level on points -3; he is ahead -6.
+- Effects: form += trust change x 0.6 (focus69 foState); renewal appeal += trust x 0.5 in drvAnswer (kind renew; can turn an answer either way); news at -15 once a season; x0.85 each winter. Radio line through mwSay after mw-to / mw-cb. Drivers tab: Dressing room above Scouting. qa/mood.js 20 checks. `MOOD.off` restores the old rules.
+
 ## 2.70.0 (20 Dec 2026): your own academy (acd166.js)
 - Juniors already carried `d.acad` (F1 team id, random from mkt12 pickAcad / gen76); market22 ranks a team's own juniors +1. Now the principal edits it for his team: `acdSign`, `acdDrop`, `S.mgr.acd = {paid, ans, log, last, w}`.
 - Eligible: F2/F3 driver or reserve, age <= 22; 6 places; $1.5M a season from `t.fin.cash` at signing and each winter (`t.fin.acdPaid`). Answer: appeal = drvAppeal + drvRepEdge + 8 same flag as the principal, against demand = (pot - 70) x 2.6 + 6 x hgauss; another academy's junior needs our appeal above his team's, plus a $2M fee.

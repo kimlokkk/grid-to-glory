@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.70.0', date: '20 Dec 2026', save: 2 };
+var APEX = { ver: '2.71.0', date: '20 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.71.0', d: 'Drivers answer to your calls', date: '20 Dec 2026', l: [
+    'Each of your drivers now keeps a trust in you. A team order he has to swallow, or a new part that goes to the other car first, costs trust, unless he can see why you did it.',
+    'He understands when his team-mate is in the title fight and he is not, when his team-mate was on much fresher tyres, and when the part went to the car ahead of him in the championship. He does not when he is the one fighting for the title. Telling the cars to hold position only hurts the contender behind.',
+    'The radio tells you how he took the call. Trust moves his form at once and counts when his contract is up; it fades a little each winter. The Drivers tab has a Dressing room with each driver\'s trust and the reasons.'
+  ] },
   { v: '2.70.0', d: 'Your own academy', date: '20 Dec 2026', l: [
     'As team principal you now run the team\'s junior academy: up to 6 F2 and F3 drivers aged 22 or younger, $1.5M a season each. Sign one with 🎓 Academy on his Scouting card or in his scout report; the Drivers tab lists your juniors under Scouting, and Scouting has an Academy filter.',
     'A junior says yes when your team appeals to him enough: the same pull as the driver market, plus a bonus when he shares your flag. A star wants a bigger team; a junior of another academy also needs a team that appeals more than his own, and a $2M release fee.',
