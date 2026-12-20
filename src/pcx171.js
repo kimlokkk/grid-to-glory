@@ -34,6 +34,8 @@ function pcxCss() {
     '.pcx-rail button svg{width:22px;height:22px}.pcx-rail button:hover{color:var(--xink);background:var(--xhv)}.pcx-rail button.on{color:var(--xhi);background:var(--xpn2);box-shadow:inset 3px 0 0 var(--xy)}.pcx-rail .sp{flex:1}' +
     /* work area */
     '.pcx-main{overflow:auto;padding:14px;min-height:0}.pcx-main.light{background:#f7f4ee;color:#151a33}' +
+    /* the tabs' own cards are drawn for paper, so their work area stays light under the dark shell too */
+    '.pcx:not(.lt) .pcx-main.light{--xbg:#efebe3;--xpn:#fff;--xpn2:#f6f3ed;--xln:#e2dccf;--xdm:#6b7290;--xink:#151a33;--xhi:#0b0f22;--xh3:#3b4263;--xhv:#0000000a;color-scheme:light}' +
     '.pcx-main.light .hub6,.pcx-main.light .snav,.pcx-main.light .bnav{display:none}' +
     /* panels */
     '.pcx-p{background:var(--xpn);border:1px solid var(--xln);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}' +
@@ -77,6 +79,14 @@ function pcxCss() {
     '.pcx-nw{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--xln);cursor:pointer}.pcx-nw:hover b{color:var(--xhi);text-decoration:underline}.pcx-nw:last-child{border-bottom:0}' +
     '.pcx-nw .k{font:800 9px/1 var(--body);letter-spacing:.08em;padding:4px 6px;border-radius:4px;background:var(--kc,#475569);color:#fff;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcx-nw b{font-weight:600;color:var(--xink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcx-nw small{font:600 10.5px var(--mono);color:var(--xdm)}' +
     '.pcx-hh{grid-column:1/-1}' +
+    /* the other tabs as console screens: panels in columns that each scroll on their own */
+    '.pcx-main.cols{overflow:hidden;display:flex;flex-direction:column;padding:12px 14px 0}.pcx-main.cols>.stack{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;margin:0;max-width:none}' +
+    '.pcx .pcx-root{column-count:1!important;columns:auto!important;flex:1;min-height:0;display:flex!important;flex-direction:column;gap:10px;max-width:none!important;margin:0!important}' +
+    '.pcx-cols{flex:1;min-height:0;display:grid;gap:12px}.pcx-col{min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:12px;padding:0 4px 14px 0;scrollbar-width:thin}' +
+    '.pcx-col>.pcx-p{flex:none;overflow:visible}.pcx-col>.pcx-p>.pcx-pb{overflow:visible;display:flex;flex-direction:column;gap:10px}.pcx-col>.pcx-p.bare{background:none;border:0;box-shadow:none;border-radius:0}.pcx-col>.pcx-p.bare>.pcx-pb{padding:0}' +
+    '.pcx-ph .hqx-sec{margin:0;flex:1;font:800 11px/1 var(--body);letter-spacing:.12em;color:var(--xh3);font-style:normal}.pcx-ph .hqx-sec:before{width:3px;height:12px;transform:none;background:var(--xy)}.pcx-ph .hqx-sec span{opacity:1;color:var(--xdm);font:700 11px/1 var(--mono);letter-spacing:0}' +
+    '.pcx-cbar{flex:none}.pcx-cbar>*{margin:0!important}' +
+    '.pcx-col .pcx-pb>.card,.pcx-col .pcx-pb>section.card{margin:0}.pcx-col .pcx-p:not(.bare)>.pcx-pb>.card:only-child{border:0;box-shadow:none;padding:0;background:none}' +
     '</style>';
 }
 function pcxIco(k) { return typeof ico === 'function' ? ico(k) : ''; }
@@ -177,6 +187,51 @@ function pcxHQ(S, t) {
   var hh = typeof hhCard === 'function' ? hhCard(S) : '';
   return (hh ? '<div class="pcx-hh" style="margin-bottom:12px">' + hh + '</div>' : '') + '<div class="pcx-hq" style="--tc:' + t.color + '">' + pcxNext(S, t) + pcxTable(S, t) + pcxDrivers(S, t) + pcxCar(S, t) + pcxObjectives(S, t) + pcxInbox(S) + '</div>';
 }
+/* ---------- the other tabs: their own sections, laid out as console panels in columns ----------
+   Every section heading (.hqx-sec) starts a panel; the panel takes the heading as its title bar and everything up
+   to the next heading as its body. Each tab says which panels go in which column; anything new falls into the
+   shortest column, so features added later still land somewhere sensible. */
+var PCX_COLS = {
+  drv: { w: '5fr 7fr', c: [['tab7-drs', 'dtg-row', 'dtg-bn', 'mood'], ['sct', 'acd']] },
+  staff: { w: '1fr 1fr 1fr', c: [['stf-lead', 'stf-mk'], ['crw', 'stf-fac'], ['ops-g', 'stf-box']] },
+  fin: { w: '1fr 1fr 1fr', c: [['tab7-bank', 'tab7-board'], ['hq3-q', 'tab7-spg'], ['tab7-pt']] },
+  car: { w: '1.15fr 1fr 1fr', c: [['prv-dark', 'prv-tun'], ['#2', '#3'], ['#4', '#5', '#6', '#7']] },
+  sea: { w: '1fr 1.35fr', top: 'hub-sections', c: [['sc-head', 'u85-next'], ['u85-cols']] }
+};
+function pcxPanelize(tab) {
+  var main = document.querySelector('.pcx-main.light'), cfg = PCX_COLS[tab]; if (!main || !cfg) return;
+  var root = main.querySelector('.stack>:not(style)'); if (!root || root.querySelector('.pcx-cols')) return;
+  var kids = [].slice.call(root.children).filter(function (e) { return e.tagName !== 'STYLE'; });
+  var groups = [], cur = null, top = null;
+  kids.forEach(function (e, i) {
+    if (cfg.top && e.classList.contains(cfg.top)) { top = e; return; }
+    if (e.classList.contains('hqx-sec')) { cur = { head: e, els: [], keys: [] }; groups.push(cur); return; }
+    var heads = tab === 'car' || tab === 'sea';
+    if (!cur || heads || (cur.els.length && !cur.head)) { cur = { head: null, els: [], keys: [] }; groups.push(cur); }
+    cur.els.push(e); cur.keys = cur.keys.concat([].slice.call(e.classList), ['#' + i]);
+  });
+  /* a lone note or button rides with the panel before it */
+  groups = groups.filter(function (g, j) {
+    var lone = !g.head && g.els.length === 1 && /^(P|BUTTON)$/.test(g.els[0].tagName) && j > 0;
+    if (lone) { var pv = groups[j - 1]; pv.els = pv.els.concat(g.els); }
+    return !lone;
+  });
+  var wrap = document.createElement('div'); wrap.className = 'pcx-cols'; wrap.style.gridTemplateColumns = cfg.w;
+  var cols = cfg.c.map(function () { var c = document.createElement('div'); c.className = 'pcx-col'; wrap.appendChild(c); return c; });
+  var place = function (g) {
+    var ci = -1; cfg.c.forEach(function (L, k) { if (ci < 0 && L.some(function (x) { return g.keys.indexOf(x) >= 0; })) ci = k; });
+    if (ci < 0) { var hs = cols.map(function (c) { return c.scrollHeight; }); ci = hs.indexOf(Math.min.apply(null, hs)); }
+    var sec = document.createElement('section'); sec.className = 'pcx-p' + (g.head ? '' : ' bare');
+    if (g.head) { var ph = document.createElement('div'); ph.className = 'pcx-ph'; ph.appendChild(g.head); sec.appendChild(ph); }
+    var pb = document.createElement('div'); pb.className = 'pcx-pb'; g.els.forEach(function (e) { pb.appendChild(e); }); sec.appendChild(pb);
+    cols[ci].appendChild(sec);
+  };
+  root.classList.add('pcx-root');
+  if (top) { top.classList.add('pcx-cbar'); root.appendChild(top); }
+  root.appendChild(wrap);
+  groups.forEach(place);
+  main.classList.add('cols');
+}
 (function () {
   if (typeof vMhq !== 'function') return; var v0 = vMhq;
   vMhq = function () {
@@ -192,6 +247,15 @@ function pcxHQ(S, t) {
     var base = v0.apply(this, arguments), css0 = base.slice(0, base.indexOf('<div class="hub6'));
     return css0 + pcxCss() + '<div class="' + pcxCls() + '" style="--tc:' + t.color + '">' + pcxTop(S, t) + pcxRail(tab) + '<main class="pcx-main">' + pcxHQ(S, t) + '</main></div>';
   };
+  /* after each draw: build the panels, and keep each column where it was scrolled to */
+  if (typeof render === 'function') { var r0 = render, keep = null;
+    render = function () {
+      var cs = document.querySelectorAll('.pcx-col'), tb = UI.mtab;
+      if (cs.length) keep = { tab: tb, y: [].map.call(cs, function (c) { return c.scrollTop; }) };
+      var out = r0.apply(this, arguments);
+      try { if (pcxOn() && S && mhqOn(S) && document.querySelector('.pcx-main.light')) { pcxPanelize(tb || 'hq'); if (keep && keep.tab === tb) [].forEach.call(document.querySelectorAll('.pcx-col'), function (c, i) { c.scrollTop = keep.y[i] || 0; }); } } catch (e) { }
+      return out;
+    }; }
   /* resizing across the breakpoint redraws the screen */
   try { var was = pcxOn(); window.addEventListener('resize', function () { var now = pcxOn(); if (now !== was) { was = now; if (typeof render === 'function' && S && UI.screen === 'hub') render(); } }); } catch (e) { }
 })();

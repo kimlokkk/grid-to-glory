@@ -16,20 +16,21 @@ const path = require('node:path');
     const pg = await setup(1440, 900);
     const r = await pg.evaluate(() => {
       const o = {}, side = () => document.documentElement.scrollWidth <= window.innerWidth + 1, box = e => e.getBoundingClientRect();
-      const tab = t => { UI.mtab = t; render(); const root = document.querySelector('.hmain>.stack>:not(style)'); return { root, cs: getComputedStyle(root), mid: box(root).left + box(root).width / 2 }; };
       o.tabs = {};
       UI.mtab = 'hq'; render(); const ps = [...document.querySelectorAll('.pcx-hq>.pcx-p')];
       o.console = !!document.querySelector('.pcx .pcx-top .pcx-team') && ps.length === 6 && ps.every(p => p.getBoundingClientRect().bottom <= window.innerHeight + 1) && document.documentElement.scrollHeight <= window.innerHeight + 1 && side();
       o.consoleBtns = !!document.querySelector('.pcx-top [data-act="mw-go0"]') && document.querySelectorAll('.pcx-rail [data-act="mhq-tab"]').length === MHQ.tabs.length && document.querySelectorAll('.pcx-dr .nm[data-act="pd-driver"]').length === 2;
-      ['car', 'drv', 'staff', 'fin'].forEach(t => { const x = tab(t); const kids = [...x.root.children].filter(e => e.tagName !== 'STYLE' && box(e).height > 0); o.tabs[t] = x.cs.columnCount === '2' && kids.some(e => box(e).left > x.mid) && kids.some(e => box(e).right < x.mid) && side(); });
+      ['sea', 'car', 'drv', 'staff', 'fin'].forEach(t => { UI.mtab = t; render(); const cols = [...document.querySelectorAll('.pcx-main.cols .pcx-cols>.pcx-col')]; o.tabs[t] = cols.length >= 2 && cols.every(c => c.querySelector('.pcx-p')) && document.documentElement.scrollHeight <= window.innerHeight + 1 && side() && cols.every(c => box(c).bottom <= window.innerHeight + 1); });
       o.brand = !!document.querySelector('.pcx-top .pcx-team');
       /* light is the default, the moon button switches to dark and back, the choice stays on this computer */
       UI.mtab = 'hq'; render(); const lt0 = document.querySelector('.pcx').classList.contains('lt') && getComputedStyle(document.querySelector('.pcx-p')).backgroundColor === 'rgb(255, 255, 255)';
       A['pcx-theme'](); const dk = !document.querySelector('.pcx').classList.contains('lt') && getComputedStyle(document.querySelector('.pcx-p')).backgroundColor !== 'rgb(255, 255, 255)' && localStorage.getItem('g2g_pcx_theme') === 'dk';
       A['pcx-theme'](); o.theme = lt0 && dk && document.querySelector('.pcx').classList.contains('lt') && localStorage.getItem('g2g_pcx_theme') === 'lt' && !!document.querySelector('.pcx-top [data-act="pcx-theme"]');
-      let x = tab('staff'); o.tdWide = box(document.querySelector('.stf-mk')).width > x.root.getBoundingClientRect().width * 0.9;
-      x = tab('drv'); o.sctWide = box(document.querySelector('.sct')).width > x.root.getBoundingClientRect().width * 0.9;
-      UI.mtab = 'sea'; render(); o.sea = box(document.querySelector('.ux-sea')).width > 1000 && side();
+      /* panels take their section's heading as a title bar; the market gets the wide column; each column keeps its scroll through a redraw */
+      UI.mtab = 'staff'; render(); o.tdWide = !!document.querySelector('.pcx-p>.pcx-ph>.hqx-sec') && box(document.querySelector('.stf-mk')).width > box(document.querySelector('.stf-mk').closest('.pcx-col')).width * 0.85;
+      UI.mtab = 'drv'; render(); const sc = document.querySelector('.sct').closest('.pcx-col'); o.sctWide = box(sc).width > 700 && sc !== document.querySelector('.tab7-drs').closest('.pcx-col');
+      sc.scrollTop = 300; const y0 = sc.scrollTop; render(); o.keep = y0 > 0 && document.querySelector('.sct').closest('.pcx-col').scrollTop === y0;
+      UI.mtab = 'sea'; render(); o.sea = !!document.querySelector('.pcx-cbar.hub-sections') && box(document.querySelector('.ux-sea')).width > 1000 && side();
       /* the race weekend */
       A['mw-go0'](); A['mw-fp'](); const dr = [...document.querySelectorAll('.mwv>.mwv-dr')];
       o.fp = dr.length === 2 && Math.abs(box(dr[0]).top - box(dr[1]).top) < 2 && box(dr[1]).left > box(dr[0]).right && side();
@@ -44,14 +45,15 @@ const path = require('node:path');
       A['mw-fin'](); const rs = document.querySelector('.mwv>.mwv-res'), rt = document.querySelector('.mwv>.qv-tower'); o.res = !!rs && !!rt && box(rt).left > box(rs).right && Math.abs(box(rt).top - box(rs).top) < 2;
       return o;
     });
-    Object.keys(r.tabs).forEach(k => ck('PC: ' + k + ' tab in two columns', r.tabs[k], r.tabs));
+    Object.keys(r.tabs).forEach(k => ck('PC: ' + k + ' tab as console panels in columns, no page scroll', r.tabs[k], r.tabs));
     ck('PC: team name in the header', r.brand);
     ck('PC: HQ console, six panels, no page scroll', r.console);
     ck('PC: console status bar, rail and driver profiles', r.consoleBtns);
     ck('PC: console light by default, dark on the switch, remembered', r.theme);
-    ck('PC: Director market full width', r.tdWide);
-    ck('PC: Scouting full width', r.sctWide);
-    ck('PC: Season tab full width', r.sea);
+    ck('PC: Director market fills its panel, heading as the title bar', r.tdWide);
+    ck('PC: Scouting in the wide column', r.sctWide);
+    ck('PC: a column keeps its scroll through a redraw', r.keep);
+    ck('PC: Season tab, its menu across the top', r.sea);
     ck('PC weekend: practice side by side', r.fp);
     ck('PC weekend: qualifying plans side by side', r.q);
     ck('PC weekend: start and grid side by side', r.grid);
