@@ -384,7 +384,8 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Other tabs: `vMhq` output's `.stack` goes in `.pcx-main.light`; after each `render`, `pcxPanelize(key)` turns `.hqx-sec` headings (or each section with `each:1`) into `.pcx-p` panels and places them by `PCX_COLS[key].c` (n-th section of a class -> n-th column listing it; unknown sections -> shortest column); empty columns are dropped. Column `scrollTop`s are kept across a render on the same key.
 - Weekend: a `vMw` wrapper puts the session in the shell (`pcxWkTop`, `pcxWkRail` with the `MWV.steps`), drops `.qv-banner`, and `PCX_COLS['mw-fp'|'mw-q'|'mw-qg'|'mw-strat'|'mw-res']` lay it out; `.mwv-acts` becomes the bottom `.pcx-abar`. The race keeps pc170's grid; `.rfull` is absolute inside the work area.
 - Theme: `PCX.theme` 'lt' (default) or 'dk', `localStorage g2g_pcx_theme` (try/catch), `A['pcx-theme']`. Tabs and weekend keep a light work area under the dark shell (their cards are drawn for paper).
-- qa/pc.js 27/27.
+- Race strips: `pcxTrnHTML(R)` goes in before `.mwr-cards`; a `mwPaint` wrapper calls `pcxTrnPaint(R)` (every 120 ms) using `mwrGaps` and the driver game's `trainPlace`; cars within `PCX_TRN.max` 3 s, `PCX_TRN.n` 3 a side; the gap trend is kept on `R._pcxGh`. Under 860px tall the strips go under the tower and the radio between the map and the cards.
+- qa/pc.js 28/28.
 
 ## 2.74.0 (20 Dec 2026): the manager on a computer (pc170.js)
 - Cause: style.css flows `.hmain > .stack` into 2 CSS columns at 1100px, but each manager tab is one block, so it sat in the left column only (about 560px of 1136).
