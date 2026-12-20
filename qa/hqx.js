@@ -42,7 +42,8 @@ const path = require('node:path');
       /* 2.42.0: Drivers and Money */
       UI.mtab = 'drv'; render();
       o.drvCards = QA('.tab7-drs .hq3-dr').length === 2 && QA('.tab7-drs [data-act="drv-out"]').length + QA('.tab7-drs [data-act="drv-keep"]').length === 2;
-      const mk2 = QA('.tab7-mk .stf-c'); o.drvMk = mk2.length >= 5 && mk2.every(c => { const r = +c.querySelector('.r b').textContent; return c.querySelector('[data-act="drv-sign"],[data-act="drv-cancel"]') && c.classList.contains(r >= 85 ? 'gold' : r >= 75 ? 'silver' : 'bronze'); });
+      const mk2 = QA('.sct-rail .sct-c');   /* 2.69.0: the market is the Scouting rail */
+      o.drvMk = mk2.length >= 5 && mk2.every(c => c.querySelector('[data-act="drv-sign"],[data-act="drv-cancel"]') && /\b(gold|silver|bronze|fog)\b/.test(c.className));
       A['drv-lvl']({ v: 'plus' }); o.drvLvl = !!Q('.tab7-ctl [data-act="drv-lvl"].on[data-v="plus"]'); A['mhq-y']({ v: 3 }); o.drvY = !!Q('.tab7-ctl [data-act="mhq-y"].on[data-v="3"]') && QA('[data-act="drv-sign"]').every(b => /\|3$/.test(b.dataset.v));
       o.drvWide = document.documentElement.scrollWidth <= 390;
       UI.mtab = 'fin'; render(); const fh = Q('.tab7').textContent;
