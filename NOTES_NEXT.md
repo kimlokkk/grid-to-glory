@@ -378,6 +378,14 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.75.0 (20 Dec 2026): the manager console (pcx171.js)
+- `pcxOn()` = `PCX.on && pcOn()` (1100x600 and up). The outermost `vMhq` wrapper returns `.pcx.mhq` (fixed, grid of a 76px rail and the work area under a 58px status bar). Theme vars are scoped (`--xbg`, `--xpn`, `--xink`, ...), never the global `--bg`/`--ink`.
+- HQ: `pcxHQ` = 6 panels (`pcxNext`, `pcxTable`, `pcxDrivers`, `pcxCar`, `pcxObjectives`, `pcxInbox`) in a 12-column grid; `hhCard` above when there is one.
+- Other tabs: `vMhq` output's `.stack` goes in `.pcx-main.light`; after each `render`, `pcxPanelize(key)` turns `.hqx-sec` headings (or each section with `each:1`) into `.pcx-p` panels and places them by `PCX_COLS[key].c` (n-th section of a class -> n-th column listing it; unknown sections -> shortest column); empty columns are dropped. Column `scrollTop`s are kept across a render on the same key.
+- Weekend: a `vMw` wrapper puts the session in the shell (`pcxWkTop`, `pcxWkRail` with the `MWV.steps`), drops `.qv-banner`, and `PCX_COLS['mw-fp'|'mw-q'|'mw-qg'|'mw-strat'|'mw-res']` lay it out; `.mwv-acts` becomes the bottom `.pcx-abar`. The race keeps pc170's grid; `.rfull` is absolute inside the work area.
+- Theme: `PCX.theme` 'lt' (default) or 'dk', `localStorage g2g_pcx_theme` (try/catch), `A['pcx-theme']`. Tabs and weekend keep a light work area under the dark shell (their cards are drawn for paper).
+- qa/pc.js 27/27.
+
 ## 2.74.0 (20 Dec 2026): the manager on a computer (pc170.js)
 - Cause: style.css flows `.hmain > .stack` into 2 CSS columns at 1100px, but each manager tab is one block, so it sat in the left column only (about 560px of 1136).
 - `pcCss()` (appended to `mhqCss`, `mwCss`, `mwvCss`), all inside `@media (min-width:1100px)`: `.mhq .hmain>.stack` one column; the tab roots (`.hqx`, `.prt`, `.stf`) are 2-column multicol with `break-inside: avoid` and headings `break-after: avoid`; `column-span: all` for Scouting, the Academy and the Director market (heading matched with `:has(+...)`). `.htop .brand` visible again in the manager.

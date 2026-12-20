@@ -5,7 +5,9 @@
               on the left for the tabs, and a work area that fills the window without page scrolling.
    HQ         a dashboard of panels: the next race, the constructors' table with the board's line, your two drivers,
               the car against the grid and the design office, objectives, the paddock inbox.
-   The other tabs still use their own screens inside the shell for now. ===== */
+   Tabs       each section becomes a panel with a title bar, in columns that scroll on their own (PCX_COLS).
+   Weekend    the sessions on the rail, the cars side by side with the timing on the right, the calls along the bottom.
+   Theme      light by default, dark on the moon button; kept on this computer only. ===== */
 var PCX = { on: true, theme: 'lt' };
 /* light or dark, kept on this computer only (not in the save) */
 try { var _pt = localStorage.getItem('g2g_pcx_theme'); if (_pt === 'dk' || _pt === 'lt') PCX.theme = _pt; } catch (e) { }
@@ -84,7 +86,7 @@ function pcxCss() {
     '.pcx .pcx-root{column-count:1!important;columns:auto!important;flex:1;min-height:0;display:flex!important;flex-direction:column;gap:10px;max-width:none!important;margin:0!important}' +
     '.pcx-cols{flex:1;min-height:0;display:grid;gap:12px}.pcx-col{min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:12px;padding:0 4px 14px 0;scrollbar-width:thin}' +
     '.pcx-col>.pcx-p{flex:none;overflow:visible}.pcx-col>.pcx-p>.pcx-pb{overflow:visible;display:flex;flex-direction:column;gap:10px}.pcx-col>.pcx-p.bare{background:none;border:0;box-shadow:none;border-radius:0}.pcx-col>.pcx-p.bare>.pcx-pb{padding:0}' +
-    '.pcx-ph .hqx-sec{margin:0;flex:1;font:800 11px/1 var(--body);letter-spacing:.12em;color:var(--xh3);font-style:normal}.pcx-ph .hqx-sec:before{width:3px;height:12px;transform:none;background:var(--xy)}.pcx-ph .hqx-sec span{opacity:1;color:var(--xdm);font:700 11px/1 var(--mono);letter-spacing:0}' +
+    '.pcx-ph .hqx-sec{display:flex;align-items:center;gap:8px;text-transform:uppercase;margin:0;flex:1;font:800 11px/1 var(--body);letter-spacing:.12em;color:var(--xh3);font-style:normal}.pcx-ph .hqx-sec:before{content:"";border-radius:2px;width:3px;height:12px;transform:none;background:var(--xy)}.pcx-ph .hqx-sec span{margin-left:auto;opacity:1;color:var(--xdm);font:700 11px/1 var(--mono);letter-spacing:0}' +
     '.pcx-cbar{flex:none}.pcx-cbar>*{margin:0!important}' +
     '.pcx-col .pcx-pb>.card,.pcx-col .pcx-pb>section.card{margin:0}.pcx-col .pcx-p:not(.bare)>.pcx-pb>.card:only-child{border:0;box-shadow:none;padding:0;background:none}' +
     '</style>';
@@ -195,31 +197,44 @@ var PCX_COLS = {
   drv: { w: '5fr 7fr', c: [['tab7-drs', 'dtg-row', 'dtg-bn', 'mood'], ['sct', 'acd']] },
   staff: { w: '1fr 1fr 1fr', c: [['stf-lead', 'stf-mk'], ['crw', 'stf-fac'], ['ops-g', 'stf-box']] },
   fin: { w: '1fr 1fr 1fr', c: [['tab7-bank', 'tab7-board'], ['hq3-q', 'tab7-spg'], ['tab7-pt']] },
-  car: { w: '1.15fr 1fr 1fr', c: [['prv-dark', 'prv-tun'], ['#2', '#3'], ['#4', '#5', '#6', '#7']] },
-  sea: { w: '1fr 1.35fr', top: 'hub-sections', c: [['sc-head', 'u85-next'], ['u85-cols']] }
+  car: { each: 1, w: '1.15fr 1fr 1fr', c: [['prv-dark', 'prv-tun'], ['#2', '#3'], ['#4', '#5', '#6', '#7']] },
+  sea: { each: 1, w: '1fr 1.35fr', top: 'hub-sections', c: [['sc-head', 'u85-next'], ['u85-cols']] },
+  /* the race weekend: the two drivers side by side, the timing tower down the right, the buttons along the bottom */
+  'mw-fp': { each: 1, w: '1fr 1fr .85fr', bot: 'mwv-acts', c: [['mwv-dr'], ['mwv-dr'], ['qv-tower']] },
+  'mw-q': { each: 1, w: '1fr 1fr .85fr', bot: 'mwv-acts', c: [['qv-plan'], ['qv-plan'], ['qv-tower']] },
+  'mw-qg': { each: 1, w: '1.45fr 1fr', bot: 'mwv-acts', c: [['qv-start', 'qv-tower'], ['qv-gridcard']] },
+  'mw-strat': { each: 1, w: '1fr 1fr .8fr', bot: 'mwv-acts', c: [['sg-wall'], ['sg-wall'], ['gol-sp', 'dtg-row', 'sg-calls']] },
+  'mw-res': { each: 1, w: '1.25fr 1fr', bot: 'mwv-acts', c: [['mwv-res', 'gol-strip', 'dtg-res'], ['qv-tower']] }
 };
-function pcxPanelize(tab) {
-  var main = document.querySelector('.pcx-main.light'), cfg = PCX_COLS[tab]; if (!main || !cfg) return;
-  var root = main.querySelector('.stack>:not(style)'); if (!root || root.querySelector('.pcx-cols')) return;
+function pcxPanelize(key) {
+  var wk = key.indexOf('mw-') === 0, main = document.querySelector(wk ? '.pcx-main.wk' : '.pcx-main.light'), cfg = PCX_COLS[key]; if (!main || !cfg) return;
+  var root = main.querySelector(wk ? '.mwv' : '.stack>:not(style)'); if (!root || root.querySelector('.pcx-cols')) return;
+  if (key === 'mw-q' && root.querySelector(':scope>.qv-start')) cfg = PCX_COLS['mw-qg'];
   var kids = [].slice.call(root.children).filter(function (e) { return e.tagName !== 'STYLE'; });
-  var groups = [], cur = null, top = null;
+  var groups = [], cur = null, top = null, bot = null;
   kids.forEach(function (e, i) {
     if (cfg.top && e.classList.contains(cfg.top)) { top = e; return; }
+    if (cfg.bot && e.classList.contains(cfg.bot)) { bot = e; return; }
+    if (wk && e.classList.contains('qv-banner')) { e.remove(); return; }
     if (e.classList.contains('hqx-sec')) { cur = { head: e, els: [], keys: [] }; groups.push(cur); return; }
-    var heads = tab === 'car' || tab === 'sea';
-    if (!cur || heads || (cur.els.length && !cur.head)) { cur = { head: null, els: [], keys: [] }; groups.push(cur); }
+    if (!cur || (cfg.each && cur.els.length) || (cur.els.length && !cur.head)) { cur = { head: null, els: [], keys: [] }; groups.push(cur); }
     cur.els.push(e); cur.keys = cur.keys.concat([].slice.call(e.classList), ['#' + i]);
   });
   /* a lone note or button rides with the panel before it */
   groups = groups.filter(function (g, j) {
-    var lone = !g.head && g.els.length === 1 && /^(P|BUTTON)$/.test(g.els[0].tagName) && j > 0;
+    var lone = !g.head && g.els.length === 1 && /^(P|BUTTON)$/.test(g.els[0].tagName) && j > 0 && !(cfg.c.some(function (L) { return L.some(function (x) { return g.keys.indexOf(x) >= 0; }); }));
     if (lone) { var pv = groups[j - 1]; pv.els = pv.els.concat(g.els); }
     return !lone;
   });
-  var wrap = document.createElement('div'); wrap.className = 'pcx-cols'; wrap.style.gridTemplateColumns = cfg.w;
-  var cols = cfg.c.map(function () { var c = document.createElement('div'); c.className = 'pcx-col'; wrap.appendChild(c); return c; });
+  var wrap = document.createElement('div'), W = cfg.w.split(' '); wrap.className = 'pcx-cols';
+  var cols = cfg.c.map(function () { var c = document.createElement('div'); c.className = 'pcx-col'; wrap.appendChild(c); return c; }), seen = {};
   var place = function (g) {
-    var ci = -1; cfg.c.forEach(function (L, k) { if (ci < 0 && L.some(function (x) { return g.keys.indexOf(x) >= 0; })) ci = k; });
+    /* the n-th section of a kind goes to the n-th column that lists it (driver one left, driver two next to him) */
+    var ci = -1;
+    for (var q = 0; q < g.keys.length && ci < 0; q++) {
+      var k = g.keys[q], at = []; cfg.c.forEach(function (L, j) { if (L.indexOf(k) >= 0) at.push(j); });
+      if (at.length) { ci = at[Math.min(seen[k] || 0, at.length - 1)]; seen[k] = (seen[k] || 0) + 1; }
+    }
     if (ci < 0) { var hs = cols.map(function (c) { return c.scrollHeight; }); ci = hs.indexOf(Math.min.apply(null, hs)); }
     var sec = document.createElement('section'); sec.className = 'pcx-p' + (g.head ? '' : ' bare');
     if (g.head) { var ph = document.createElement('div'); ph.className = 'pcx-ph'; ph.appendChild(g.head); sec.appendChild(ph); }
@@ -230,8 +245,56 @@ function pcxPanelize(tab) {
   if (top) { top.classList.add('pcx-cbar'); root.appendChild(top); }
   root.appendChild(wrap);
   groups.forEach(place);
+  /* a column with nothing in it (no timing before the first run) gives its room to the others */
+  var tpl = []; cols.forEach(function (c, j) { if (c.children.length) tpl.push(W[j] || '1fr'); else c.remove(); });
+  wrap.style.gridTemplateColumns = tpl.join(' ');
+  if (bot) { bot.classList.add('pcx-abar'); root.appendChild(bot); }
   main.classList.add('cols');
 }
+/* ---------- the race weekend inside the console ----------
+   The status bar carries the weekend (round, session, weather, laps), the rail becomes the weekend's steps, and the
+   work area lays each session out as a pit wall: the cars side by side, the timing down the right, the calls along
+   the bottom. The race keeps its own screen (map, tower, cars) inside the work area. */
+function pcxWkTop(S, M) {
+  var t = S.teams[M.team], wx = typeof mwvWx === 'function' ? mwvWx(M) : ['dry', 'Dry'], L = M.R ? M.R.L : laps2(M.c), st = MWV.steps.filter(function (x) { return x[0] === M.step; })[0];
+  var ses = M.step === 'fp' ? (M.fp && M.fp.n ? 'Practice ' + M.fp.n + ' done' : 'Free practice') : M.step === 'q' ? 'Qualifying' : M.step === 'strat' ? 'Race strategy' : M.step === 'race' ? 'Race' : 'Chequered flag';
+  var ts = teamStandings(S), rk = ts.indexOf(t) + 1;
+  return '<header class="pcx-top"><div class="pcx-team">' + tagT(t) + '<div><b>' + esc(t.name) + '</b><small>Race weekend · round ' + (M.rn + 1) + '</small></div></div>' +
+    '<div class="pcx-rd"><small>' + esc(ses) + '</small><b>' + (typeof flagSVG === 'function' ? flagSVG(M.ci, 18) + ' ' : '') + esc(M.c.name) + '</b></div>' +
+    '<div class="pcx-kpis"><div class="pcx-kpi"><small>Weather</small><b style="color:' + (wx[0] === 'wet' ? '#1fa8e0' : 'var(--xgd)') + '">' + esc(wx[1]) + '</b></div><div class="pcx-kpi"><small>Laps</small><b>' + L + '</b></div>' + (M.c.km ? '<div class="pcx-kpi"><small>Lap length</small><b>' + (+M.c.km).toFixed(1) + '<em>km</em></b></div>' : '') +
+    '<div class="pcx-kpi"><small>Constructors</small><b>P' + rk + '</b><em>target P' + t.dev.target + '</em></div></div>' +
+    '<div class="pcx-act">' + (M.step !== 'res' && M.step !== 'race' ? '<button class="pcx-btn" data-act="mw-sim">Simulate the rest</button>' : '') + '<button class="pcx-btn gh pcx-thm" data-act="pcx-theme" title="' + (PCX.theme === 'dk' ? 'Switch to light' : 'Switch to dark') + '" aria-label="' + (PCX.theme === 'dk' ? 'Switch to light' : 'Switch to dark') + '">' + (PCX.theme === 'dk' ? PCX_SUN : PCX_MOON) + '</button></div></header>';
+}
+function pcxWkRail(M) {
+  var i = MWV.steps.map(function (x) { return x[0]; }).indexOf(M.step), L = M.R ? M.R.L : laps2(M.c);
+  return '<nav class="pcx-rail pcx-steps" aria-label="Weekend">' + MWV.steps.map(function (x, j) {
+    var sub = x[0] === 'fp' ? 'FP1-3' : x[0] === 'q' ? 'Q1-Q3' : x[0] === 'strat' ? 'Pit wall' : x[0] === 'race' ? L + ' laps' : 'Flag';
+    return '<div class="st' + (j < i ? ' done' : j === i ? ' on' : '') + '"' + (j === i ? ' aria-current="step"' : '') + '><i>' + (j < i ? '✓' : j + 1) + '</i><span>' + x[1] + '</span><small>' + sub + '</small></div>';
+  }).join('') + '</nav>';
+}
+function pcxWkCss() {
+  return '<style>' +
+    '.pcx-steps{gap:2px}.pcx-steps .st{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0;border-radius:10px;color:var(--xdm);position:relative;text-align:center}' +
+    '.pcx-steps .st i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 var(--mono);font-style:normal;border:2px solid var(--xln);background:var(--xpn)}' +
+    '.pcx-steps .st span{font:800 9.5px/1 var(--body);letter-spacing:.06em;text-transform:uppercase}.pcx-steps .st small{font:600 8.5px/1 var(--mono);opacity:.8}' +
+    '.pcx-steps .st.done i{background:var(--xgd);border-color:var(--xgd);color:#fff}.pcx-steps .st.on{color:var(--xhi);background:var(--xpn2);box-shadow:inset 3px 0 0 var(--xy)}.pcx-steps .st.on i{border-color:#e10600;background:#e10600;color:#fff}' +
+    '.pcx-steps .st:not(:last-child):after{content:"";position:absolute;bottom:-3px;left:50%;width:2px;height:4px;background:var(--xln)}' +
+    '.pcx-main.wk .mwv{gap:10px;max-width:none;margin:0;padding:0;display:flex!important;align-items:stretch!important}.pcx-main.wk .mwv .pcx-col>.pcx-p>.pcx-pb>*{margin:0;max-width:none}' +
+    '.pcx-abar{flex:none;display:flex!important;flex-direction:row!important;justify-content:flex-end;gap:10px;padding:10px 4px 12px;margin:0!important;border-top:1px solid var(--xln)}.pcx-abar .btn{width:auto!important;min-width:220px;margin:0!important;flex:none}' +
+    '.pcx-main.wk.race{padding:0;position:relative;overflow:hidden}.pcx-main.wk.race .mw>.stack{padding:0!important;max-width:none!important;margin:0!important}' +
+    '.pcx .mwr.rfull{position:absolute;inset:0;z-index:1;max-width:none}' +
+    '</style>';
+}
+(function () {
+  if (typeof vMw !== 'function') return; var w0 = vMw;
+  vMw = function () {
+    var M = UI.mw; if (!pcxOn() || !M || !S) return w0.apply(this, arguments);
+    var h = w0.apply(this, arguments), t = S.teams[M.team] || offMyTeam(S), inner, css;
+    if (M.step === 'race') { var a = h.indexOf('<div class="mw mhq">'); css = h.slice(0, a); inner = h.slice(a); }
+    else { var b = h.indexOf('<div class="top">'), c = h.indexOf('<div class="mwv">'); css = h.slice(0, b); inner = h.slice(c); }
+    return css + pcxCss() + pcxWkCss() + '<div class="' + pcxCls() + ' pcx-wkd" style="--tc:' + t.color + '">' + pcxWkTop(S, M) + pcxWkRail(M) + '<main class="pcx-main light wk' + (M.step === 'race' ? ' race' : '') + '">' + inner + '</main></div>';
+  };
+})();
 (function () {
   if (typeof vMhq !== 'function') return; var v0 = vMhq;
   vMhq = function () {
@@ -250,10 +313,10 @@ function pcxPanelize(tab) {
   /* after each draw: build the panels, and keep each column where it was scrolled to */
   if (typeof render === 'function') { var r0 = render, keep = null;
     render = function () {
-      var cs = document.querySelectorAll('.pcx-col'), tb = UI.mtab;
+      var cs = document.querySelectorAll('.pcx-col'), tb = UI.screen === 'mw' && UI.mw ? 'mw-' + UI.mw.step : UI.mtab;
       if (cs.length) keep = { tab: tb, y: [].map.call(cs, function (c) { return c.scrollTop; }) };
       var out = r0.apply(this, arguments);
-      try { if (pcxOn() && S && mhqOn(S) && document.querySelector('.pcx-main.light')) { pcxPanelize(tb || 'hq'); if (keep && keep.tab === tb) [].forEach.call(document.querySelectorAll('.pcx-col'), function (c, i) { c.scrollTop = keep.y[i] || 0; }); } } catch (e) { }
+      try { if (pcxOn() && S && (mhqOn(S) || UI.screen === 'mw') && document.querySelector('.pcx-main.light')) { pcxPanelize(tb || 'hq'); if (keep && keep.tab === tb) [].forEach.call(document.querySelectorAll('.pcx-col'), function (c, i) { c.scrollTop = keep.y[i] || 0; }); } } catch (e) { }
       return out;
     }; }
   /* resizing across the breakpoint redraws the screen */

@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.74.0', date: '20 Dec 2026', save: 2 };
+var APEX = { ver: '2.75.0', date: '20 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.75.0', d: 'The manager console', date: '20 Dec 2026', l: [
+    'On a computer (1100 x 600 and up) the manager game is a console of its own: a status bar across the top (team, round, Constructors place against the target, points, cash, the board, the race buttons) and a rail of tabs down the left. Phones keep the HQ they had.',
+    'HQ is a dashboard that fits the window: the next race with its map and facts, the constructors table with the board\'s line, your two drivers (form, trust, full profile), the car against the grid with the wind tunnel, the objectives and the paddock inbox.',
+    'Season, Car, Drivers, Staff and Money: every section becomes a panel with a title bar, laid out in two or three columns that each scroll on their own. The page never scrolls, and a column keeps its place when you sign, build or approach someone.',
+    'The race weekend is in the console too: the rail shows the sessions and ticks them off, practice and qualifying put your two cars side by side with the timing down the right, strategy puts both pit walls next to the sponsor goal and race targets, and the buttons sit along the bottom.',
+    'Light by default, matching the rest of the game; the moon button in the status bar switches to dark (kept on that computer).'] },
   { v: '2.74.0', d: 'The manager on a computer', date: '20 Dec 2026', l: [
     'On a wide screen (1100px and more) every HQ tab lays its cards out in two columns instead of one narrow strip, and the Scouting, Academy and Director market lists run the full width. The team name is back in the header.',
     'The Season tab uses the whole width, with the races still to come in two columns.',
