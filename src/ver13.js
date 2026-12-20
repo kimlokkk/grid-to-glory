@@ -1,6 +1,14 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.76.0', date: '20 Dec 2026', save: 2 };
+var APEX = { ver: '2.77.0', date: '20 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.77.0', d: 'The Season tab, built for PC', date: '20 Dec 2026', l: [
+    'Results on PC: the race cards sit on the left and the full classification of the race you pick opens beside them, no pop-up. The latest race shows first.',
+    'Standings on PC: the drivers and teams tables side by side at full width, names on one line.',
+    'News on PC: the top story on the left, the rest of the paddock in a grid of cards on the right, filters along the top.',
+    'World on PC: the hero and spotlights (leader, youngest, free agents, departures) on the left, the roster browser on the right.',
+    'Records on PC: the archive hero and the Hall of Fame on the left, every season in a grid on the right.',
+    'Each column scrolls on its own and keeps its place. Phones keep the pages they had.'
+  ] },
   { v: '2.76.0', d: 'Your pit wall, F1 Manager style', date: '20 Dec 2026', l: [
     'Practice, manager game: after every run each driver tells you how the car feels, and each slider gets a grade (Bad, Okay, Good, Great, Optimal) with the way to move it and a green band where the ideal probably is, as in the driver career. The exact setup score is gone: you see a range, and how sure he is. Engineer decides puts his setup back, per driver.',
     'Qualifying: pick the power unit for both drivers. The engineer\'s pick is marked, a fresh unit past the allowance costs the grid drop, and the choice is locked when the race starts.',

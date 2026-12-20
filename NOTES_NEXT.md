@@ -378,6 +378,13 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.77.0 (20 Dec 2026): the Season tab built for PC (pcs173.js)
+
+- `PCS[view]` holds a layout per Season sub-view (results, standings, news, world, archive): `scope` (the wrapper whose children are moved), `bar` (classes that go to the top toolbar), `a`/`b` (classes for the left and right columns, `*` = the rest), `w` (grid columns). Calendar and Regs are not in it, so they keep pcx171's layout.
+- `pcsLayout()` runs from a `pcxPanelize` wrapper (key 'sea') and moves the existing phone markup into `.pcs-bar` + `.pcs-body > .pcs-col.a/.b`; nothing is re-rendered, so every action keeps working. Each column scrolls on its own; a `render` wrapper keeps the scroll per view.
+- Results: `pcsRace()` builds `section.pcs-rr` with `rrHTML()` for `UI.pcsRace` (default the latest race). `A['season-race']` is wrapped: on PC Results it sets `UI.pcsRace` and re-renders instead of opening the modal. An empty season gets one column and no panel.
+- CSS is appended through a `pcxCss` wrapper. Test: qa/pcs.js (9 checks, PC and phone).
+
 ## 2.76.0 (20 Dec 2026): the pit wall, F1 Manager style (mwf172.js)
 
 - Practice: `mwFpRun` wrapped; before each run `mwfRead` grades each slider for that driver exactly as set91's `setRun` (setAcc per driver, setGrade, band blo..bhi, top gain, lo..hi range), stored as `run.rd`. `vMwFp` replaced: quote, meters (`setMeter`/`setHintText`), band and FP marks on the bar, range instead of the true score, `mwf-eng` (setEngSliders), `car.mine` set by `mw-sl`.
