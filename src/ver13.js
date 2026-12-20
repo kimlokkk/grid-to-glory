@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.75.0', date: '20 Dec 2026', save: 2 };
+var APEX = { ver: '2.76.0', date: '20 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.76.0', d: 'Your pit wall, F1 Manager style', date: '20 Dec 2026', l: [
+    'Practice, manager game: after every run each driver tells you how the car feels, and each slider gets a grade (Bad, Okay, Good, Great, Optimal) with the way to move it and a green band where the ideal probably is, as in the driver career. The exact setup score is gone: you see a range, and how sure he is. Engineer decides puts his setup back, per driver.',
+    'Qualifying: pick the power unit for both drivers. The engineer\'s pick is marked, a fresh unit past the allowance costs the grid drop, and the choice is locked when the race starts.',
+    'The race: your cars no longer pit on their own. When the engineer wants a stop (the plan lap, worn tyres, an undercut, the weather, a safety car) the race waits and asks: box for which tyre, with the tyre left and where he rejoins, or stay out (he asks again two laps later). Stop for calls off, Engineers finish it and Simulate give the stops back to the engineers.',
+    'Tyres: the strategy page shows how many laps each compound lasts at this track for each driver, and why: the car (chassis, a little aero) about plus or minus 15%, the track, the driver\'s tyre care about plus or minus 5%, and how hard you push. The race cards show the laps left on the tyre.',
+    'Race modes are plain buttons: Tyres Save, Std, Push; ERS Charge, Std, Boost; Fuel Save, Std, Rich, with the time a lap, tyre life and battery they cost or give. The faint button is what the engineer runs; tap one to take over, tap it again to hand it back. A Guide tab in the pit wall explains it all. Phones and the computer console.'
+  ] },
   { v: '2.75.0', d: 'The manager console', date: '20 Dec 2026', l: [
     'On a computer (1100 x 600 and up) the manager game is a console of its own: a status bar across the top (team, round, Constructors place against the target, points, cash, the board, the race buttons) and a rail of tabs down the left. Phones keep the HQ they had.',
     'HQ is a dashboard that fits the window: the next race with its map and facts, the constructors table with the board\'s line, your two drivers (form, trust, full profile), the car against the grid with the wind tunnel, the objectives and the paddock inbox.',

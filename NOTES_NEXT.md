@@ -378,6 +378,15 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.76.0 (20 Dec 2026): the pit wall, F1 Manager style (mwf172.js)
+
+- Practice: `mwFpRun` wrapped; before each run `mwfRead` grades each slider for that driver exactly as set91's `setRun` (setAcc per driver, setGrade, band blo..bhi, top gain, lo..hi range), stored as `run.rd`. `vMwFp` replaced: quote, meters (`setMeter`/`setHintText`), band and FP marks on the bar, range instead of the true score, `mwf-eng` (setEngSliders), `car.mine` set by `mw-sl`.
+- Power units: `puPlan` wrapped; `UI.mw.pu[di]` (set by `mwf-pu`, only before the race exists) wins for that round. `vMwQ` gets one `.mwf-pu` bay per driver (before `.mwv-acts`, or before `.qv-start` on the grid view). PCX_COLS mw-q / mw-qg place them.
+- Pit calls: `engineerLap` wrapped. When `mwfLive` (UI.mw live race step, Stop for calls on, `R.pw.eng` unset) and the engineer sets `pitReq`, it is moved to `R.pw.ask[di]` and cleared. `mwCall` emits `{k:'pit'}` once per ask; `mwrCall` renders it (tyre, laps left, rejoin `mwfRejoin`, box S/M/H or I/W/M, stay). `mw-cb` handles `pbox|di|k` (pwBox, keeps the later plan) and `pstay|di` (pwStay); a stay on sc/rain/dry/tyre calls also holds the cars. `mw-fin` and `mwSimRest` set `R.pw.eng = 1`.
+- Tyres: `mwfLaps(R,f,k,mode)` = tyreLife / (planWear x push wear x distance x ability.tyre); `mwfWhy` splits car, driver, track. Rows on each strategy plan card, `.mwf-guide` before the actions (PCX col 3), Guide tab (`MWP.tabs`, `mwrSheet` wrapped).
+- Modes: `mwrCtl` replaced (picker branch kept): three segmented rows (`mwf-md`, tap again = auto), `mwf-eng-all`, effect line `mwfFx`, `mwrSig` adds the live modes. `mwrStats` text: laps left (mwpLife), fuel in laps.
+- Tests: qa/mwf.js 11/11 (phone and PC); qa/mwk.js expects the Guide tab.
+
 ## 2.75.0 (20 Dec 2026): the manager console (pcx171.js)
 - `pcxOn()` = `PCX.on && pcOn()` (1100x600 and up). The outermost `vMhq` wrapper returns `.pcx.mhq` (fixed, grid of a 76px rail and the work area under a 58px status bar). Theme vars are scoped (`--xbg`, `--xpn`, `--xink`, ...), never the global `--bg`/`--ink`.
 - HQ: `pcxHQ` = 6 panels (`pcxNext`, `pcxTable`, `pcxDrivers`, `pcxCar`, `pcxObjectives`, `pcxInbox`) in a 12-column grid; `hhCard` above when there is one.
