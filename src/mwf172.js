@@ -7,8 +7,9 @@
      the weather, a safety car) the race stops and asks: box for which tyre, or stay out (asked again in a couple of laps).
      "Stop for calls" off, "Engineers finish it" and "Simulate the rest" hand the stops back to the engineers.
    Tyres: how long each compound lasts here, per driver, and why (car, driver, track, pace mode); laps left on the race cards.
-   Race modes: Tyres (Save, Normal, Push), ERS (Charge, Normal, Boost) and Fuel (Save, Normal, Rich) as plain buttons with what they
-     cost and give; tap the lit one again to hand it back to the engineer. A Guide tab in the pit wall explains it all. ===== */
+   Race modes: one button per mode (Tyres, ERS, Fuel) with three dots, light blue (save / charge), green (normal), red (push / boost / rich).
+     Tapping it stops the race and opens the choice on the card, with what each costs and gives, and Engineer to hand it back.
+   Phone race: the map takes only the room left, so the whole race fits the screen. ===== */
 var MWF = {
   md: [['push', 'Tyres', ['Save', 'Normal', 'Push'], ['Save', 'Std', 'Push']], ['energyMode', 'ERS', ['Charge', 'Normal', 'Boost'], ['Charge', 'Std', 'Boost']], ['fuelMode', 'Fuel', ['Save', 'Normal', 'Rich'], ['Save', 'Std', 'Rich']]],
   fpNote: ['FP1: green track, the car is hard to read.', 'FP2: the track is rubbering in, a clearer read.', 'FP3: the last run before parc fermé, the clearest read.'],
@@ -114,7 +115,6 @@ function mwfPuHTML(S, M, d, first) {
 if (typeof PCX_COLS !== 'undefined') {
   ['mw-q'].forEach(function (k) { if (PCX_COLS[k]) { PCX_COLS[k].c[0].push('mwf-pu'); PCX_COLS[k].c[1].push('mwf-pu'); } });
   if (PCX_COLS['mw-qg']) PCX_COLS['mw-qg'].c[1].unshift('mwf-pu');
-  if (PCX_COLS['mw-strat']) PCX_COLS['mw-strat'].c[2].push('mwf-guide');
 }
 
 /* ---------- tyres: how long each compound lasts, and why ---------- */
@@ -123,6 +123,8 @@ function mwfLaps(R, f, k, mode) {
   var w = (mode == null ? 1 : P2.push.wear[mode]) * P2.planWear * raceDistance(R) * (f.ability && f.ability.tyre ? f.ability.tyre : 1);
   return tyreLife(f, R, k) / w;
 }
+/* laps left on the tyre now, to the cliff, at the pace mode it runs */
+function mwfLeft(R, f) { return Math.max(0, Math.round(tyreHealth(f, R) * mwfLaps(R, f, f.comp, raceMode(f, 'push')))); }
 function mwfWhy(R, f) {
   var car = (1 + (tyreCar(f, R) - 75) / (R.heat ? P2.chasT : 400)) - 1, drv = (1 + (f.tk - 75) / (R.heat ? P2.tkLife : 170)) - 1, trk = 1 / R.c.wear - 1;
   var pc = function (x) { var v = Math.round(x * 100); return (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v) + '%'; };
@@ -131,17 +133,6 @@ function mwfWhy(R, f) {
 function mwfTyreRow(R, f) {
   return '<div class="mwf-tl"><small>Tyre life here · laps to the cliff</small><span>' + ['S', 'M', 'H'].map(function (k) { return '<em>' + mwrTy(k, 1, 26) + '<b>~' + Math.round(mwfLaps(R, f, k)) + '</b></em>'; }).join('') + '</span>' +
     (function (w) { return '<p>Car ' + w.car + ' · driver ' + w.drv + ' · track ' + w.trk + '</p>'; })(mwfWhy(R, f)) + '</div>';
-}
-function mwfGuide(R, cars, rows) {
-  var row = function (m, v, txt) { return '<tr><td><b>' + MWF.md[m][2][v] + '</b></td><td>' + txt + '</td></tr>'; };
-  var pw = P2.push, en = P2.energy, fu = P2.fuel, s = function (x) { return (x > 0 ? '+' : '−') + Math.abs(x).toFixed(2) + 's'; };
-  return '<section class="card mwf-guide"><div class="tg-head"><div><small>Pit wall guide</small><h2>Tyres and race modes</h2></div></div>' +
-    '<p><b>What makes tyres last.</b> The compound first (soft fastest, hard longest). Then the car: the chassis (and a little aero) is worth about ±15%. Then the track: some surfaces eat tyres. The driver\'s tyre care is worth about ±5%. And how hard you run him: Push wears them a third faster, Save makes them last a quarter longer. Dirty air and overheating wear them faster too.</p>' +
-    (cars && cars.length ? '<div class="mwf-gt">' + cars.map(function (f) { var w = mwfWhy(R, f); return rows ? '<p><b>' + esc(lastName(f.d)) + '</b></p>' + mwfTyreRow(R, f) : '<p><b>' + esc(lastName(f.d)) + '</b> car ' + w.car + ', driver ' + w.drv + ', ' + esc(R.c.name) + ' ' + w.trk + '</p>'; }).join('') + '</div>' : '') +
-    '<table class="mwf-gtab"><tbody><tr><th colspan="2">Tyres (pace)</th></tr>' + row(0, 0, s(pw.pace[0]) + ' a lap, tyres last +' + Math.round((1 / pw.wear[0] - 1) * 100) + '%') + row(0, 1, 'the reference') + row(0, 2, s(pw.pace[2]) + ' a lap, tyres last −' + Math.round((1 - 1 / pw.wear[2]) * 100) + '%') +
-    '<tr><th colspan="2">ERS (battery)</th></tr>' + row(1, 0, s(en.pace[0]) + ' a lap, fills the battery') + row(1, 1, 'holds the battery about level') + row(1, 2, s(en.pace[2]) + ' a lap while the battery lasts, drains it; best to attack or defend') +
-    '<tr><th colspan="2">Fuel (engine)</th></tr>' + row(2, 0, s(fu.pace[0]) + ' a lap, burns ' + Math.round((1 - fu.use[0]) * 100) + '% less, runs cooler') + row(2, 1, 'the reference') + row(2, 2, s(fu.pace[2]) + ' a lap, burns ' + Math.round((fu.use[2] - 1) * 100) + '% more, runs hotter') + '</tbody></table>' +
-    '<p class="dim">Nothing lit: the engineer runs that mode for you (the faint button shows what he runs now). Tap a mode to take over, tap it again to give it back.</p></section>';
 }
 (function () {
   if (typeof vMwStrat !== 'function') return; var s0 = vMwStrat;
@@ -152,7 +143,7 @@ function mwfGuide(R, cars, rows) {
       var end = h.indexOf('</section>', at); if (end > 0) h = h.slice(0, end) + mwfTyreRow(R, f) + h.slice(end);
     });
     h = h.replace(/The engineers follow the plan and still react to rain, safety cars and undercuts\./, 'You make the stops: when the plan lap comes, the tyres wear out, an undercut is on, the weather turns or the safety car comes out, the engineer calls you and the race waits for your answer.');
-    var at2 = h.indexOf('<div class="mwv-acts">'); return at2 >= 0 ? h.slice(0, at2) + mwfGuide(R, pwCars(R)) + h.slice(at2) : h + mwfGuide(R, pwCars(R));
+    return h;
   };
 })();
 
@@ -196,11 +187,11 @@ function mwfAskTxt(R, f, x) {
   mwrCall = function (S, M) {
     var c = M.call, R = M.R; if (!c || c.k !== 'pit' || R.done) return r0.apply(this, arguments);
     var f = R.cars.filter(function (x) { return x.di === c.di; })[0]; if (!f) return '';
-    var h = tyreHealth(f, R), life = typeof mwpLife === 'function' ? mwpLife(R, f) : null, age = Math.max(0, f.lap - Math.max(0, f.lastPit || 0)), rj = mwfRejoin(R, f), wet = R.wet > PW.wet;
+    var h = tyreHealth(f, R), life = mwfLeft(R, f), age = Math.max(0, f.lap - Math.max(0, f.lastPit || 0)), rj = mwfRejoin(R, f), wet = R.wet > PW.wet;
     var tys = (wet ? ['I', 'W', 'M'] : ['S', 'M', 'H']).concat(MW.ty.indexOf(c.comp) >= 0 && (wet ? ['I', 'W', 'M'] : ['S', 'M', 'H']).indexOf(c.comp) < 0 ? [c.comp] : []);
     var btn = tys.map(function (k) { return '<button class="btn sm mwf-tb' + (k === c.comp ? ' pri' : '') + '" data-act="mw-cb" data-v="pbox|' + f.di + '|' + k + '">' + mwrTy(k, 1, 20) + '<span>' + (k === c.comp ? 'Box · ' : '') + COMP[k].n + '</span></button>'; }).join('') +
       '<button class="btn sm" data-act="mw-cb" data-v="pstay|' + f.di + '">Stay out</button>';
-    var info = '<div class="mwf-pit"><span>' + mwrTy(f.comp, h, 26) + '<b>' + Math.round(h * 100) + '%</b> after ' + age + ' laps' + (life != null && life < 99 ? ' · ~' + life + ' good laps left' : '') + '</span>' + (rj ? '<span>Rejoins about <b>P' + rj + '</b></span>' : '') + '</div>';
+    var info = '<div class="mwf-pit"><span>' + mwrTy(f.comp, h, 26) + '<b>' + Math.round(h * 100) + '%</b> after ' + age + ' laps' + ' · ~' + life + ' laps to the cliff' + '</span>' + (rj ? '<span>Rejoins about <b>P' + rj + '</b></span>' : '') + '</div>';
     var x = { t: c.t, lap: Math.max(1, Math.min(R.L, R.lap)), k: 'call' };
     return '<div class="mwr-call">' + mwrRadioCard(S, M, x, true, info + '<div class="mwr-ans">' + btn + '</div>') + '</div>';
   };
@@ -234,65 +225,62 @@ function mwfAskTxt(R, f, x) {
     car.sl = setEngSliders(S, S.teams[M.team], dr, M.ci, M.W); car.mine = false; render();
   };
   A['mwf-pu'] = function (d) { var M = UI.mw; if (!M || M.R) return; var p = String(d.v).split('|'); M.pu = M.pu || {}; M.pu[+p[0]] = +p[1]; render(); };
-  A['mwf-md'] = function (d) {
-    var M = UI.mw; if (!M || !M.R) return; var p = String(d.v).split('|'), f = M.R.cars.filter(function (x) { return x.di === +p[0]; })[0], v = +p[2]; if (!f) return;
-    var cur = f.bot && f.bot[p[1]] != null ? f.bot[p[1]] : -1; pwSet(M.R, f, p[1], cur === v ? -1 : v); mwPaint(S, M, true);
+  var mdEnd = function (M) { var was = M.mwfMd && M.mwfMd.was; M.mwfMd = null; if (was && M.run && !M.R.done && M.run.pause && !M.call) mwGo(M); else mwPaint(S, M, true); };
+  A['mwf-open'] = function (d) {
+    var M = UI.mw; if (!M || !M.R || M.R.done) return; var p = String(d.v).split('|'), was = !!(M.run && !M.run.pause);
+    if (was) M.run.pause = true; M.pick = null; M.mwfMd = { di: +p[0], key: p[1], was: was || !!(M.mwfMd && M.mwfMd.was) }; mwPaint(S, M, true);
   };
-  A['mwf-eng-all'] = function (d) { var M = UI.mw; if (!M || !M.R) return; var f = M.R.cars.filter(function (x) { return x.di === +d.v; })[0]; if (!f) return; MWF.md.forEach(function (m) { pwSet(M.R, f, m[0], -1); }); mwPaint(S, M, true); };
-  A['mwf-guide'] = function () { var M = UI.mw; if (!M || !M.R) return; M.sheet = 'menu'; M.shTab = 'guide'; mwPaint(S, M, true); };
+  A['mwf-md'] = function (d) {
+    var M = UI.mw; if (!M || !M.R) return; var p = String(d.v).split('|'), f = M.R.cars.filter(function (x) { return x.di === +p[0]; })[0]; if (!f) return;
+    pwSet(M.R, f, p[1], +p[2]); mdEnd(M);
+  };
+  A['mwf-x'] = function () { var M = UI.mw; if (M && M.R) mdEnd(M); };
 })();
 (function () { if (typeof mwSimRest !== 'function') return; var s0 = mwSimRest; mwSimRest = function (S, M) { if (M.R && M.R.pw) M.R.pw.eng = 1; return s0.apply(this, arguments); }; })();
 
 /* ---------- race modes on the cards ---------- */
-function mwfFx(R, f) {
-  var p = raceMode(f, 'push'), em = raceMode(f, 'energyMode'), fm = raceMode(f, 'fuelMode');
-  var dp = P2.push.pace[p] + P2.fuel.pace[fm] + (em === 2 ? P2.energy.pace[2] * clamp((f.en || 0) / 0.15, 0, 1) : P2.energy.pace[em]);
-  var ty = Math.round((1 / P2.push.wear[p] - 1) * 100), fmg = fuelMargin(R, f);
-  return '<span class="' + (dp < -0.05 ? 'q' : dp > 0.05 ? 's' : '') + '">' + (Math.abs(dp) < 0.005 ? '±0.00' : (dp > 0 ? '+' : '−') + Math.abs(dp).toFixed(2)) + 's/lap</span>' +
-    '<span>tyres ' + (ty ? (ty > 0 ? '+' : '−') + Math.abs(ty) + '%' : 'normal') + '</span>' +
-    '<span class="' + (fmg < 0 ? 'bad' : '') + '">' + (fmg < 0 ? 'fuel short' : em === 2 ? 'battery ↓' : em === 0 ? 'battery ↑' : 'fuel ok') + '</span>';
+var MWF_DOT = ['#7cc8ff', '#30a46c', '#e2342b'];
+function mwfEff(key, v) {
+  var s = function (x) { return (x > 0 ? '+' : '−') + Math.abs(x).toFixed(2) + 's'; };
+  if (key === 'push') return v === 1 ? 'normal pace and wear' : s(P2.push.pace[v]) + ' a lap · tyres ' + (v ? '−' + Math.round((1 - 1 / P2.push.wear[v]) * 100) : '+' + Math.round((1 / P2.push.wear[v] - 1) * 100)) + '%';
+  if (key === 'energyMode') return v === 1 ? 'battery stays level' : s(P2.energy.pace[v]) + ' a lap · battery ' + (v ? 'drains' : 'fills');
+  return v === 1 ? 'normal fuel use' : s(P2.fuel.pace[v]) + ' a lap · ' + Math.round(Math.abs(P2.fuel.use[v] - 1) * 100) + '% ' + (v ? 'more' : 'less') + ' fuel';
+}
+/* the chooser for one mode: the race waits while it is open */
+function mwfChooser(M, R, f, key) {
+  var m = MWF.md.filter(function (x) { return x[0] === key; })[0], set = f.bot && f.bot[key] != null ? f.bot[key] : -1, now = raceMode(f, key);
+  var op = function (v, nm, sub, col) { return '<button class="mwf-op' + (set === v ? ' on' : '') + '" style="--dc:' + col + '" data-act="mwf-md" data-v="' + f.di + '|' + key + '|' + v + '"><i></i><span><b>' + nm + '</b><small>' + sub + '</small></span></button>'; };
+  return '<div class="mwr-ctl mwf-ch"><div class="mwf-cht"><b>' + m[1] + '</b><button data-act="mwf-x" aria-label="Close">✕</button></div>' +
+    m[2].map(function (nm, v) { return op(v, nm, mwfEff(key, v), MWF_DOT[v]); }).join('') + op(-1, 'Engineer', 'he picks · now ' + m[2][now].toLowerCase(), '#8a93a6') + '</div>';
 }
 (function () {
   if (typeof mwrCtl !== 'function') return; var c0 = mwrCtl;
   mwrCtl = function (S, M, R, f) {
     if (f.dnf || f.fin || M.pick === f.di) return c0.apply(this, arguments);
-    var b = f.bot || {}, auto = MWF.md.every(function (m) { return b[m[0]] == null; });
+    if (M.mwfMd && M.mwfMd.di === f.di) return mwfChooser(M, R, f, M.mwfMd.key);
+    var b = f.bot || {};
     var rows = MWF.md.map(function (m) {
-      var set = b[m[0]] != null ? b[m[0]] : -1, now = raceMode(f, m[0]);
-      return '<div class="mwf-md"><span>' + m[1] + '</span><div class="mwf-seg">' + m[3].map(function (nm, v) { return '<button class="' + (set === v ? 'on' : set < 0 && now === v ? 'eng' : '') + '" data-act="mwf-md" data-v="' + f.di + '|' + m[0] + '|' + v + '" aria-pressed="' + (set === v) + '" title="' + m[2][v] + '">' + nm + '</button>'; }).join('') + '</div></div>';
+      var mine = b[m[0]] != null, now = raceMode(f, m[0]);
+      return '<button class="mwf-row' + (mine ? ' set' : '') + '" data-act="mwf-open" data-v="' + f.di + '|' + m[0] + '" aria-label="' + m[1] + ': ' + m[2][now] + (mine ? '' : ', engineer') + '"><span>' + m[1] + (mine ? '' : '<small>auto</small>') + '</span>' +
+        MWF_DOT.map(function (c, v) { return '<i class="' + (v === now ? 'on' : '') + '" style="--dc:' + c + '"></i>'; }).join('') + '</button>';
     }).join('');
-    return '<div class="mwr-ctl mwf-ctl2"><div class="mwf-mh"><button class="mwf-who' + (auto ? ' on' : '') + '" data-act="mwf-eng-all" data-v="' + f.di + '">' + (auto ? 'Engineer runs it' : 'You run it · reset') + '</button><button class="mwf-i" data-act="mwf-guide" aria-label="What the modes do">?</button></div>' + rows +
-      '<div class="mwf-fx" data-act="mwf-guide">' + mwfFx(R, f) + '</div>' +
+    return '<div class="mwr-ctl mwf-ctl2">' + rows +
       (f.pitReq ? '<button class="mwr-box req" data-act="mw-stay" data-v="' + f.di + '">BOX ' + f.pitReq + ' · CANCEL</button>' : '<button class="mwr-box" data-act="mw-pick" data-v="' + f.di + '">BOX</button>') + '</div>';
   };
 })();
 (function () {
   if (typeof mwrSig !== 'function') return; var g0 = mwrSig;
-  mwrSig = function (M, R, f) { var fm = fuelMargin(R, f); return g0.apply(this, arguments) + '|' + raceMode(f, 'push') + raceMode(f, 'energyMode') + raceMode(f, 'fuelMode') + '|' + (fm < 0 ? 1 : 0) + '|' + (f.en < 0.15 ? 1 : 0); };
+  mwrSig = function (M, R, f) { var fm = fuelMargin(R, f); return g0.apply(this, arguments) + '|' + (M.mwfMd && M.mwfMd.di === f.di ? M.mwfMd.key : '') + '|' + raceMode(f, 'push') + raceMode(f, 'energyMode') + raceMode(f, 'fuelMode') + '|' + (fm < 0 ? 1 : 0) + '|' + (f.en < 0.15 ? 1 : 0); };
 })();
 (function () {
   if (typeof mwrStats !== 'function') return; var s0 = mwrStats;
   mwrStats = function (S, M, R, f) {
     var h = s0.apply(this, arguments); if (f.dnf || f.fin) return h;
-    var life = typeof mwpLife === 'function' ? mwpLife(R, f) : null;
-    h = h.replace(/TYRE (\d+)% · \d+L/, function (m, p) { return 'TYRE ' + p + '% · ' + (life == null || life >= 99 ? 'fresh' : '~' + life + ' laps left'); });
+    var life = mwfLeft(R, f);
+    h = h.replace(/TYRE (\d+)% · \d+L/, function (m, p) { return 'TYRE ' + p + '% · ~' + life + ' laps'; });
     return h.replace(/FUEL ([+−-]?\d+\.\d)L/, 'FUEL $1 laps');
   };
 })();
-/* the pit wall sheet: a Guide tab */
-if (typeof MWP !== 'undefined' && typeof mwrSheet === 'function') {
-  MWP.tabs.push(['guide', 'Guide']);
-  (function () {
-    var sh0 = mwrSheet;
-    mwrSheet = function (S, M) {
-      if (M.shTab !== 'guide') return sh0.apply(this, arguments);
-      M.shTab = 'rad'; var h = sh0.apply(this, arguments), body = mwpRadio(S, M); M.shTab = 'guide';
-      h = h.replace('class="on" data-act="mw-shtab" data-v="rad"', 'class="" data-act="mw-shtab" data-v="rad"').replace('class="" data-act="mw-shtab" data-v="guide"', 'class="on" data-act="mw-shtab" data-v="guide"');
-      var R = M.R, cars = pwCars(R).filter(pwLive);
-      var at = h.lastIndexOf(body); return at >= 0 ? h.slice(0, at) + mwfCss() + mwfGuide(R, cars, true) + h.slice(at + body.length) : h;
-    };
-  })();
-}
 
 function mwfCss() {
   return '<style>' +
@@ -306,15 +294,15 @@ function mwfCss() {
     '.mwf-est{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 2px;font-size:12.5px}.mwf-est .ok{color:#1f7a4d;font-weight:700}.mwf-note{margin:6px 2px 0;font-size:12px;color:var(--dim);line-height:1.4;flex-basis:100%}' +
     '.mwf-pu .pu-radio{margin-top:8px}.mwf-pu .pu-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}' +
     '.mwf-tl{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--panel2,#8881)}.mwf-tl small{display:block;font:700 9px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}.mwf-tl>span{display:flex;gap:14px;margin:4px 0 2px}.mwf-tl em{display:flex;align-items:center;gap:5px;font-style:normal}.mwf-tl em b{font:800 15px var(--mono);color:var(--ink)}.mwf-tl p{margin:2px 0 0;font-size:11.5px;color:var(--dim)}' +
-    '.mwf-guide p{font-size:13px;line-height:1.45;margin:6px 0}.mwf-gt p{margin:2px 0;font-size:12.5px}.mwf-gtab{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}.mwf-gtab th{text-align:left;font:700 9px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding:8px 0 2px}.mwf-gtab td{padding:3px 6px 3px 0;vertical-align:top;border-top:1px solid var(--line)}.mwf-gtab td:first-child{width:64px;white-space:nowrap}.mwf-gtab th{text-align:left!important}.mwp .rtabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}.mwf-guide{flex:none}' +
-    '.mwr .mwf-ctl2{gap:5px}.mwf-mh{display:flex;gap:5px}.mwf-who{flex:1;border:1px dashed var(--line);background:transparent;border-radius:8px;padding:4px 6px;font:700 9.5px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);cursor:pointer}.mwf-who.on{border-style:solid;color:#1f7a4d;border-color:#30a46c88;background:#30a46c14}' +
-    '.mwf-i{width:24px;border:1px solid var(--line);background:transparent;border-radius:8px;font:800 12px var(--disp);color:var(--ink);cursor:pointer}' +
-    '.mwf-md{display:grid;grid-template-columns:26px 1fr;align-items:center;gap:3px}.mwf-md>span{font:700 8px var(--disp);letter-spacing:.02em;text-transform:uppercase;color:var(--dim)}' +
-    '.mwf-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--panel2,#8882);border-radius:8px;padding:2px}.mwf-seg button{border:0;background:transparent;border-radius:6px;padding:6px 0;font:700 9px var(--disp);letter-spacing:0;text-transform:uppercase;color:var(--dim);cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap}' +
-    '.mwf-seg button.on{background:var(--ink);color:var(--panel)}.mwf-seg button.eng{box-shadow:inset 0 0 0 1.5px #30a46c;color:#1f7a4d}' +
-    '.mwf-fx{display:flex;flex-wrap:wrap;gap:3px 8px;font:700 10px var(--mono);color:var(--dim);cursor:pointer}.mwf-fx .q{color:#1f7a4d}.mwf-fx .s{color:#b46a00}.mwf-fx .bad{color:#e2342b}' +
+    '.mwr .mwf-ctl2{gap:4px}.mwf-row{display:flex;align-items:center;gap:7px;width:100%;border:1px solid var(--line);background:var(--panel2,#8881);border-radius:9px;padding:5px 8px;cursor:pointer;color:var(--ink)}' +
+    '.mwf-row>span{flex:1;text-align:left;font:700 10px var(--disp);letter-spacing:.08em;text-transform:uppercase}.mwf-row small{margin-left:5px;font:600 8.5px var(--body,inherit);letter-spacing:.04em;text-transform:lowercase;color:var(--dim)}.mwf-row.set{border-color:var(--ink)}' +
+    '.mwf-row i{width:9px;height:9px;border-radius:50%;background:var(--dc);opacity:.22;flex:none}.mwf-row i.on{width:13px;height:13px;opacity:1;box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--dc)}' +
+    '.mwr .mwf-ch{position:absolute;inset:0;z-index:3;background:var(--panel);padding:10px 10px 10px 13px;gap:5px;justify-content:flex-start;overflow:auto}.mwf-ch .mwf-op{flex:1 1 0;min-height:0;max-height:58px}.mwf-cht{display:flex;align-items:center;justify-content:space-between}.mwf-cht b{font:italic 700 13px var(--disp);text-transform:uppercase}.mwf-cht button{border:0;background:transparent;font-size:14px;cursor:pointer;color:var(--ink);padding:2px 4px}' +
+    '.mwf-op{display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:4px 7px;cursor:pointer;color:var(--ink)}.mwf-op i{width:12px;height:12px;border-radius:50%;background:var(--dc);flex:none}' +
+    '.mwf-op b{display:block;font:700 11px var(--disp);text-transform:uppercase;letter-spacing:.04em}.mwf-op small{display:block;font-size:9.5px;color:var(--dim);line-height:1.2}.mwf-op.on{border-color:var(--dc);box-shadow:inset 0 0 0 1px var(--dc);background:color-mix(in srgb,var(--dc) 12%,var(--panel))}' +
     '.mwf-pit{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12.5px;margin:6px 0 2px}.mwf-pit span{display:inline-flex;align-items:center;gap:6px}.mwf-tb{display:inline-flex;align-items:center;gap:5px}' +
-    '@media (min-width:1100px){.mwf-seg button{font-size:10.5px;padding:7px 0}.mwf-md{grid-template-columns:40px 1fr}.mwf-md>span{font-size:9.5px}}' +
+        /* phone race: the map shrinks to the room left, the whole race fits the screen */
+    '.mwr.rfull .rmapc{display:flex;flex-direction:column;min-height:90px}.mwr .rmapc svg.rmap{flex:1 1 0;min-height:0;height:auto;width:100%}' +
     '</style>';
 }
 (function () {

@@ -41,7 +41,7 @@ const path = require('node:path');
       const fs = R.cars.find(x => ids.includes(x.di) && x.plan && x.plan.some(p => p.lap > x.lap + 2) && !x.dnf), nx = () => fs ? fs.plan.filter(p => p.lap > fs.lap).sort((a, b) => a.lap - b.lap)[0] : null;
       let pq = null; if (fs) { const l0 = nx().lap, c0 = nx().comp; A['mw-plap']({ v: fs.di + '|1' }); const l1 = nx().lap; A['mw-pcomp']({ v: String(fs.di) }); pq = { later: l1 === l0 + 1, comp: nx().comp !== c0 }; }
       const tt = {}; ['ord', 'tim', 'rad', 'strat'].forEach(k => { A['mw-shtab']({ v: k }); tt[k] = document.querySelector('.mwp .mwr-sh').textContent.length > 50; });
-      o.sheet = { tabs: tabs === 'strat,ord,tim,rad,guide', pl: pq ? pq.later && pq.comp : true, had: !!pq, tt: Object.values(tt).every(Boolean), stints: !!(M.stints && M.stints[ids[0]]) };
+      o.sheet = { tabs: tabs === 'strat,ord,tim,rad', pl: pq ? pq.later && pq.comp : true, had: !!pq, tt: Object.values(tt).every(Boolean), stints: !!(M.stints && M.stints[ids[0]]) };
       A['mw-sheet']({ v: '' }); o.sheet.closed = !document.querySelector('.mwr-sheet');
       A['mw-next'](); o.race = { lap: R.lap > 1, radio: M.radio.length >= 2, map: !!document.querySelector('.app svg'), tower: document.querySelectorAll('#mw-tower .mwr-row').length >= 4 };
       const g = R.cars.find(x => x.di === ids[1] && !x.dnf && !x.fin && !(x.hold > 0)) || R.cars.find(x => ids.includes(x.di) && !x.dnf && !x.fin && !(x.hold > 0)); if (g) {   /* a car already in the pit lane cannot be called in */
