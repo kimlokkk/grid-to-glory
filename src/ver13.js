@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.73.0', date: '20 Dec 2026', save: 2 };
+var APEX = { ver: '2.74.0', date: '20 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.74.0', d: 'The manager on a computer', date: '20 Dec 2026', l: [
+    'On a wide screen (1100px and more) every HQ tab lays its cards out in two columns instead of one narrow strip, and the Scouting, Academy and Director market lists run the full width. The team name is back in the header.',
+    'The Season tab uses the whole width, with the races still to come in two columns.',
+    'Race weekend: practice setups, qualifying plans and strategy show your two drivers side by side; the starting grid sits next to your cars; the result sits next to the classification.',
+    'The race: a big map on the left with your two drivers under it, and the whole timing tower on the right with the radio. Phones keep the layout they had.'] },
   { v: '2.73.0', d: 'Easier markets, a Season tab, research and parts you can feel', date: '20 Dec 2026', l: [
     'The Scouting cards and the Director market are a grid you scroll down, not a strip you swipe sideways.',
     'The Director market lists every free director (the pool is bigger too), and former F1 drivers the engineers loved (feedback 76 or more) come back as technical director candidates, tagged Ex-F1 driver.',

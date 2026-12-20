@@ -378,6 +378,14 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.74.0 (20 Dec 2026): the manager on a computer (pc170.js)
+- Cause: style.css flows `.hmain > .stack` into 2 CSS columns at 1100px, but each manager tab is one block, so it sat in the left column only (about 560px of 1136).
+- `pcCss()` (appended to `mhqCss`, `mwCss`, `mwvCss`), all inside `@media (min-width:1100px)`: `.mhq .hmain>.stack` one column; the tab roots (`.hqx`, `.prt`, `.stf`) are 2-column multicol with `break-inside: avoid` and headings `break-after: avoid`; `column-span: all` for Scouting, the Academy and the Director market (heading matched with `:has(+...)`). `.htop .brand` visible again in the manager.
+- Season tab: full width; a lone "Still to come" list is two columns.
+- Weekend (`.mwv`): a 2-column grid; `.mwv-dr`, `.qv-plan`, `.sg-wall` take one column each; the result and grid pages are scoped with `:has()`.
+- Race (also `min-height:600px`): `.mwr.rfull` grid, map left, cards under it, tower and radio right. `mwrStrip` returns every car when `pcOn()`.
+- qa/pc.js 21/21 (1440x900, then phone checks at 390).
+
 ## 2.73.0 (20 Dec 2026): manager quality pass (ux169.js)
 - Markets: `.sct-rail` and `.stf-mk` are grids (CSS appended to `mhqCss`). The Director market (`mhqStaff` wrapper) lists every free director; `LEADP.pool.td` 10 -> 14 (`UX.tdPool`).
 - Ex-driver directors: `uxExTD(S, N)` runs before `exTPJoin` in a `leadMarket` wrapper. Retired F1 drivers with feedback >= 76, 1-3 seasons out, age <= 50, 4+ seasons, at most 2 a winter (60% each). Rating `30 + (fb-70)*1.6 + seasons*0.8 + 8*hgauss`. Marked `x.td`, person `exTD: 1`, `exd` kept; pool.td membership keeps them off the principal list.
