@@ -7,7 +7,8 @@ var CHANGELOG = [
     'The race: your cars no longer pit on their own. When the engineer wants a stop (the plan lap, worn tyres, an undercut, the weather, a safety car) the race waits and asks: box for which tyre, with the tyre left and where he rejoins, or stay out (he asks again two laps later). Stop for calls off, Engineers finish it and Simulate give the stops back to the engineers.',
     'Tyres: the strategy page shows how many laps each compound lasts at this track for each driver, and why: the car (chassis, a little aero) about plus or minus 15%, the track and the driver\'s tyre care about plus or minus 5%. The race cards show the laps left on the tyre.',
     'Race modes: one button each for Tyres, ERS and Fuel, with three dots: light blue saves (tyres, battery, fuel), green is normal, red pushes. Tap it and the race waits while you pick, with what each costs and gives; Engineer hands it back to him. Phones and the computer console.',
-    'Phones: the race map takes only the room that is left, so the whole race screen fits without scrolling.'
+    'Phones: the race map takes only the room that is left, so the whole race screen fits without scrolling.',
+    'Race speed: 1x is half as fast as before, a lap about every 7 seconds (as in the driver career). The other speeds are 4x and 16x.'
   ] },
   { v: '2.75.0', d: 'The manager console', date: '20 Dec 2026', l: [
     'On a computer (1100 x 600 and up) the manager game is a console of its own: a status bar across the top (team, round, Constructors place against the target, points, cash, the board, the race buttons) and a rail of tabs down the left. Phones keep the HQ they had.',

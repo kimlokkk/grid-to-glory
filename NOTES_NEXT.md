@@ -387,6 +387,7 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Modes: `mwrCtl` replaced (picker branch kept): one `.mwf-row` per mode with three dots (`MWF_DOT`, lit = `raceMode`, `small auto` when the engineer runs it). `mwf-open` pauses a running race and sets `M.mwfMd`; `mwfChooser` overlays the card (absolute) with Save/Normal/Push (or Charge/Boost, Rich) and Engineer (-1); `mwf-md` / `mwf-x` close it and resume only if it paused the race and no call is up. `mwrSig` adds the open chooser and live modes. `mwrStats` text: laps left, fuel in laps.
 - No guide: the strategy guide card and the Guide tab were dropped on request.
 - Phone race: `.mwr.rfull .rmapc` is a flex column (min 90px) so the map svg shrinks to the room left; fits 390x700 and 360x640.
+- Race speed: `MW.spd` = 1x/4x/16x (ticks a second = 3 x spd; 1x was spd 2). `mw-go` wrapped to start at 1x.
 - Tests: qa/mwf.js 11/11 (phone and PC).
 
 ## 2.75.0 (20 Dec 2026): the manager console (pcx171.js)

@@ -9,7 +9,7 @@
    Tyres: how long each compound lasts here, per driver, and why (car, driver, track, pace mode); laps left on the race cards.
    Race modes: one button per mode (Tyres, ERS, Fuel) with three dots, light blue (save / charge), green (normal), red (push / boost / rich).
      Tapping it stops the race and opens the choice on the card, with what each costs and gives, and Engineer to hand it back.
-   Phone race: the map takes only the room left, so the whole race fits the screen. ===== */
+   Phone race: the map takes only the room left, so the whole race fits the screen. Race speed: 1x is half what it was (1x, 4x, 16x). ===== */
 var MWF = {
   md: [['push', 'Tyres', ['Save', 'Normal', 'Push'], ['Save', 'Std', 'Push']], ['energyMode', 'ERS', ['Charge', 'Normal', 'Boost'], ['Charge', 'Std', 'Boost']], ['fuelMode', 'Fuel', ['Save', 'Normal', 'Rich'], ['Save', 'Std', 'Rich']]],
   fpNote: ['FP1: green track, the car is hard to read.', 'FP2: the track is rubbering in, a clearer read.', 'FP3: the last run before parc fermé, the clearest read.'],
@@ -236,6 +236,9 @@ function mwfAskTxt(R, f, x) {
   };
   A['mwf-x'] = function () { var M = UI.mw; if (M && M.R) mdEnd(M); };
 })();
+/* race speed: 1x was a lap every 3.3 s; now 6.7 s (the driver career's 1x), 4x and 16x (as fast as the old top speed) */
+if (typeof MW !== 'undefined') MW.spd = [['1x', 1], ['4x', 4], ['16x', 16]];
+(function () { if (typeof A === 'undefined' || !A['mw-go']) return; var g0 = A['mw-go']; A['mw-go'] = function (d) { var r = g0.apply(this, arguments), M = UI.mw; if (M && M.run && !M.run.spd0) { M.run.spd = MW.spd[0][1]; M.run.spd0 = 1; } return r; }; })();
 (function () { if (typeof mwSimRest !== 'function') return; var s0 = mwSimRest; mwSimRest = function (S, M) { if (M.R && M.R.pw) M.R.pw.eng = 1; return s0.apply(this, arguments); }; })();
 
 /* ---------- race modes on the cards ---------- */
