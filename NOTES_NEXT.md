@@ -378,6 +378,10 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.77.1 (20 Dec 2026): setup slider marker visible
+
+- `var(--ink)` is only defined inside `.team-hq.tg` and the paddock pages (`.pd42`, `.pw42`, `.pn42`), not on `:root`. Used as a background it resolved to transparent, so the practice slider dot (`.mwf-bar i`), the `.mwv-trk i` marker and the `.mwf-row.set` border were invisible. They use `var(--fg)` now; the dot is 22px with a white ring and a shadow. qa/mwf.js checks the dot is solid.
+
 ## 2.77.0 (20 Dec 2026): the Season tab built for PC (pcs173.js)
 
 - `PCS[view]` holds a layout per Season sub-view (results, standings, news, world, archive): `scope` (the wrapper whose children are moved), `bar` (classes that go to the top toolbar), `a`/`b` (classes for the left and right columns, `*` = the rest), `w` (grid columns). Calendar and Regs are not in it, so they keep pcx171's layout.
