@@ -7,6 +7,7 @@ var CHANGELOG = [
     'Season, Car, Drivers, Staff and Money: every section becomes a panel with a title bar, laid out in two or three columns that each scroll on their own. The page never scrolls, and a column keeps its place when you sign, build or approach someone.',
     'The race weekend is in the console too: the rail shows the sessions and ticks them off, practice and qualifying put your two cars side by side with the timing down the right, strategy puts both pit walls next to the sponsor goal and race targets, and the buttons sit along the bottom.',
     'The race on a computer: a battle strip over each of your drivers, like the one in the driver game: his car in the middle, up to three cars ahead and three behind placed by the gap, the gap between each pair, DRS, and who is ahead and behind with the gap closing or growing per lap. The map gives up the room for it (on short screens the strips sit under the timing tower).',
+    'Fixed: on a computer the race map was drawn taller than its box and cut off, so you only saw part of the circuit, zoomed in. It now shows the whole circuit.',
     'Light by default, matching the rest of the game; the moon button in the status bar switches to dark (kept on that computer).'] },
   { v: '2.74.0', d: 'The manager on a computer', date: '20 Dec 2026', l: [
     'On a wide screen (1100px and more) every HQ tab lays its cards out in two columns instead of one narrow strip, and the Scouting, Academy and Director market lists run the full width. The team name is back in the header.',

@@ -30,7 +30,7 @@ function pcCss() {
     '@media (min-width:' + PC.w + 'px) and (min-height:' + PC.h + 'px){' +
     '.mw .stack:has(>.mwr){max-width:none!important}' +
     '.mwr.rfull{display:grid;max-width:1500px;margin:0 auto;grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px 14px;padding:10px 22px 14px}' +
-    '.mwr .rtop5{grid-column:1/-1;grid-row:1}.mwr .rmapc{grid-column:1;grid-row:2;min-height:0}.mwr-cards{grid-column:1;grid-row:3/5}' +
+    '.mwr .rtop5{grid-column:1/-1;grid-row:1}.mwr .rmapc{grid-column:1;grid-row:2;min-height:0;display:flex;flex-direction:column}.mwr-cards{grid-column:1;grid-row:3/5}' +
     '.mwr-strip{grid-column:2;grid-row:2/4;grid-template-columns:1fr!important;align-content:start;overflow:auto;min-height:0;padding:8px 12px}' +
     '.mwr #mw-radio,.mwr .frad{grid-column:2;grid-row:4}' +
     '}</style>';

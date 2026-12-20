@@ -385,6 +385,7 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Weekend: a `vMw` wrapper puts the session in the shell (`pcxWkTop`, `pcxWkRail` with the `MWV.steps`), drops `.qv-banner`, and `PCX_COLS['mw-fp'|'mw-q'|'mw-qg'|'mw-strat'|'mw-res']` lay it out; `.mwv-acts` becomes the bottom `.pcx-abar`. The race keeps pc170's grid; `.rfull` is absolute inside the work area.
 - Theme: `PCX.theme` 'lt' (default) or 'dk', `localStorage g2g_pcx_theme` (try/catch), `A['pcx-theme']`. Tabs and weekend keep a light work area under the dark shell (their cards are drawn for paper).
 - Race strips: `pcxTrnHTML(R)` goes in before `.mwr-cards`; a `mwPaint` wrapper calls `pcxTrnPaint(R)` (every 120 ms) using `mwrGaps` and the driver game's `trainPlace`; cars within `PCX_TRN.max` 3 s, `PCX_TRN.n` 3 a side; the gap trend is kept on `R._pcxGh`. Under 860px tall the strips go under the tower and the radio between the map and the cards.
+- Fix (pc170): `.mwr .rmapc` is a grid item there, so it was `display:block` and `svg.rmap{flex:1}` did nothing: the SVG took its natural height (width x 0.6) and was cropped. It is now a flex column.
 - qa/pc.js 28/28.
 
 ## 2.74.0 (20 Dec 2026): the manager on a computer (pc170.js)
