@@ -378,6 +378,16 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.80.0 (21 Dec 2026): confirm your designs, steer your power unit (dcf182.js)
+
+- `A['prt-p']`, `A['prt-f']`, `A['prt-rush']` open a confirm sheet (`dcfSheet`, draft in `UI.dcf`) instead of acting at once. `dcfPlan(S,t,d)` gives hours (`need`, `keep`: all on the same part, half on another), the race it is out of the tunnel (`out`, from `prtRate`), the gain (`slgEst`) with a range (`SLG.focus` m +- 1.28 sd, clamped to `SLG.lo/hi`; Safe exact), normal and express build cost for both cars, and `det` (R&D 3: no failure roll).
+- `A['dcf-go']` runs `prtStart` and sets `des.lock = true`, `des.auto = false`. A locked design ignores part, focus and rush (toast). `A['dcf-cancel']` asks, `A['dcf-cancel-go']` sets `st.des = null` (all hours lost; `prtStart` then keeps 0; with no pick `prtRound` starts the engineers' own). A design `prtFinish` replaces with `prtAuto` is never locked.
+- Card (`prtDesignCard` wrapper): locked chip, a Cancel bar in the tunnel section, dimmed tiles/focus/rush (`.dcf-lk`), a hint line when free.
+- PU priority, works team only (`dcfWorks`: `t.eng.works`, `engOn`), `S.mgr.puf` = pow / bal / rel (`DCF.pu`). `mfrRound` and `mfrWinter` wrappers scale your maker's PU gain (x1.25 / x0.7; a major-rules winter is left alone) and move `m.rr` and `m.rq` together (-0.07 / +0.14 a round, x4 in the winter), then `mfrSync`. AI makers unchanged. Sim from the user's S27: a season moves PU +0.6 to +0.9 (Power) or -0.7 to -1.2 (Reliability) against Balanced, reliability -1.5 / +3.8.
+- Labels: `prtCarsCard` wrapper drops "PU*" and the customer note and adds the PU panel (`dcfPuHTML`); the PU tile reads "<maker> engine division builds it".
+- Fix in `slgEst` (slg179): it now also puts back `t.dev.kn` (chain104 `chnLearn`), `t.dev.np` and `S.upg.cur.L` (car63). `dcfRepair` (on `migrate`, once, `S.mgr.dcfFix`, only for `appVer` 2.79.2 to 2.79.4): removes your rows without a part (`x[5]`) that share a race in `S.upg.cur/prev`, lowers `t.dev.kn[k]` to the AI average where above it, recounts `t.dev.np.n`.
+- QA: `qa/dcf.js` (11 checks, phone and PC). `qa/prt.js` goes through the sheet.
+
 ## 2.79.4 (21 Dec 2026): facilities news with the real numbers (fcn181.js)
 - The player's winter 'fac' news came from fac4Team's log: Math.round(level at the winter start, after the season's fbl134 projects) against Math.round(level after ageing). The player's S26: 3.71 → 3.48 read "down to level 3", though the season went 3.2 → 3.5 (wind tunnel +1, simulator +0.5).
 - fac4Team wrapper (outside fbl134's, so after winter-landing projects): for your team, the start of the season per part = end + ageing (inv.parts.dep) − board winter spending (inv.parts.add) − this season's projects (S.mgr.fbl.log, FBL.sz add), kept in S.mgr.fcn.
