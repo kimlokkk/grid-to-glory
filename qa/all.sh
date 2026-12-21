@@ -158,6 +158,7 @@ run "Manager race on a computer: pit wall layout, Pit Options" mwx 400 'RESULT (
 run "Qualifying on a computer: per-driver columns, Enter" qx 400 'RESULT ([0-9]+)/\1$'
 run "Your parts: one news item, story pack when fitted" prn 300 'RESULT ([0-9]+)/\1$'
 run "Research split: All in lasts one season" rsx 400 'RESULT ([0-9]+)/\1$'
+run "Pit wall races in the story pack, package cap" slg 400 'RESULT ([0-9]+)/\1$'
 run "Manager car parts: design, build, fit" prt 300 'RESULT ([0-9]+)/\1$'
 run "Named parts in AI upgrade news" apn 200 'RESULT ([0-9]+)/\1$'
 run "Pit crew for every team" crw 300 'RESULT ([0-9]+)/\1$'

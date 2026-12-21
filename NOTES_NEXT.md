@@ -378,6 +378,11 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.79.2 (21 Dec 2026): pit wall races recorded, the package cap follows the package (slg179.js)
+- pwFinish (pw120, used by the mwk125 weekend) called finishRace only, so the story pack had no Q1-Q3 times, tyres or race log for any pit wall race (the player's S26: all 21 rounds). slg179 wraps mwQRun to keep P2._qres/_qrows on the weekend (M.slgQ) after Q3, and pwFinish to call storyRecord with oldShape(R) and the fastest lap time once finishRace has added the round to S.rr.
+- devCap (atr56) squeezed every in-season package above +8 towards +14, so a floor (2.0 units, sz 2.13) gave +11.9 against a rear wing's +11.0. devPackage now sets a size factor max(1, size / DEV.pkg) for in-season packages and devCap scales knee and ceiling by it (winter packages unchanged; SLG.cap false restores the old cap). Floor now about +15.8; standard and smaller packages unchanged. Season sims (seeds 11/23/37): all big parts vs all small parts end level (before: big about 2 pace behind); AI average pace gain moves by under 0.5.
+- qa/slg.js: 5 checks.
+
 ## 2.79.1 (21 Dec 2026): the research split is for one season (rsx178.js)
 
 - `S.mgr.off.rs` ('all' / 'next') carried into the next season; `rshShare` (off117) moves the share 0.3 a race towards it, so 'all' hit `RSH.wo` (0.8) at round 3 and wrote the new season off. `startNewSeason` is wrapped: 'all' and 'next' go back to 'auto' (`o.rsReset = {s, was}`), a GARAGE news item, a note on `prvNextCard`. 'now' and 'bal' stay (they never reach 0.8).

@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.79.1', date: '21 Dec 2026', save: 2 };
+var APEX = { ver: '2.79.2', date: '21 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.79.2', d: 'Every pit wall race in the story pack', date: '21 Dec 2026', l: [
+    'A race weekend you run from the pit wall is now recorded in full for the story pack: Q1, Q2 and Q3 times, the grid, each car\'s tyres and stops, the race log (passes, pit stops, safety cars, contacts, retirements) and the fastest lap time. Before, only the Race button recorded this, and a pit wall weekend said "Race log: not recorded". Races already run stay as they were.',
+    'A bigger part is worth its hours. The limit on one in-season upgrade now grows with the size of the package, for every team. A floor (two units of design work) used to come out barely ahead of a rear wing (one unit); now it gives clearly more. Small parts still reach the car sooner, big parts need fewer builds. Over a season the two ways now end about level.'
+  ] },
   { v: '2.79.1', d: 'All in is for one season', date: '21 Dec 2026', l: [
     'All in (and Next year) on the Research panel now last one season. The new season starts back on Auto, with a news item and a note on the panel. Before, All in stayed set: the new season reached the write-off at round 3 and got no upgrades for the rest of the year. This year first and Balanced stay as you set them.',
     'The story pack now says what your design office is working on, whose pick it was and how far through the wind tunnel, and the research split in words. It used to say "upgrades on auto", from a setting the Car tab no longer shows.'
