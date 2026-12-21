@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.79.4', date: '21 Dec 2026', save: 2 };
+var APEX = { ver: '2.80.0', date: '21 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.80.0', d: 'Confirm your designs, steer your power unit', date: '21 Dec 2026', l: [
+    'Design office: tapping a part (or a focus, or Rush) opens a sheet first: hours needed and hours kept, the race it is out of the tunnel and on the car (express and normal build), the gain to expect with its range, the risk and the build cost for both cars. Focus and Rush are set in the sheet.',
+    'A confirmed design is locked until it is out of the tunnel: no switching part, focus or rush. Cancel it (asked twice) and every hour is lost; the next design starts from zero. The engineers\' own pick is never locked: take it over through the same sheet.',
+    'Works teams: the Car tab has your power unit (power and reliability against every maker) and a priority for the engine division: Power (develops about 25% faster, reliability drifts down about 1.5 a season), Balanced, or Reliability (about +3.5 reliability a season, develops about 30% slower). Your customers run the same unit.',
+    'A works team no longer reads "Customer power unit" or "Your supplier designs it": the power unit tile says your engine division builds it.',
+    'Fix: the gain estimate on each part tile (2.79.2) used the real package code, and it leaked: every view of the Car tab added to your team\'s know-how, the package count and the upgrade log. It now changes nothing. A save played on 2.79.2 to 2.79.4 is repaired once on load: the junk log rows go, your know-how is brought down to the grid average where it was above it, and the package count is recounted.'
+  ] },
   { v: '2.79.4', d: 'Facilities news with the real numbers', date: '21 Dec 2026', l: [
     'The winter news on your facilities now tells the whole year, with the numbers: the level at the start of the season and now, what you built, the ageing every team takes, and each part (wind tunnel, simulator, factory). Before, it compared the level after your builds with the level after the ageing, rounded. A year that took the team from 3.2 to 3.5 with a new wind tunnel read "facilities age: down to level 3".'
   ] },

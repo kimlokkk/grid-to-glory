@@ -127,9 +127,16 @@ function slgEst(S, t, p, f, rush) {
   var fo = PRT.focus[f] || PRT.focus.bal, need = prtNeed(S, { p: p, rush: !!rush }), big = !rush && part.h >= 2;
   var sz = DEV.pkg * need / DEV.std * fo.sz, tops = {}; PARTS.forEach(function (k) { tops[k] = Math.max.apply(null, S.teams.map(function (x) { return x.car[k]; })); });
   var car = Object.assign({}, t.car), s0 = _s, brk = t._brk, es = typeof engShare === 'function' ? engShare : null, was = slgCtx, g = 0;
+  /* 2.80.0: devPackage's wrappers also learn (chain104 know-how), count the package and log it (car63): put those back too */
+  var kn = t.dev && t.dev.kn ? JSON.stringify(t.dev.kn) : null, np = t.dev && t.dev.np ? JSON.stringify(t.dev.np) : null, hadKn = !!(t.dev && 'kn' in t.dev), hadNp = !!(t.dev && 'np' in t.dev);
+  var uc = S.upg && S.upg.cur, uL = uc ? uc.L : null, un = uL ? uL.length : 0;
   if (es) engShare = function () { };
   slgCtx = { des: { p: p, f: f, rush: !!rush }, est: true };
   try { g = devPackage(S, t, sz, devRank(S), tops, null, { k: part.k, fm: fo.fm * (rush ? PRT.rushFm : big ? PRT.bigFm : 1), rush: !!rush, big: big }).g; }
-  finally { slgCtx = was; t.car = car; _s = s0; t._brk = brk; if (es) engShare = es; }
+  finally {
+    slgCtx = was; t.car = car; _s = s0; t._brk = brk; if (es) engShare = es;
+    if (t.dev) { if (kn) t.dev.kn = JSON.parse(kn); else if (!hadKn) delete t.dev.kn; if (np) t.dev.np = JSON.parse(np); else if (!hadNp) delete t.dev.np; }
+    if (S.upg) { if (uc && S.upg.cur === uc && uc.L === uL) uL.length = un; else if (uc) { S.upg.cur = uc; uc.L = uL; uL.length = un; } }
+  }
   return { g: Math.max(0, g), cost: 2 * prtBuildCost(S, t, { sz: sz, rush: !!rush, big: big }, false), h: need };
 }

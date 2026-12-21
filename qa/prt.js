@@ -17,8 +17,9 @@ const path = require('node:path');
       UI.screen = 'hub'; UI.mtab = 'car'; render();
       o.tab = { tiles: q('.prv-pt').length === 8, cars: q('.prv-car').length === 2, des: !!q('.prv-tun')[0], grid: /against the grid/.test(document.body.textContent) };
       /* switching part keeps half the hours */
-      const d0 = st.des.done, other = st.des.p === 'sus' ? 'brk' : 'sus'; A['prt-p']({ v: other }); o.swap = Math.abs(st.des.done - d0 / 2) < 1e-9 && st.des.p === other;
-      A['prt-f']({ v: 'safe' }); A['prt-rush']({}); o.opts = st.des.f === 'safe' && st.des.rush === true; A['prt-rush']({}); A['prt-f']({ v: 'bal' });
+      const d0 = st.des.done, other = st.des.p === 'sus' ? 'brk' : 'sus'; A['prt-p']({ v: other }); A['dcf-go'](); o.swap = Math.abs(st.des.done - d0 / 2) < 1e-9 && st.des.p === other;
+      /* 2.80: focus and rush are set in the confirm sheet; a confirmed design is locked, so cancel it and start again */
+      st.des.lock = false; A['prt-f']({ v: 'safe' }); A['dcf-rush'](); A['dcf-go'](); o.opts = st.des.f === 'safe' && st.des.rush === true; st.des.lock = false; A['prt-p']({ v: st.des.p }); A['dcf-f']({ v: 'bal' }); A['dcf-rush'](); A['dcf-go']();
       /* finish the design on the next race */
       st.des.done = prtNeed(S, st.des); const nr = st.ready.length; mgrRace(S);
       const it = st.ready[st.ready.length - 1]; o.tunnel = { one: st.ready.length === nr + 1, est: it && it.est > 0, cars: it && !it.cars[0] && !it.cars[1] };
