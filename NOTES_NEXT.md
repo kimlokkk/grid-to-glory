@@ -378,6 +378,12 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.79.4 (21 Dec 2026): facilities news with the real numbers (fcn181.js)
+- The player's winter 'fac' news came from fac4Team's log: Math.round(level at the winter start, after the season's fbl134 projects) against Math.round(level after ageing). The player's S26: 3.71 → 3.48 read "down to level 3", though the season went 3.2 → 3.5 (wind tunnel +1, simulator +0.5).
+- fac4Team wrapper (outside fbl134's, so after winter-landing projects): for your team, the start of the season per part = end + ageing (inv.parts.dep) − board winter spending (inv.parts.add) − this season's projects (S.mgr.fbl.log, FBL.sz add), kept in S.mgr.fcn.
+- A['mgr-winter'] wrapper: drops your team's 'fac' item and pushes a FACTORY item: climb / age / hold from start to end, what you built, the board's spending, the ageing, each part now. AI news unchanged.
+- qa/fcn.js: 4 checks.
+
 ## 2.79.3 (21 Dec 2026): annual awards for a team principal (awm180.js)
 - awGrant already ran in a manager career (mgr116 clears S.sit around endSeason), but awGalaHTML lives on the driver's season review (fnl13), so a principal saw the awards only in the story pack.
 - awmEntry(S): the live awList while the season is over and not yet granted (marked open), else the last S.awards entry for the league. "Yours" = the award's team short is your team's (drivers in your cars included), not the ghost driver.
