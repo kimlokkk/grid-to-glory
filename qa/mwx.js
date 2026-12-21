@@ -51,6 +51,27 @@ const path = require('node:path');
     ck('phone: compact race with both drivers', Object.values(p).every(Boolean), p);
     await ph.click('.pit-links [data-v="tim"]');
     ck('phone: timing shortcut opens the timing sheet', await ph.evaluate(() => UI.mw.shTab === 'tim' && !!document.querySelector('.mwr-sh')));
+    await ph.setViewportSize({ width: 320, height: 568 });
+    const touch = await ph.context().newCDPSession(ph);
+    for (const tab of ['ord', 'strat', 'tim']) {
+      await ph.tap('[data-act="mw-shtab"][data-v="' + tab + '"]');
+      for (let i = 0; i <= 10; i++) {
+        await touch.send('Input.dispatchTouchEvent', {
+          type: !i ? 'touchStart' : i === 10 ? 'touchEnd' : 'touchMove',
+          touchPoints: i === 10 ? [] : [{ x: 150, y: 480 - i * 30 }]
+        });
+      }
+      await ph.waitForFunction(() => document.querySelector('.pw-scroll').scrollTop > 0, null, { timeout: 2000 });
+      ck('phone: swipe and retain scroll after live update in ' + tab, await ph.evaluate(() => {
+        const area = document.querySelector('.pw-scroll'), y = area.scrollTop;
+        mwPaint(S, UI.mw, true);
+        return area.isConnected && area.scrollTop === y && area.clientWidth >= area.scrollWidth;
+      }));
+    }
+    await ph.tap('[data-act="mw-shtab"][data-v="strat"]');
+    await ph.tap('[data-act="pw-focus"][data-v="1"]');
+    ck('phone: next stop controls belong to the selected driver', await ph.evaluate(() =>
+      document.querySelector('.pw-box button').dataset.v.split('|')[0] === String(pwCars(UI.mw.R)[1].di)));
     await ph.click('.mwp-hd button');
     for (const [width, height] of [[768, 1024], [1024, 768]]) {
       await ph.setViewportSize({ width, height });

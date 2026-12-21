@@ -172,11 +172,11 @@ vMwRace = function (S, M) {
   }).join('') + '</nav>' : '';
   return mwrCss() + '<div class="rfull mwr" id="mwr">' +
     '<div class="rtop5">' + (phone ? teamLogoT(t, 30) : '') + '<div class="rhead"><span class="lapno" id="mw-lap"></span><span class="mwr-flag" id="mwr-flag">GREEN</span></div><span id="mw-spd" style="display:flex;gap:6px"></span><button class="btn sm" data-act="mw-sheet" data-v="menu" aria-label="Pit wall menu">☰</button></div>' +
-    '<div class="rmapc"><i class="rm-prog" aria-hidden="true"><u id="mwr-prog"></u></i><div id="mwr-wx"></div><div class="rm-ident"><span>' + esc(M.c.name.toUpperCase()) + '</span><span><i></i>' + esc((t.short || t.name).toUpperCase()) + '</span></div>' + mwrMap(R) + '<div id="mw-callbox"></div><div id="mwr-ov"></div></div>' +
+    '<div class="rmapc"><i class="rm-prog" aria-hidden="true"><u id="mwr-prog"></u></i><div id="mwr-wx"></div><div class="rm-ident"><span>' + esc(M.c.name.toUpperCase()) + '</span><span><i></i>' + esc((t.short || t.name).toUpperCase()) + '</span></div>' + mwrMap(R) + (phone ? '' : '<div id="mw-callbox"></div>') + '<div id="mwr-ov"></div></div>' +
     '<div class="mwr-strip" id="mw-tower" data-act="mw-sheet" data-v="tim"></div>' +
     '<div id="mw-radio"></div>' +
     '<div class="mwr-cards">' + cars.map(function (f, i) { return '<div class="mwr-card" style="--c:' + f.t.color + ';--ink2:' + mwrInk(f.t.color) + '"><span class="pit-helmet">' + helmetSVG(f.d, 34, false) + '</span><div id="mw-st' + i + '"></div><div id="mw-ct' + i + '"></div></div>'; }).join('') + '</div>' +
-    shortcuts + '</div><div id="mwr-sheet"></div>' + (M.run && M.run.lights ? '<div class="mwr-lights"><div class="ls"><i></i><i></i><i></i><i></i><i></i></div><b>LIGHTS OUT</b></div>' : '');
+    shortcuts + '</div>' + (phone ? '<div id="mw-callbox"></div>' : '') + '<div id="mwr-sheet"></div>' + (M.run && M.run.lights ? '<div class="mwr-lights"><div class="ls"><i></i><i></i><i></i><i></i><i></i></div><b>LIGHTS OUT</b></div>' : '');
 };
 mwPaint = function (S, M, full) {
   var R = M.R, now = Date.now(), el = function (id) { return document.getElementById(id); };
@@ -190,7 +190,18 @@ mwPaint = function (S, M, full) {
   var cb = mwrCall(S, M); if (full || M._cb !== cb) { M._cb = cb; el('mw-callbox').innerHTML = cb; }
   var ov = R.done && M.step === 'race' ? '<div class="mwr-done"><div class="cf"></div><b>CHEQUERED FLAG</b><button class="btn pri" data-act="mw-res">See the result</button></div>' : '';
   if (full || M._ov !== ov) { M._ov = ov; el('mwr-ov').innerHTML = ov; }
-  var shk = typeof mwpKey === 'function' ? mwpKey(S, M) : (M.sheet || '') + M.radio.length + R.pw.to + M.auto + (M.toMsg || ''); if (full || M._sh !== shk) { M._sh = shk; el('mwr-sheet').innerHTML = M.sheet ? mwrSheet(S, M) : ''; }
+  var shk = typeof mwpKey === 'function' ? mwpKey(S, M) : (M.sheet || '') + M.radio.length + R.pw.to + M.auto + (M.toMsg || ''); if (full || M._sh !== shk) {
+    M._sh = shk;
+    var sheet = el('mwr-sheet'), scroll = sheet.querySelector('.pw-scroll');
+    if (scroll && M.sheet && scroll.dataset.view === (M.shTab || 'strat')) {
+      // Preserve the scroll container during telemetry updates, including touch momentum.
+      var draft = document.createElement('template');
+      draft.innerHTML = mwrSheet(S, M);
+      var update = draft.content.querySelector('.pw-scroll');
+      if (update.innerHTML !== scroll.innerHTML) scroll.replaceChildren.apply(scroll, [].slice.call(update.childNodes));
+      sheet.querySelector('.lapno').innerHTML = draft.content.querySelector('.lapno').innerHTML;
+    } else sheet.innerHTML = M.sheet ? mwrSheet(S, M) : '';
+  }
   var rl = M.radio.length; if (full || M._rl !== rl) { M._rl = rl; el('mw-radio').innerHTML = mwrRadioCard(S, M, M.radio[rl - 1], false); }
   if (!full && now - (M._pt || 0) < 250) return; M._pt = now;
   var wk = Math.floor(R.lap) + '|' + (R.wet > PW.wet ? 1 : 0) + '|' + Math.round(R.wet * 10); if (full || M._wk !== wk) { M._wk = wk; el('mwr-wx').innerHTML = mwrWx(R); }

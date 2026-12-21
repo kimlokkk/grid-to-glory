@@ -51,25 +51,34 @@ function mwpTimeline(M, R, f) {
 }
 function mwpStrat(S, M) {
   var R = M.R;
-  return pwCars(R).map(function (f) {
-    var pos = trackOrder(R).indexOf(f) + 1, h = tyreHealth(f, R), life = mwpLife(R, f), age = Math.max(0, f.lap - Math.max(0, f.lastPit || 0)), nx = (f.plan || []).filter(function (p) { return p.lap > f.lap; })[0], left = R.L - f.lap;
-    var head = '<div class="mwp-dr">' + mwrTy(f.comp, h, 40) + '<span class="nm">' + esc(lastName(f.d).toUpperCase()) + '<small>' + (f.dnf ? 'RETIRED' : f.fin ? 'FINISHED' : 'STINT ' + (f.stops + 1) + ' · ' + (COMP[f.comp] ? COMP[f.comp].n.toUpperCase() : f.comp) + ' · ' + age + ' LAPS') + '</small></span><span class="ps">' + (f.dnf ? 'OUT' : 'P' + pos) + '</span></div>';
-    if (f.dnf || f.fin) return '<div class="mwp-card tc" style="--c:' + f.t.color + '">' + head + mwpTimeline(M, R, f) + '</div>';
+  var cars = pwCars(R), order = trackOrder(R), focus = M.pwFocus && cars[M.pwFocus] ? M.pwFocus : 0;
+  var compare = '<div class="pw-plots">' + cars.map(function (f, i) {
+    var pos = f.dnf ? 'OUT' : 'P' + (order.indexOf(f) + 1);
+    return '<button data-act="pw-focus" data-v="' + i + '" aria-pressed="' + (i === focus) + '">' +
+      '<span class="pw-id">' + helmetSVG(f.d, 32, false) + '<strong>' + esc(lastName(f.d)) + '</strong><b>' + pos + '</b></span>' +
+      '<div class="pw-track">' + mwpTimeline(M, R, f) + '</div></button>';
+  }).join('') + '</div>';
+  return compare + cars.filter(function (f, i) { return i === focus; }).map(function (f) {
+    var pos = order.indexOf(f) + 1, h = tyreHealth(f, R), life = mwpLife(R, f), age = Math.max(0, f.lap - Math.max(0, f.lastPit || 0)), nx = (f.plan || []).filter(function (p) { return p.lap > f.lap; })[0], left = R.L - f.lap;
+    var head = '<div class="mwp-dr">' + mwrTy(f.comp, h, 40) + '<span class="nm">' + esc(lastName(f.d).toUpperCase()) + '<small>' + (f.dnf ? 'RETIRED' : f.fin ? 'FINISHED' : 'STINT ' + (f.stops + 1) + ' · ' + (COMP[f.comp] ? COMP[f.comp].n.toUpperCase() : f.comp) + ' · ' + age + (age === 1 ? ' LAP' : ' LAPS')) + '</small></span><span class="ps">' + (f.dnf ? 'OUT' : 'P' + pos) + '</span></div>';
+    if (f.dnf || f.fin) return '<div class="mwp-card tc" style="--c:' + f.t.color + '">' + head + '</div>';
     var lifeTxt = life == null ? '—' : life >= 99 ? 'Fresh' : life + ' laps', lifeCls = life != null && life < left && (!nx || life < nx.lap - f.lap) ? 'bad' : 'ok';
     var kv = '<div class="mwp-kv"><div><small>TYRE</small><b>' + Math.round(h * 100) + '%</b></div><div><small>LIFE LEFT</small><b class="' + lifeCls + '">' + lifeTxt + '</b></div><div><small>NEXT STOP</small><b>' + (f.pitReq ? 'This lap' : nx ? 'L' + nx.lap : 'None') + '</b></div></div>';
     var ctl = nx && !f.pitReq ? '<div class="mwp-row"><span>NEXT STOP</span><button class="btn sm" data-act="mw-plap" data-v="' + f.di + '|-1">◀ Earlier</button><button class="btn sm" data-act="mw-plap" data-v="' + f.di + '|1">Later ▶</button><button class="mwp-tyb" data-act="mw-pcomp" data-v="' + f.di + '" aria-label="Change the tyre for the next stop">' + mwrTy(nx.comp, 1, 30) + '</button></div>' : '';
-    var box = '<div class="mwp-row"><span>BOX NOW</span>' + (f.pitReq ? '<button class="btn sm" data-act="mw-stay" data-v="' + f.di + '">Cancel the stop (' + f.pitReq + ')</button>' : MW.ty.map(function (k) { return '<button class="mwp-tyb" data-act="mw-box" data-v="' + f.di + '|' + k + '" aria-label="Box for ' + COMP[k].n + '">' + mwrTy(k, 1, 30) + '</button>'; }).join('')) + '</div>';
-    return '<div class="mwp-card tc" style="--c:' + f.t.color + '">' + head + mwpTimeline(M, R, f) + kv + ctl + box + '</div>';
+    var box = '<div class="mwp-row pw-box"><span>BOX NOW</span>' + (f.pitReq ? '<button class="btn sm" data-act="mw-stay" data-v="' + f.di + '">Cancel the stop (' + f.pitReq + ')</button>' : MW.ty.map(function (k) { return '<button class="mwp-tyb" data-act="mw-box" data-v="' + f.di + '|' + k + '" aria-label="Box for ' + COMP[k].n + '">' + mwrTy(k, 1, 30) + '</button>'; }).join('')) + '</div>';
+    return '<div class="mwp-card tc" style="--c:' + f.t.color + '">' + head + kv + ctl + box + '</div>';
   }).join('');
 }
 function mwpOrders(S, M) {
   var R = M.R, cars = pwCars(R), live = cars.filter(pwLive), h = '';
   if (live.length === 2) {
     var o = trackOrder(R), a = o.indexOf(live[0]) < o.indexOf(live[1]) ? live[0] : live[1], b = a === live[0] ? live[1] : live[0], gap = Math.abs((a.s - b.s) * (a.pA || R.c.base || 90));
-    var d = function (f) { return '<div class="d" style="--c:' + f.t.color + '"><b>P' + (o.indexOf(f) + 1) + '</b><span>' + esc(lastName(f.d).toUpperCase()) + '</span><small>' + f.comp + ' · ' + Math.round(tyreHealth(f, R) * 100) + '%</small></div>'; };
+    var d = function (f) { return '<div class="d" style="--c:' + f.t.color + '">' + helmetSVG(f.d, 40, false) + '<b>P' + (o.indexOf(f) + 1) + '</b><span>' + esc(lastName(f.d).toUpperCase()) + '</span><small>' + f.comp + ' · ' + Math.round(tyreHealth(f, R) * 100) + '%</small></div>'; };
     var to = R.pw.to === 'auto' ? 'free' : R.pw.to, opts = [['free', 'Let them race', 'Both drivers are free to fight. Risk of contact when they are close.'], ['hold', 'Hold position', 'No passing between them. Saves the tyres and the car.'], ['swap', 'Swap them', lastName(a.d) + ' lets ' + lastName(b.d) + ' through. They must be nose to tail.']];
-    h += '<div class="mwp-card"><p class="mwp-lb">Your drivers</p><div class="mwp-vs">' + d(a) + '<div class="g">' + (gap < 60 ? gap.toFixed(1) + 's' : '1 lap+') + '<small>GAP</small></div>' + d(b) + '</div>' +
-      '<div class="mwp-opt">' + opts.map(function (x) { return '<button class="mwp-o' + (to === x[0] ? ' on' : '') + '" data-act="mw-to" data-v="' + x[0] + '"><span><b>' + x[1] + '</b><small>' + esc(x[2]) + '</small></span><i></i></button>'; }).join('') + '</div>' + (M.toMsg ? '<p class="mwp-msg">' + esc(M.toMsg) + '</p>' : '') + '</div>';
+    h += '<div class="mwp-card"><div class="mwp-vs">' + d(a) + '<div class="g">' + (gap < 60 ? gap.toFixed(1) + 's' : '1 lap+') + '<small>GAP</small></div>' + d(b) + '</div>' +
+      '<div class="mwp-opt">' + opts.map(function (x, i) {
+        return '<button class="mwp-o' + (to === x[0] ? ' on' : '') + '" aria-pressed="' + (to === x[0]) + '" data-act="mw-to" data-v="' + x[0] + '"><strong>' + ['⇈','≡','⇄'][i] + '</strong><b>' + ['Race','Hold','Swap'][i] + '</b></button>';
+      }).join('') + '</div><p class="pw-order">' + esc((opts.filter(function (x) { return to === x[0]; })[0] || opts[0])[2]) + '</p>' + (M.toMsg ? '<p class="mwp-msg">' + esc(M.toMsg) + '</p>' : '') + '</div>';
   } else h += '<div class="mwp-card"><p class="mwp-lb">Your drivers</p><p class="dim" style="margin:0">Only one car running: no team orders.</p></div>';
   h += '<div class="mwp-card"><p class="mwp-lb">Race control</p>' +
     '<div class="mwp-sw"><span><b>Stop for calls</b><small>The race waits for you on a safety car, rain, worn tyres, team orders, a retirement.</small></span><button class="mwp-tg' + (M.auto ? ' on' : '') + '" data-act="mw-auto" aria-label="Stop for calls" aria-pressed="' + !!M.auto + '"></button></div>' +
@@ -82,7 +91,7 @@ function mwpTiming(S, M) {
   return '<div class="row sp" style="gap:6px"><span class="mwp-lb" style="margin:0">Running order</span><span style="display:flex;gap:6px"><button class="btn sm' + (!int ? ' pri' : '') + '" data-act="mw-tw" data-v="gap">Gap</button><button class="btn sm' + (int ? ' pri' : '') + '" data-act="mw-tw" data-v="int">Interval</button></span></div>' +
     '<div class="tower"><div class="tr head"><span>P</span><span>Code</span><span>Driver</span><span class="g">' + (int ? 'Int' : 'Gap') + '</span><span>Tyre</span><span>Pit</span></div>' + o.map(function (f, i) {
       var v = i === 0 ? (f.fin ? 'Wins' : 'Leader') : typeof gapTxt === 'function' ? gapTxt(R, f, int ? o[i - 1] : o[0]) : '', col = COMP[f.comp] ? COMP[f.comp].col : '#999', age = Math.max(0, f.lap - Math.max(0, f.lastPit || 0));
-      return '<div class="tr' + (mine[f.di] ? ' me' : '') + (f.dnf ? ' out' : '') + '"><span>' + (f.dnf ? '–' : i + 1) + '</span><span class="c" style="--tc:' + f.t.color + '">' + mwrCode(f) + '</span><span class="dim nm">' + esc(lastName(f.d)) + (f.hold > 0 && !f.fin && !f.dnf ? ' <b style="color:#d97706">PIT</b>' : '') + (mwrFL(R) === f.di ? ' <b style="color:#8b5cf6">FL</b>' : '') + '</span><span class="g">' + v + '</span><span><span class="ty" style="border-color:' + col + ';color:' + col + '">' + f.comp + '</span> <small class="dim mono">' + age + '</small></span><span class="mono">' + f.stops + '</span></div>';
+      return '<div class="tr' + (mine[f.di] ? ' me' : '') + (f.dnf ? ' out' : '') + '"><span>' + (f.dnf ? '–' : i + 1) + '</span><span class="c" style="--tc:' + f.t.color + '">' + teamLogoT(f.t, 20) + '<b>' + mwrCode(f) + '</b></span><span class="dim nm">' + esc(lastName(f.d)) + (f.hold > 0 && !f.fin && !f.dnf ? ' <b style="color:#d97706">PIT</b>' : '') + (mwrFL(R) === f.di ? ' <b style="color:#8b5cf6">FL</b>' : '') + '</span><span class="g">' + v + '</span><span><span class="ty" style="border-color:' + col + ';color:' + col + '">' + f.comp + '</span> <small class="dim mono">' + age + '</small></span><span class="mono">' + f.stops + '</span></div>';
     }).join('') + '</div>';
 }
 function mwpRadio(S, M) {
@@ -93,9 +102,9 @@ function mwpRadio(S, M) {
 }
 mwrSheet = function (S, M) {
   var R = M.R, tab = M.shTab || 'strat', body = tab === 'ord' ? mwpOrders(S, M) : tab === 'tim' ? mwpTiming(S, M) : tab === 'rad' ? mwpRadio(S, M) : mwpStrat(S, M);
-  return mwpCss() + '<div class="mwr-sheet mwp" data-act="mw-sheet" data-v=""><div class="mwr-sh" data-act="mw-noop">' +
+  return mwpCss() + '<div class="mwr-sheet mwp" data-act="mw-sheet" data-v=""><div class="mwr-sh" role="dialog" aria-label="Pit wall" data-act="mw-noop">' +
     '<div class="mwp-hd"><div><small>PIT WALL · ' + esc(M.c.name.toUpperCase()) + '</small><span class="lapno">LAP ' + Math.min(R.L, Math.max(1, R.lap)) + ' <small style="display:inline;font-size:14px">/ ' + R.L + '</small></span></div><button class="btn sm" data-act="mw-sheet" data-v="">✕ Back to race</button></div>' +
-    '<div class="rtabs">' + MWP.tabs.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-act="mw-shtab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' + body + '</div></div>';
+    '<div class="rtabs">' + MWP.tabs.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-act="mw-shtab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="pw-scroll" data-view="' + tab + '">' + body + '</div></div></div>';
 };
 function mwpKey(S, M) {
   if (!M.sheet) return '';
@@ -105,6 +114,7 @@ function mwpKey(S, M) {
   if (typeof A === 'undefined') return;
   var live = function (f) { return function (d) { var M = UI.mw; if (!M || !M.R) return; f(M, d); mwPaint(S, M, true); }; };
   var car = function (M, di) { return M.R.cars.filter(function (x) { return x.di === +di; })[0]; };
+  A['pw-focus'] = live(function (M, d) { M.pwFocus = +d.v; });
   A['mw-shtab'] = live(function (M, d) { M.shTab = d.v; });
   A['mw-tw'] = live(function (M, d) { M.tw = d.v; });
   /* move the next stop a lap earlier or later (not into the past, not past the last two laps) */

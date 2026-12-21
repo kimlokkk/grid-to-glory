@@ -216,6 +216,24 @@ var PCX_COLS = {
   'mw-strat': { each: 1, w: '1fr 1fr .8fr', bot: 'mwv-acts', c: [['sg-wall'], ['sg-wall'], ['wk-brief', 'gol-sp', 'dtg-row', 'sg-calls']] },
   'mw-res': { each: 1, w: '1.25fr 1fr', bot: 'mwv-acts', c: [['mwv-res', 'gol-strip', 'dtg-res'], ['qv-tower']] }
 };
+/* Use the chosen plans themselves so the comparison follows every tyre and lap change. */
+function pcxStints(root) {
+  var walls = root.querySelectorAll('.sg-wall');
+  if (walls.length !== 2) return;
+  var chart = document.createElement('section'), stops = [];
+  chart.className = 'pw-compare';
+  chart.innerHTML = '<strong>Race plan</strong>' + walls[0].querySelector('.sg-ruler').outerHTML + '<small>Projected</small>';
+  walls.forEach(function (wall) {
+    var plan = wall.querySelector('.sg-plan.on'), d = S.drivers[wall.dataset.driver];
+    stops.push([].map.call(plan.querySelectorAll('.sg-pit small'), function (n) { return n.textContent; }));
+    chart.insertAdjacentHTML('beforeend', '<div>' + helmetSVG(d, 34, false) + '<span>' + esc(lastName(d)) +
+      '<small>' + esc(plan.querySelector('.sg-plan-top b').textContent) + '</small></span></div>' +
+      plan.querySelector('.sg-line').outerHTML + plan.querySelector('.sg-delta').outerHTML);
+  });
+  var same = stops[0].filter(function (lap) { return stops[1].indexOf(lap) >= 0; });
+  if (same.length) chart.insertAdjacentHTML('beforeend', '<b>Both cars scheduled to pit on ' + same.join(', ') + '</b>');
+  root.appendChild(chart);
+}
 function pcxPanelize(key) {
   var wk = key.indexOf('mw-') === 0, main = document.querySelector(wk ? '.pcx-main.wk' : '.pcx-main.light'), cfg = PCX_COLS[key]; if (!main || !cfg) return;
   var root = main.querySelector(wk ? '.mwv' : '.stack>:not(style)'); if (!root || root.querySelector('.pcx-cols')) return;
@@ -258,6 +276,7 @@ function pcxPanelize(key) {
   };
   root.classList.add('pcx-root');
   if (top) { top.classList.add('pcx-cbar'); root.appendChild(top); }
+  if (key === 'mw-strat') pcxStints(root);
   root.appendChild(wrap);
   groups.forEach(place);
   /* a column with nothing in it (no timing before the first run) gives its room to the others */
@@ -333,6 +352,11 @@ function pcxCompactSession(shell, prev) {
     }).join('');
     cards[0].before(nav);
     pcxPickDriver(root, prev && prev.driver || cards[0].dataset.driver);
+  }
+  if (pcxWide() && shell.dataset.phase === 'strat') {
+    pcxStints(root);
+    var chart = root.querySelector('.pw-compare');
+    if (chart) root.querySelector('.qv-banner').after(chart);
   }
   if (prev) main.scrollTop = prev.scroll;
 }
