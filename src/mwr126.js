@@ -8,8 +8,9 @@
    race waits. The menu sheet holds the full order, the radio log, team orders, stops on/off, let the engineers finish.
    Replaces vMwRace/mwPaint/mwDraw from mwk125 (same state, same actions; new: mw-cyc, mw-pick, mw-cb, mw-sheet, mw-noop). ===== */
 var MWR = { modes: [['push', 'Pace', ['Auto', 'Save', 'Std', 'Attack']], ['energyMode', 'ERS', ['Auto', 'Harv', 'Bal', 'Deploy']], ['fuelMode', 'Fuel', ['Auto', 'Lean', 'Std', 'Rich']]], lights: 2600, flash: 1600, drs: 1.0 };
+function mwrWetTyre(R) { return R.wet > 0.7 ? 'W' : R.wet > PW.wet ? 'I' : ''; }
 function mwrSug(R, f) {
-  if (R.wet > 0.7) return 'W'; if (R.wet > PW.wet) return 'I';
+  var wet = mwrWetTyre(R); if (wet) return wet;
   if (f.plan && f.plan[0] && f.plan[0].comp && 'SMH'.indexOf(f.plan[0].comp) >= 0) return f.plan[0].comp;
   var left = R.L - f.lap; return left >= 24 ? 'H' : left >= 11 ? 'M' : 'S';
 }
@@ -59,9 +60,22 @@ function mwrCss() {
     '</style>';
 }
 /* ---------- the circuit card: the driver race's navy card, weather strip and map look, with your two cars marked ---------- */
+function mwrForecast(R) {
+  var view = Object.create(R);
+  view.p = { fcErr: 0 };
+  return raceWeatherState(view);
+}
+function mwrConditions(R, forecast) {
+  var m = forecast || mwrForecast(R), k = mwrWetTyre(R);
+  var outlook = m.phase === 'drying' ? 'Rain stopped' : m.label === 'Outlook' ? m.tag : m.label + ' ' + m.tag;
+  return '<div class="pit-weather ' + m.phase + '">' + raceWeatherIcon(m.phase) +
+    '<div><strong>' + m.title + '</strong><span>' + outlook + '</span></div>' +
+    '<div><span>Track wet</span><strong>' + Math.round(R.wet * 100) + '%</strong></div>' +
+    '<div><span>Tyres now</span><strong>' + (k === 'W' ? 'Full wets' : k ? 'Inters' : 'Slicks') + '</strong></div></div>';
+}
 function mwrWx(R) {
-  if (typeof raceWeatherHTML !== 'function') return '';
-  try { var RR = Object.create(R); RR.p = { fcErr: 0 }; return raceWeatherHTML(RR).replace('data-act="r-weather"', 'data-act="mw-noop"'); } catch (e) { return ''; }
+  var m = mwrForecast(R);
+  return '<section class="wx ' + m.phase + '">' + mwrConditions(R, m) + raceWeatherTimeline(R, m, false) + '</section>';
 }
 function mwrMap(R) {
   var T = buildTrack(R.ci), mine = {}, st = posAt(T, 0); pwCars(R).forEach(function (f) { mine[f.di] = 1; });
@@ -107,7 +121,7 @@ function mwrRadioCard(S, M, x, big, extra) {
   if (x) { pwCars(R).forEach(function (f) { if (x.t.indexOf(lastName(f.d)) >= 0 && !who) { who = lastName(f.d); col = f.t.color; } }); if (x.k === 'call') { col = '#ff5a4f'; lab = 'CALL'; } else if (x.k === 'pit') { col = '#ffd24a'; lab = 'PIT'; } }
   var wv = ''; for (var i = 0; i < 9; i++) wv += '<i style="--h:' + (4 + ((i * 7) % 11)) + 'px;--d:' + (i * 0.04).toFixed(2) + 's"></i>';
   return '<div class="frad' + (big ? ' frbig' : '') + '" style="--rc:' + col + '"' + (big ? '' : ' data-act="mw-sheet" data-v="menu"') + '><div class="fr-bar"></div><div class="fr-in"><div class="fr-h"><span class="fr-nm">' + esc((who || 'PIT WALL').toUpperCase()) + '</span><span class="fr-lb">' + lab + '</span><span class="fr-wv">' + wv + '</span><span class="fr-lp">' + (x ? 'L' + x.lap : '') + '</span></div>' +
-    '<div class="fr-q">' + (x ? '“' + esc(x.t) + '”' : 'Quiet so far.') + '</div>' + (extra || '') + '</div></div>';
+    '<div class="fr-q">' + (x ? '“' + esc(x.t) + '”' : 'Quiet so far.') + '</div>' + (big ? mwrConditions(R) : '') + (extra || '') + '</div></div>';
 }
 /* ---------- driver cards ---------- */
 function mwrTrend(M, R, f) {
@@ -135,17 +149,17 @@ function mwrStats(S, M, R, f) {
 function mwrCtl(S, M, R, f) {
   if (f.dnf || f.fin) return '';
   var b = f.bot || {};
-  if (M.pick === f.di) return '<div class="mwr-ctl"><div class="mwr-tys">' + MW.ty.map(function (k) { return '<button data-act="mw-box" data-v="' + f.di + '|' + k + '" aria-label="Box for ' + COMP[k].n + '">' + mwrTy(k, 1, 34) + '</button>'; }).join('') + '<button class="x" data-act="mw-pick" data-v="-1">✕</button></div></div>';
+  if (M.pick === f.di) return '<div class="mwr-ctl"><div class="mwr-tys">' + MW.ty.map(function (k) { return '<button data-act="mw-box"' + (k === mwrSug(R, f) ? ' data-suggested="true"' : '') + ' data-v="' + f.di + '|' + k + '" aria-label="Box for ' + COMP[k].n + '">' + mwrTy(k, 1, 34) + '</button>'; }).join('') + '<button class="x" data-act="mw-pick" data-v="-1">✕</button></div></div>';
   return '<div class="mwr-ctl">' + MWR.modes.map(function (m) { var v = b[m[0]] == null ? -1 : b[m[0]]; return '<button class="mwr-cy v' + v + '" data-act="mw-cyc" data-v="' + f.di + '|' + m[0] + '"><span>' + m[1] + '</span><b>' + m[2][v + 1] + ' ›</b></button>'; }).join('') +
     (f.pitReq ? '<button class="mwr-box req" data-act="mw-stay" data-v="' + f.di + '">BOX ' + f.pitReq + ' · CANCEL</button>' : '<button class="mwr-box" data-act="mw-pick" data-v="' + f.di + '">BOX</button>') + '</div>';
 }
-function mwrSig(M, R, f) { var b = f.bot || {}; return [f.dnf ? 1 : 0, f.fin ? 1 : 0, b.push, b.fuelMode, b.energyMode, f.pitReq || '', M.pick === f.di ? 1 : 0].join('|'); }
+function mwrSig(M, R, f) { var b = f.bot || {}; return [f.dnf ? 1 : 0, f.fin ? 1 : 0, b.push, b.fuelMode, b.energyMode, f.pitReq || '', M.pick === f.di ? mwrSug(R, f) : 0].join('|'); }
 /* ---------- the calls ---------- */
 function mwrCall(S, M) {
   var c = M.call, R = M.R; if (!c || R.done) return '';
   var cars = pwCars(R).filter(pwLive), btn = function (v, t, pri) { return '<button class="btn sm' + (pri ? ' pri' : '') + '" data-act="mw-cb" data-v="' + v + '">' + t + '</button>'; }, a = [];
   if (c.k === 'sc') { if (cars.length === 2) a.push(btn('both', 'Box both', 1)); cars.forEach(function (f) { a.push(btn('one|' + f.di, 'Box ' + mwrCode(f) + ' · ' + mwrSug(R, f), cars.length === 1)); }); a.push(btn('stay', 'Stay out')); }
-  else if (c.k === 'rain' || c.k === 'dry') { a.push(btn('both', c.k === 'rain' ? 'Inters, both' : 'Slicks, both', 1)); cars.forEach(function (f) { a.push(btn('one|' + f.di, mwrCode(f) + ' only')); }); a.push(btn('stay', 'Wait')); }
+  else if (c.k === 'rain' || c.k === 'dry') { a.push(btn('both', mwrWetTyre(R) === 'W' ? 'Full wets, both' : mwrWetTyre(R) ? 'Inters, both' : 'Slicks, both', 1)); cars.forEach(function (f) { a.push(btn('one|' + f.di, mwrCode(f) + ' only')); }); a.push(btn('stay', 'Wait')); }
   else if (c.k === 'tyre') { var f = cars.filter(function (x) { return c.t.indexOf(lastName(x.d)) === 0; })[0]; if (f) a.push(btn('one|' + f.di, 'Box ' + mwrCode(f) + ' · ' + mwrSug(R, f), 1)); a.push(btn('stay', 'Stay out')); }
   else if (c.k === 'mates') { a.push(btn('to|free', 'Let them race', 1)); a.push(btn('to|hold', 'Hold')); a.push(btn('to|swap', 'Swap')); }
   else a.push(btn('ok', 'Copy', 1));
@@ -204,7 +218,13 @@ mwPaint = function (S, M, full) {
   }
   var rl = M.radio.length; if (full || M._rl !== rl) { M._rl = rl; el('mw-radio').innerHTML = mwrRadioCard(S, M, M.radio[rl - 1], false); }
   if (!full && now - (M._pt || 0) < 250) return; M._pt = now;
-  var wk = Math.floor(R.lap) + '|' + (R.wet > PW.wet ? 1 : 0) + '|' + Math.round(R.wet * 10); if (full || M._wk !== wk) { M._wk = wk; el('mwr-wx').innerHTML = mwrWx(R); }
+  var wk = [R.lap, Math.round(R.wet * 100), mwrWetTyre(R), R.wet >= 0.08, R.lapPos >= R.w.start, R.lapPos >= R.w.end].join('|');
+  if (full || M._wk !== wk) {
+    M._wk = wk;
+    el('mwr-wx').innerHTML = mwrWx(R);
+    var conditions = el('mwr-sheet').querySelector('.pit-weather');
+    if (conditions) conditions.outerHTML = mwrConditions(R);
+  }
   pwCars(R).forEach(function (f, i) { var a = el('mw-st' + i), b = el('mw-ct' + i); if (a) a.innerHTML = mwrStats(S, M, R, f); var sg = mwrSig(M, R, f); if (b && (full || b._sg !== sg)) { b._sg = sg; b.innerHTML = mwrCtl(S, M, R, f); } });
   el('mw-tower').innerHTML = mwrStrip(S, M);
 };

@@ -88,6 +88,18 @@ const path = require('node:path');
     await ph.setViewportSize({ width: 390, height: 844 });
     await ph.click('.mwr-tys .x', { timeout: 3000 });
     ck('resize: cancelling pit selection preserves a paused race', await ph.evaluate(() => UI.mw.pick == null && UI.mw.run.pause));
+    ck('live weather follows the surface while strategy stays open', await ph.evaluate(() => {
+      const M = UI.mw, R = M.R;
+      R.w = { type: 'hujan', start: 4, end: 12, int: .85 };
+      A['mw-sheet']({ v: 'strat' });
+      const scroll = document.querySelector('.pw-scroll');
+      return [[2, 0, 'Rain expected', 'Slicks'], [6, .4, 'Heavy rain', 'Inters'], [9, .8, 'Heavy rain', 'Full wets'], [14, .4, 'Track drying', 'Inters'], [20, 0, 'Dry track', 'Slicks']].every(([lap, wet, title, tyre]) => {
+        R.lapPos = lap; R.wet = wet; M._pt = 0; mwPaint(S, M, false);
+        const bar = document.querySelector('.mwr-sh > .pit-weather');
+        return scroll.isConnected && bar.offsetHeight && bar.textContent.includes(title) && bar.textContent.includes(tyre) &&
+          document.querySelector('.pw-box [data-suggested]').dataset.v.endsWith('|' + mwrSug(R, pwCars(R)[M.pwFocus || 0]));
+      });
+    }), 'weather or compound mismatch');
   } catch (e) { errors.push(String(e && e.stack || e)); }
   rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d).slice(0, 600))));
   console.log('RESULT ' + rows.filter(r => r.p).length + '/' + rows.length); console.log('ERRS ' + JSON.stringify(errors)); await browser.close();

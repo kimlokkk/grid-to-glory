@@ -71,7 +71,7 @@ function mwxPitHTML(S, M) {
   var note = nl == null ? '' : nl >= left ? 'Lasts to the flag: ' + left + ' laps to go.' : 'About ' + nl + ' of the ' + left + ' laps left: one more stop after this.';
   var wet = R.wet > PW.wet, wrong = wet ? 'SMH'.indexOf(sel) >= 0 : 'IW'.indexOf(sel) >= 0 && R.wet < 0.05;
   return '<div class="mwx-po" style="--c:' + f.t.color + '"><div class="mwx-poh"><b>PIT OPTIONS</b><span>/ ' + esc(lastName(f.d).toUpperCase()) + '</span><em>❚❚ RACE PAUSED</em></div>' +
-    '<div class="mwx-pob"><div class="mwx-tys">' + grp('dry', 'DRY TRACK', 'dry') + grp('wet', 'WET TRACK', 'wet') + grp('vwet', 'VERY WET', 'heavy rain') + '</div>' +
+    mwrConditions(R) + '<div class="mwx-pob"><div class="mwx-tys">' + grp('dry', 'DRY TRACK', 'dry') + grp('wet', 'WET TRACK', 'wet') + grp('vwet', 'VERY WET', 'heavy rain') + '</div>' +
     '<div class="mwx-cd"><h5>COMPOUND DETAILS</h5><table><thead><tr><th></th><th>FITTED</th><th>NEW</th></tr></thead><tbody>' +
     '<tr><td>Compound</td><td>' + mwrTy(f.comp, h, 20) + ' <b>' + Math.round(h * 100) + '%</b></td><td>' + mwrTy(sel, 1, 20) + ' <b class="g">100%</b></td></tr>' +
     '<tr><td>Lifetime / laps</td><td>' + cl(life) + '</td><td class="g">' + cl(nl) + '</td></tr>' +

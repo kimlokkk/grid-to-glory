@@ -65,7 +65,7 @@ function mwpStrat(S, M) {
     var lifeTxt = life == null ? '—' : life >= 99 ? 'Fresh' : life + ' laps', lifeCls = life != null && life < left && (!nx || life < nx.lap - f.lap) ? 'bad' : 'ok';
     var kv = '<div class="mwp-kv"><div><small>TYRE</small><b>' + Math.round(h * 100) + '%</b></div><div><small>LIFE LEFT</small><b class="' + lifeCls + '">' + lifeTxt + '</b></div><div><small>NEXT STOP</small><b>' + (f.pitReq ? 'This lap' : nx ? 'L' + nx.lap : 'None') + '</b></div></div>';
     var ctl = nx && !f.pitReq ? '<div class="mwp-row"><span>NEXT STOP</span><button class="btn sm" data-act="mw-plap" data-v="' + f.di + '|-1">◀ Earlier</button><button class="btn sm" data-act="mw-plap" data-v="' + f.di + '|1">Later ▶</button><button class="mwp-tyb" data-act="mw-pcomp" data-v="' + f.di + '" aria-label="Change the tyre for the next stop">' + mwrTy(nx.comp, 1, 30) + '</button></div>' : '';
-    var box = '<div class="mwp-row pw-box"><span>BOX NOW</span>' + (f.pitReq ? '<button class="btn sm" data-act="mw-stay" data-v="' + f.di + '">Cancel the stop (' + f.pitReq + ')</button>' : MW.ty.map(function (k) { return '<button class="mwp-tyb" data-act="mw-box" data-v="' + f.di + '|' + k + '" aria-label="Box for ' + COMP[k].n + '">' + mwrTy(k, 1, 30) + '</button>'; }).join('')) + '</div>';
+    var box = '<div class="mwp-row pw-box"><span>BOX NOW</span>' + (f.pitReq ? '<button class="btn sm" data-act="mw-stay" data-v="' + f.di + '">Cancel the stop (' + f.pitReq + ')</button>' : MW.ty.map(function (k) { return '<button class="mwp-tyb" data-act="mw-box"' + (k === mwrSug(R, f) ? ' data-suggested="true"' : '') + ' data-v="' + f.di + '|' + k + '" aria-label="Box for ' + COMP[k].n + '">' + mwrTy(k, 1, 30) + '</button>'; }).join('')) + '</div>';
     return '<div class="mwp-card tc" style="--c:' + f.t.color + '">' + head + kv + ctl + box + '</div>';
   }).join('');
 }
@@ -104,11 +104,11 @@ mwrSheet = function (S, M) {
   var R = M.R, tab = M.shTab || 'strat', body = tab === 'ord' ? mwpOrders(S, M) : tab === 'tim' ? mwpTiming(S, M) : tab === 'rad' ? mwpRadio(S, M) : mwpStrat(S, M);
   return mwpCss() + '<div class="mwr-sheet mwp" data-act="mw-sheet" data-v=""><div class="mwr-sh" role="dialog" aria-label="Pit wall" data-act="mw-noop">' +
     '<div class="mwp-hd"><div><small>PIT WALL · ' + esc(M.c.name.toUpperCase()) + '</small><span class="lapno">LAP ' + Math.min(R.L, Math.max(1, R.lap)) + ' <small style="display:inline;font-size:14px">/ ' + R.L + '</small></span></div><button class="btn sm" data-act="mw-sheet" data-v="">✕ Back to race</button></div>' +
-    '<div class="rtabs">' + MWP.tabs.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-act="mw-shtab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="pw-scroll" data-view="' + tab + '">' + body + '</div></div></div>';
+    '<div class="rtabs">' + MWP.tabs.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-act="mw-shtab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' + mwrConditions(R) + '<div class="pw-scroll" data-view="' + tab + '">' + body + '</div></div></div>';
 };
 function mwpKey(S, M) {
   if (!M.sheet) return '';
-  var R = M.R; return [M.sheet, M.shTab, M.radio.length, R.pw.to, M.auto, M.toMsg || '', M.tw || '', Math.floor(R.lap), pwCars(R).map(function (f) { return f.comp + (f.pitReq || '') + f.stops + JSON.stringify(f.plan || []) + (f.dnf ? 'x' : ''); }).join('|')].join('#');
+  var R = M.R; return [M.sheet, M.shTab, M.radio.length, R.pw.to, M.auto, M.toMsg || '', M.tw || '', mwrWetTyre(R), Math.floor(R.lap), pwCars(R).map(function (f) { return f.comp + (f.pitReq || '') + f.stops + JSON.stringify(f.plan || []) + (f.dnf ? 'x' : ''); }).join('|')].join('#');
 }
 (function () {
   if (typeof A === 'undefined') return;

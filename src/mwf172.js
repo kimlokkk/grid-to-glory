@@ -188,11 +188,12 @@ function mwfAskTxt(R, f, x) {
     var c = M.call, R = M.R; if (!c || c.k !== 'pit' || R.done) return r0.apply(this, arguments);
     var f = R.cars.filter(function (x) { return x.di === c.di; })[0]; if (!f) return '';
     var h = tyreHealth(f, R), life = mwfLeft(R, f), age = Math.max(0, f.lap - Math.max(0, f.lastPit || 0)), rj = mwfRejoin(R, f), wet = R.wet > PW.wet;
+    var suggested = mwrWetTyre(R) || ('SMH'.indexOf(c.comp) >= 0 ? c.comp : mwrSug(R, f));
     var tys = (wet ? ['I', 'W', 'M'] : ['S', 'M', 'H']).concat(MW.ty.indexOf(c.comp) >= 0 && (wet ? ['I', 'W', 'M'] : ['S', 'M', 'H']).indexOf(c.comp) < 0 ? [c.comp] : []);
-    var btn = tys.map(function (k) { return '<button class="btn sm mwf-tb' + (k === c.comp ? ' pri' : '') + '" data-act="mw-cb" data-v="pbox|' + f.di + '|' + k + '">' + mwrTy(k, 1, 20) + '<span>' + (k === c.comp ? 'Box · ' : '') + COMP[k].n + '</span></button>'; }).join('') +
+    var btn = tys.map(function (k) { return '<button class="btn sm mwf-tb' + (k === suggested ? ' pri' : '') + '" data-act="mw-cb" data-v="pbox|' + f.di + '|' + k + '">' + mwrTy(k, 1, 20) + '<span>' + (k === suggested ? 'Box · ' : '') + COMP[k].n + '</span></button>'; }).join('') +
       '<button class="btn sm" data-act="mw-cb" data-v="pstay|' + f.di + '">Stay out</button>';
     var info = '<div class="mwf-pit"><span>' + mwrTy(f.comp, h, 26) + '<b>' + Math.round(h * 100) + '%</b> after ' + age + ' laps' + ' · ~' + life + ' laps to the cliff' + '</span>' + (rj ? '<span>Rejoins about <b>P' + rj + '</b></span>' : '') + '</div>';
-    var x = { t: c.t, lap: Math.max(1, Math.min(R.L, R.lap)), k: 'call' };
+    var x = { t: suggested === c.comp ? c.t : mwfAskTxt(R, f, { comp: suggested }), lap: Math.max(1, Math.min(R.L, R.lap)), k: 'call' };
     return '<div class="mwr-call">' + mwrRadioCard(S, M, x, true, info + '<div class="mwr-ans">' + btn + '</div>') + '</div>';
   };
 })();
