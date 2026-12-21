@@ -378,6 +378,14 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.79.3 (21 Dec 2026): annual awards for a team principal (awm180.js)
+- awGrant already ran in a manager career (mgr116 clears S.sit around endSeason), but awGalaHTML lives on the driver's season review (fnl13), so a principal saw the awards only in the story pack.
+- awmEntry(S): the live awList while the season is over and not yet granted (marked open), else the last S.awards entry for the league. "Yours" = the award's team short is your team's (drivers in your cars included), not the ghost driver.
+- The gala modal opens from a render wrapper once per season (S.mgr.awSeen), at HQ with the season over; buttons Trophy cabinet (Season > Awards) and Close.
+- Season > Awards: u87Nav gets an Awards button before Records in manager careers; hMusim renders the gala and awmCabinetHTML (team awards plus driver awards with the driver's name and seasons) in .awm-view (two columns from 1100px). A['hub-section'] handles 'awards'.
+- A['mgr-winter'] wrapper: a news item (kick ANNUAL AWARDS) per award your team won, else one line on the champions.
+- qa/awm.js: 10 checks (phone and PC).
+
 ## 2.79.2 (21 Dec 2026): pit wall races recorded, upgrades without traps (slg179.js)
 - pwFinish (pw120, used by the mwk125 weekend) called finishRace only, so the story pack had no Q1-Q3 times, tyres or race log for any pit wall race (the player's S26: all 21 rounds). slg179 wraps mwQRun to keep P2._qres/_qrows on the weekend (M.slgQ) after Q3, and pwFinish to call storyRecord with oldShape(R) and the fastest lap time once finishRace has added the round to S.rr (the last record changed: S.rr is capped at 400 in a long career, so its length does not grow).
 - devCap (atr56) squeezed every in-season package above +8 towards +14, so a floor (2.0 units, sz 2.13) gave +11.9 against a rear wing's +11.0. devPackage now sets a size factor size / DEV.pkg (floor 0.2) for in-season packages and devCap scales knee and ceiling by it: the capped gain is then proportional to the size (f * h(c*pkg)). Per hour of design work every part now gives within a few % (floor slightly more: the big-part fail factor). Winter packages unchanged; SLG.cap false restores the old cap. Season sims (seeds 11/23/37): all big against all small now 1-1-1; AI average gain +0.1 to +0.8.

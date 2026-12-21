@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.79.2', date: '21 Dec 2026', save: 2 };
+var APEX = { ver: '2.79.3', date: '21 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.79.3', d: 'Annual awards for a team principal', date: '21 Dec 2026', l: [
+    'The annual awards gala now opens for a team principal. When the season is over and you are back at HQ, it shows every award once, and the ones your team or your drivers won are marked YOUR TEAM. Before, the awards were given but only the story pack showed them.',
+    'Season has a new Awards view next to Calendar, Results and Standings. It shows the latest gala and your team\'s trophy cabinet: the team awards and the awards won by drivers in your cars, with the seasons.',
+    'The winter puts your team\'s awards in the news, one item for each. If your team won nothing, one line names the champions.'
+  ] },
   { v: '2.79.2', d: 'Pit wall races in the story pack, honest upgrades', date: '21 Dec 2026', l: [
     'A race weekend you run from the pit wall is now recorded in full for the story pack: Q1, Q2 and Q3 times, the grid, each car\'s tyres and stops, the race log (passes, pit stops, safety cars, contacts, retirements) and the fastest lap time. Before, only the Race button recorded this, and a pit wall weekend said "Race log: not recorded". Races already run stay as they were.',
     'A part is worth its hours. The limit on one in-season upgrade now grows with the size of the package, for every team. A floor (two units of design work) used to come out barely ahead of a rear wing (one unit). Now every part gives about the same gain per hour of design work, so a floor gives about twice a rear wing. Small parts reach the car sooner, big parts need fewer builds.',
