@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.79.3', date: '21 Dec 2026', save: 2 };
+var APEX = { ver: '2.79.4', date: '21 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.79.4', d: 'Facilities news with the real numbers', date: '21 Dec 2026', l: [
+    'The winter news on your facilities now tells the whole year, with the numbers: the level at the start of the season and now, what you built, the ageing every team takes, and each part (wind tunnel, simulator, factory). Before, it compared the level after your builds with the level after the ageing, rounded. A year that took the team from 3.2 to 3.5 with a new wind tunnel read "facilities age: down to level 3".'
+  ] },
   { v: '2.79.3', d: 'Annual awards for a team principal', date: '21 Dec 2026', l: [
     'The annual awards gala now opens for a team principal. When the season is over and you are back at HQ, it shows every award once, and the ones your team or your drivers won are marked YOUR TEAM. Before, the awards were given but only the story pack showed them.',
     'Season has a new Awards view next to Calendar, Results and Standings. It shows the latest gala and your team\'s trophy cabinet: the team awards and the awards won by drivers in your cars, with the seasons.',
