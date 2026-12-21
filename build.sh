@@ -5,7 +5,7 @@ for game_art in src/assets/menu-garage-v1.webp src/assets/start-track-v4.webp sr
 done
 {
   cat src/head.html
-  echo '<style>'; cat src/style.css
+  echo '<style>'; cat src/style.css src/manager.css
   printf '\n:root{--mx-start-backdrop:url(data:image/webp;base64,'
   base64 < src/assets/start-track-v4.webp | tr -d '\n'
   printf ');--mx-start-player-image:url(data:image/webp;base64,'

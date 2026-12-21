@@ -264,7 +264,7 @@ function mwfChooser(M, R, f, key) {
     var b = f.bot || {};
     var rows = MWF.md.map(function (m) {
       var mine = b[m[0]] != null, now = raceMode(f, m[0]);
-      return '<button class="mwf-row' + (mine ? ' set' : '') + '" data-act="mwf-open" data-v="' + f.di + '|' + m[0] + '" aria-label="' + m[1] + ': ' + m[2][now] + (mine ? '' : ', engineer') + '"><span>' + m[1] + (mine ? '' : '<small>auto</small>') + '</span>' +
+      return '<button data-mode="' + m[0] + '" class="mwf-row' + (mine ? ' set' : '') + '" data-act="mwf-open" data-v="' + f.di + '|' + m[0] + '" aria-label="' + m[1] + ': ' + m[2][now] + (mine ? '' : ', engineer') + '"><span>' + m[1] + (mine ? '' : '<small>auto</small>') + '</span><b class="pit-mode">' + m[3][now] + '</b>' +
         MWF_DOT.map(function (c, v) { return '<i class="' + (v === now ? 'on' : '') + '" style="--dc:' + c + '"></i>'; }).join('') + '</button>';
     }).join('');
     return '<div class="mwr-ctl mwf-ctl2">' + rows +

@@ -86,9 +86,9 @@ function hqxTower(S, t) {
   var rows = ts.map(function (x, j) {
     if (!(j < 3 || Math.abs(j - i) <= 1)) return '';
     var dots = j - last > 1 ? '<div class="hqx-tr dots">• • •</div>' : ''; last = j;
-    return dots + '<div class="hqx-tr' + (x === t ? ' me' : '') + '" style="--rc:' + x.color + '"><span class="p">' + (j + 1) + '</span><span class="cb"></span><span class="n">' + esc(x.short) + '<small>' + esc(x.name) + '</small></span><span class="pts">' + x.pts + '</span><span class="gap">' + (j ? '−' + (lead - x.pts) : 'LEAD') + '</span></div>';
+    return dots + '<div class="hqx-tr' + (x === t ? ' me' : '') + '" style="--rc:' + x.color + '"><span class="p">' + (j + 1) + '</span>' + teamLogoT(x, 20) + '<span class="n">' + esc(x.short) + '<small>' + esc(x.name) + '</small></span><span class="pts">' + x.pts + '</span><span class="gap">' + (j ? '−' + (lead - x.pts) : 'LEAD') + '</span></div>';
   }).join('');
-  return '<div class="hqx-sec">Standings</div><div class="hqx-tow" data-act="mhq-tab" data-v="fin"><div class="hd"><span>Constructors</span><span>R' + Math.min(S.round, seasonRounds(S)) + '/' + seasonRounds(S) + '</span></div>' + rows + '</div>';
+  return '<div class="hqx-sec">Standings</div><div class="hqx-tow" data-act="mhq-tab" data-v="sea"><div class="hd"><span>Constructors</span><span>R' + Math.min(S.round, seasonRounds(S)) + '/' + seasonRounds(S) + '</span></div>' + rows + '</div>';
 }
 var HQX_K = { 'RACE REPORT': '#e10600', SPONSOR: '#30a46c', BOARD: '#8b5cf6', GARAGE: '#1fa8e0', FACTORY: '#e8930c', PADDOCK: '#64748b', 'PRE-SEASON TESTING': '#0ea5e9', TECH: '#1fa8e0', MARKET: '#d946ef' };
 function hqxFeed(S) {
@@ -151,11 +151,12 @@ function hqxHero(S, t) {
   var wx = rain >= 50 ? '🌧' : rain >= 25 ? '⛅' : '☀️', ot = c.ot >= 0.85 ? 'very hard' : c.ot >= 0.7 ? 'hard' : c.ot >= 0.55 ? 'medium' : 'easy';
   var prev = (S.rr || []).filter(function (r) { return r.s === S.season - 1 && r.ci === ci; }).pop(), py = '';
   if (prev) { var mine = (prev.c || []).filter(function (x) { return x[1] === t.id && x[2] > 0; }).map(function (x) { return x[2]; }).sort(function (a, b) { return a - b; })[0]; py = '<span>🏁 Last year: ' + (mine ? 'P' + mine : 'no finish') + '</span>'; }
-  return '<section class="hqx-hero"><span class="art" aria-hidden="true">' + circuitSVG(ci, 240, '#fff') + '</span><div class="ey">Round ' + (S.round + 1) + ' of ' + n + '<span class="hqx-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>' +
-    '<h2>' + flagSVG(ci, 28) + '<span>' + esc(c.name) + '</span></h2><div class="loc">' + esc(c.loc) + '</div>' +
+  return '<section class="hqx-hero"><span class="art" aria-hidden="true">' + circuitSVG(ci, 320, '#fff') + '</span><div class="ey">' + flagSVG(ci, 24) + ' Round ' + (S.round + 1) + ' of ' + n + '<span class="hqx-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>' +
+    '<h2>' + esc(c.name) + '</h2>' +
     '<div class="hqx-tl"><div><small>FRIDAY</small><b>Practice</b></div><div><small>SATURDAY</small><b>Quali</b></div><div><small>SUNDAY</small><b>Race</b></div></div>' +
-    '<div class="hqx-chips"><span>' + wx + ' Rain ' + rain + '%</span><span>⟳ ' + laps2(c) + ' laps</span><span>⇄ Overtaking ' + ot + '</span>' + py + '</div>' +
-    '<div class="hqx-btns"><button class="btn pri" data-act="pw-go">Race weekend →</button><button class="btn" data-act="mgr-race">Simulate it</button></div></section>';
+    '<div class="hqx-chips"><span>' + wx + ' ' + rain + '% rain</span><span>' + laps2(c) + ' laps</span>' +
+    (c.km ? '<span>' + (+c.km).toFixed(1) + ' km</span>' : '') + '<span>Overtaking ' + ot + '</span>' + py + '</div>' +
+    '<div class="hqx-btns"><button class="btn pri" data-act="mw-go0">Race weekend →</button><button class="btn" data-act="mgr-race">Simulate »</button></div></section>';
 }
 function hqxRecap(S, t) {
   var r = (S.rr || []).filter(function (x) { return x.s === S.season; }).pop(); if (!r) return '';
@@ -280,7 +281,7 @@ function hq3RD(S, t) {
   if (typeof hqxRecap === 'function') { var r0 = hqxRecap; hqxRecap = function (S, t) { var h = r0.apply(this, arguments); return h.replace('<div class="hqx-rec">', '<div class="hq3-card hq3-rec hqx-rec">'); }; }
   if (typeof hqxFeed === 'function') { var f0 = hqxFeed; hqxFeed = function (S) { var h = f0.apply(this, arguments); return h.replace('<div class="hqx-feed">', '<div class="hq3-card hq3-feed hqx-feed">'); }; }
   mhqHQ = function (S, t) {
-    var h = hqxCss() + hqxCss2() + hqxCss3() + (typeof golCss === 'function' ? golCss() : '') + '<div class="hqx stack" style="--tc:' + t.color + '">' + hqxHero(S, t) + hqxRecap(S, t) + hqxGarage(S, t) + hq3Missions(S, t) + hq3Drivers(S, t) + hq3RD(S, t);
+    var h = hqxCss() + hqxCss2() + hqxCss3() + (typeof golCss === 'function' ? golCss() : '') + '<div class="hqx stack" style="--tc:' + t.color + '">' + hqxHero(S, t) + hq3Missions(S, t) + hq3Drivers(S, t) + hqxRecap(S, t) + hqxGarage(S, t) + hq3RD(S, t);
     h += hqxTower(S, t) + hqxFeed(S);
     if (S.round < seasonRounds(S)) h += '<button class="hq3-ff" data-act="mgr-ff">⏩ Simulate to the end of the season</button>';
     return h + '</div>';

@@ -27,7 +27,7 @@ const path = require('node:path');
     });
     ck('layout: tower left full height, circuit centre, race view right, two driver panels below', Object.values(L).every(Boolean), L);
     const sp = await pg.evaluate(() => { const o = { a: UI.mw.run.spd }; document.querySelector('#mwx-ctl .mwx-sp button:last-child').click(); o.b = UI.mw.run.spd; document.querySelector('#mwx-ctl .mwx-sp button:first-child').click(); o.c = UI.mw.run.spd; document.querySelector('#mwx-ctl .mwx-pp').click(); o.pp = UI.mw.run.pause; if (UI.mwRaf) { cancelAnimationFrame(UI.mwRaf); UI.mwRaf = 0; } UI.mw.run.pause = true; mwPaint(S, UI.mw, true); return o; });
-    ck('‹ speed › and pause under the map', sp.a === 2 && sp.b === 6 && sp.c === 2, sp);
+    ck('‹ speed › and pause above the map', sp.a === 2 && sp.b === 6 && sp.c === 2, sp);
     const call = await pg.evaluate(() => { const M = UI.mw; let n = 0; while (!M.R.done && n++ < 30000) { const c = mwTick(S, M); if (c) { M.call = c; break; } } mwPaint(S, M, true);
       const r = document.querySelector('#mw-callbox .mwr-call').getBoundingClientRect(), m = document.querySelector('.mwx>.rmapc').getBoundingClientRect(); const o = { k: M.call && M.call.k, in: r.height > 40 && r.top >= m.top - 1 && r.bottom <= m.bottom + 1 }; A['mw-cb']({ v: M.call.k === 'pit' ? 'pstay|' + M.call.di : 'stay' }); if (UI.mwRaf) { cancelAnimationFrame(UI.mwRaf); UI.mwRaf = 0; } M.run.pause = true; return o; });
     ck('a call comes up over the circuit, inside it', call.k && call.in, call);
@@ -48,7 +48,25 @@ const path = require('node:path');
     ck('1366x768: fits, no scroll', Object.values(s2).every(Boolean), s2);
     const ph = await start(390, 844, { hasTouch: true, isMobile: true });
     const p = await ph.evaluate(() => ({ none: !document.querySelector('.mwx') && !document.querySelector('.mwx-tw'), cards: document.querySelectorAll('.mwr-card').length === 2, fits: document.documentElement.scrollWidth <= innerWidth }));
-    ck('phone: the race screen it had', Object.values(p).every(Boolean), p);
+    ck('phone: compact race with both drivers', Object.values(p).every(Boolean), p);
+    await ph.click('.pit-links [data-v="tim"]');
+    ck('phone: timing shortcut opens the timing sheet', await ph.evaluate(() => UI.mw.shTab === 'tim' && !!document.querySelector('.mwr-sh')));
+    await ph.click('.mwp-hd button');
+    for (const [width, height] of [[768, 1024], [1024, 768]]) {
+      await ph.setViewportSize({ width, height });
+      await ph.waitForSelector('.pit-wide .mwx-tw', { timeout: 3000 });
+      ck('tablet: both sets of controls fit at ' + width, await ph.evaluate(() => {
+        const buttons = [...document.querySelectorAll('.mwf-row,.mwr-box')];
+        return buttons.length === 8 && buttons.every(b => {
+          const r = b.getBoundingClientRect();
+          return r.width > 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+        });
+      }));
+    }
+    await ph.click('.mwr-box');
+    await ph.setViewportSize({ width: 390, height: 844 });
+    await ph.click('.mwr-tys .x', { timeout: 3000 });
+    ck('resize: cancelling pit selection preserves a paused race', await ph.evaluate(() => UI.mw.pick == null && UI.mw.run.pause));
   } catch (e) { errors.push(String(e && e.stack || e)); }
   rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d).slice(0, 600))));
   console.log('RESULT ' + rows.filter(r => r.p).length + '/' + rows.length); console.log('ERRS ' + JSON.stringify(errors)); await browser.close();

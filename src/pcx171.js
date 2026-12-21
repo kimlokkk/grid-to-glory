@@ -1,5 +1,5 @@
 'use strict';
-/* ===== 2.75.0 The manager console (computers only, 1100 x 600 and up; phones keep the HQ they had).
+/* ===== The manager console (responsive HQ and pit wall, desktop panels for the other tabs).
    Not the phone cards made wider: a desktop screen of its own, the way a pit wall or a management game lays out a PC.
    Shell      a status bar across the top (team, season and round, the numbers that matter, the race buttons), a slim rail
               on the left for the tabs, and a work area that fills the window without page scrolling.
@@ -16,6 +16,12 @@ var PCX_SUN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" strok
 var PCX_MOON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
 A['pcx-theme'] = function () { PCX.theme = PCX.theme === 'dk' ? 'lt' : 'dk'; try { localStorage.setItem('g2g_pcx_theme', PCX.theme); } catch (e) { } render(); };
 function pcxOn() { return PCX.on && typeof pcOn === 'function' && pcOn(); }
+// HQ and the live pit wall have tablet layouts independent of the other office tabs.
+function pcxWide() { return PCX.on && typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(min-width:768px)').matches; }
+function pcxRaceWide() { return pcxWide() && window.matchMedia('(min-height:520px)').matches; }
+function pcxBadge(t) {
+  return '<span class="pcx-badge">' + teamLogoT(t, 38) + '</span>';
+}
 function pcxCss() {
   return '<style>' +
     '.pcx{--xbg:#0a0d19;--xpn:#121729;--xpn2:#181e34;--xln:#232a45;--xdm:#8a93b5;--xink:#eef1fa;--xhi:#fff;--xh3:#c9cfe6;--xsh:#070912;--xrow:#1b2138;--xtk:#252c48;--xy:#f5c518;--xyt:#f5c518;--xme:#f5c5181a;--xmap:#f5c518;--xgd:#30a46c;--xbd:#e5484d;--xwn:#f5a524;--xhv:#ffffff0d;--xbh:#3a4470;--xfp:#1f6f4a;--xfpt:#fff;--xfx:#5a1d22;--xfxt:#ffb3b8;' +
@@ -92,17 +98,17 @@ function pcxCss() {
     '</style>';
 }
 function pcxIco(k) { return typeof ico === 'function' ? ico(k) : ''; }
-function pcxTop(S, t) {
+function pcxTop(S, t, home) {
   var n = seasonRounds(S), ts = teamStandings(S), rk = ts.indexOf(t) + 1, tg = t.dev.target, m = brdState(S), f = t.fin || {}, over = S.round >= n;
   var ci = over ? null : S.cal[S.round], c = ci != null ? (circuitFor(S, ci) || CIRCUITS[ci]) : null;
   var d = rk - tg, tgc = d <= 0 ? 'var(--xgd)' : d === 1 ? 'var(--xwn)' : 'var(--xbd)';
-  return '<header class="pcx-top"><div class="pcx-team">' + tagT(t) + '<div><b>' + esc(t.name) + '</b><small>Team principal · ' + esc(S.mgr.name || '') + '</small></div></div>' +
+  return '<header class="pcx-top"><div class="pcx-team" style="color:' + mwrInk(t.color) + '">' + pcxBadge(t) + '<div><b>' + esc(t.name) + '</b><small>Team principal · ' + esc(S.mgr.name || '') + '</small></div></div>' +
     '<div class="pcx-rd"><small>Season ' + S.season + ' · ' + (over ? 'complete' : 'round ' + (S.round + 1) + ' of ' + n) + '</small><b>' + (c ? esc(c.name) : 'Season over') + '</b></div>' +
     '<div class="pcx-kpis"><div class="pcx-kpi"><small>Constructors</small><b style="color:' + tgc + '">P' + rk + '</b><em>target P' + tg + '</em></div>' +
     '<div class="pcx-kpi"><small>Points</small><b>' + t.pts + '</b></div>' +
     '<div class="pcx-kpi"><small>Cash</small><b>' + (Number.isFinite(f.cash) ? payTxt(f.cash) : '–') + '</b></div>' +
     '<div class="pcx-kpi"><small>Board</small><b style="color:' + (m.pat >= 60 ? 'var(--xgd)' : m.pat >= BRD.warn ? 'var(--xwn)' : 'var(--xbd)') + '">' + m.pat + '</b><em>/100</em></div></div>' +
-    '<div class="pcx-act">' + (over ? '<button class="pcx-btn pri" data-act="mgr-winter">Go to the winter →</button>' : '<button class="pcx-btn pri" data-act="mw-go0">Race weekend →</button><button class="pcx-btn" data-act="mgr-race">Simulate</button>') + '<button class="pcx-btn gh pcx-thm" data-act="pcx-theme" title="' + (PCX.theme === 'dk' ? 'Switch to light' : 'Switch to dark') + '" aria-label="' + (PCX.theme === 'dk' ? 'Switch to light' : 'Switch to dark') + '">' + (PCX.theme === 'dk' ? PCX_SUN : PCX_MOON) + '</button><button class="pcx-btn gh" data-act="menu">Menu</button></div></header>';
+    '<div class="pcx-act">' + (home ? '' : over ? '<button class="pcx-btn pri" data-act="mgr-winter">Go to the winter →</button>' : '<button class="pcx-btn pri" data-act="mw-go0">Race weekend →</button><button class="pcx-btn" data-act="mgr-race">Simulate</button>') + '<button class="pcx-btn gh pcx-thm" data-act="pcx-theme" title="' + (PCX.theme === 'dk' ? 'Switch to light' : 'Switch to dark') + '" aria-label="' + (PCX.theme === 'dk' ? 'Switch to light' : 'Switch to dark') + '">' + (PCX.theme === 'dk' ? PCX_SUN : PCX_MOON) + '</button><button class="pcx-btn gh" data-act="menu">Menu</button></div></header>';
 }
 function pcxRail(tab) {
   return '<nav class="pcx-rail">' + MHQ.tabs.map(function (x) { return '<button class="' + (tab === x[0] ? 'on' : '') + '" data-act="mhq-tab" data-v="' + x[0] + '">' + pcxIco(x[2]) + '<span>' + x[1] + '</span></button>'; }).join('') + '</nav>';
@@ -113,23 +119,23 @@ function pcxPanel(cls, title, link, body, style) {
 /* ---------- HQ panels ---------- */
 function pcxNext(S, t) {
   var n = seasonRounds(S);
-  if (S.round >= n) return pcxPanel('c4 pcx-nx', 'Season complete', null, '<div class="rd">Season ' + S.season + '</div><h2>' + esc(t.name) + ' finished P' + (teamStandings(S).indexOf(t) + 1) + '</h2><div class="pcx-go"><button class="pcx-btn pri" data-act="mgr-winter">Go to the winter →</button></div>');
-  var ci = S.cal[S.round], c = circuitFor(S, ci) || CIRCUITS[ci], rain = Math.round(c.rain * 100), ot = c.ot >= 0.85 ? 'Very hard' : c.ot >= 0.7 ? 'Hard' : c.ot >= 0.55 ? 'Medium' : 'Easy';
-  var prev = (S.rr || []).filter(function (r) { return r.s === S.season - 1 && r.ci === ci; }).pop(), py = '–';
-  if (prev) { var mine = (prev.c || []).filter(function (x) { return x[1] === t.id && x[2] > 0; }).map(function (x) { return x[2]; }).sort(function (a, b) { return a - b; })[0]; py = mine ? 'P' + mine : 'DNF'; }
-  var b = '<div class="rd">Round ' + (S.round + 1) + ' of ' + n + '</div><h2>' + flagSVG(ci, 30) + '<span>' + esc(c.name) + '</span></h2><div class="loc">' + esc(c.loc || '') + '</div>' +
-    '<div class="map">' + circuitSVG(ci, 320, '#f5c518') + '</div>' +
-    '<div class="pcx-wk" style="margin:0 0 10px"><div class="on"><small>FRIDAY</small><b>Practice</b></div><div><small>SATURDAY</small><b>Qualifying</b></div><div><small>SUNDAY</small><b>Race</b></div></div>' +
-    '<div class="pcx-facts"><div><small>Laps</small><b>' + laps2(c) + '</b></div><div><small>Rain</small><b>' + rain + '%</b></div><div><small>Overtaking</small><b style="font-size:12px">' + ot + '</b></div><div><small>Last year</small><b>' + py + '</b></div></div>' +
-    '<div class="pcx-go"><button class="pcx-btn pri" data-act="mw-go0">Race weekend →</button><button class="pcx-btn" data-act="mgr-race">Simulate the race</button></div>';
-  return '<section class="pcx-p c4 pcx-nx"><div class="pcx-ph"><h3>Next race</h3><button data-act="mhq-tab" data-v="sea">Calendar →</button></div><div class="pcx-pb" style="display:flex;flex-direction:column">' + b + '</div></section>';
+  if (S.round >= n) return pcxPanel('pcx-nx', 'Season complete', null, '<div class="rd">Season ' + S.season + '</div><h2>' + esc(t.name) + ' finished P' + (teamStandings(S).indexOf(t) + 1) + '</h2><div class="pcx-go"><button class="pcx-btn pri" data-act="mgr-winter">Go to the winter →</button></div>');
+  return '<section class="pcx-p pcx-nx">' + hqxHero(S, t) + '</section>';
 }
 function pcxTable(S, t) {
   var ts = teamStandings(S), lead = ts[0] ? ts[0].pts : 0, tg = t.dev.target;
-  var rows = ts.map(function (x, j) {
-    return '<tr class="' + (x === t ? 'me' : '') + (j + 1 === tg ? ' tg' : '') + '" style="--rc:' + x.color + '"><td class="p">' + (j + 1) + '</td><td><span class="cb"></span><span class="sn">' + esc(x.short) + '</span><span class="ln">' + esc(x.name) + '</span>' + (j + 1 === tg ? '<span class="pcx-tgl">Board target</span>' : '') + '</td><td class="r n">' + x.pts + '</td><td class="r g">' + (j ? '−' + (lead - x.pts) : 'Leader') + '</td></tr>';
+  var start = Math.max(0, Math.min(ts.indexOf(t) - 1, ts.length - 3));
+  var rivals = ts.slice(start, start + 3).map(function (team, i) {
+    return '<div class="pcx-rival' + (team === t ? ' me' : '') + '" style="--team:' + team.color + '">' +
+      '<b>' + teamLogoT(team, 23) + esc(team.name) + '</b><strong>P' + (start + i + 1) + '</strong>' +
+      '<small>' + team.pts + ' pts</small>' + carSVG(team, 160) + '</div>';
   }).join('');
-  return pcxPanel('c4', 'Constructors · R' + Math.min(S.round, seasonRounds(S)) + '/' + seasonRounds(S), ['sea', 'Standings'], '<table class="pcx-t"><thead><tr><th>Pos</th><th>Team</th><th class="r">Pts</th><th class="r">Gap</th></tr></thead><tbody>' + rows + '</tbody></table>');
+  var rows = ts.map(function (x, j) {
+    return '<tr class="' + (x === t ? 'me' : '') + (j + 1 === tg ? ' tg' : '') + '" style="--rc:' + x.color + '"><td class="p">' + (j + 1) + '</td><td>' + teamLogoT(x, 16) + ' <span class="sn">' + esc(x.short) + '</span><span class="ln">' + esc(x.name) + '</span>' + (j + 1 === tg ? '<span class="pcx-tgl">Board target</span>' : '') + '</td><td class="r n">' + x.pts + '</td><td class="r g">' + (j ? '−' + (lead - x.pts) : 'Leader') + '</td></tr>';
+  }).join('');
+  return pcxPanel('pcx-rivals', 'Constructors', ['sea', 'Standings'],
+    '<div class="pcx-field">' + rivals + '</div><details><summary>Full standings</summary>' +
+    '<table class="pcx-t"><thead><tr><th>Pos</th><th>Team</th><th class="r">Pts</th><th class="r">Gap</th></tr></thead><tbody>' + rows + '</tbody></table></details>');
 }
 function pcxForm(S, d) {
   var L = typeof hqxLast === 'function' ? hqxLast(S, d, 5) : [], h = '';
@@ -140,13 +146,15 @@ function pcxDrivers(S, t) {
   var ds = driverStandings(S), L = mhqMyDrivers(S, t), v = worldView(S, 'f1');
   var b = L.map(function (d) {
     var tr = typeof moodOf === 'function' ? moodOf(S, d) : 0, lb = typeof moodLabel === 'function' ? moodLabel(tr)[0] : '', fo = typeof foState === 'function' && typeof focOn === 'function' && focOn(S) ? Math.round(foState(S, d).f) : null, i = v.drivers.indexOf(d);
-    return '<div class="pcx-dr"><span class="hm">' + (typeof helmetSVG === 'function' ? helmetSVG(d, 52) : '') + '</span><div class="nm"' + (i >= 0 ? ' data-act="pd-driver" data-v="f1:' + i + '" title="Full profile"' : '') + '><b>' + esc(d.name) + '</b><small>' + (typeof flagE === 'function' ? flagE(d.nat) + ' ' : '') + (d.age ? d.age + ' yrs' : '') + (d.con ? ' · to S' + d.con.end + ' · ' + payTxt(d.con.pay || 0) + '/yr' : '') + (i >= 0 ? '<em>PROFILE ›</em>' : '') + '</small></div>' +
+    return '<div class="pcx-dr"><span class="hm">' + (typeof helmetSVG === 'function' ? helmetSVG(d, 52) : '') + '</span><div class="nm"' + (i >= 0 ? ' data-act="pd-driver" data-v="f1:' + i + '" title="Full profile"' : '') + '><b>' + esc(d.name) + '</b><small>P' + (ds.indexOf(d) + 1) + ' in championship · ' + (d.pts || 0) + ' pts</small></div>' +
       '<div class="ov">' + ovr(d) + '<small>RATING</small></div>' +
+      '<details><summary>Form &amp; contract</summary>' + (d.age ? d.age + ' yrs' : '') +
+      (d.con ? ' · to S' + d.con.end + ' · ' + payTxt(d.con.pay || 0) + '/yr' : '') +
       '<div class="pcx-ds"><div><small>Championship</small><b>P' + (ds.indexOf(d) + 1) + ' · ' + (d.pts || 0) + '</b></div><div><small>Last five</small>' + pcxForm(S, d) + '</div><div><small>Form</small><b>' + (fo != null ? fo : '–') + '</b></div>' +
-      '<div class="tw"><small>Trust · ' + esc(lb) + ' ' + (tr > 0 ? '+' : '') + Math.round(tr) + '</small><div class="pcx-tr"><i style="left:' + (((tr + MOOD.max) / (2 * MOOD.max)) * 100).toFixed(1) + '%"></i></div></div></div>' +
+      '<div class="tw"><small>Trust · ' + esc(lb) + ' ' + (tr > 0 ? '+' : '') + Math.round(tr) + '</small><div class="pcx-tr"><i style="left:' + (((tr + MOOD.max) / (2 * MOOD.max)) * 100).toFixed(1) + '%"></i></div></div></div></details>' +
       '</div>';
   }).join('');
-  return pcxPanel('c4', 'Your drivers', ['drv', 'Drivers'], b || '<p>No drivers.</p>');
+  return pcxPanel('pcx-roster', 'Driver line-up', ['drv', 'Drivers'], b || '<p>No drivers.</p>');
 }
 function pcxCar(S, t) {
   var parts = [['aero', 'Aero'], ['engine', 'Power unit'], ['chassis', 'Chassis'], ['rel', 'Reliability']], N = S.teams.length;
@@ -160,7 +168,9 @@ function pcxCar(S, t) {
     b += '<div class="pcx-des"><small>In the wind tunnel</small><b>' + esc(p.n) + '</b><div class="pcx-prog"><i style="width:' + (pc * 100).toFixed(0) + '%"></i></div><div class="row"><span>' + Math.round(pc * 100) + '%</span><span>' + (st.ready.length ? st.ready.length + ' part' + (st.ready.length === 1 ? '' : 's') + ' ready to build' : 'nothing waiting to build') + '</span></div></div>'; }
   var r = typeof rshState === 'function' && typeof rshOn === 'function' && rshOn(S) ? rshState(S, t) : null;
   if (r) b += '<div class="pcx-des"><small>Research · S' + (S.season + 1) + ' car</small><div class="row" style="margin:4px 0 0;color:var(--xink)"><span>' + Math.round(r.sh * 100) + '% of the hours to next year</span><span>' + (typeof rshEst === 'function' ? rshEst(S, t).toFixed(3) + 's banked' : '') + '</span></div></div>';
-  return pcxPanel('c4', 'The car against the grid', ['car', 'Car'], b);
+  return pcxPanel('pcx-garage', 'Development', ['car', 'Car'],
+    '<div class="pcx-livery">' + carSVG(t, 270) + '</div><div class="pcx-project">' + mhqProjMini(S, t) +
+    '<details><summary>Car against the grid</summary>' + b + '</details></div>');
 }
 function pcxObjectives(S, t) {
   var b = '', m = brdState(S), ts = teamStandings(S), rk = ts.indexOf(t) + 1, tg = t.dev.target;
@@ -174,7 +184,7 @@ function pcxObjectives(S, t) {
       b += '<div class="pcx-ob" style="--oc:#0f766e"><span class="ic">' + esc((w[0][0] + (w[1] ? w[1][0] : '')).toUpperCase()) + '</span><div><small>' + esc(g.sp) + ' · this race</small><b>' + esc(golText(S, g)) + '</b></div><em class="ok">+' + payTxt(golValue(S, t, g)) + '</em></div>' +
         '<div class="pcx-ob" style="--oc:#0f766e"><span class="ic">✓</span><div><small>Sponsor goals this season</small><b>' + met + ' of ' + gs.log.length + ' met</b></div><em>' + (typeof spxSum === 'function' ? payTxt(spxSum(S, t)) + '/yr' : '') + '</em></div>'; }
   }
-  return pcxPanel('c4', 'Objectives', ['fin', 'Money'], b);
+  return pcxPanel('pcx-goals', 'Team targets', ['fin', 'Money'], b);
 }
 function pcxInbox(S) {
   var ns = (S.news || []).slice(0, 9);
@@ -183,11 +193,11 @@ function pcxInbox(S) {
     var k = String(st.kick || 'NEWS').toUpperCase(), col = typeof HQX_K !== 'undefined' && HQX_K[k] ? HQX_K[k] : (st.col || '#475569');
     return '<div class="pcx-nw" data-act="mhq-tab" data-v="sea" style="--kc:' + col + '"><span class="k">' + esc(k) + '</span><b>' + esc(st.head) + '</b><small>R' + (n.r || 0) + '</small></div>';
   }).join('');
-  return pcxPanel('c4', 'Paddock inbox', ['sea', 'All news'], b || '<p style="color:var(--xdm)">Nothing yet.</p>');
+  return pcxPanel('pcx-inbox', 'Paddock inbox', ['sea', 'All news'], b || '<p style="color:var(--xdm)">Nothing yet.</p>');
 }
 function pcxHQ(S, t) {
   var hh = typeof hhCard === 'function' ? hhCard(S) : '';
-  return (hh ? '<div class="pcx-hh" style="margin-bottom:12px">' + hh + '</div>' : '') + '<div class="pcx-hq" style="--tc:' + t.color + '">' + pcxNext(S, t) + pcxTable(S, t) + pcxDrivers(S, t) + pcxCar(S, t) + pcxObjectives(S, t) + pcxInbox(S) + '</div>';
+  return (hh ? '<div class="pcx-hh" style="margin-bottom:12px">' + hh + '</div>' : '') + '<h2 class="pcx-title">Team HQ</h2><div class="pcx-hq">' + pcxNext(S, t) + pcxTable(S, t) + pcxDrivers(S, t) + pcxCar(S, t) + pcxObjectives(S, t) + pcxInbox(S) + '</div>';
 }
 /* ---------- the other tabs: their own sections, laid out as console panels in columns ----------
    Every section heading (.hqx-sec) starts a panel; the panel takes the heading as its title bar and everything up
@@ -259,7 +269,7 @@ function pcxWkTop(S, M) {
   var t = S.teams[M.team], wx = typeof mwvWx === 'function' ? mwvWx(M) : ['dry', 'Dry'], L = M.R ? M.R.L : laps2(M.c), st = MWV.steps.filter(function (x) { return x[0] === M.step; })[0];
   var ses = M.step === 'fp' ? (M.fp && M.fp.n ? 'Practice ' + M.fp.n + ' done' : 'Free practice') : M.step === 'q' ? 'Qualifying' : M.step === 'strat' ? 'Race strategy' : M.step === 'race' ? 'Race' : 'Chequered flag';
   var ts = teamStandings(S), rk = ts.indexOf(t) + 1;
-  return '<header class="pcx-top"><div class="pcx-team">' + tagT(t) + '<div><b>' + esc(t.name) + '</b><small>Race weekend · round ' + (M.rn + 1) + '</small></div></div>' +
+  return '<header class="pcx-top"><div class="pcx-team" style="color:' + mwrInk(t.color) + '">' + pcxBadge(t) + '<div><b>' + esc(t.name) + '</b><small>Race weekend · round ' + (M.rn + 1) + '</small></div></div>' +
     '<div class="pcx-rd"><small>' + esc(ses) + '</small><b>' + (typeof flagSVG === 'function' ? flagSVG(M.ci, 18) + ' ' : '') + esc(M.c.name) + '</b></div>' +
     '<div class="pcx-kpis"><div class="pcx-kpi"><small>Weather</small><b style="color:' + (wx[0] === 'wet' ? '#1fa8e0' : 'var(--xgd)') + '">' + esc(wx[1]) + '</b></div><div class="pcx-kpi"><small>Laps</small><b>' + L + '</b></div>' + (M.c.km ? '<div class="pcx-kpi"><small>Lap length</small><b>' + (+M.c.km).toFixed(1) + '<em>km</em></b></div>' : '') +
     '<div class="pcx-kpi"><small>Constructors</small><b>P' + rk + '</b><em>target P' + t.dev.target + '</em></div></div>' +
@@ -388,7 +398,7 @@ function pcxTower(S, M) {
     var gap = out ? 'OUT' : pit ? 'PIT' : i === 0 ? (R.done ? 'WINNER' : 'LEADER') : lapped ? '+' + lapped + ' LAP' + (lapped > 1 ? 'S' : '') : '+' + (mode === 'lead' ? x.g : x.g - all[i - 1].g).toFixed(mode === 'lead' ? 1 : 3);
     var age = Math.max(0, f.lap - (f.lastPit > 0 ? f.lastPit : 1)), c = COMP[f.comp] || COMP.M;
     h += '<div class="pcx-trw' + (mine[f.di] ? ' me' : '') + (out ? ' out' : '') + (i + 1 === PCX_TW.pts ? ' pz' : '') + (i === 0 ? ' p1' : '') + '" style="--tc:' + f.t.color + '">' +
-      '<span class="ps">' + (out ? '–' : i + 1) + '</span><i class="cl"></i><b class="cd">' + mwrCode(f) + '</b>' +
+      '<span class="ps">' + (out ? '–' : i + 1) + '</span>' + teamLogoT(f.t, 20) + '<b class="cd">' + mwrCode(f) + '</b>' +
       '<span class="ch ' + (ch > 0 ? 'up' : ch < 0 ? 'dn' : '') + '">' + (ch > 0 ? '▲' + ch : ch < 0 ? '▼' + (-ch) : '') + '</span>' +
       (fl === f.di ? '<i class="fl" title="Fastest lap">◷</i>' : '<i></i>') +
       '<span class="gp' + (pit ? ' pit' : '') + (out ? ' x' : '') + '">' + gap + '</span>' +
@@ -422,23 +432,32 @@ function pcxTowerCss() {
 if (typeof A !== 'undefined') A['pcx-gap'] = function (d) { UI.pcxGap = d.v === 'lead' ? 'lead' : 'int'; var M = UI.mw; if (M && M.R && typeof mwPaint === 'function') mwPaint(S, M, true); };
 (function () {
   if (typeof mwrStrip !== 'function') return; var s1 = mwrStrip;
-  mwrStrip = function (S, M) { if (!pcxOn() || !M || !M.R || typeof mwrGaps !== 'function') return s1.apply(this, arguments); try { return pcxTower(S, M); } catch (e) { return s1.apply(this, arguments); } };
+  mwrStrip = function (S, M) { if (!pcxRaceWide() || !M || !M.R || typeof mwrGaps !== 'function') return s1.apply(this, arguments); try { return pcxTower(S, M); } catch (e) { return s1.apply(this, arguments); } };
 })();
 (function () {
   if (typeof vMw !== 'function') return; var w0 = vMw;
   vMw = function () {
-    var M = UI.mw; if (!pcxOn() || !M || !S) return w0.apply(this, arguments);
+    var M = UI.mw; if (!M || !S) return w0.apply(this, arguments);
+    if (M.step === 'race' && !pcxRaceWide()) {
+      return '<div class="pit-phone ' + PCX.theme + '">' + w0.apply(this, arguments) + '</div>';
+    }
+    if (M.step !== 'race' && !pcxOn()) return w0.apply(this, arguments);
     var h = w0.apply(this, arguments), t = S.teams[M.team] || offMyTeam(S), inner, css;
     if (M.step === 'race') { var a = h.indexOf('<div class="mw mhq">'); css = h.slice(0, a) + pcxTrnCss() + pcxTowerCss(); inner = h.slice(a); if (M.R && typeof mwrGaps === 'function' && typeof trainPlace === 'function') inner = inner.replace('<div class="mwr-cards">', pcxTrnHTML(M.R) + '<div class="mwr-cards">'); inner = inner.replace(/(<div class="mwr-strip" id="mw-tower"[^>]*><\/div><div id="mw-radio"><\/div>)/, '<div class="pcx-rc">$1</div>'); }
     else { var b = h.indexOf('<div class="top">'), c = h.indexOf('<div class="mwv">'); css = h.slice(0, b); inner = h.slice(c); }
+    if (M.step === 'race') {
+      return css + pcxCss() + pcxWkCss() + '<div class="' + pcxCls() + ' pit-wide" style="--tc:' + t.color + '">' +
+        pcxWkTop(S, M) + '<main class="pcx-main wk race">' + inner + '</main></div>';
+    }
     return css + pcxCss() + pcxWkCss() + '<div class="' + pcxCls() + ' pcx-wkd" style="--tc:' + t.color + '">' + pcxWkTop(S, M) + pcxWkRail(M) + '<main class="pcx-main light wk' + (M.step === 'race' ? ' race' : '') + '">' + inner + '</main></div>';
   };
 })();
 (function () {
   if (typeof vMhq !== 'function') return; var v0 = vMhq;
   vMhq = function () {
-    if (!pcxOn() || !S || !mhqOn(S)) return v0.apply(this, arguments);
-    var t = offMyTeam(S), tab = UI.mtab || 'hq';
+    var tab = UI.mtab || 'hq';
+    if (!S || !mhqOn(S) || (tab !== 'hq' && !pcxOn())) return v0.apply(this, arguments);
+    var t = offMyTeam(S);
     if (tab !== 'hq') {
       /* the other tabs: their own screen inside the console for now */
       var h = v0.apply(this, arguments), a = h.indexOf('<div class="stack">'), e = h.lastIndexOf('</main>');
@@ -446,8 +465,11 @@ if (typeof A !== 'undefined') A['pcx-gap'] = function (d) { UI.pcxGap = d.v === 
       return css + pcxCss() + '<div class="' + pcxCls() + '" style="--tc:' + t.color + '">' + pcxTop(S, t) + pcxRail(tab) + '<main class="pcx-main light hmain">' + inner + '</main></div>';
     }
     mgrGhost(S);
-    var base = v0.apply(this, arguments), css0 = base.slice(0, base.indexOf('<div class="hub6'));
-    return css0 + pcxCss() + '<div class="' + pcxCls() + '" style="--tc:' + t.color + '">' + pcxTop(S, t) + pcxRail(tab) + '<main class="pcx-main">' + pcxHQ(S, t) + '</main></div>';
+    var phone = !pcxWide();
+    var nav = phone ? '<nav class="bnav">' + mhqNav(tab).bottom + '</nav>' : pcxRail(tab);
+    var dashboard = phone ? mhqHQ(S, t) : hqxCss2() + pcxHQ(S, t);
+    return mhqCss() + pcxCss() + '<div class="' + pcxCls() + ' team-home" style="--tc:' + t.color + '">' +
+      pcxTop(S, t, true) + nav + '<main class="pcx-main hmain"><div class="' + (phone ? 'stack' : 'pcx-dashboard') + '">' + dashboard + '</div></main></div>';
   };
   /* after each draw: build the panels, and keep each column where it was scrolled to */
   if (typeof render === 'function') { var r0 = render, keep = null;
@@ -459,6 +481,17 @@ if (typeof A !== 'undefined') A['pcx-gap'] = function (d) { UI.pcxGap = d.v === 
       try { if (pcxOn() && S && (mhqOn(S) || UI.screen === 'mw') && document.querySelector('.pcx-main.light')) { pcxPanelize(tb || 'hq'); if (keep && keep.tab === tb) [].forEach.call(document.querySelectorAll('.pcx-col'), function (c, i) { c.scrollTop = keep.y[i] || 0; }); } } catch (e) { }
       return out;
     }; }
-  /* resizing across the breakpoint redraws the screen */
-  try { var was = pcxOn(); window.addEventListener('resize', function () { var now = pcxOn(); if (now !== was) { was = now; if (typeof render === 'function' && S && UI.screen === 'hub') render(); } }); } catch (e) { }
+  // Refresh the layout only at a structural breakpoint. Preserve the current weekend and race loop.
+  if (typeof window === 'undefined' || !window.addEventListener) return;
+  var wide = pcxWide(), desktop = pcxOn(), pit = pcxRaceWide();
+  window.addEventListener('resize', function () {
+    var hubChanged = wide !== pcxWide() || desktop !== pcxOn();
+    var pitChanged = pit !== pcxRaceWide();
+    wide = pcxWide();
+    desktop = pcxOn();
+    pit = pcxRaceWide();
+    if (!S || !mhqOn(S)) return;
+    if (UI.screen === 'hub' && hubChanged) render();
+    if (UI.screen === 'mw' && UI.mw && UI.mw.step === 'race' && pitChanged) render();
+  });
 })();

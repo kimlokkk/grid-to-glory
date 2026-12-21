@@ -12,7 +12,7 @@
    The race waits while it is open. Keys there: 1-5 a compound, Enter confirm, Esc cancel.
    Phones keep the race screen they had. ===== */
 var MWX = { feed: 7, tys: [['S', 'dry'], ['M', 'dry'], ['H', 'dry'], ['I', 'wet'], ['W', 'vwet']] };
-function mwxOn() { var M = typeof UI !== 'undefined' ? UI.mw : null; return !!(M && M.R && M.step === 'race' && UI.screen === 'mw' && typeof pcxOn === 'function' && pcxOn()); }
+function mwxOn() { var M = typeof UI !== 'undefined' ? UI.mw : null; return !!(M && M.R && M.step === 'race' && UI.screen === 'mw' && pcxRaceWide()); }
 function mwxCar(R, di) { return R.cars.filter(function (x) { return x.di === +di; })[0]; }
 /* ---------- moving the pieces ---------- */
 function mwxArrange() {
@@ -56,7 +56,7 @@ function mwxFeedHTML(M) {
   var r = M.radio.slice(-MWX.feed).reverse();
   return '<h5>RADIO</h5>' + (r.length ? r.map(function (x, i) { return '<p class="' + (i === 0 ? 'new ' : '') + (x.imp ? 'imp ' : '') + (x.k || '') + '"><span>L' + x.lap + '</span>' + esc(x.t) + '</p>'; }).join('') : '<p class="q">Quiet so far.</p>');
 }
-function mwxTlHTML(M, R, f) { return typeof mwpTimeline === 'function' && !f.dnf ? '<small>STRATEGY</small>' + mwpTimeline(M, R, f) : ''; }
+function mwxTlHTML(M, R, f) { return typeof mwpTimeline === 'function' && !f.dnf ? (f.plan && f.plan.length ? '<small>Next stop · L' + f.plan[0].lap + ' → ' + esc((COMP[f.plan[0].comp] || {}).n || f.plan[0].comp) + '</small>' : '<small>Strategy</small>') + mwpTimeline(M, R, f) : ''; }
 function mwxPitHTML(S, M) {
   var R = M.R, f = M.pick != null ? mwxCar(R, M.pick) : null; if (!f || f.dnf || f.fin || R.done) return '';
   var sel = M.mwxSel || mwrSug(R, f), sug = mwrSug(R, f), h = tyreHealth(f, R), md = raceMode(f, 'push'), left = Math.max(1, R.L - f.lap);
@@ -118,14 +118,14 @@ function mwxPaint(S, M, full) {
   var resume = function (M) { if (M.mwxWas) { M.mwxWas = false; if (M.run && !M.R.done && M.run.pause && !M.call && !M.run.lights) mwGo(M); } };
   var pk0 = A['mw-pick'];
   if (pk0) A['mw-pick'] = function (d) {
-    var M = UI.mw; if (!M || !M.R || !mwxOn()) return pk0.apply(this, arguments);
+    var M = UI.mw; if (!M || !M.R || (!mwxOn() && !M.mwxWas)) return pk0.apply(this, arguments);
     var v = +d.v;
     if (v >= 0) { var f = mwxCar(M.R, v); if (!f || f.dnf || f.fin) return; M.mwxSel = mwrSug(M.R, f); M.mwfMd = null; if (M.run && !M.run.pause) { M.run.pause = true; M.mwxWas = true; } }
     var r = pk0.apply(this, arguments); if (v < 0) { M.mwxSel = null; resume(M); mwPaint(S, M, true); }
     return r;
   };
   var bx0 = A['mw-box'];
-  if (bx0) A['mw-box'] = function (d) { var M = UI.mw, r = bx0.apply(this, arguments); if (M && M.R && mwxOn()) { M.mwxSel = null; resume(M); mwPaint(S, M, true); } return r; };
+  if (bx0) A['mw-box'] = function (d) { var M = UI.mw, r = bx0.apply(this, arguments); if (M && M.R && (mwxOn() || M.mwxWas)) { M.mwxSel = null; resume(M); mwPaint(S, M, true); } return r; };
   A['mwx-sel'] = function (d) { var M = UI.mw; if (!M || !M.R || M.pick == null || !COMP[d.v]) return; M.mwxSel = d.v; mwPaint(S, M, true); };
 })();
 /* keys while Pit Options is open (before the race keys of mwc174) */

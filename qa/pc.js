@@ -14,12 +14,21 @@ const path = require('node:path');
   };
   try {
     const pg = await setup(1440, 900);
+    for (const [width, height] of [[1366, 768], [1024, 768], [768, 1024], [1440, 900]]) {
+      await pg.setViewportSize({ width, height });
+      await pg.waitForSelector('.team-home .hqx-hero');
+      ck('HQ: race action on screen at ' + width, await pg.evaluate(() => {
+        const area = document.querySelector('.team-home .pcx-main');
+        const btn = area.querySelector('[data-act="mw-go0"]').getBoundingClientRect();
+        return area.scrollWidth <= area.clientWidth + 1 && btn.left >= 0 && btn.right <= innerWidth && btn.bottom <= innerHeight;
+      }));
+    }
     const r = await pg.evaluate(() => {
       const o = {}, side = () => document.documentElement.scrollWidth <= window.innerWidth + 1, box = e => e.getBoundingClientRect();
       o.tabs = {};
       UI.mtab = 'hq'; render(); const ps = [...document.querySelectorAll('.pcx-hq>.pcx-p')];
       o.console = !!document.querySelector('.pcx .pcx-top .pcx-team') && ps.length === 6 && ps.every(p => p.getBoundingClientRect().bottom <= window.innerHeight + 1) && document.documentElement.scrollHeight <= window.innerHeight + 1 && side();
-      o.consoleBtns = !!document.querySelector('.pcx-top [data-act="mw-go0"]') && document.querySelectorAll('.pcx-rail [data-act="mhq-tab"]').length === MHQ.tabs.length && document.querySelectorAll('.pcx-dr .nm[data-act="pd-driver"]').length === 2;
+      o.consoleBtns = !!document.querySelector('.pcx-top .pcx-badge svg') && !!document.querySelector('.hqx-hero [data-act="mw-go0"]') && !!document.querySelector('.hqx-hero [data-act="mgr-race"]') && document.querySelectorAll('.pcx-rail [data-act="mhq-tab"]').length === MHQ.tabs.length && document.querySelectorAll('.pcx-dr .nm[data-act="pd-driver"]').length === 2;
       ['sea', 'car', 'drv', 'staff', 'fin'].forEach(t => { UI.mtab = t; render(); const cols = [...document.querySelectorAll('.pcx-main.cols .pcx-cols>.pcx-col')]; o.tabs[t] = cols.length >= 2 && cols.every(c => c.querySelector('.pcx-p')) && document.documentElement.scrollHeight <= window.innerHeight + 1 && side() && cols.every(c => box(c).bottom <= window.innerHeight + 1); });
       o.brand = !!document.querySelector('.pcx-top .pcx-team');
       /* light is the default, the moon button switches to dark and back, the choice stays on this computer */
@@ -86,7 +95,7 @@ const path = require('node:path');
       o.side = document.documentElement.scrollWidth <= window.innerWidth + 1;
       return o;
     });
-    ck('Phone: HQ unchanged', p.hq, p);
+    ck('Phone: single-column HQ', p.hq, p);
     ck('Phone: weekend unchanged', p.fp);
     ck('Phone: race strip unchanged', p.tower);
     ck('Phone: no sideways scroll', p.side);

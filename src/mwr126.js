@@ -88,14 +88,14 @@ mwDraw = function (M, al) {
 function mwrGaps(R) { var ord = trackOrder(R), g = 0, out = []; ord.forEach(function (f, i) { if (i && !f.dnf) g += f.gA != null && f.gA < 90 ? f.gA : 0; out.push({ f: f, i: i, g: g }); }); return out; }
 function mwrFL(R) { return R.fl && R.fl.di != null ? R.fl.di : null; }
 function mwrRow(R, x, mine) {
-  var f = x.f; return '<div class="mwr-row' + (mine[f.di] ? ' me' : '') + '"><span class="p">' + (f.dnf ? '–' : x.i + 1) + '</span><span class="tcl" style="background:' + f.t.color + '"></span><span>' + mwrCode(f) + '</span>' + (f.hold > 0 && !f.dnf && !f.fin ? '<span class="pit">PIT</span>' : '') + (mwrFL(R) === f.di ? '<span class="fl">FL</span>' : '') + '<span class="g">' + (f.dnf ? 'OUT' : x.i === 0 ? 'L' + Math.min(R.L, f.lap) : '+' + x.g.toFixed(1)) + '</span></div>';
+  var f = x.f; return '<div class="mwr-row' + (mine[f.di] ? ' me' : '') + '"><span class="p">' + (f.dnf ? '–' : x.i + 1) + '</span>' + teamLogoT(f.t, 16) + '<span>' + mwrCode(f) + '</span>' + (f.hold > 0 && !f.dnf && !f.fin ? '<span class="pit">PIT</span>' : '') + (mwrFL(R) === f.di ? '<span class="fl">FL</span>' : '') + '<span class="g">' + (f.dnf ? 'OUT' : x.i === 0 ? 'L' + Math.min(R.L, f.lap) : '+' + x.g.toFixed(1)) + '</span></div>';
 }
 function mwrStrip(S, M) {
   var R = M.R, all = mwrGaps(R), mine = {}; pwCars(R).forEach(function (f) { mine[f.di] = 1; });
-  /* your cars first, then the leader, the car ahead of each of yours, the car behind, then the top of the order */
+  /* Keep both drivers and their nearest rivals in the compact timing strip. */
   var want = [], add = function (i) { if (i >= 0 && i < all.length && want.indexOf(i) < 0 && want.length < 6) want.push(i); }, my = [];
   all.forEach(function (x, i) { if (mine[x.f.di]) my.push(i); });
-  my.forEach(add); add(0); my.forEach(function (i) { add(i - 1); }); my.forEach(function (i) { add(i + 1); }); for (var k = 1; k < all.length; k++) add(k);
+  my.forEach(add); my.forEach(function (i) { add(i - 1); }); my.forEach(function (i) { add(i + 1); }); add(0); for (var k = 1; k < all.length; k++) add(k);
   want.sort(function (a, b) { return a - b; }); var rows = want.map(function (i) { return all[i]; });
   var half = Math.ceil(rows.length / 2), cols = [rows.slice(0, half), rows.slice(half)], out = [];
   for (var r = 0; r < half; r++) { out.push(mwrRow(R, cols[0][r], mine)); out.push(cols[1][r] ? mwrRow(R, cols[1][r], mine) : '<div></div>'); }
@@ -166,13 +166,17 @@ function mwrSheet(S, M) {
 /* ---------- the screen ---------- */
 vMwRace = function (S, M) {
   var R = M.R, t = S.teams[M.team], cars = pwCars(R);
+  var phone = !pcxRaceWide();
+  var shortcuts = phone ? '<nav class="pit-links">' + MWP.tabs.map(function (tab) {
+    return '<button data-act="mw-sheet" data-v="' + tab[0] + '">' + tab[1] + '</button>';
+  }).join('') + '</nav>' : '';
   return mwrCss() + '<div class="rfull mwr" id="mwr">' +
-    '<div class="rtop5"><div class="rhead"><span class="lapno" id="mw-lap"></span><span class="mwr-flag" id="mwr-flag">GREEN</span></div><span id="mw-spd" style="display:flex;gap:6px"></span><button class="btn sm" data-act="mw-sheet" data-v="menu" aria-label="Pit wall menu">☰</button></div>' +
+    '<div class="rtop5">' + (phone ? teamLogoT(t, 30) : '') + '<div class="rhead"><span class="lapno" id="mw-lap"></span><span class="mwr-flag" id="mwr-flag">GREEN</span></div><span id="mw-spd" style="display:flex;gap:6px"></span><button class="btn sm" data-act="mw-sheet" data-v="menu" aria-label="Pit wall menu">☰</button></div>' +
     '<div class="rmapc"><i class="rm-prog" aria-hidden="true"><u id="mwr-prog"></u></i><div id="mwr-wx"></div><div class="rm-ident"><span>' + esc(M.c.name.toUpperCase()) + '</span><span><i></i>' + esc((t.short || t.name).toUpperCase()) + '</span></div>' + mwrMap(R) + '<div id="mw-callbox"></div><div id="mwr-ov"></div></div>' +
-    '<div class="mwr-strip" id="mw-tower" data-act="mw-sheet" data-v="menu"></div>' +
+    '<div class="mwr-strip" id="mw-tower" data-act="mw-sheet" data-v="tim"></div>' +
     '<div id="mw-radio"></div>' +
-    '<div class="mwr-cards">' + cars.map(function (f, i) { return '<div class="mwr-card" style="--c:' + f.t.color + ';--ink2:' + mwrInk(f.t.color) + '"><div id="mw-st' + i + '"></div><div id="mw-ct' + i + '"></div></div>'; }).join('') + '</div>' +
-    '</div><div id="mwr-sheet"></div>' + (M.run && M.run.lights ? '<div class="mwr-lights"><div class="ls"><i></i><i></i><i></i><i></i><i></i></div><b>LIGHTS OUT</b></div>' : '');
+    '<div class="mwr-cards">' + cars.map(function (f, i) { return '<div class="mwr-card" style="--c:' + f.t.color + ';--ink2:' + mwrInk(f.t.color) + '"><span class="pit-helmet">' + helmetSVG(f.d, 34, false) + '</span><div id="mw-st' + i + '"></div><div id="mw-ct' + i + '"></div></div>'; }).join('') + '</div>' +
+    shortcuts + '</div><div id="mwr-sheet"></div>' + (M.run && M.run.lights ? '<div class="mwr-lights"><div class="ls"><i></i><i></i><i></i><i></i><i></i></div><b>LIGHTS OUT</b></div>' : '');
 };
 mwPaint = function (S, M, full) {
   var R = M.R, now = Date.now(), el = function (id) { return document.getElementById(id); };
@@ -201,7 +205,10 @@ mwPaint = function (S, M, full) {
   A['mw-noop'] = function () { };
   A['mw-cyc'] = live(function (M, d) { var p = String(d.v).split('|'), f = car(M, p[0]); if (!f) return; var cur = f.bot && f.bot[p[1]] != null ? f.bot[p[1]] : -1, nx = cur >= 2 ? -1 : cur + 1; pwSet(M.R, f, p[1], nx); });
   A['mw-pick'] = live(function (M, d) { M.pick = +d.v >= 0 ? +d.v : null; });
-  A['mw-sheet'] = live(function (M, d) { M.sheet = d.v || null; });
+  A['mw-sheet'] = live(function (M, d) {
+    if (d.v && d.v !== 'menu') M.shTab = d.v;
+    M.sheet = d.v ? 'menu' : null;
+  });
   var box0 = A['mw-box'];
   A['mw-box'] = function (d) { var M = UI.mw; if (M) M.pick = null; box0(d); };
   A['mw-cb'] = live(function (M, d) {
