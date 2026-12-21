@@ -16,7 +16,7 @@ const path = require('node:path');
         S = migrate(JSON.parse(JSON.stringify(base))); S.round = 0; S.lead.hh = {};
         const t = offMyTeam(S), me = mgrPerson(S), N = S.season, B = S.teams.find(x => x !== t);
         S.teams.forEach(x => { x.prestige = 3; if (x.dev.tp && !x.dev.tp.me) x.dev.tp.skill = leadMul('tp', 20); x.sh = [{ s: N - 2, pos: 8 }, { s: N - 1, pos: 8 }]; });
-        t.prestige = 3; B.prestige = 9; me.skill = leadMul('tp', 90); me.hist[me.hist.length - 1].s = N - 2; S.mgr.patLog = [{ s: N - 1, rank: 4, tg: 6, mv: 5, pat: 80 }];
+        t.prestige = 3; B.prestige = 9; me.skill = leadMul('tp', 90); if (S.mgr.tpr) S.mgr.tpr.r = 90;   /* 2.81: your rating as principal (tpr183) */ me.hist[me.hist.length - 1].s = N - 2; S.mgr.patLog = [{ s: N - 1, rank: 4, tg: 6, mv: 5, pat: 80 }];
         return { t, me, N, B };
       };
       /* the player is the target */

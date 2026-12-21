@@ -378,6 +378,16 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.81.0 (21 Dec 2026): your rating as principal is what you do (tpr183.js)
+
+- `S.mgr.tpr {v, base, leg, r, log[{s,rank,tg,pace,d,r,old}], offers[], last, nr}`. `tprState` inits once: `TPR.base` 45 + `tprLegacy(me)` (me.exd: ti x1.5, w x0.04, min(ns,15) x0.3, cap 20) and replays `S.mgr.patLog` (pace null). `tprDelta(r, rank, tg, pace)`: +-2 a place vs target (cap 8), +-1 a place vs car pace (cap 3), +4 champion; a gain x clamp((100-r)/40, 0.35, 1).
+- Winter: `leadMarket` wrapper reads rank, target and `tprPace` (paceS start and end rank averaged) before the market, adds the season once (`st.last`), pushes a TP RATING news item. `tprSync` sets `me.skill = leadMul('tp', r)` (salary, lists, story pack read it) after leadMarket, startNewSeason and migrate.
+- Neutral: `devPackage`, `devRound`, `devWinter`, `pickPart`, `leadPickPart`, `envMult`, `aipQ` run with your principal's skill set to the AI average (`tprNeutral`, cached `st.nr`), outermost call only (depth counter).
+- Headhunting: `hhVal(me)` = rating (+3 at contract end, i.e. margin 3); `hhTarget` wrapper sets `tprBuyer` and `hhVal(me)` returns -1e9 under `tprFloor(B)` = 20 + 7 x prestige. Contract end = `S.mgr.log` has `renew` this season: `hhTenure` waived, `hhFee` 0, `HH.me` 1 for that winter; news and `hhCard` say no buy-out. `hhTake/hhStay` log into `st.offers`.
+- UI: `tprCard` via `mhqHQ` (phone) and `pcxHQ` (PC); on top at round 0 or with an offer, else at the bottom. Story pack: `spManager` wrapper (`tprPack`).
+- Sim from the user's save (3 seeds, S27 to S29): 68 -> 72 after S27; calls from RID or KES in 2 of 3 runs by S29 (one at the contract end); BRE/VOL stay out of reach.
+- QA: `qa/tpr.js` (10 checks). `qa/hh.js` stages the player's rating in `S.mgr.tpr`.
+
 ## 2.80.0 (21 Dec 2026): confirm your designs, steer your power unit (dcf182.js)
 
 - `A['prt-p']`, `A['prt-f']`, `A['prt-rush']` open a confirm sheet (`dcfSheet`, draft in `UI.dcf`) instead of acting at once. `dcfPlan(S,t,d)` gives hours (`need`, `keep`: all on the same part, half on another), the race it is out of the tunnel (`out`, from `prtRate`), the gain (`slgEst`) with a range (`SLG.focus` m +- 1.28 sd, clamped to `SLG.lo/hi`; Safe exact), normal and express build cost for both cars, and `det` (R&D 3: no failure roll).

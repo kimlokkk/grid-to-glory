@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.80.0', date: '21 Dec 2026', save: 2 };
+var APEX = { ver: '2.81.0', date: '21 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.81.0', d: 'Your rating as principal is what you do', date: '21 Dec 2026', l: [
+    'Your rating as a team principal no longer comes from dice on your name with a ceiling (a 14-time champion could top out at 63). It is 45, plus your driver legacy (1.5 a world title, 0.04 a win, 0.3 a season raced; at most +20), plus every season you run a team: 2 a place above or below the board\'s target, 1 a place above or below where your car was on pace, 4 for the constructors\' title. Gains count less near the top. No ceiling but 99. A save in progress is rated from its board record.',
+    'The rating is your standing in the paddock: bigger teams call for it and it sets your salary. It no longer slows your car\'s development, your drivers\' growth or your strategist: your team counts the grid\'s average principal there, because your decisions are the skill. AI principals are unchanged.',
+    'Headhunting reads it. A bigger team calls when you beat its principal by 6 and reach what its prestige asks (a top team about 85). The winter your contract runs out, the bar is 3 points, the two-season rule is waived, there is no buy-out and the call is sure.',
+    'HQ has a card with your rating, where it came from, each season, and every bigger team with the rating you need (on top in the winter, at the bottom during the season). The winter news says how the season moved it, and the story pack has all of it, the offers you took or turned down included.'
+  ] },
   { v: '2.80.0', d: 'Confirm your designs, steer your power unit', date: '21 Dec 2026', l: [
     'Design office: tapping a part (or a focus, or Rush) opens a sheet first: hours needed and hours kept, the race it is out of the tunnel and on the car (express and normal build), the gain to expect with its range, the risk and the build cost for both cars. Focus and Rush are set in the sheet.',
     'A confirmed design is locked until it is out of the tunnel: no switching part, focus or rush. Cancel it (asked twice) and every hour is lost; the next design starts from zero. The engineers\' own pick is never locked: take it over through the same sheet.',
