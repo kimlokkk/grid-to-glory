@@ -26,9 +26,9 @@ var SLG = { on: true, cap: true };
   if (typeof pwFinish === 'function') {
     var f0 = pwFinish;
     pwFinish = function (S, R) {
-      var n0 = S && S.rr ? S.rr.length : 0, out = f0.apply(this, arguments);
+      var last0 = S && S.rr ? S.rr[S.rr.length - 1] : null, out = f0.apply(this, arguments);
       try {
-        if (SLG.on && R && R.cls && S.rr && S.rr.length > n0 && typeof storyRecord === 'function' && typeof oldShape === 'function') {
+        if (SLG.on && R && R.cls && S.rr && S.rr.length && S.rr[S.rr.length - 1] !== last0 && typeof storyRecord === 'function' && typeof oldShape === 'function') {
           var fl = null; R.cars.forEach(function (f) { if (!f.dnf && f.best < 900 && (!fl || f.best < fl.best)) fl = f; });
           if (fl) R.fl = { di: fl.di, t: fl.best };
           var M = typeof UI !== 'undefined' && UI.mw && UI.mw.R === R ? UI.mw : null, sq = M && M.slgQ;

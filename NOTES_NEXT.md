@@ -381,7 +381,7 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 ## 2.79.2 (21 Dec 2026): pit wall races recorded, the package cap follows the package (slg179.js)
 - pwFinish (pw120, used by the mwk125 weekend) called finishRace only, so the story pack had no Q1-Q3 times, tyres or race log for any pit wall race (the player's S26: all 21 rounds). slg179 wraps mwQRun to keep P2._qres/_qrows on the weekend (M.slgQ) after Q3, and pwFinish to call storyRecord with oldShape(R) and the fastest lap time once finishRace has added the round to S.rr.
 - devCap (atr56) squeezed every in-season package above +8 towards +14, so a floor (2.0 units, sz 2.13) gave +11.9 against a rear wing's +11.0. devPackage now sets a size factor max(1, size / DEV.pkg) for in-season packages and devCap scales knee and ceiling by it (winter packages unchanged; SLG.cap false restores the old cap). Floor now about +15.8; standard and smaller packages unchanged. Season sims (seeds 11/23/37): all big parts vs all small parts end level (before: big about 2 pace behind); AI average pace gain moves by under 0.5.
-- qa/slg.js: 5 checks.
+- qa/slg.js: 6 checks (one with S.rr at its 400 cap, as in a long career: the check is that the last record changed, not that the list grew).
 
 ## 2.79.1 (21 Dec 2026): the research split is for one season (rsx178.js)
 
