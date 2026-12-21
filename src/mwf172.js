@@ -60,7 +60,7 @@ vMwFp = function (S, M) {
   var h = mwfCss() + mwvBanner(S, M, n ? 'Practice ' + n + ' done' : 'Free practice');
   ds.forEach(function (d) {
     var car = M.fp.cars[d.id], runs = car ? car.runs : [], last = runs[runs.length - 1], rd = last && last.rd, prog = wk.prog[d.uid] || 'auto';
-    h += '<section class="card mwv-dr mwf-dr" style="--tc:' + t.color + '">' + mwvHd('Setup · ' + (n ? 'after FP' + n : 'before the first run'), esc(d.name), car && car.mine ? 'Your setup' : 'Engineer\'s setup');
+    h += '<section class="card mwv-dr mwf-dr" data-driver="' + d.id + '" style="--tc:' + t.color + '">' + mwvHd('Setup · ' + (n ? 'after FP' + n : 'before the first run'), esc(d.name), car && car.mine ? 'Your setup' : 'Engineer\'s setup', d);
     if (car && car.sl) {
       h += rd ? '<p class="mwf-say"><b>' + esc(lastName(d)) + ':</b> “' + esc(mwfSay(rd)) + '.”</p>' : '<p class="mwf-say dim">No run yet: send him out and he will tell you how the car feels.</p>';
       h += SETK.map(function (k) { return mwfSlider(d, car, k, rd); }).join('');
@@ -98,7 +98,7 @@ function mwfPuHTML(S, M, d, first) {
   var pen = P.units.length >= PU.units, onNew = pick === -1, dots = '';
   tiles += '<button class="pu-tile new' + (onNew ? ' on' : '') + (pen ? ' pen' : '') + '" data-act="mwf-pu" data-v="' + d.id + '|-1" aria-pressed="' + onNew + '"><span class="pu-tn">PU ' + (P.units.length + 1) + '</span>' + (sug.i === -1 ? '<em class="pu-tag sug">ENGINEER PICK</em>' : '') + '<span class="pu-plus">+</span><span class="pu-ts">' + (pen ? '<b class="bad">−' + PU.pen + ' GRID</b> penalty' : '<b>FREE</b> · ' + (PU.units - P.units.length) + ' of ' + PU.units + ' left') + '</span><span class="pu-tr">fresh unit</span></button>';
   for (var k = 0; k < PU.units; k++) dots += '<i class="' + (k < P.units.length ? (P.units[k].f ? 'dead' : 'used') : '') + '"></i>';
-  return '<section class="pu-bay mwf-pu" style="--tc:' + t.color + '"><header><div><small>Power unit bay · ' + esc(lastName(d)) + '</small><h3>Pick his engine</h3></div><div class="pu-alloc" title="Season allocation"><span>' + dots + '</span><small>' + P.units.length + '/' + PU.units + ' USED</small></div></header>' +
+  return '<section class="pu-bay mwf-pu" data-driver="' + d.id + '" style="--tc:' + t.color + '"><header><div><small>Power unit bay · ' + esc(lastName(d)) + '</small><h3>Pick his engine</h3></div><div class="pu-alloc" title="Season allocation"><span>' + dots + '</span><small>' + P.units.length + '/' + PU.units + ' USED</small></div></header>' +
     '<div class="pu-track ' + kind[1] + '"><b>' + kind[0] + '</b><span>' + esc(c.name) + ' · wear costs ' + (c.pw >= 0.55 ? 'more' : c.pw <= 0.4 ? 'less' : 'the usual') + ' here</span></div>' +
     '<p class="pu-radio"><b>ENGINEER</b>' + esc(puWhy(S, d, M.ci, sug)) + '.</p><div class="pu-grid">' + tiles + '</div>' +
     (first ? '' : '<p class="pu-foot">Race pace only, never qualifying · about ' + puLife(t).toFixed(1) + ' races a unit · locked when the race starts</p>') + '</section>';

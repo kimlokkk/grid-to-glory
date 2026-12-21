@@ -210,10 +210,10 @@ var PCX_COLS = {
   car: { each: 1, w: '1.15fr 1fr 1fr', c: [['prv-dark', 'prv-tun'], ['#2', '#3'], ['#4', '#5', '#6', '#7']] },
   sea: { each: 1, w: '1fr 1.35fr', top: 'hub-sections', c: [['sc-head', 'u85-next'], ['u85-cols']] },
   /* the race weekend: the two drivers side by side, the timing tower down the right, the buttons along the bottom */
-  'mw-fp': { each: 1, w: '1fr 1fr .85fr', bot: 'mwv-acts', c: [['mwv-dr'], ['mwv-dr'], ['qv-tower']] },
+  'mw-fp': { each: 1, w: '1fr 1fr .85fr', bot: 'mwv-acts', c: [['mwv-dr'], ['mwv-dr'], ['wk-brief', 'qv-tower']] },
   'mw-q': { each: 1, w: '1fr 1fr .85fr', bot: 'mwv-acts', c: [['qv-plan'], ['qv-plan'], ['qv-tower']] },
   'mw-qg': { each: 1, w: '1.45fr 1fr', bot: 'mwv-acts', c: [['qv-start', 'qv-tower'], ['qv-gridcard']] },
-  'mw-strat': { each: 1, w: '1fr 1fr .8fr', bot: 'mwv-acts', c: [['sg-wall'], ['sg-wall'], ['gol-sp', 'dtg-row', 'sg-calls']] },
+  'mw-strat': { each: 1, w: '1fr 1fr .8fr', bot: 'mwv-acts', c: [['sg-wall'], ['sg-wall'], ['wk-brief', 'gol-sp', 'dtg-row', 'sg-calls']] },
   'mw-res': { each: 1, w: '1.25fr 1fr', bot: 'mwv-acts', c: [['mwv-res', 'gol-strip', 'dtg-res'], ['qv-tower']] }
 };
 function pcxPanelize(key) {
@@ -225,7 +225,12 @@ function pcxPanelize(key) {
   kids.forEach(function (e, i) {
     if (cfg.top && e.classList.contains(cfg.top)) { top = e; return; }
     if (cfg.bot && e.classList.contains(cfg.bot)) { bot = e; return; }
-    if (wk && e.classList.contains('qv-banner')) { e.remove(); return; }
+    if (wk && e.classList.contains('qv-banner')) {
+      if (key !== 'mw-fp' && key !== 'mw-strat') { e.remove(); return; }
+      // The rail already shows the session steps. Keep the circuit and forecast beside the cars.
+      e.className = 'wk-brief';
+      e.querySelector('.qv-steps').remove();
+    }
     if (e.classList.contains('hqx-sec')) { cur = { head: e, els: [], keys: [] }; groups.push(cur); return; }
     if (!cur || (cfg.each && cur.els.length) || (cur.els.length && !cur.head)) { cur = { head: null, els: [], keys: [] }; groups.push(cur); }
     cur.els.push(e); cur.keys = cur.keys.concat([].slice.call(e.classList), ['#' + i]);
@@ -281,6 +286,55 @@ function pcxWkRail(M) {
     var sub = x[0] === 'fp' ? 'FP1-3' : x[0] === 'q' ? 'Q1-Q3' : x[0] === 'strat' ? 'Pit wall' : x[0] === 'race' ? L + ' laps' : 'Flag';
     return '<div class="st' + (j < i ? ' done' : j === i ? ' on' : '') + '"' + (j === i ? ' aria-current="step"' : '') + '><i>' + (j < i ? '✓' : j + 1) + '</i><span>' + x[1] + '</span><small>' + sub + '</small></div>';
   }).join('') + '</nav>';
+}
+/* Keep both drivers in the DOM. On phones each tab shows its current selection. */
+function pcxPickDriver(root, id) {
+  root.querySelectorAll('[data-driver]').forEach(function (card) {
+    card.hidden = card.dataset.driver !== id;
+  });
+  root.querySelectorAll('.wk-switch button').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(b.dataset.v === id));
+  });
+}
+A['wk-driver'] = function (d) {
+  var root = document.querySelector('.wk-compact .mwv');
+  if (!root) return;
+  pcxPickDriver(root, d.v);
+  var main = root.parentNode;
+  main.scrollTop = Math.min(main.scrollTop, root.querySelector('.qv-banner').offsetHeight);
+};
+function pcxCompactSession(shell, prev) {
+  var main = shell.querySelector('main'), root = main.querySelector('.mwv');
+  var actions = root.querySelector('.mwv-acts'), grid = root.querySelector('.qv-start');
+  if (grid) {
+    actions = document.createElement('div');
+    actions.className = 'mwv-acts';
+    var next = grid.querySelector('[data-act="mw-strat"]');
+    next.classList.remove('qv-next');
+    actions.appendChild(next);
+    var duplicate = root.querySelector('.qv-gridcard [data-act="mw-strat"]');
+    if (duplicate) duplicate.remove();
+    root.querySelector('.qv-banner').after(grid);
+  }
+  if (actions) {
+    var note = actions.querySelector('.mwf-note');
+    if (note) root.appendChild(note);
+    shell.appendChild(actions);
+  }
+  var cards = root.querySelectorAll('.card[data-driver]');
+  if (!pcxWide() && cards.length > 1) {
+    var nav = document.createElement('div');
+    nav.className = 'wk-switch';
+    nav.innerHTML = [].map.call(cards, function (card) {
+      var d = S.drivers[card.dataset.driver];
+      var pick = card.querySelector('.mwv-seg .on, .qv-opt.on b, .sg-plan.on .sg-plan-top b');
+      return '<button data-act="wk-driver" data-v="' + d.id + '">' + helmetSVG(d, 34, false) +
+        '<span>' + esc(lastName(d)) + '<small>' + esc(pick ? pick.textContent : d.name) + '</small></span></button>';
+    }).join('');
+    cards[0].before(nav);
+    pcxPickDriver(root, prev && prev.driver || cards[0].dataset.driver);
+  }
+  if (prev) main.scrollTop = prev.scroll;
 }
 function pcxWkCss() {
   return '<style>' +
@@ -441,7 +495,7 @@ if (typeof A !== 'undefined') A['pcx-gap'] = function (d) { UI.pcxGap = d.v === 
     if (M.step === 'race' && !pcxRaceWide()) {
       return '<div class="pit-phone ' + PCX.theme + '">' + w0.apply(this, arguments) + '</div>';
     }
-    if (M.step !== 'race' && !pcxOn()) return w0.apply(this, arguments);
+    if (M.step === 'res' && !pcxOn()) return w0.apply(this, arguments);
     var h = w0.apply(this, arguments), t = S.teams[M.team] || offMyTeam(S), inner, css;
     if (M.step === 'race') { var a = h.indexOf('<div class="mw mhq">'); css = h.slice(0, a) + pcxTrnCss() + pcxTowerCss(); inner = h.slice(a); if (M.R && typeof mwrGaps === 'function' && typeof trainPlace === 'function') inner = inner.replace('<div class="mwr-cards">', pcxTrnHTML(M.R) + '<div class="mwr-cards">'); inner = inner.replace(/(<div class="mwr-strip" id="mw-tower"[^>]*><\/div><div id="mw-radio"><\/div>)/, '<div class="pcx-rc">$1</div>'); }
     else { var b = h.indexOf('<div class="top">'), c = h.indexOf('<div class="mwv">'); css = h.slice(0, b); inner = h.slice(c); }
@@ -449,7 +503,11 @@ if (typeof A !== 'undefined') A['pcx-gap'] = function (d) { UI.pcxGap = d.v === 
       return css + pcxCss() + pcxWkCss() + '<div class="' + pcxCls() + ' pit-wide" style="--tc:' + t.color + '">' +
         pcxWkTop(S, M) + '<main class="pcx-main wk race">' + inner + '</main></div>';
     }
-    return css + pcxCss() + pcxWkCss() + '<div class="' + pcxCls() + ' pcx-wkd" style="--tc:' + t.color + '">' + pcxWkTop(S, M) + pcxWkRail(M) + '<main class="pcx-main light wk' + (M.step === 'race' ? ' race' : '') + '">' + inner + '</main></div>';
+    var prep = M.step !== 'res', compact = !pcxOn();
+    var phase = M.step + (M.step === 'q' ? M.qn : M.step === 'fp' ? M.fp.n : '');
+    return css + pcxCss() + pcxWkCss() + '<div class="' + pcxCls() + ' pcx-wkd' + (prep ? ' wk-prep' : '') +
+      (compact ? ' wk-compact' : '') + '" data-phase="' + phase + '" style="--tc:' + t.color + '">' +
+      pcxWkTop(S, M) + (compact ? '' : pcxWkRail(M)) + '<main class="pcx-main wk' + (prep ? '' : ' light') + '">' + inner + '</main></div>';
   };
 })();
 (function () {
@@ -476,9 +534,16 @@ if (typeof A !== 'undefined') A['pcx-gap'] = function (d) { UI.pcxGap = d.v === 
     render = function () {
       var cs = document.querySelectorAll('.pcx-col'), tb = UI.screen === 'mw' && UI.mw ? 'mw-' + UI.mw.step : UI.mtab;
       if (cs.length) keep = { tab: tb, y: [].map.call(cs, function (c) { return c.scrollTop; }) };
+      var prev, compact = UI.screen === 'mw' && document.querySelector('.wk-compact');
+      if (compact) {
+        var active = compact.querySelector('.wk-switch [aria-pressed="true"]');
+        prev = { phase: compact.dataset.phase, driver: active && active.dataset.v, scroll: compact.querySelector('main').scrollTop };
+      }
       var out = r0.apply(this, arguments);
+      compact = UI.screen === 'mw' && document.querySelector('.wk-compact');
+      if (compact) pcxCompactSession(compact, prev && prev.phase === compact.dataset.phase ? prev : null);
       try { pcxTrnSpot(); } catch (e) { }
-      try { if (pcxOn() && S && (mhqOn(S) || UI.screen === 'mw') && document.querySelector('.pcx-main.light')) { pcxPanelize(tb || 'hq'); if (keep && keep.tab === tb) [].forEach.call(document.querySelectorAll('.pcx-col'), function (c, i) { c.scrollTop = keep.y[i] || 0; }); } } catch (e) { }
+      try { if (pcxOn() && S && (mhqOn(S) || UI.screen === 'mw') && document.querySelector('.pcx-main.light, .wk-prep .pcx-main')) { pcxPanelize(tb || 'hq'); if (keep && keep.tab === tb) [].forEach.call(document.querySelectorAll('.pcx-col'), function (c, i) { c.scrollTop = keep.y[i] || 0; }); } } catch (e) { }
       return out;
     }; }
   // Refresh the layout only at a structural breakpoint. Preserve the current weekend and race loop.
@@ -492,6 +557,6 @@ if (typeof A !== 'undefined') A['pcx-gap'] = function (d) { UI.pcxGap = d.v === 
     pit = pcxRaceWide();
     if (!S || !mhqOn(S)) return;
     if (UI.screen === 'hub' && hubChanged) render();
-    if (UI.screen === 'mw' && UI.mw && UI.mw.step === 'race' && pitChanged) render();
+    if (UI.screen === 'mw' && UI.mw && (UI.mw.step === 'race' ? pitChanged : hubChanged)) render();
   });
 })();

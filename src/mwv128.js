@@ -41,11 +41,14 @@ function mwvBanner(S, M, label, steps) {
     '<div class="qv-banner-map" aria-hidden="true">' + (typeof circuitSVG === 'function' ? circuitSVG(M.ci, 170, '#ffd24a') : '') + '</div>' +
     '<ol class="qv-steps' + (steps.length === 4 ? ' q4' : '') + '" aria-label="Weekend">' + steps.map(function (s) { return '<li class="' + s[2] + '"><b>' + s[0] + '</b><small>' + s[1] + '</small></li>'; }).join('') + '</ol></section>';
 }
-function mwvHd(eye, title, tag) { return '<div class="tg-head"><div><small>' + eye + '</small><h2>' + title + '</h2></div>' + (tag ? '<span class="tg-tag">' + tag + '</span>' : '') + '</div>'; }
+function mwvHd(eye, title, tag, driver) {
+  var helmet = driver ? '<span class="wk-helmet" aria-hidden="true">' + helmetSVG(driver, 48, false) + '</span>' : '';
+  return '<div class="tg-head">' + helmet + '<div><small>' + eye + '</small><h2>' + title + '</h2></div>' + (tag ? '<span class="tg-tag">' + tag + '</span>' : '') + '</div>';
+}
 function mwvCode(d) { return (d.code || lastName(d).slice(0, 3)).toUpperCase(); }
 function mwvRow(S, di, pos, time, delta, opt) {
   var d = S.drivers[di], t = S.teams[d.team]; opt = opt || {};
-  return '<div class="qv-row' + (opt.me ? ' me' : '') + (opt.out ? ' out' : '') + (pos === 1 ? ' p1' : '') + '" style="--tc:' + t.color + '"><span class="qv-pos">' + pos + '</span><i></i><span class="qv-name"><b>' + mwvCode(d) + '</b><span>' + esc(lastName(d)) + '</span>' + (opt.ev ? '<em>' + opt.ev + '</em>' : '') + '</span><span class="qv-time">' + time + '</span><span class="qv-delta' + (opt.dc ? ' ' + opt.dc : '') + '">' + delta + '</span></div>';
+  return '<div class="qv-row' + (opt.me ? ' me' : '') + (opt.out ? ' out' : '') + (pos === 1 ? ' p1' : '') + '" style="--tc:' + t.color + '"><span class="qv-pos">' + pos + '</span>' + teamLogoT(t, 18) + '<span class="qv-name"><b>' + mwvCode(d) + '</b><span>' + esc(lastName(d)) + '</span>' + (opt.ev ? '<em>' + opt.ev + '</em>' : '') + '</span><span class="qv-time">' + time + '</span><span class="qv-delta' + (opt.dc ? ' ' + opt.dc : '') + '">' + delta + '</span></div>';
 }
 /* ---------- practice ---------- */
 vMwFp = function (S, M) {
@@ -91,7 +94,7 @@ vMwQ = function (S, M) {
     ds.forEach(function (d) {
       var inn = Q.alive.indexOf(d.id) >= 0, ql = wk.ql[d.uid] || {}, runs = ql.runs || 'auto';
       if (!inn) return;
-      h += '<section class="card qv-plan">' + mwvHd(QNAME[qn] + ' · run plan', esc(d.name), Q.setPct && Q.setPct[d.id] ? 'Setup ' + Q.setPct[d.id].q + '%' : '') +
+      h += '<section class="card qv-plan" data-driver="' + d.id + '">' + mwvHd(QNAME[qn] + ' · run plan', esc(d.name), Q.setPct && Q.setPct[d.id] ? 'Setup ' + Q.setPct[d.id].q + '%' : '', d) +
         '<div class="qv-opts mwv4" role="group" aria-label="Run plan">' + MWV_QL.map(function (x) { return '<button class="qv-opt ' + (runs === x[0] ? 'on' : '') + '" data-act="mw-ql" data-v="' + d.uid + '|' + x[0] + '" aria-pressed="' + (runs === x[0]) + '"><b>' + x[1] + '</b><small>' + x[2] + '</small><span>Grip ' + mwvPips(x[3][0], false) + '</span><span>Traffic ' + mwvPips(x[3][1], true) + '</span><span>Flag risk ' + mwvPips(x[3][2], true) + '</span></button>'; }).join('') + '</div>' +
         (M.c.pw >= 0.5 ? '<div class="mwv-tow"><span><b>Tow from the team-mate</b><small>A slipstream on the straight, if they run together.</small></span><button class="mwp-tg' + (ql.tow ? ' on' : '') + '" data-act="mw-tow" data-v="' + d.uid + '" aria-pressed="' + !!ql.tow + '" aria-label="Tow"></button></div>' : '') + '</section>';
     });
@@ -139,7 +142,7 @@ vMwStrat = function (S, M) {
       var stops = p.seq.slice(1).map(function (k, i) { return { comp: k, lap: p.cuts[i] }; });
       return card(p.k, p.k === 'one' ? 'Best 1-stop' : p.k === 'two' ? 'Best 2-stop' : 'Other start tyre', p.seq[0], stops, p.d, p.k === 'two' ? 'Faster tyres, one more trip through the pit lane.' : p.k === 'alt' ? 'A different start: can pay off with a safety car.' : 'Fewer stops, less risk in traffic.');
     }).join('');
-    h += '<section class="card sg-wall" style="border-left:5px solid ' + f.t.color + '">' + mwvHd('Pit wall · P' + f.grid + ' on the grid', esc(f.d.name), (opts.length + 1) + ' plans') + '<div class="sg-plans">' + (typeof sgRuler === 'function' ? sgRuler(L, band) : '') + cards + '</div></section>';
+    h += '<section class="card sg-wall" data-driver="' + f.di + '">' + mwvHd('Pit wall · P' + f.grid + ' on the grid', esc(f.d.name), (opts.length + 1) + ' plans', f.d) + '<div class="sg-plans">' + (typeof sgRuler === 'function' ? sgRuler(L, band) : '') + cards + '</div></section>';
   });
   h += '<p class="sg-calls" style="margin:0 4px">The engineers follow the plan and still react to rain, safety cars and undercuts. Times are on paper, without traffic.</p>';
   return h + '<div class="mwv-acts"><button class="btn pri" data-act="mw-go">Lights out →</button></div>';

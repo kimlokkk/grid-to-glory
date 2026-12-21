@@ -75,6 +75,52 @@ const path = require('node:path');
     ck('race modes: a button and three dots per mode, the race waits for the choice', Object.values(r.modes).every(Boolean), r.modes);
     ck('no pit wall guide (tab or card)', Object.values(r.guide).every(Boolean), r.guide);
     ck('engineers finish and simulate still make the stops', r.fin.res && r.fin.eng && r.sim.res && r.sim.stops, { fin: r.fin, sim: r.sim });
+    /* Play through the narrow layout using visible controls and rotate during strategy. */
+    pg.setDefaultTimeout(3500);
+    await pg.evaluate(() => {
+      seedRnd(11); S = mgrNewCareer('QA Session', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); mgrRace(S);
+      S.mgr.mww = { s: S.season, r: S.round, w: { type: 'kering', start: 999, end: 999, int: 0 } };
+      UI.screen = 'hub'; UI.mtab = 'hq'; render(); A['mw-go0']();
+    });
+    const actionFits = () => pg.evaluate(() => {
+      const b = document.querySelector('.mwv-acts .btn.pri'), r = b.getBoundingClientRect();
+      return r.bottom <= innerHeight && b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    });
+    await pg.click('.wk-switch button:last-child');
+    await pg.click('.mwf-dr:visible .mwv-seg button:last-child');
+    await pg.click('.pcx-thm');
+    ck('phone: second driver and programme survive theme change', await pg.evaluate(() =>
+      document.querySelector('.wk-switch button:last-child[aria-pressed="true"] small').textContent === 'Race trim' &&
+      document.querySelectorAll('.mwf-dr:not([hidden])').length === 1));
+    await pg.click('[data-act="mw-fp"]');
+    ck('phone: practice action stays in view', await actionFits());
+    await pg.click('[data-act="mw-q0"]');
+    await pg.click('.wk-switch button:last-child');
+    await pg.click('.qv-plan:visible .qv-opt:nth-child(2)');
+    ck('phone: qualifying keeps the right driver and engine together', await pg.evaluate(() => {
+      const id = document.querySelector('.wk-switch button:last-child').dataset.v;
+      return document.querySelector('.qv-plan:not([hidden])').dataset.driver === id &&
+        document.querySelector('.mwf-pu:not([hidden])').dataset.driver === id;
+    }));
+    for (let i = 0; i < 3; i++) await pg.click('[data-act="mw-q"]');
+    ck('phone: one strategy action on the grid', await pg.locator('[data-act="mw-strat"]').count() === 1 && await actionFits());
+    await pg.click('[data-act="mw-strat"]');
+    await pg.click('.wk-switch button:last-child');
+    await pg.click('.sg-wall:visible .sg-plan:last-child');
+    const plan = await pg.locator('.sg-wall:visible .sg-plan.on').getAttribute('data-v');
+    ck('phone: selected plan and start button accessible', !plan.endsWith('|eng') && await actionFits());
+    await pg.setViewportSize({ width: 768, height: 1024 });
+    await pg.waitForSelector('.wk-switch', { state: 'detached' });
+    ck('tablet: both plans visible after resize, choice retained', await pg.evaluate(v => {
+      const cards = [...document.querySelectorAll('.sg-wall')].map(c => c.getBoundingClientRect());
+      return cards.length === 2 && cards[0].right <= cards[1].left && cards[0].top === cards[1].top &&
+        [...document.querySelectorAll('.sg-plan.on')].some(b => b.dataset.v === v);
+    }, plan) && await actionFits());
+    await pg.setViewportSize({ width: 1440, height: 900 });
+    await pg.waitForSelector('.pcx-col .sg-wall');
+    await pg.click('[data-act="mw-go"]');
+    ck('desktop: start the race after rotating through tablet view', await pg.evaluate(() => UI.mw.step === 'race' && !!document.querySelector('.mwr.mwx')));
+    await pg.close();
     /* PC console: the bays and the guide sit in the columns, the race cards fit */
     const pc = await browser.newPage({ viewport: { width: 1440, height: 900 } }); pc.on('pageerror', e => errors.push(e.message));
     await pc.goto(url); await pc.waitForFunction(() => STORE.ready);
