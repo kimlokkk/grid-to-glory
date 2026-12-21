@@ -378,6 +378,13 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.79.1 (21 Dec 2026): the research split is for one season (rsx178.js)
+
+- `S.mgr.off.rs` ('all' / 'next') carried into the next season; `rshShare` (off117) moves the share 0.3 a race towards it, so 'all' hit `RSH.wo` (0.8) at round 3 and wrote the new season off. `startNewSeason` is wrapped: 'all' and 'next' go back to 'auto' (`o.rsReset = {s, was}`), a GARAGE news item, a note on `prvNextCard`. 'now' and 'bal' stay (they never reach 0.8).
+- `spManager`'s "The office: upgrades on auto" read `off.part`, which only steers the engineers' auto pick (`prtAuto`) and is not on the Car tab any more. The line now reads the design office (`st.des`: part, my pick / engineers' pick, % through the tunnel; shelved; idle) and the split (setting, share, write-off round).
+- Found on a player's S26 save: Valerio on All in from round 19 would have been written off at S27 round 3 (tested: 45, 75, 100% then write-off; with the fix 18, 18, 15, 15%).
+- QA: qa/rsx.js.
+
 ## 2.79.0 (20 Dec 2026): the PC race and qualifying screens laid out like F1 Manager's (mwx175.js, qx176.js, prn177.js)
 
 - PC console only (`pcxOn()`), manager race step. `mwxArrange()` moves the pieces mwr126 / mwf172 / pcx171 already paint: `#mw-tower` into `.mwx-tw` (left, full height), the menu, `#mwr-wx`, `#mwx-trk` and `#mwx-feed` into `.mwx-side` (right), both `.mwr-card` into `.mwx-bot` (under the map) with their `.pcx-trs` battle strip and a strategy timeline (`mwpTimeline`). Pause and speed (`#mwx-ctl`) and Pit Options (`#mwx-pit`) live inside `.rmapc`.

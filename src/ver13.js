@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.79.0', date: '20 Dec 2026', save: 2 };
+var APEX = { ver: '2.79.1', date: '21 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.79.1', d: 'All in is for one season', date: '21 Dec 2026', l: [
+    'All in (and Next year) on the Research panel now last one season. The new season starts back on Auto, with a news item and a note on the panel. Before, All in stayed set: the new season reached the write-off at round 3 and got no upgrades for the rest of the year. This year first and Balanced stay as you set them.',
+    'The story pack now says what your design office is working on, whose pick it was and how far through the wind tunnel, and the research split in words. It used to say "upgrades on auto", from a setting the Car tab no longer shows.'
+  ] },
   { v: '2.79.0', d: 'Race and qualifying, pit wall style', date: '20 Dec 2026', l: [
     'On a computer the race screen is laid out like a pit wall: the timing tower down the left, the circuit big in the middle, the race view, weather, track and radio feed on the right, and a panel per driver along the bottom with his battle strip, tyres, fuel, ERS, strategy and BOX.',
     'Pause and the speed (‹ 1x ›) sit under the circuit. The calls come up over the circuit, not over your drivers.',
