@@ -23,7 +23,7 @@ function ofrBlock(S, uid, lvl) {
     var a0 = A[k]; if (!a0) return;
     A[k] = function (d) { var b = null; try { b = ofrBlock(S, String(d.v).split('|')[0]); } catch (e) { } if (b) { showModal('<h2>' + b.s + '</h2><p>' + esc(b.l) + '</p><button class="btn pri wide" data-act="mclose">OK</button>'); return; } return a0.apply(this, arguments); };
   });
-  var css = '<style>.ofr-no{opacity:.62;border-style:dashed!important}.ofr-why{margin:0;padding:9px 12px;border-radius:12px;font-size:12.5px;line-height:1.4;background:rgba(232,140,0,.14)}</style>';
+  var css = '<style>.ofr-no.ofr-no{opacity:.62;border-style:dashed!important;white-space:nowrap;padding-left:4px;padding-right:4px;font-size:11.5px;letter-spacing:0}.ofr-why{margin:0;padding:9px 12px;border-radius:12px;font-size:12.5px;line-height:1.4;background:rgba(232,140,0,.14)}</style>';
   /* cards: the button carries the reason and still answers a tap */
   var mark = function (h) {
     return h.replace(/<button class="btn sm" data-act="drv-(sign|renew)" data-v="([^"|]+)\|(\d)">[^<]*<\/button>/g, function (m, k, u) { var b = ofrBlock(S, u); return b ? m.replace('class="btn sm"', 'class="btn sm ofr-no"').replace(/>[^<]*<\/button>$/, '>' + b.s + '</button>') : m; });
