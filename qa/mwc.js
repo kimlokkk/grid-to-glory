@@ -13,7 +13,7 @@ const path = require('node:path');
     const race = (seed, mode) => pg.evaluate(([seed, mode]) => {
       seedRnd(seed); S = mgrNewCareer('QA Calls', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); mgrRace(S);
       S.mgr.mww = { s: S.season, r: S.round, w: { type: 'hujan', start: 9, end: 15, int: .7 } };
-      UI.screen = 'hub'; render(); A['mw-go0'](); A['mw-q0'](); A['mw-q'](); A['mw-q'](); A['mw-q'](); A['mw-strat'](); A['mw-go']();
+      UI.screen = 'hub'; render(); A['mw-go0'](); if (UI.dgo) A['dgo-go'](); A['mw-q0'](); A['mw-q'](); A['mw-q'](); A['mw-q'](); A['mw-strat'](); A['mw-go']();
       const M = UI.mw, R = M.R, stop = () => { if (UI.mwRaf) { cancelAnimationFrame(UI.mwRaf); UI.mwRaf = 0; } M.run.pause = true; M.run.lights = false; }; stop();
       const ids = pwCars(R).map(f => f.di), kinds = {}, per = {}; let n = 0, boxes = 0, again = 0;
       while (!R.done && n++ < 30000) {
@@ -33,7 +33,7 @@ const path = require('node:path');
     ck('stay out: one pit call per driver per stint, no stop you did not make', st.every(r => r.again === 0 && r.pits === 0 && (r.kinds.pit || 0) <= 2), st);
     ck('box: the engineer asks again in the next stint, every stop is yours', bx.every(r => r.again === 0 && r.pits > 0 && r.pits <= r.boxes) && bx.some(r => (r.kinds.pit || 0) > 2), bx);
     /* speed and keys */
-    await pg.evaluate(() => { seedRnd(11); S = mgrNewCareer('QA Keys', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); mgrRace(S); UI.screen = 'hub'; render(); A['mw-go0'](); A['mw-q0'](); A['mw-q'](); A['mw-q'](); A['mw-q'](); A['mw-strat'](); A['mw-go'](); });
+    await pg.evaluate(() => { seedRnd(11); S = mgrNewCareer('QA Keys', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); mgrRace(S); UI.screen = 'hub'; render(); A['mw-go0'](); if (UI.dgo) A['dgo-go'](); A['mw-q0'](); A['mw-q'](); A['mw-q'](); A['mw-q'](); A['mw-strat'](); A['mw-go'](); });
     const s = () => pg.evaluate(() => ({ pause: UI.mw.run.pause, spd: UI.mw.run.spd, call: UI.mw.call && UI.mw.call.k, hint: !!document.querySelector('#mw-spd .mwc-kb') }));
     const k = { spd: await pg.evaluate(() => MW.spd.map(x => x[0] + ':' + x[1]).join(' ')), start: await s() };
     await pg.keyboard.press('Space'); k.go = await s(); await pg.keyboard.press('Space'); k.pause = await s();
@@ -50,7 +50,7 @@ const path = require('node:path');
     /* phone: no key hints */
     const ph = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); ph.on('pageerror', e => errors.push(e.message));
     await ph.goto(url); await ph.waitForFunction(() => STORE.ready);
-    const p = await ph.evaluate(() => { seedRnd(11); S = mgrNewCareer('QA Phone', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); mgrRace(S); UI.screen = 'hub'; render(); A['mw-go0'](); A['mw-q0'](); A['mw-q'](); A['mw-q'](); A['mw-q'](); A['mw-strat'](); A['mw-go']();
+    const p = await ph.evaluate(() => { seedRnd(11); S = mgrNewCareer('QA Phone', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); mgrRace(S); UI.screen = 'hub'; render(); A['mw-go0'](); if (UI.dgo) A['dgo-go'](); A['mw-q0'](); A['mw-q'](); A['mw-q'](); A['mw-q'](); A['mw-strat'](); A['mw-go']();
       return { hint: !!document.querySelector('.mwc-kb'), kbd: !!document.querySelector('#mw-callbox kbd'), fits: document.documentElement.scrollWidth <= innerWidth }; });
     ck('phone: no key hints, still fits', !p.hint && !p.kbd && p.fits, p);
   } catch (e) { errors.push(String(e && e.stack || e)); }

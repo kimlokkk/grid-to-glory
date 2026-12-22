@@ -14,7 +14,7 @@ const path = require('node:path');
       seedRnd(11); S = mgrNewCareer('QA Wall', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); mgrRace(S); save();
       if (!S.pu) S.pu = { v: PU.v, from: S.season, d: {} };
       S.mgr.mww = { s: S.season, r: S.round, w: { type: 'kering', start: 999, end: 999, int: 0 } };
-      UI.screen = 'hub'; UI.mtab = 'hq'; render(); A['mw-go0'](); const M = UI.mw, ids = Object.keys(M.fp.cars).map(Number), t = S.teams[M.team];
+      UI.screen = 'hub'; UI.mtab = 'hq'; render(); A['mw-go0'](); if (UI.dgo) A['dgo-go'](); const M = UI.mw, ids = Object.keys(M.fp.cars).map(Number), t = S.teams[M.team];
       /* practice */
       const before = /Confidence|CONFIDENCE/.test(q('.app').textContent);
       A['mw-fp'](); const run = M.fp.cars[ids[0]].runs[0];
@@ -61,7 +61,7 @@ const path = require('node:path');
       /* engineers finish: the stops are theirs again */
       A['mw-fin'](); o.fin = { res: M.step === 'res', eng: R.pw.eng === 1 };
       /* simulate a weekend from practice: the engineers still make the stops */
-      A['mw-done'](); S.mgr.mww = { s: S.season, r: S.round, w: { type: 'kering', start: 999, end: 999, int: 0 } }; A['mw-go0'](); const M2 = UI.mw; A['mw-sim']();
+      A['mw-done'](); S.mgr.mww = { s: S.season, r: S.round, w: { type: 'kering', start: 999, end: 999, int: 0 } }; A['mw-go0'](); if (UI.dgo) A['dgo-go'](); const M2 = UI.mw; A['mw-sim']();
       o.sim = { res: M2.step === 'res', stops: pwCars(M2.R).every(x => x.dnf || x.stops >= 1) };
       return o;
     });
@@ -81,7 +81,7 @@ const path = require('node:path');
     const p = await pc.evaluate(() => {
       const o = {}, qa = s => [...document.querySelectorAll(s)];
       seedRnd(11); S = mgrNewCareer('QA Wall PC', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); mgrRace(S); if (!S.pu) S.pu = { v: PU.v, from: S.season, d: {} };
-      S.mgr.mww = { s: S.season, r: S.round, w: { type: 'kering', start: 999, end: 999, int: 0 } }; UI.screen = 'hub'; render(); A['mw-go0'](); A['mw-fp']();
+      S.mgr.mww = { s: S.season, r: S.round, w: { type: 'kering', start: 999, end: 999, int: 0 } }; UI.screen = 'hub'; render(); A['mw-go0'](); if (UI.dgo) A['dgo-go'](); A['mw-fp']();
       o.fp = qa('.pcx-col .mwf-dr').length === 2 && document.documentElement.scrollHeight <= innerHeight + 1;
       const th = getComputedStyle(document.querySelector('.mwf-bar i')); o.thumb = th.backgroundColor !== 'rgba(0, 0, 0, 0)' && parseFloat(th.width) >= 20;
       A['mw-q0'](); const cols = qa('.pcx-col'); const dc = qa('.pcx-col .qx-drv'); o.q = !puOn(S) || (qa('.pcx-col .mwf-pu').length === 2 && dc.length === 2 && dc.every(c => c.querySelector('.mwf-pu')) && dc[0].closest('.pcx-col') !== dc[1].closest('.pcx-col'));

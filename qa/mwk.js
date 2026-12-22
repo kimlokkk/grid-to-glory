@@ -12,7 +12,7 @@ const path = require('node:path');
       seedRnd(7); S = mgrNewCareer('QA Weekend', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); const t = mgrTeam(S); mgrRace(S); save();
       UI.screen = 'hub'; UI.mtab = 'hq'; render(); o.btn = !!document.querySelector('[data-act="mw-go0"]') && !document.querySelector('[data-act="pw-go"]');
       const rn = S.round; S.mgr.mww = { s: S.season, r: S.round, w: { type: 'kering', start: 999, end: 999, int: 0 } };   /* a dry weekend, so the strategy step has plans to pick */
-      A['mw-go0'](); const M = UI.mw, ids = Object.keys(M.fp.cars).map(Number);
+      A['mw-go0'](); if (UI.dgo) A['dgo-go'](); const M = UI.mw, ids = Object.keys(M.fp.cars).map(Number);
       o.open = { screen: UI.screen === 'mw', two: ids.length === 2, sl: ids.every(i => M.fp.cars[i].sl && SETK.every(k => M.fp.cars[i].sl[k] >= 1)) };
       /* weather is kept for the round: a second start draws the same */
       o.wx = JSON.stringify(mwStart(S).w) === JSON.stringify(M.w);
@@ -50,7 +50,7 @@ const path = require('node:path');
       look.res = !!document.querySelector('.mwv-res') && document.querySelectorAll('.qv-tower .qv-row.me').length === 2;
       A['mw-done'](); o.back2 = UI.screen === 'hub' && !UI.mw;
       /* simulate the whole weekend from practice */
-      A['mw-go0'](); A['mw-sim'](); o.sim = { round: S.round === rn + 2, step: UI.mw.step === 'res' }; A['mw-done']();
+      A['mw-go0'](); if (UI.dgo) A['dgo-go'](); A['mw-sim'](); o.sim = { round: S.round === rn + 2, step: UI.mw.step === 'res' }; A['mw-done']();
       return o;
     });
     ck('HQ button opens the race weekend (not the old pit wall)', r.btn, r);

@@ -10,7 +10,7 @@ const path = require('node:path');
     const start = async (W, H, extra) => {
       const pg = await browser.newPage(Object.assign({ viewport: { width: W, height: H } }, extra || {})); pg.on('pageerror', e => errors.push(e.message));
       await pg.goto(url); await pg.waitForFunction(() => STORE.ready);
-      await pg.evaluate(() => { seedRnd(11); S = mgrNewCareer('QA Quali PC', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); mgrRace(S); UI.screen = 'hub'; render(); A['mw-go0'](); A['mw-q0'](); });
+      await pg.evaluate(() => { seedRnd(11); S = mgrNewCareer('QA Quali PC', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); mgrRace(S); UI.screen = 'hub'; render(); A['mw-go0'](); if (UI.dgo) A['dgo-go'](); A['mw-q0'](); });
       return pg;
     };
     /* what each driver's column holds: the plan and the engine bay must be his */

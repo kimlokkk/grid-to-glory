@@ -34,7 +34,7 @@ const path = require('node:path');
       /* the race weekend */
       /* the race weekend: the console shell with the weekend's steps on the rail; drivers side by side, timing on the right, calls along the bottom */
       const stepOn = k => { const c = document.querySelector('.pcx-steps .st.on'); return !!c && c.textContent.indexOf(k) >= 0; };
-      A['mw-go0'](); A['mw-fp'](); const dr = [...document.querySelectorAll('.mwv .mwv-dr')], qt = document.querySelector('.mwv .qv-tower'), ab = document.querySelector('.pcx-abar');
+      A['mw-go0'](); if (UI.dgo) A['dgo-go'](); A['mw-fp'](); const dr = [...document.querySelectorAll('.mwv .mwv-dr')], qt = document.querySelector('.mwv .qv-tower'), ab = document.querySelector('.pcx-abar');
       o.wkShell = !!document.querySelector('.pcx.pcx-wkd .pcx-top [data-act="mw-sim"]') && document.querySelectorAll('.pcx-steps .st').length === 5 && stepOn('Practice') && !document.querySelector('.qv-banner') && !!qt && box(qt).left > box(dr[1]).right && !!ab && box(ab).top >= box(dr[0]).bottom && document.documentElement.scrollHeight <= window.innerHeight + 1;
       o.fp = dr.length === 2 && Math.abs(box(dr[0]).top - box(dr[1]).top) < 2 && box(dr[1]).left > box(dr[0]).right && side();
       A['mw-q0'](); const qp = [...document.querySelectorAll('.mwv .qv-plan')]; o.q = qp.length === 2 && Math.abs(box(qp[0]).top - box(qp[1]).top) < 2;
@@ -80,7 +80,7 @@ const path = require('node:path');
     const ph = await setup(390, 844);
     const p = await ph.evaluate(() => {
       const o = {}; UI.mtab = 'hq'; render(); o.hq = getComputedStyle(document.querySelector('.hmain>.stack>:not(style)')).columnCount !== '2';
-      A['mw-go0'](); o.fp = getComputedStyle(document.querySelector('.mwv')).display !== 'grid';
+      A['mw-go0'](); if (UI.dgo) A['dgo-go'](); o.fp = getComputedStyle(document.querySelector('.mwv')).display !== 'grid';
       A['mw-fp'](); A['mw-q0'](); A['mw-q'](); A['mw-q'](); A['mw-q'](); A['mw-strat'](); A['mw-go'](); if (UI.mwRaf) { cancelAnimationFrame(UI.mwRaf); UI.mwRaf = 0; } UI.mw.run.pause = true; mwTick(S, UI.mw); render();
       o.tower = document.querySelectorAll('#mw-tower .mwr-row').length <= 6 && getComputedStyle(document.querySelector('.mwr.rfull')).display !== 'grid';
       o.side = document.documentElement.scrollWidth <= window.innerWidth + 1;

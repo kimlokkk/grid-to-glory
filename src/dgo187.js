@@ -13,7 +13,7 @@ function dgoOpen(S) {
   if (!dgoOn(S) || S.round >= seasonRounds(S)) return null;
   var t = prtTeam(S), st = prtState(S), left = seasonRounds(S) - S.round;
   var parts = left < 2 ? [] : st.ready.filter(function (it) { return !it.cars[0] && !it.cars[1]; });   /* a build now races two rounds on */
-  var pick = !t.dev.banked && (!st.des || !st.des.lock) ? (st.des || prtShow(S, t)) : null;
+  var pick = !t.dev.banked && st.des && !st.des.lock && st.des.done > 0 ? st.des : null;   /* no hours in yet: nothing to decide before this race */
   if (!parts.length && !pick) return null;
   return { t: t, st: st, parts: parts, pick: pick, key: S.season + '|' + (st.n || 0) };
 }
@@ -24,7 +24,7 @@ function dgoSheet(S, o) {
     h += '<div class="dcf-rs"><span><b>' + p.n + ' +' + it.est.toFixed(1) + '</b><small>Order now: on both cars for R' + (S.round + 2) + '. ' + (S.round + 3 <= N ? 'Leave it: the engineers order after this race, for R' + (S.round + 3) + '.' : 'Leave it: too late for this season.') + (ok ? '' : ' Not enough money for both cars.') + '</small></span>' +
       (ok ? '<button class="btn sm pri" data-act="dgo-build" data-v="' + it.id + '">Build both' + (o.t.fin ? ' · ' + payTxt(c) : '') + '</button>' : '<button class="btn sm" data-act="dgo-car">Car tab</button>') + '</div>';
   });
-  if (o.pick) h += '<div class="dcf-rs"><span><b>Next design</b><small>The engineers picked the ' + prtPart(o.pick.p).n.toLowerCase() + (o.pick.done > 0 ? ' (' + prtH(o.pick.done) + ' in). Pick your own and keep every hour.' : '. You can pick your own.') + '</small></span><button class="btn sm pri" data-act="dgo-car">Choose</button></div>';
+  if (o.pick) h += '<div class="dcf-rs"><span><b>Next design</b><small>The engineers picked the ' + prtPart(o.pick.p).n.toLowerCase() + ' (' + prtH(o.pick.done) + ' in). Pick your own and keep every hour.</small></span><button class="btn sm pri" data-act="dgo-car">Choose</button></div>';
   return h + '<div class="dcf-acts"><button class="btn" data-act="dgo-go">Leave it to the engineers</button></div>';
 }
 /* a save from before 2.85: the design running now was confirmed over an engineers' pick and lost half its hours; give them back, once.
