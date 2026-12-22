@@ -378,6 +378,13 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.86.0 (22 Dec 2026): your own race strategy (src/ste188.js)
+- `f.mine` (list of {lap, comp}) is the plan the player picked, for a card (`mwPick`) or an edit; null means the engineer plans. `brainPlan` returns it, `undercutEval` is off for that car, `f.plan` is a copy of it.
+- Stops leave `f.mine` when the plan lap is called (`pelan`), or when another stop comes within max(3, 30% of the race) of the next planned one (`steTake`). Cancel puts it back. Empty list and one dry compound only: the engineer plans again.
+- A due stop clears `R.pw.mwcMute`, so Stay out silences one stop, not the rest of the plan.
+- Editor: `steBody` (strategy page, and a sheet in the race from `ste-o`); `steCost` / `steDelta` for the time on paper, `steWarn` for warnings. Test: qa/ste.js.
+- `mwPick` now resets `f.used` and swaps the start set.
+
 ## 2.85.0 (22 Dec 2026): the engineers never cost you wind tunnel hours
 - src/dgo187.js. `prtStart`/`dcfPlan`: taking over an engineers' pick (`des.auto`) keeps all its hours, not half. Confirmed designs stay locked; cancelling still loses the hours.
 - Reminder sheet before a race (`mw-go0`, `pw-go`, `mgr-race`) when a finished part is not ordered or the design is the engineers' pick. Asked once per state (`S.mgr.prt.gk`). `mgrRace` itself is not gated.
