@@ -25,8 +25,8 @@ const path = require('node:path');
         o.live = { f: UI.dcf.f, rush: UI.dcf.rush, g: pl.g, e: e.g, same: Math.abs(pl.g - e.g) < 1e-9 && pl.lo < pl.g && pl.hi > pl.g, txt: new RegExp('\\+' + e.g.toFixed(1)).test(txt('.mbox')), sameDes: JSON.stringify(st.des) === d0 };
         A['dcf-f']({ v: 'safe' }); const ps = dcfPlan(S, t, UI.dcf); o.safe = { exact: Math.abs(ps.lo - ps.g) < 1e-9 && Math.abs(ps.hi - ps.g) < 1e-9, txt: /exactly what the tunnel says/.test(txt('.mbox')) };
         A['dcf-f']({ v: 'bal' });
-        /* 2. confirm: the design starts, half the hours kept, locked */
-        const keep = st.des.done * 0.5; A['dcf-go']();
+        /* 2. confirm: the design starts, the engineers' hours all kept (2.85), locked */
+        const keep = st.des.done; A['dcf-go']();
         o.go = { p: st.des.p === other, f: st.des.f === 'bal', rush: st.des.rush === true, keep: Math.abs(st.des.done - keep) < 1e-9, lock: st.des.lock === true, auto: !st.des.auto, closed: !document.querySelector('.mbox') };
         /* 3. locked: no part, focus or rush change, no sheet */
         const d1 = JSON.stringify(st.des); A['prt-p']({ v: 'fl' }); A['prt-f']({ v: 'agg' }); A['prt-rush']({});
@@ -71,7 +71,7 @@ const path = require('node:path');
       const s = tag + ': ';
       ck(s + 'tapping a part opens the confirm sheet (hours, out of the tunnel, gain, risk, cost, lock note) and changes nothing yet', Object.values(r.sheet).every(Boolean), r.sheet);
       ck(s + 'focus and rush are set in the sheet; its gain is the tile estimate with a range (Safe: exact)', r.live.same && r.live.txt && r.live.f === 'agg' && r.live.rush && r.live.sameDes && r.safe.exact && r.safe.txt, { live: r.live, safe: r.safe });
-      ck(s + 'confirm starts the design (half the hours kept) and locks it', Object.values(r.go).every(Boolean), r.go);
+      ck(s + 'confirm starts the design (hours kept) and locks it', Object.values(r.go).every(Boolean), r.go);
       ck(s + 'a locked design cannot switch part, focus or rush; the card shows the lock and a Cancel button', r.locked.same && r.locked.noSheet && r.card.chip && r.card.cancel && r.card.dim, { locked: r.locked, card: r.card });
       ck(s + 'cancel asks first, then every hour is lost; the next design starts from zero', r.cancel.ask && r.cancel.still && r.cancel.gone && r.cancel.zero, r.cancel);
       ck(s + 'out of the tunnel: the engineers\' next pick is free and can be taken over through the sheet', r.next.out && r.next.auto && r.next.free && r.next.sheet && r.next.took, r.next);

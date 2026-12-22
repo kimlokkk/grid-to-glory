@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.84.0', date: '22 Dec 2026', save: 2 };
+var APEX = { ver: '2.85.0', date: '22 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.85.0', d: 'The engineers never cost you wind tunnel hours', date: '22 Dec 2026', l: [
+    'Manager mode, Car tab: when a part left the wind tunnel the engineers picked the next design with its spare hours, and changing their pick threw half of those hours away. Now you keep every hour when you take over from them. If you already changed their pick for the design you are running, the lost hours come back when the save loads.',
+    'Before a race, a reminder shows a finished part nobody has ordered yet and a design the engineers picked. Order the part for both cars there, choose your own design, or leave it to them. It asks once for each part.'] },
   { v: '2.84.0', d: 'An offer that cannot be made says why', date: '22 Dec 2026', l: [
     'Manager mode, Drivers tab: when both seats are taken or the pay is over your driver budget, the Offer or Renew button did nothing. It now reads Seats full or Over budget, and a tap explains it: who holds the seats, or the sums and the pay that would fit.',
     'The scout report shows the same reason.'] },
