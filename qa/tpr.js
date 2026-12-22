@@ -1,6 +1,6 @@
 /* 2.81.0 (src/tpr183.js): your rating as a principal comes from your driver legacy and your seasons (no dice, no ceiling),
    it no longer changes your car, drivers or strategist, headhunting reads it (with a floor by prestige), and the end of your
-   contract lowers the bar. */
+   contract lowers the bar. 2.82.0 (src/you184.js): the card moved to the You tab; HQ keeps a strip in the winter. */
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
@@ -53,9 +53,13 @@ const path = require('node:path');
         const ofr = S.mgr.hh; UI.screen = 'hub'; UI.mtab = 'hq'; render(); const html = document.getElementById('app').innerHTML;
         o.hh = { floor9: !floor9, top, mid: !mid, mid2, end: !!(ofr && ofr.end && ofr.fee === 0), card: /no buy-out/.test(html), news: S.news.some(n => /no buy-out/.test(n.sub || '')) };
         hhStay(S, false); o.hh.logged = S.mgr.tpr.offers.length === 1 && S.mgr.tpr.offers[0].k === 'stay';
-        /* 6. the HQ card and the story pack */
-        render(); const c = document.querySelector('.tpr');
-        o.ui = { card: !!c, num: c && c.querySelector('.tpr-top b').textContent === String(Math.round(S.mgr.tpr.r)), parts: c && c.querySelectorAll('.tpr-parts span').length === 3, watch: c && c.querySelectorAll('.tpr-wh div').length >= 1, over: document.documentElement.scrollWidth <= window.innerWidth + 1, inside: c && c.scrollWidth <= c.clientWidth + 1 };
+        /* 6. 2.82: HQ has a strip in the winter (to the You tab), the You tab has the card, the contract, the record */
+        UI.screen = 'hub'; UI.mtab = 'hq'; const r0 = S.round; S.round = 0; render();
+        const sp = document.querySelector('.tpr-strip'), hq = { strip: !!sp, noCard: !document.querySelector('.you-hero'), num: sp && sp.querySelector('b').textContent === String(Math.round(S.mgr.tpr.r)) };
+        S.round = 3; render(); hq.midSeason = !document.querySelector('.tpr-strip'); S.round = 0; render();
+        document.querySelector('.tpr-strip').click(); const y = document.querySelector('.you');
+        o.ui = Object.assign(hq, { tab: UI.mtab === 'you' && !!y, nav: MHQ.tabs[MHQ.tabs.length - 1][0] === 'you', num: y && y.querySelector('.you-rt .top b').textContent === String(Math.round(S.mgr.tpr.r)), parts: y && y.querySelectorAll('.you-parts span').length === 3, watch: y && y.querySelectorAll('.you-wh .row').length >= 1, offer: y && /turned down/.test(y.querySelector('.you-wh').textContent), con: y && !!y.querySelector('.you-con .you-bar i'), rec: y && !!y.querySelector('.you-rec'), over: document.documentElement.scrollWidth <= window.innerWidth + 1, inside: y && [].every.call(y.querySelectorAll('.card,.you-hero'), function (c) { return c.scrollWidth <= c.clientWidth + 1; }), pc: tag !== 'pc' || document.querySelectorAll('.pcx-cols .pcx-col').length === 3 });
+        S.round = r0; UI.mtab = 'hq';
         const pk = storyPackText(); o.pack = { line: /Rating as principal \(2\.81\): \d+ = rookie 45 \+ driver legacy/.test(pk), season: /S\d+: P\d+ against a target of P\d+, car #/.test(pk), teams: /Bigger teams \(rating needed/.test(pk), head: /Headhunted S\d+: .* · stayed/.test(pk), contract: /Contract until S\d+: at its end/.test(pk) };
         return o;
       }, tag);
@@ -70,7 +74,7 @@ const path = require('node:path');
         ck('the winter the contract ends: the call is sure, no buy-out, the card and the news say so; the answer is kept', r.hh.end && r.hh.card && r.hh.news && r.hh.logged, r.hh);
         ck('the story pack has the rating, each season, the bigger teams, the contract and the offers', Object.values(r.pack).every(Boolean), r.pack);
       }
-      ck(s + 'the HQ card: the rating, where it came from, the bigger teams, no sideways scroll', Object.values(r.ui).every(Boolean), r.ui);
+      ck(s + 'HQ: a strip to the You tab in the winter only; the You tab: the rating, where it came from, the bigger teams, the offers, the contract, the record, no sideways scroll', Object.values(r.ui).every(Boolean), r.ui);
     }
   } catch (e) { errors.push(String(e && e.stack || e)); }
   rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d).slice(0, 700))));

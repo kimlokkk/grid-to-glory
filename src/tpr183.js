@@ -70,37 +70,17 @@ function tprFirst(S) {
   var me = tprMe(S); if (!me) return null; var h = me.hist && me.hist[me.hist.length - 1], since = h && h.e == null ? h.s : S.season;
   var tn = typeof HH !== 'undefined' ? HH.tenure : 2; return Math.max(S.season + 1, since + tn);
 }
-function tprCard(S) {
-  var st = tprState(S), t = typeof offMyTeam === 'function' ? offMyTeam(S) : null; if (!st || !t) return '';
-  var me = tprMe(S), w = tprWatch(S), last = st.log[st.log.length - 1], seasons = st.r - st.base - st.leg, first = tprFirst(S), cEnd = me && me.con ? me.con.end : null;
-  var sg = function (x) { return (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(1); };
-  var h = '<section class="tpr"><div class="tpr-a"><div class="tpr-top"><div><small>Your rating as principal</small><b>' + Math.round(st.r) + '</b>' + (last ? '<em class="' + (last.d >= 0 ? 'up' : 'dn') + '">' + sg(last.d) + ' last season</em>' : '') + '</div>' +
-    '<p>Your standing in the paddock. Bigger teams call for it, and it sets your salary. It does not change the car, the drivers or the strategy: your decisions do.</p></div>' +
-    '<div class="tpr-parts"><span><small>Rookie principal</small><b>' + st.base + '</b></span><span><small>Driver legacy</small><b>+' + st.leg.toFixed(1) + '</b></span><span><small>Seasons run</small><b>' + sg(seasons) + '</b></span></div></div><div class="tpr-b">';
-  if (st.log.length) h += '<div class="tpr-log">' + st.log.slice(-4).reverse().map(function (x) {
-    return '<div><span>S' + x.s + '</span><span>P' + x.rank + ' · target P' + x.tg + (x.pace != null ? ' · car #' + (Math.round(x.pace * 10) / 10) : '') + '</span><b class="' + (x.d >= 0 ? 'up' : 'dn') + '">' + sg(x.d) + '</b></div>';
-  }).join('') + '</div>';
-  h += '<div class="tpr-how">Each season: <b>±2</b> a place against the board\'s target, <b>±1</b> a place against your car\'s pace, <b>+4</b> for the title. Gains count less near the top.</div></div><div class="tpr-c">';
-  var endNext = !!(cEnd && cEnd === S.season);
-  h += '<div class="tpr-wh"><small>Bigger teams · the rating you need' + (endNext ? ' (your contract ends: the lower bar)' : '') + '</small>' + (w.length ? w.map(function (x) {
-    var ok = endNext ? x.okEnd : x.ok, need = endNext ? x.needEnd : x.need;
-    return '<div class="' + (ok ? 'ok' : '') + '" style="--c:' + (x.t.color || '#888') + '"><span class="tm">' + esc(x.t.short) + '</span><span class="nm">' + esc(x.p.name) + ' · ' + x.v.toFixed(0) + '</span><b>' + (ok ? 'In reach' : 'Need ' + Math.ceil(need)) + '</b></div>';
-  }).join('') : '<p>No team is bigger than yours by a full prestige point.</p>') + '</div>';
-  h += '<p class="tpr-note">Calls come in the winter (one team at most) from the winter before S' + first + ', when you met the board\'s target. ' + (cEnd ? 'At the end of your contract (after S' + cEnd + '): ' + TPR.endMargin + ' over their principal, no buy-out. ' : '') + 'Top teams also want a rating to match their prestige (about 85).</p></div></section>';
-  return tprCss() + h;
+/* 2.82: the card lives on the You tab (you184.js); HQ shows a strip to it in the winter (round 0) and with an offer waiting */
+function tprStrip(S) {
+  var st = tprState(S); if (!st || !offMyTeam(S)) return '';
+  var last = st.log[st.log.length - 1], w = tprWatch(S).filter(function (x) { return x.ok; })[0];
+  return '<style>.tpr-strip{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;margin:0 0 12px;padding:11px 14px;border:0;border-radius:14px;cursor:pointer;text-align:left;background:linear-gradient(135deg,#141a33,#0d1120);color:#e8ecf6;font:inherit}' +
+    '.tpr-strip b{font:900 italic 28px/1 var(--disp);color:#ffd24a}.tpr-strip small{display:block;font:700 9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#a9b3cc}.tpr-strip span{font-size:12.5px;line-height:1.35;min-width:0}.tpr-strip em{font-style:normal;font:700 11px var(--mono)}.tpr-strip .up{color:#4fd18b}.tpr-strip .dn{color:#ff7a74}.tpr-strip i{font:800 12px var(--disp);font-style:normal;text-transform:uppercase;color:#ffd24a;white-space:nowrap}</style>' +
+    '<button class="tpr-strip" data-act="mhq-tab" data-v="you"><b>' + Math.round(st.r) + '</b><span><small>Your rating as principal' + (last ? ' · <em class="' + (last.d >= 0 ? 'up' : 'dn') + '">' + (last.d >= 0 ? '▲' : '▼') + Math.abs(last.d).toFixed(1) + '</em>' : '') + '</small>' +
+    (w ? esc(w.t.name) + ' would call for you.' : 'No bigger team would call for you yet.') + '</span><i>You →</i></button>';
 }
-/* on top of HQ in the winter (round 0, when calls come) and with an offer waiting; at the bottom during the season */
+/* the HQ strip shows in the winter (round 0, when calls come) and with an offer waiting */
 function tprTop(S) { return !!(S && ((S.round || 0) === 0 || (S.mgr && S.mgr.hh))); }
-function tprCss() {
-  return '<style>.tpr{border-radius:18px;padding:16px;margin-bottom:12px;background:linear-gradient(135deg,#141a33,#0d1120);color:#e8ecf6;display:grid;gap:12px}' +
-    '.tpr small{display:block;font:700 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#a9b3cc}.tpr-top{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}.tpr-top b{display:block;font:900 italic 46px/1 var(--disp);color:#ffd24a}.tpr-top em{display:block;font:700 11px var(--mono);font-style:normal;margin-top:3px}.tpr .up{color:#4fd18b}.tpr .dn{color:#ff7a74}.tpr-top p{margin:0;font-size:12.5px;line-height:1.45;color:#c3cbe0}' +
-    '.tpr-parts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tpr-parts span{background:rgba(255,255,255,.07);border-radius:10px;padding:7px 10px;min-width:0}.tpr-parts b{font:800 16px var(--mono);color:#fff}' +
-    '.tpr-log{display:grid;gap:4px}.tpr-log div{display:grid;grid-template-columns:42px 1fr auto;gap:8px;font-size:12.5px;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.05)}.tpr-log span:first-child{font:700 11px var(--mono);color:#a9b3cc}.tpr-log b{font:800 12px var(--mono)}' +
-    '.tpr-how{font-size:12px;color:#c3cbe0}.tpr-how b{color:#fff}' +
-    '.tpr-wh{display:grid;gap:5px}.tpr-wh div{display:grid;grid-template-columns:46px 1fr auto;gap:8px;align-items:center;padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.05);border-left:4px solid var(--c)}.tpr-wh .tm{font:800 12px var(--mono);color:#fff}.tpr-wh .nm{font-size:12.5px;color:#c3cbe0;min-width:0}.tpr-wh b{font:700 11px var(--mono);color:#ffb35c;white-space:nowrap}.tpr-wh .ok b{color:#4fd18b}.tpr-wh p{margin:0;font-size:12.5px;color:#c3cbe0}' +
-    '.tpr-note{margin:0;font-size:11.5px;color:#a9b3cc;line-height:1.45}.tpr-a,.tpr-b,.tpr-c{display:grid;gap:12px;align-content:start;min-width:0}@media (max-width:380px){.tpr-top b{font-size:38px}}' +
-    '@media (min-width:1000px){.tpr{grid-template-columns:1.1fr 1fr 1.15fr;gap:18px}}</style>';
-}
 /* the story pack lines */
 function tprPack(S) {
   var st = tprState(S); if (!st) return '';
@@ -161,14 +141,14 @@ function tprPack(S) {
   var logOffer = function (S, k, auto) { try { var st = tprState(S), o = S.mgr.hh; if (st && o) st.offers.push({ s: S.season, b: o.b, n: (S.teams[o.b] || {}).name || '', k: k, auto: !!auto, end: !!o.end }); } catch (e) { } };
   if (typeof hhTake === 'function') { var tk0 = hhTake; hhTake = function (S) { logOffer(S, 'take'); var r = tk0.apply(this, arguments); try { tprSync(S); } catch (e) { } return r; }; }
   if (typeof hhStay === 'function') { var hs0 = hhStay; hhStay = function (S, auto) { logOffer(S, 'stay', auto); return hs0.apply(this, arguments); }; }
-  /* --- HQ card (phone: mhqHQ; PC: pcxHQ) and the story pack --- */
+  /* --- HQ (phone: mhqHQ; PC: pcxHQ): a strip to the You tab in the winter and with an offer; the story pack --- */
   if (typeof pcxHQ === 'function') { var px0 = pcxHQ; pcxHQ = function (S, t) {
     var h = px0.apply(this, arguments);
-    try { if (!tprOn(S)) return h; var c = tprCard(S), k = h.indexOf('<div class="pcx-hq"'); if (!c) return h; if (!tprTop(S)) return h + '<div style="margin-top:12px">' + c + '</div>'; return k >= 0 ? h.slice(0, k) + c + h.slice(k) : c + h; } catch (e) { return h; }
+    try { if (!tprOn(S) || !tprTop(S)) return h; var c = tprStrip(S), k = h.indexOf('<div class="pcx-hq"'); if (!c) return h; return k >= 0 ? h.slice(0, k) + c + h.slice(k) : c + h; } catch (e) { return h; }
   }; }
   if (typeof mhqHQ === 'function') { var mq0 = mhqHQ; mhqHQ = function (S, t) {
     var h = mq0.apply(this, arguments);
-    try { if (!tprOn(S)) return h; var c = tprCard(S); if (!c) return h; if (!tprTop(S)) return h + c; var hc = typeof hhCard === 'function' ? hhCard(S) : ''; return hc && h.indexOf(hc) === 0 ? hc + c + h.slice(hc.length) : c + h; } catch (e) { return h; }
+    try { if (!tprOn(S) || !tprTop(S)) return h; var c = tprStrip(S); if (!c) return h; var hc = typeof hhCard === 'function' ? hhCard(S) : ''; return hc && h.indexOf(hc) === 0 ? hc + c + h.slice(hc.length) : c + h; } catch (e) { return h; }
   }; }
   if (typeof spManager === 'function') { var sp0 = spManager; spManager = function (S) {
     var x = sp0.apply(this, arguments);

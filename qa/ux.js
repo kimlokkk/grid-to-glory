@@ -35,7 +35,7 @@ const path = require('node:path');
       o.scout = app().querySelectorAll('.mood [data-act="sct-open"]').length === 2;
       /* 4. the Season tab */
       UI.mtab = 'sea'; render(); const nav = [...app().querySelectorAll('.bnav button')];
-      o.seaTab = nav.length === 6 && nav.some(b => b.dataset.v === 'sea' && b.classList.contains('on')) && new Set(nav.map(b => Math.round(b.getBoundingClientRect().top))).size === 1;
+      o.seaTab = nav.length === MHQ.tabs.length && nav.length === 7 && /* 2.82: You */  nav.some(b => b.dataset.v === 'sea' && b.classList.contains('on')) && new Set(nav.map(b => Math.round(b.getBoundingClientRect().top))).size === 1;
       const sh = app().innerHTML; o.seaBody = /data-act="hub-section"/.test(sh) && !/data-act="svw-tab"/.test(sh) && !/data-act="mgr-race"/.test(sh) && !/data-act="tab"/.test(sh) && side();
       A['hub-section']({ v: 'standings' }); o.seaView = UI.mtab === 'sea' && /hub-section/.test(app().innerHTML);
       UI.mtab = 'hq'; render(); o.hqBack = !!app().querySelector('[data-act="mhq-tab"][data-v="sea"]');
