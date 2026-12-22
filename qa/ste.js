@@ -32,6 +32,9 @@ const path = require('node:path');
           M = go(sd); f = pwCars(M.R)[0]; id = f.di; put(f, 'H', [[6, 'M'], [12, 'M']]); live(M); let c = run(M, c => (c && c.k === 'pit' && c.di === id) || M.R.sc || f.dnf); if (M.R.sc || f.dnf) continue;
           const a = f.lap === 6 && c.comp === 'M' && seqs(f) === '12M'; A['mw-cb']({ v: 'pstay|' + id }); M.run.pause = true; c = run(M, c => (c && c.k === 'pit' && c.di === id) || M.R.sc || f.dnf); if (M.R.sc || f.dnf) continue; o.asks = a && f.lap === 12 && c.comp === 'M' && f.stops === 0; break;
         }
+        M = go(6); f = pwCars(M.R)[0]; seedRnd(9); const r0 = rnd(); seedRnd(9); steBody(M.R, f); live(M); steBody(M.R, f); o.calm = rnd() === r0;
+        /* a safety car never sends him in on its own */
+        M = go(5); f = pwCars(M.R)[0]; live(M); run(M, () => f.lap >= 8); f.pitReq = null; M.R.sc = 0; f.noPitUntil = 0; startSC(M.R, 'SC'); o.sc = !f.pitReq; M.R.pw.eng = 1; f.pitReq = null; brainSC(M.R, f, M.R.L - f.lap + 1); o.sc2 = !!f.pitReq || f.lap < 2 || 'none';
         /* BOX early: a close stop goes, a far one stays; cancel puts it back */
         M = go(4); f = pwCars(M.R)[0]; id = f.di; put(f, 'M', [[8, 'H'], [L - 4, 'S']]); live(M); run(M, () => f.lap >= 5); pwBox(M.R, f, 'H'); const a = seqs(f); pwStay(M.R, f); o.box = a === (L - 4) + 'S' && seqs(f) === '8H,' + (L - 4) + 'S';
         f.mine = [{ lap: L - 4, comp: 'S' }]; f.noPitUntil = 0; pwBox(M.R, f, 'H'); o.far = seqs(f) === (L - 4) + 'S'; pwStay(M.R, f);
@@ -43,13 +46,14 @@ const path = require('node:path');
       });
       ck(s + 'start tyre: his tyre, one compound used, no set lost, the card is picked', r.start, r);
       ck(s + 'laps, tyres, stops: add, remove, move, inside the limits; the two-tyre rule warns', r.rule && r.add && r.lap && r.lims, r);
-      ck(s + 'back to the engineer before the race; the page fits', r.eng && r.fits, r);
+      ck(s + 'back to the engineer before the race; the page fits; looking rolls no dice', r.eng && r.fits && r.calm, r);
       ck(s + 'the engineers keep the plan to the lap', r.kept.length === 3 && r.kept.every(Boolean), r.kept);
       ck(s + 'called on the plan lap; Stay out leaves the next stop alive', r.asks, r);
+      ck(s + 'a safety car waits for your answer', r.sc && r.sc2, r);
       ck(s + 'an early BOX replaces a close stop, not a far one; cancel restores it', r.box && r.far, r);
       ck(s + 'Edit plan in the race: it waits, only laps to come, then goes on', r.link && r.wait && r.ahead && r.fits2 && r.back && r.res && r.end, r);
     }));
   } catch (e) { errors.push(String(e && e.stack || e)); }
   rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d).slice(0, 900))));
-  console.log('RESULT ' + rows.filter(r => r.p).length + '/' + Math.max(14, rows.length)); console.log('ERRS ' + JSON.stringify(errors)); await browser.close();
+  console.log('RESULT ' + rows.filter(r => r.p).length + '/' + Math.max(16, rows.length)); console.log('ERRS ' + JSON.stringify(errors)); await browser.close();
 })();

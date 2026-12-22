@@ -6,6 +6,7 @@ var CHANGELOG = [
     'In the race: Edit plan next to the strategy bar changes the stops still to come. The race waits while you edit.',
     'A plan you pick is now kept. Before, the engineers worked out the stops again every lap, so only your start tyre survived. He still calls you on the lap, and for a safety car or rain.',
     'Say Stay out to one planned stop and he still calls you for the next one. An early stop takes the place of the next planned one if that is close.',
+    'Fixed: with a safety car just as your driver reached the pit entry, he could box before you had answered the call.',
     'Fixed: choosing another start tyre counted the old one as used for the two-tyre rule, and did not give the set back.'] },
   { v: '2.85.0', d: 'The engineers never cost you wind tunnel hours', date: '22 Dec 2026', l: [
     'Manager mode, Car tab: when a part left the wind tunnel the engineers picked the next design with its spare hours, and changing their pick threw half of those hours away. Now you keep every hour when you take over from them. If you already changed their pick for the design you are running, the lost hours come back when the save loads.',

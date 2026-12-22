@@ -384,6 +384,7 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - A due stop clears `R.pw.mwcMute`, so Stay out silences one stop, not the rest of the plan.
 - Editor: `steBody` (strategy page, and a sheet in the race from `ste-o`); `steCost` / `steDelta` for the time on paper, `steWarn` for warnings. Test: qa/ste.js.
 - `mwPick` now resets `f.used` and swaps the start set.
+- `brainSC` does nothing for a live player car (the SC call asks); before, `startSC` could box him in the same tick. Regression: qa/ste.js.
 
 ## 2.85.0 (22 Dec 2026): the engineers never cost you wind tunnel hours
 - src/dgo187.js. `prtStart`/`dcfPlan`: taking over an engineers' pick (`des.auto`) keeps all its hours, not half. Confirmed designs stay locked; cancelling still loses the hours.

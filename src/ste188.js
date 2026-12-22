@@ -13,9 +13,10 @@ function steCopy(a) { return (a || []).map(function (x) { return { lap: x.lap, c
 function steTake(R, f) { var n = f.mine[0]; if (n && n.lap - f.lap <= Math.max(3, R.L * STE.near)) return f.mine.shift(); return null; }
 function steSet(f, stops) { f.mine = steCopy(stops).sort(function (a, b) { return a.lap - b.lap; }); f.lock = 0; f.plan = steCopy(f.mine); }
 function steMin(R, f) { return R.pw && UI.mw && UI.mw.R === R && UI.mw.step === 'race' ? Math.floor(f.lap) + 1 : 2; }
+function stePit(R) { return R.c.pit * P2.pitS + P2.stopTraffic; }   /* not pitLossOf: that rolls the crew's time, and looking must not change the race */
 /* time lost to the flag on paper: tyres and stops, from lap `from` on tyres that have done `eff` */
 function steCost(R, f, comp, eff, from, stops) {
-  var w = plannedWear(f, R), pit = pitLossOf(f, R) + P2.stopTraffic, t = 0, k = comp, e = eff, at = from;
+  var w = plannedWear(f, R), pit = stePit(R), t = 0, k = comp, e = eff, at = from;
   steCopy(stops).concat([{ lap: R.L, comp: null }]).forEach(function (s) { for (var i = 0; i < s.lap - at; i++) t += lossAt(f, R, k, e + (i + 0.5) * w); if (s.comp) { t += pit; k = s.comp; e = 0; } at = Math.max(at, s.lap); });
   return t;
 }
@@ -39,6 +40,9 @@ function steCost(R, f, comp, eff, from, stops) {
   };
   var u0 = undercutEval;
   undercutEval = function (R, f) { return f.mine ? null : u0.apply(this, arguments); };
+  /* a safety car next to the pit entry: the engineers sent him in within the same tick, before the call reached you */
+  var c0 = brainSC;
+  brainSC = function (R, f) { if (typeof mwfLive === 'function' && mwfLive(R, f)) return; return c0.apply(this, arguments); };
   var e0 = engineerLap;
   engineerLap = function (R, f) {
     if (!f.mine) return e0.apply(this, arguments);
@@ -102,7 +106,7 @@ function steWarn(R, f, cur) {
 function steDelta(R, f, cur) {
   if (R.wet > 0.04 || !SLICK[cur.comp]) return null;
   if (!steRace(R)) return mwPlanTime(R, f, cur.comp, cur.stops) - mwPlans(R, f).reduce(function (a, p) { return Math.min(a, p.t); }, 1e9);
-  var fr = Math.max(0, Math.floor(f.lap) - 1), eff = f.pitReq ? 0 : f.eff, rem = R.L - fr, bp = planFrom(f, R, cur.comp, eff, rem, mandOf(f), pitLossOf(f, R) + P2.stopTraffic);
+  var fr = Math.max(0, Math.floor(f.lap) - 1), eff = f.pitReq ? 0 : f.eff, rem = R.L - fr, bp = planFrom(f, R, cur.comp, eff, rem, mandOf(f), stePit(R));
   return steCost(R, f, cur.comp, eff, fr, cur.stops) - steCost(R, f, cur.comp, eff, fr, bp.stops.map(function (s) { return { lap: fr + s.x, comp: s.comp }; }));
 }
 function steLine(R, f, cur) {
