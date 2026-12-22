@@ -1,7 +1,7 @@
 'use strict';
 /* ===== 2.83.0 (spb185.js): the story pack one tap after a race, manager mode =====
    The driver career has a story pack fold on its race result; a principal had to go to the Season tab for it. Now:
-     race result      a card with Download .txt, Copy, More (the full window with the other scopes)
+     race result      a card with Download .txt, Copy, More (the full window with the other scopes); PC: the same three in the bottom bar
      HQ, last race    the same download beside the last race (phone: under the recap; PC: top of the paddock inbox), so a
                       simulated race has it too; when the season is over also the whole season
    The text is storyPackText's own; nothing in it changes. */
@@ -19,6 +19,9 @@ function spbCard(S) {
   var r = (S.rr || []).filter(function (x) { return x.s === S.season; }).pop(), c = r && CIRCUITS[r.ci];
   return spbCss() + '<section class="card spb"><div class="h"><small>Story pack' + (r ? ' · S' + r.s + ' R' + (r.r + 1) : '') + '</small><b>' + (c ? esc(c.name) : 'This race') + ' as text</b></div>' +
     '<div class="b"><button class="btn" data-act="spb-dl" data-v="latest">⬇ Download .txt</button><button class="btn" data-act="spb-copy" data-v="latest">Copy</button><button class="btn" data-act="sp-open" data-v="latest">More</button></div></section>';
+}
+function spbBar() {
+  return '<button class="btn" data-act="spb-dl" data-v="latest">⬇ Story pack .txt</button><button class="btn" data-act="spb-copy" data-v="latest">Copy</button><button class="btn" data-act="sp-open" data-v="latest">More</button>';
 }
 function spbRow(S) {
   if (!(S.rr || []).some(function (x) { return x.s === S.season; })) return '';
@@ -39,10 +42,11 @@ function spbRow(S) {
     if (!S || !S.drivers) return; var v = (d && d.v) || 'latest', open = function () { A['sp-open']({ v: v }); };
     try { navigator.clipboard.writeText(spbText(v)).then(function () { toast('Story pack copied.'); }, open); } catch (e) { open(); }
   };
-  if (typeof PCX_COLS !== 'undefined' && PCX_COLS['mw-res']) PCX_COLS['mw-res'].c[0].push('spb');
   if (typeof vMwRes === 'function') { var r0 = vMwRes; vMwRes = function (S) {
     var h = r0.apply(this, arguments);
-    try { if (!spbOn(S)) return h; var i = h.lastIndexOf('<div class="mwv-acts">'); return i < 0 ? h + spbCard(S) : h.slice(0, i) + spbCard(S) + h.slice(i); } catch (e) { return h; }
+    try { if (!spbOn(S)) return h; var k = '<div class="mwv-acts">', i = h.lastIndexOf(k);
+      if (i >= 0 && typeof pcxOn === 'function' && pcxOn()) return h.slice(0, i + k.length) + spbBar() + h.slice(i + k.length);   /* PC: in the bar along the bottom, always in view */
+      return i < 0 ? h + spbCard(S) : h.slice(0, i) + spbCard(S) + h.slice(i); } catch (e) { return h; }
   }; }
   if (typeof hqxRecap === 'function') { var q0 = hqxRecap; hqxRecap = function (S) {
     var h = q0.apply(this, arguments); try { return h && spbOn(S) ? h + spbRow(S) : h; } catch (e) { return h; }
