@@ -378,6 +378,11 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.87.0 (22 Dec 2026): the rivals build their parts too (src/aib189.js)
+- Manager careers only (`prtOn`). `devPackage` called from `devInSeason` for another team runs as before, then the gain is taken off the car and waits in `t.dev.fbq` ({k, g, s, at, row, e}); `aibDue` fits it at the start of the next `devInSeason` (car, `engShare`, log entry, `S.upg` row) or at the start of `devWinter`.
+- Price: 2 x `PRT.carCost`; express (x `PRT.express`) when the rank is `AIB.desp` or more behind `t.dev.target` and the money is there.
+- `S.upg` rows of rivals now carry the first race the package runs in, as yours do. Test: qa/aib.js.
+
 ## 2.86.0 (22 Dec 2026): your own race strategy (src/ste188.js)
 - `f.mine` (list of {lap, comp}) is the plan the player picked, for a card (`mwPick`) or an edit; null means the engineer plans. `brainPlan` returns it, `undercutEval` is off for that car, `f.plan` is a copy of it.
 - Stops leave `f.mine` when the plan lap is called (`pelan`), or when another stop comes within max(3, 30% of the race) of the next planned one (`steTake`). Cancel puts it back. Empty list and one dry compound only: the engineer plans again.

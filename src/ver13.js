@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.86.0', date: '22 Dec 2026', save: 2 };
+var APEX = { ver: '2.87.0', date: '22 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.87.0', d: 'The rivals build their parts too', date: '22 Dec 2026', l: [
+    'Manager mode: the AI teams now wait a race for a new package to be built, as you do. Before, it was on their cars for the next race.',
+    'They pay your price for two cars, about 10% more than before. A principal well short of his target can pay 50% more for an express build and have it for the next race.',
+    'The news and the story pack report a rival\'s package when it is on the car. The story pack also lists what each rival has in the factory and the race it is due.'] },
   { v: '2.86.0', d: 'Your own race strategy', date: '22 Dec 2026', l: [
     'Manager mode, race strategy: each driver has a Your plan card. Set the start tyre, the lap and tyre of every stop, add or remove stops (up to four). It shows the time on paper and warns about worn tyres, missing sets and the two-tyre rule.',
     'In the race: Edit plan next to the strategy bar changes the stops still to come. The race waits while you edit.',
