@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.82.0', date: '22 Dec 2026', save: 2 };
+var APEX = { ver: '2.83.0', date: '22 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.83.0', d: 'The story pack after a race, for principals', date: '22 Dec 2026', l: [
+    'Manager mode: the race result has a story pack card. Download the race as a .txt in one tap, copy it, or open the full window for the other scopes.',
+    'HQ has the same download for the last race, so a simulated race has it too. When the season is over you can download the whole season there.'] },
   { v: '2.82.0', d: 'The You tab', date: '22 Dec 2026', l: [
     'Manager mode has a seventh tab, You: your career as a principal on one page.',
     'Your rating, where it comes from and every season\'s move; the bigger teams with the rating each one needs, and the offers you had.',
