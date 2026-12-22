@@ -19,11 +19,11 @@ const path = require('node:path');
       const pool = leadPool(S);
       const ret = { name: 'Qa Feedback', nat: 'MY', age: 36, s: N - 1, fb: 90, cons: 80, league: 'f1', sh: [1, 2, 3, 4, 5, 6].map(k => ({ s: N - 1 - k, t: t.short, pos: 8, wins: 0, pts: 20 })), cs: { starts: 120, wins: 1, titles: 0 } };
       const low = Object.assign({}, ret, { name: 'Qa Lowfb', fb: 70 });
-      S.retired.push(ret, low); UX.exTD.chance = 1;
+      S.retired.push(ret, low); UX.exTD.chance = 1; EXD.on = false;   /* 2.88.0: who applies and when is tested in exd.js */
       const got = uxExTD(S, N + 1);
       o.exTD = got.length === 1 && got[0].name === 'Qa Feedback' && got[0].exTD && pool.td.indexOf(got[0]) >= 0 && ret.td === N + 1 && !low.td && S.news.some(n => /returns as a technical director candidate/.test(n.head || ''));
       o.exTDnotTP = exTPJoin(S, N + 1).every(p => p.name !== 'Qa Feedback');
-      o.exTDrating = leadR('td', got[0]) >= 50;
+      EXD.on = true; o.exTDrating = leadR('td', got[0]) >= 50;
       UI.mtab = 'staff'; render(); const mk = app().querySelector('.stf-mk');
       o.tdAll = !!mk && mk.querySelectorAll('.stf-c').length === pool.td.length && pool.td.length > 6 && getComputedStyle(mk).display === 'grid' && side();
       o.tdChip = /Ex-F1 driver/.test(mk.innerHTML);

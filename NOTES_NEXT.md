@@ -378,6 +378,15 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.88.0 (22 Dec 2026): former drivers have to earn the top jobs (src/exd190.js, qa/exd.js)
+Player: ex-drivers as principals had become a trend, with no room for technical and management people. On the S27 save 8 of 10 principals were former drivers (the player included); four runs to S39 kept it at 7-10, and directors went from 0 to 5-9.
+- First version: a cap of 3 principals and 2 directors per grid. Player: "macam tak natural". Dropped before release; there is no quota, the causes are fixed.
+- Who applies: `exdWants`, a fixed trait (15% principal, 25% director), 3-6 winters after stopping, one a winter per job. No job in 2 winters: moves on (archived in `pool.ret`).
+- Choosing: old-team ties and reputation count at 0.3 (`EXD.name`). At least 7 career people in each pool when the market opens.
+- Renewals, all AI principals (`tpsKeep`, only while the market runs): x(1 - 0.25 a place below the target), and down to x0.2 when a free principal is 8 to 20 rating points better.
+- `exdBg`: a background for everyone else, from a name hash (no save data, no effect on ratings).
+- qa/focus.js, ux.js and stf.js switch `EXD.on` off for the checks of the rules underneath.
+
 ## 2.87.0 (22 Dec 2026): the rivals build their parts too (src/aib189.js)
 - Manager careers only (`prtOn`). `devPackage` called from `devInSeason` for another team runs as before, then the gain is taken off the car and waits in `t.dev.fbq` ({k, g, s, at, row, e}); `aibDue` fits it at the start of the next `devInSeason` (car, `engShare`, log entry, `S.upg` row) or at the start of `devWinter`.
 - Price: 2 x `PRT.carCost`; express (x `PRT.express`) when the rank is `AIB.desp` or more behind `t.dev.target` and the money is there.
