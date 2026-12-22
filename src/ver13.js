@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.87.0', date: '22 Dec 2026', save: 2 };
+var APEX = { ver: '2.88.0', date: '22 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.88.0', d: 'Engineers and managers get the top jobs again', date: '22 Dec 2026', l: [
+    'Former drivers no longer take over the paddock: about 3 of the 10 team principals and 2 of the technical directors, instead of nearly all of them. A truly good one is still hired on merit. You are never counted or held back.',
+    'It starts in the next winter market. Nobody is sacked for it: when there are too many, their contracts are renewed less often, so an existing career gets there over a few seasons.',
+    'Principals and directors who never raced in F1 now have a background (race engineer, head of strategy, team manager, aerodynamicist and more) in their file, the Director market, the news and the story pack.'] },
   { v: '2.87.0', d: 'The rivals build their parts too', date: '22 Dec 2026', l: [
     'Manager mode: the AI teams now wait a race for a new package to be built, as you do. Before, it was on their cars for the next race.',
     'They pay your price for two cars, about 10% more than before. A principal well short of his target can pay 50% more for an express build and have it for the next race.',

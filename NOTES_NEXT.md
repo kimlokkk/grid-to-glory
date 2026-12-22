@@ -378,6 +378,14 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.88.0 (22 Dec 2026): former drivers are a few of the bosses (src/exd190.js, qa/exd.js)
+Player: ex-drivers as principals had become a trend, with no room for technical and management people. On the S27 save 8 of 10 principals were former drivers (the player included); four runs to S39 kept it at 7-10, and directors went from 0 to 5-9.
+- Cause: up to 2 former drivers a winter joined each pool, the pool made a new career person only when short, and a famous name got up to 32 rating points in a team's ranking.
+- `leadFill` wrapper: a team sees every career person, the best former drivers for the seats left under `EXD.cap` (3 principals, 2 directors) and any at `EXD.star` or above. At least `EXD.pool` (7) career people are in each pool when the market opens. `hhMove` follows the same rule.
+- Over the cap a contract is renewed at x0.4 (`tpsKeep`); nobody is sacked for it. The player (`p.me`) is never counted or filtered.
+- `exdBg`: a background for everyone else, from a name hash (no save data, no effect on ratings).
+- Same four runs after: principals 5-6 in S28, 3-4 from about S32 (player included), directors mostly 2.
+
 ## 2.87.0 (22 Dec 2026): the rivals build their parts too (src/aib189.js)
 - Manager careers only (`prtOn`). `devPackage` called from `devInSeason` for another team runs as before, then the gain is taken off the car and waits in `t.dev.fbq` ({k, g, s, at, row, e}); `aibDue` fits it at the start of the next `devInSeason` (car, `engShare`, log entry, `S.upg` row) or at the start of `devWinter`.
 - Price: 2 x `PRT.carCost`; express (x `PRT.express`) when the rank is `AIB.desp` or more behind `t.dev.target` and the money is there.
