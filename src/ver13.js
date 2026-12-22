@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.83.0', date: '22 Dec 2026', save: 2 };
+var APEX = { ver: '2.84.0', date: '22 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.84.0', d: 'An offer that cannot be made says why', date: '22 Dec 2026', l: [
+    'Manager mode, Drivers tab: when both seats are taken or the pay is over your driver budget, the Offer or Renew button did nothing. It now reads Seats full or Over budget, and a tap explains it: who holds the seats, or the sums and the pay that would fit.',
+    'The scout report shows the same reason.'] },
   { v: '2.83.0', d: 'The story pack after a race, for principals', date: '22 Dec 2026', l: [
     'Manager mode: the race result has a story pack card. Download the race as a .txt in one tap, copy it, or open the full window for the other scopes.',
     'HQ has the same download for the last race, so a simulated race has it too. When the season is over you can download the whole season there.'] },
