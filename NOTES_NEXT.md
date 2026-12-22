@@ -378,6 +378,13 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.82.0 (22 Dec 2026): the You tab (you184.js)
+
+- `MHQ.tabs` gets `['you','You','you']` (last, after Money; new `ICO.you`). `vMhq` wrapper swaps `mhqHQ` for `youPage` on that tab, like the Season tab in ux169. PC: `PCX_COLS.you` three columns.
+- `youPage`: profile (`youHero`), rating (`youRating`, from `tprState`), bigger teams (`youTeams`, `tprWatch` + the offers log), contract and board (`youContract`, `brdState`, `S.mgr.patLog`), record (`youRecord`, `stpLegacy` and `S.mgr.hist`), as a driver (`youDriver`, `me.exd`), trophy cabinet (`awmCabinetHTML`).
+- tpr183: `tprCard` and `tprCss` removed; HQ (phone `mhqHQ`, PC `pcxHQ`) shows `tprStrip` only when `tprTop` (round 0 or an offer waiting), a button to the You tab.
+- qa/tpr.js section 6 tests the strip and the You tab.
+
 ## 2.81.0 (21 Dec 2026): your rating as principal is what you do (tpr183.js)
 
 - `S.mgr.tpr {v, base, leg, r, log[{s,rank,tg,pace,d,r,old}], offers[], last, nr}`. `tprState` inits once: `TPR.base` 45 + `tprLegacy(me)` (me.exd: ti x1.5, w x0.04, min(ns,15) x0.3, cap 20) and replays `S.mgr.patLog` (pace null). `tprDelta(r, rank, tg, pace)`: +-2 a place vs target (cap 8), +-1 a place vs car pace (cap 3), +4 champion; a gain x clamp((100-r)/40, 0.35, 1).
