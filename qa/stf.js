@@ -17,10 +17,12 @@ const path = require('node:path');
       const logs = []; S.teams.forEach(t => [t.dev.tdp, t.dev.tp].forEach(p => (p && p.stfLog || []).forEach(x => logs.push(x.d))));
       out.logs = { n: logs.length, max: Math.max(...logs.map(Math.abs)) };
       out.prev = !!(S.stf.prev && S.stf.prev.end && S.stf.prev.end.length === S.teams.length) && S.stf.snap === null;
+      if (typeof EXD !== 'undefined') EXD.on = false;   /* 2.88.0 weighs the reputation again (exd.js) */
       /* a famous former driver: a rookie rating, his titles become reputation */
       const p = { name: 'QA Legend', exd: { ns: 15, ti: 8, w: 120 } }, rr = stfRookie(S, p, { fb: 97, cons: 97 });
       out.rookie = { r: rr, screen: staffShow(rr), rep: p.rep, pot: p.pot, bonus: stfRep(S, p) };
       const q = { name: 'QA Journeyman', exd: { ns: 8, ti: 0, w: 2 } }; stfRookie(S, q, { fb: 72, cons: 74 }); out.rookie.rep2 = q.rep; out.rookie.bonus2 = stfRep(S, q);
+      if (typeof EXD !== 'undefined') EXD.on = true;
       /* off: nothing moves */
       STF.off = true; seedRnd(17); S = newProCareer('QA', 'pace', 7, 'f1'); closeModal(); while (S.round < seasonRounds(S)) race(); endSeason(S); startNewSeason(S, S.drivers[S.pi].team, 1, null, {});
       out.off = S.teams.every(t => !(t.dev.tdp && t.dev.tdp.stfLog) && !(t.dev.tp && t.dev.tp.stfLog)); STF.off = false;

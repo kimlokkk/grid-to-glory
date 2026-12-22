@@ -31,6 +31,7 @@ const path = require('node:path');
       ck('staff ratings show on the 50-99 scale', staffShow(0) === 50 && staffShow(100) === 99 && staffShow(50) === 75);
       let pots = []; for (let i = 0; i < 400; i++) pots.push(stPot(S)); const pm = pots.reduce((a, x) => a + x, 0) / pots.length;
       ck('new principals and directors are stronger (potential about 60 inside, 79 on screen)', pm > 57 && pm < 64 && Math.min(...pots) >= 20, pm);
+      if (typeof EXD !== 'undefined') EXD.on = false;   /* 2.88.0 has its own test (exd.js): here the rules underneath */
       const N = S.season + 1; S.retired = S.retired || []; S.retired.push({ name: 'Test Veteran', nat: 'GB', age: 39, exitSeason: S.season, league: 'f1', cs: { starts: 180, wins: 30, titles: 2 }, sh: [1, 2, 3, 4, 5, 6, 7].map(k => ({ s: k, league: 'f1', t: S.teams[2].short })), fb: 85, cons: 88, pace: 85, race: 84, wet: 80, tyre: 86 });
       let got = []; for (let k = 0; k < 4 && !got.length; k++) { S.retired[S.retired.length - 1].name = 'Test Veteran ' + k; got = exTPJoin(S, N).filter(p => /^Test Veteran/.test(p.name)); }
       ck('a retired F1 driver can join the principal pool, with his record', got.length && got[0].exd && got[0].exd.w === 30 && got[0].exTeam === S.teams[2].id && leadPool(S).tp.indexOf(got[0]) >= 0, got[0] && got[0].exd);
