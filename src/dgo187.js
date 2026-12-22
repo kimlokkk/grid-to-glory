@@ -27,7 +27,18 @@ function dgoSheet(S, o) {
   if (o.pick) h += '<div class="dcf-rs"><span><b>Next design</b><small>The engineers picked the ' + prtPart(o.pick.p).n.toLowerCase() + (o.pick.done > 0 ? ' (' + prtH(o.pick.done) + ' in). Pick your own and keep every hour.' : '. You can pick your own.') + '</small></span><button class="btn sm pri" data-act="dgo-car">Choose</button></div>';
   return h + '<div class="dcf-acts"><button class="btn" data-act="dgo-go">Leave it to the engineers</button></div>';
 }
+/* a save from before 2.85: the design running now was confirmed over an engineers' pick and lost half its hours; give them back, once.
+   Hours at the confirm = hours now less the races since; what was kept equals what was lost. At most one race's hours, the most a
+   part can leave behind. */
+function dgoRepair(g, ver) {   /* ver: the version that wrote the save (migrate stamps the current one) */
+  var m = g && g.mgr, st = m && m.prt, des = st && st.des; if (!m || m.dgoFix || g.mode !== 'pro') return 0;
+  m.dgoFix = 1; if (dcfVer(ver) >= dcfVer('2.85.0') || !des || !des.lock || des.at == null || st.s !== g.season || !(st.hrsLast > 0)) return 0;
+  var back = clamp(des.done - Math.max(0, g.round - des.at) * st.hrsLast, 0, st.hrsLast); if (back < 0.005) return 0;
+  des.done += back; prtSay(st, g, prtPart(des.p).n + ': the ' + prtH(back) + ' lost when you took over from the engineers are back.');
+  m.dgoFix = +back.toFixed(4); return back;
+}
 (function () {
+  if (typeof migrate === 'function') { var mg0 = migrate; migrate = function (o) { var ver = o && o.appVer, g = mg0.apply(this, arguments); try { dgoRepair(g, ver); } catch (e) { } return g; }; }
   if (typeof A === 'undefined' || typeof dcfPlan !== 'function' || typeof prtStart !== 'function') return;
   var s0 = prtStart; prtStart = function (S, t, p) {
     var st = prtState(S), all = dgoOn(S) && st.des && !st.des.lock ? st.des.done : null, r = s0.apply(this, arguments);

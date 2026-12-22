@@ -32,16 +32,21 @@ const path = require('node:path');
         if (st.des.auto) st.des.done = 0; render(); A['mgr-race']({}); o.once = { ran: S.round === R2 + 2, key: st.gk }; closeModal();
         /* the weekend button too, with too little money: no build button */
         st.des = { p: 'rw', f: 'bal', rush: false, done: prtNeed(S, { p: 'rw' }) + 0.1, auto: false, lock: true }; mgrRace(S); closeModal(); t.fin.cash = 0; A['mw-go0']({}); o.poor = { ask: !UI.mw && /Not enough money/.test(md()), none: !document.querySelector('[data-act="dgo-build"]') };
-        tap('[data-act="dgo-go"]'); o.wk = !!UI.mw && UI.screen === 'mw'; return o;
+        tap('[data-act="dgo-go"]'); o.wk = !!UI.mw && UI.screen === 'mw';
+        /* a save from before 2.85: the lost half comes back once, also after a race; nothing after a cancel or for a 2.85 save */
+        const mk = (ver, half, k) => { const g = JSON.parse(JSON.stringify(S)); delete g.mgr.dgoFix; g.appVer = ver; g.round = 5; g.mgr.prt.s = g.season; g.mgr.prt.hrsLast = 0.45; g.mgr.prt.des = { p: 'fl', f: 'bal', rush: false, done: half + k * 0.45, auto: false, lock: true, at: 5 - k }; return g; };
+        const f = (ver, half, k) => { const g = mk(ver, half, k), d = g.mgr.prt.des.done; const m = migrate(g), x = m.mgr.prt.des.done - d; return [x, migrate(m).mgr.prt.des.done - d]; };
+        const a = f('2.84.0', 0.115, 0), b = f('2.84.0', 0.115, 1), c1 = f('2.84.0', 0, 1), d1 = f('2.85.0', 0.115, 0); o.fix = { now: near(a[0], 0.115) && near(a[1], 0.115), later: near(b[0], 0.115), cancel: near(c1[0], 0), neu: near(d1[0], 0) }; return o;
       });
       const all = x => Object.values(x).every(Boolean);
       ck(s + 'the race stops for a part to build and an engineers\' pick, and it fits', all(r.pre) && all(r.rem), r);
       ck(s + 'Build both orders the part for both cars and keeps the reminder for the design', all(r.build) && r.car, r.build);
       ck(s + 'taking over keeps every hour, and the sheet says so', all(r.sheet) && all(r.take), [r.sheet, r.take]);
       ck(s + 'nothing open: straight to the race; left to the engineers: asked once', r.free && all(r.leave) && r.once.ran, [r.free, r.leave, r.once]);
+      ck(s + 'an older save gets its lost half back, once', all(r.fix), r.fix);
       ck(s + 'the race weekend asks too; no build button without the money', all(r.poor) && r.wk, r);
     }));
   } catch (e) { errors.push(String(e && e.stack || e)); }
   rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d).slice(0, 900))));
-  console.log('RESULT ' + rows.filter(r => r.p).length + '/' + Math.max(10, rows.length)); console.log('ERRS ' + JSON.stringify(errors)); await browser.close();
+  console.log('RESULT ' + rows.filter(r => r.p).length + '/' + Math.max(12, rows.length)); console.log('ERRS ' + JSON.stringify(errors)); await browser.close();
 })();
