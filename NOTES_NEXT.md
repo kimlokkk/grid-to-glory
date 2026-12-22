@@ -378,6 +378,11 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.83.0 (22 Dec 2026): the story pack after a race, manager mode (spb185.js)
+
+- `vMwRes` wrapper: `spbCard` before the buttons (Download `spb-dl`, Copy `spb-copy`, More `sp-open`). `hqxRecap` (phone HQ) and `pcxInbox` (PC HQ) wrappers: `spbRow`, plus the whole season when it is over. The text is `storyPackText`'s own.
+- qa/spb.js.
+
 ## 2.82.0 (22 Dec 2026): the You tab (you184.js)
 
 - `MHQ.tabs` gets `['you','You','you']` (last, after Money; new `ICO.you`). `vMhq` wrapper swaps `mhqHQ` for `youPage` on that tab, like the Season tab in ux169. PC: `PCX_COLS.you` three columns.
