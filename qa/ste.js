@@ -32,7 +32,7 @@ const path = require('node:path');
           M = go(sd); f = pwCars(M.R)[0]; id = f.di; put(f, 'H', [[6, 'M'], [12, 'M']]); live(M); let c = run(M, c => (c && c.k === 'pit' && c.di === id) || M.R.sc || f.dnf); if (M.R.sc || f.dnf) continue;
           const a = f.lap === 6 && c.comp === 'M' && seqs(f) === '12M'; A['mw-cb']({ v: 'pstay|' + id }); M.run.pause = true; c = run(M, c => (c && c.k === 'pit' && c.di === id) || M.R.sc || f.dnf); if (M.R.sc || f.dnf) continue; o.asks = a && f.lap === 12 && c.comp === 'M' && f.stops === 0; break;
         }
-        M = go(6); f = pwCars(M.R)[0]; seedRnd(9); const r0 = rnd(); seedRnd(9); steBody(M.R, f); live(M); steBody(M.R, f); o.calm = rnd() === r0;
+        M = go(6); f = pwCars(M.R)[0]; const calm = () => { seedRnd(9); const r0 = rnd(); seedRnd(9); steBody(M.R, f); return rnd() === r0; }; o.calm = calm(); live(M); o.calm = o.calm && calm();
         /* a safety car never sends him in on its own */
         M = go(5); f = pwCars(M.R)[0]; live(M); run(M, () => f.lap >= 8); f.pitReq = null; M.R.sc = 0; f.noPitUntil = 0; startSC(M.R, 'SC'); o.sc = !f.pitReq; M.R.pw.eng = 1; f.pitReq = null; brainSC(M.R, f, M.R.L - f.lap + 1); o.sc2 = !!f.pitReq || f.lap < 2 || 'none';
         /* BOX early: a close stop goes, a far one stays; cancel puts it back */
