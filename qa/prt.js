@@ -16,8 +16,8 @@ const path = require('node:path');
       o.hours = { des: !!st.des, done: st.des.done > 0, prog0: !t.dev.prog, rc: st.rc === S.round };
       UI.screen = 'hub'; UI.mtab = 'car'; render();
       o.tab = { tiles: q('.prv-pt').length === 8, cars: q('.prv-car').length === 2, des: !!q('.prv-tun')[0], grid: /against the grid/.test(document.body.textContent) };
-      /* switching part keeps half the hours */
-      const d0 = st.des.done, other = st.des.p === 'sus' ? 'brk' : 'sus'; A['prt-p']({ v: other }); A['dcf-go'](); o.swap = Math.abs(st.des.done - d0 / 2) < 1e-9 && st.des.p === other;
+      /* switching from the engineers' pick keeps every hour (2.85) */
+      const d0 = st.des.done, other = st.des.p === 'sus' ? 'brk' : 'sus'; A['prt-p']({ v: other }); A['dcf-go'](); o.swap = Math.abs(st.des.done - d0) < 1e-9 && st.des.p === other;
       /* 2.80: focus and rush are set in the confirm sheet; a confirmed design is locked, so cancel it and start again */
       st.des.lock = false; A['prt-f']({ v: 'safe' }); A['dcf-rush'](); A['dcf-go'](); o.opts = st.des.f === 'safe' && st.des.rush === true; st.des.lock = false; A['prt-p']({ v: st.des.p }); A['dcf-f']({ v: 'bal' }); A['dcf-rush'](); A['dcf-go']();
       /* finish the design on the next race */
@@ -53,7 +53,7 @@ const path = require('node:path');
     ck('design office is on for a manager save', r.on, r);
     ck('race hours go into the design (not the AI package)', Object.values(r.hours).every(Boolean), r.hours);
     ck('Car tab: two cars, the design office, eight parts, the grid', Object.values(r.tab).every(Boolean), r.tab);
-    ck('another part keeps half the hours', r.swap, r);
+    ck('another part keeps the hours of an engineers\' pick', r.swap, r);
     ck('focus and rush are set', r.opts, r);
     ck('a finished design comes out of the tunnel with an estimate', Object.values(r.tunnel).every(Boolean), r.tunnel);
     ck('build buttons for both cars', r.buildBtns, r);

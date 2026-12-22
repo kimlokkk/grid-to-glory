@@ -378,6 +378,11 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.85.0 (22 Dec 2026): the engineers never cost you wind tunnel hours
+- src/dgo187.js. `prtStart`/`dcfPlan`: taking over an engineers' pick (`des.auto`) keeps all its hours, not half. Confirmed designs stay locked; cancelling still loses the hours.
+- Reminder sheet before a race (`mw-go0`, `pw-go`, `mgr-race`) when a finished part is not ordered or the design is the engineers' pick. Asked once per state (`S.mgr.prt.gk`). `mgrRace` itself is not gated.
+- qa/dgo.js; dcf.js and prt.js expect all hours kept.
+
 ## 2.84.0 (22 Dec 2026): an offer that cannot be made says why (ofr186.js)
 
 - `ofrBlock(S, uid, lvl)`: null, or the reason `drvOffer` stops before asking the driver (seats, driver budget). `drv-sign` / `drv-renew` show it in a window; `mhqDrv` marks the buttons (`.ofr-no`); `sctReport` has a line in place of the button. Rules unchanged.
