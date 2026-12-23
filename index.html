@@ -12114,8 +12114,11 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.89.0', date: '23 Dec 2026', save: 2 };
+var APEX = { ver: '2.89.1', date: '23 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.89.1', d: 'The Shelve button is gone', date: '23 Dec 2026', l: [
+    'Manager mode, Car tab: the Shelve button is removed. It threw away most of the part in the wind tunnel and also stopped the research for next year\'s car, the opposite of what it said. All in does that job properly. A season already shelved opens again on All in.',
+    'Next year\'s car: "Against the grid" now says what the leading team has banked and how much more that is than yours.'] },
   { v: '2.89.0', d: 'Team orders he can live with', date: '23 Dec 2026', l: [
     'Manager mode, Swap them: a driver now accepts it when the car behind has tyres 4 laps better, and softer tyres count (3 laps a step). Before, it took 5 laps newer and the compound was ignored. A swap he sees a reason for costs 2 trust instead of 3, one without a reason 5 instead of 7.',
     'After the race the swap is judged. If it worked (the car let through gained another place or pulled 3 seconds clear), most or all of the trust comes back. Give the place back in the same race and the loss is gone.',
@@ -31324,7 +31327,7 @@ function uxRsGrid(S) {
       var bars = ''; for (var j = 0; j < n; j++) { var v = r.h && r.h[j] != null ? r.h[j] : null; bars += '<i class="' + (v == null ? 'o' : '') + '" style="height:' + (v == null ? 4 : Math.max(4, v)) + '%" title="R' + (j + 1) + (v != null ? ' · ' + v + '%' : '') + '"></i>'; }
       var add = '<div class="ux-rs" style="--tc:' + t.color + '"><div class="ux-go">' + go + '</div>' +
         '<div class="ux-rs-k"><div><small>Banked for S' + (S.season + 1) + '</small><b>' + est.toFixed(3) + 's</b><em>a lap faster, estimate</em></div>' +
-        '<div><small>Against the grid</small><b>' + rk + '/' + G.length + '</b><em>' + (rk === 1 ? 'most research banked' : 'behind ' + esc(G[0].t.short) + ' ' + G[0].e.toFixed(3) + 's') + '</em></div>' +
+        '<div><small>Against the grid</small><b>' + rk + '/' + G.length + '</b><em>' + (rk === 1 ? 'most research banked' : esc(G[0].t.short) + ' lead with ' + G[0].e.toFixed(3) + 's, ' + (G[0].e - est).toFixed(3) + 's more than you') + '</em></div>' +
         '<div><small>Last race</small><b class="' + (dlt != null && dlt >= 0.0005 ? 'ux-up' : '') + '">' + (dlt == null ? '–' : '+' + Math.max(0, dlt).toFixed(3) + 's') + '</b><em>' + (dlt == null ? 'shows after a race' : 'added to next year') + '</em></div></div>' +
         '<div><small class="dim">Split race by race (to next year)</small><div class="ux-hist">' + bars + '</div></div>' +
         '<p class="mhq-note" style="margin:0">The cost: this year\'s parts get ' + (100 - sh) + '% of the hours, so new parts come ' + (sh >= 50 ? 'much ' : '') + 'slower. What is banked joins next year\'s car in the winter.</p></div>';
@@ -34220,6 +34223,22 @@ function truRepair(g) {
   if (typeof driverStandings === 'function' && typeof pushNews === 'function') { var w0 = pushNews; pushNews = function (S, n) {
     try { var t = n && n.head === 'Summer break: the factories close' && S.mgr ? moodTeam(S) : null; if (t) n.sub = n.sub.replace(/ ?Target P\d+, you are P\d+\./, '').replace(' Factories close for the break', ' Target P' + t.dev.target + ' in the constructors\', you are P' + (teamStandings(S).indexOf(t) + 1) + '. Factories close for the break'); } catch (e) { }
     return w0.apply(this, arguments); }; }
+})();
+'use strict';
+/* ===== 2.89.1 No Shelve button where research runs (manager) =====
+   Player: "ada button shelve, kena tekan ke". Shelve (mhq124) is from before research106: it threw away the design in hand but 30%,
+   and devInSeason then skips a shelved team, so its research for next year stopped too. On the player's S27 save (14 runs each):
+   All in = next car #5.6, All in + Shelve = #10. All in does what the button promised, so the button goes while research is on.
+   A season already shelved this way opens again on load, with the split on All in. */
+var SHV = { on: true };
+function shvOff(S) { return SHV.on && typeof rshOn === 'function' && rshOn(S); }
+(function () {
+  if (typeof mhqCar === 'function') { var c0 = mhqCar; mhqCar = function (S, t) { var h = c0.apply(this, arguments); return shvOff(S) ? h.replace(/<button[^>]*data-act="mhq-shelve"[^>]*>[^<]*<\/button>/g, '') : h; }; }
+  if (typeof A !== 'undefined' && A['mhq-shelve']) { var a0 = A['mhq-shelve']; A['mhq-shelve'] = function () { if (!shvOff(S)) return a0.apply(this, arguments); }; }
+  if (typeof migrate === 'function') { var m0 = migrate; migrate = function () {
+    var g = m0.apply(this, arguments);
+    try { var t = g && g.mgr && g.mgr.off && shvOff(g) ? offMyTeam(g) : null; if (t && t.dev && t.dev.banked && g.round < seasonRounds(g)) { t.dev.banked = false; g.mgr.off.rs = 'all'; } } catch (e) { }
+    return g; }; }
 })();
 'use strict';
 /* ===== Era rating (2.53): the car numbers on screen follow the era =====
