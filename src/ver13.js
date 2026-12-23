@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.88.0', date: '22 Dec 2026', save: 2 };
+var APEX = { ver: '2.89.0', date: '23 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.89.0', d: 'Team orders he can live with', date: '23 Dec 2026', l: [
+    'Manager mode, Swap them: a driver now accepts it when the car behind has tyres 4 laps better, and softer tyres count (3 laps a step). Before, it took 5 laps newer and the compound was ignored. A swap he sees a reason for costs 2 trust instead of 3, one without a reason 5 instead of 7.',
+    'After the race the swap is judged. If it worked (the car let through gained another place or pulled 3 seconds clear), most or all of the trust comes back. Give the place back in the same race and the loss is gone.',
+    'Trust can now grow: a strong finish for the car or a podium lifts it, and a bad mood fades race by race.',
+    'The pit wall shows how he will take the swap before you press it. A swap already made this season is judged again from the race record.',
+    'Fixed: the summer break news said "you are P0". It now gives your team\'s target and place.'] },
   { v: '2.88.0', d: 'Engineers and managers get the top jobs again', date: '22 Dec 2026', l: [
     'Former drivers no longer take over the paddock. Only some of them want to run a team, they spend at least three winters in smaller jobs first, and one who finds no job in two winters moves on.',
     'A famous name still opens the door, but a team now looks much more at how good he is. More engineers, strategists and managers are waiting when the market opens.',
