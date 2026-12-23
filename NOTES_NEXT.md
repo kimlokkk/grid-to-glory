@@ -378,6 +378,14 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.89.0 (23 Dec 2026): team orders he can live with (src/tru191.js, qa/tru.js)
+Player: at R11 Ng (medium, just pitted) sat behind Phromma (hard, 4 laps older); the swap cost trust as "cannot see a reason", and "susah nak dorang happy".
+- `truEdge`: laps newer + 3 a compound step; 4 or more is a reason (`MOOD.swap.tyre` -2, `none` -5). Title-fight rules unchanged.
+- The swap is kept in `S.mgr.mood.sw` and judged from the race record (`truRace`): worked = finished above the place given, or 3 s clear of the other car. Tyre call: all back; no reason: all but 2. Swapped back in the race: undone.
+- Results: +1 for a finish 3 places better than the car rank gives (2 x rank - 3), +3 for a podium, up to +12; below zero +0.5 a race. No form effect.
+- `truHint` on the pit wall orders tab and the nose-to-tail call. `truRepair` re-judges this season's swaps booked at the old values, once.
+- Summer break news: the team's target and place for a principal (was the retired player's, "P0").
+
 ## 2.88.0 (22 Dec 2026): former drivers have to earn the top jobs (src/exd190.js, qa/exd.js)
 Player: ex-drivers as principals had become a trend, with no room for technical and management people. On the S27 save 8 of 10 principals were former drivers (the player included); four runs to S39 kept it at 7-10, and directors went from 0 to 5-9.
 - First version: a cap of 3 principals and 2 directors per grid. Player: "macam tak natural". Dropped before release; there is no quota, the causes are fixed.

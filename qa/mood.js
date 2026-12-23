@@ -48,6 +48,7 @@ const path = require('node:path');
       o.tab = /Dressing room/.test(html) && /mood-bar/.test(html) && (html.indexOf('Dressing room') < html.indexOf('hqx-sec">Scouting'));
       o.noSide = document.documentElement.scrollWidth <= window.innerWidth + 1;
       /* winter fade */
+      if (typeof TRU !== 'undefined') TRU.on = false; /* 2.89: a bad mood also heals race by race; here the winter alone */
       moodState(S).t[A.uid] = -20; S.drivers.forEach(d => { d.pts = 0; }); S.round = 0;
       while (S.round < seasonRounds(S)) mgrRace(S); endSeason(S); startNewSeason(S, null, null); o.fade = Math.abs((moodState(S).t[A.uid] || 0) - (-20 * MOOD.fade)) < 0.11;
       /* off switch */
