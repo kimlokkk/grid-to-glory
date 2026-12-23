@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.89.0', date: '23 Dec 2026', save: 2 };
+var APEX = { ver: '2.89.1', date: '23 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.89.1', d: 'The Shelve button is gone', date: '23 Dec 2026', l: [
+    'Manager mode, Car tab: the Shelve button is removed. It threw away most of the part in the wind tunnel and also stopped the research for next year\'s car, the opposite of what it said. All in does that job properly. A season already shelved opens again on All in.',
+    'Next year\'s car: "Against the grid" now says what the leading team has banked and how much more that is than yours.'] },
   { v: '2.89.0', d: 'Team orders he can live with', date: '23 Dec 2026', l: [
     'Manager mode, Swap them: a driver now accepts it when the car behind has tyres 4 laps better, and softer tyres count (3 laps a step). Before, it took 5 laps newer and the compound was ignored. A swap he sees a reason for costs 2 trust instead of 3, one without a reason 5 instead of 7.',
     'After the race the swap is judged. If it worked (the car let through gained another place or pulled 3 seconds clear), most or all of the trust comes back. Give the place back in the same race and the loss is gone.',

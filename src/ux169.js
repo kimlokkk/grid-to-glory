@@ -153,7 +153,7 @@ function uxRsGrid(S) {
       var bars = ''; for (var j = 0; j < n; j++) { var v = r.h && r.h[j] != null ? r.h[j] : null; bars += '<i class="' + (v == null ? 'o' : '') + '" style="height:' + (v == null ? 4 : Math.max(4, v)) + '%" title="R' + (j + 1) + (v != null ? ' · ' + v + '%' : '') + '"></i>'; }
       var add = '<div class="ux-rs" style="--tc:' + t.color + '"><div class="ux-go">' + go + '</div>' +
         '<div class="ux-rs-k"><div><small>Banked for S' + (S.season + 1) + '</small><b>' + est.toFixed(3) + 's</b><em>a lap faster, estimate</em></div>' +
-        '<div><small>Against the grid</small><b>' + rk + '/' + G.length + '</b><em>' + (rk === 1 ? 'most research banked' : 'behind ' + esc(G[0].t.short) + ' ' + G[0].e.toFixed(3) + 's') + '</em></div>' +
+        '<div><small>Against the grid</small><b>' + rk + '/' + G.length + '</b><em>' + (rk === 1 ? 'most research banked' : esc(G[0].t.short) + ' lead with ' + G[0].e.toFixed(3) + 's, ' + (G[0].e - est).toFixed(3) + 's more than you') + '</em></div>' +
         '<div><small>Last race</small><b class="' + (dlt != null && dlt >= 0.0005 ? 'ux-up' : '') + '">' + (dlt == null ? '–' : '+' + Math.max(0, dlt).toFixed(3) + 's') + '</b><em>' + (dlt == null ? 'shows after a race' : 'added to next year') + '</em></div></div>' +
         '<div><small class="dim">Split race by race (to next year)</small><div class="ux-hist">' + bars + '</div></div>' +
         '<p class="mhq-note" style="margin:0">The cost: this year\'s parts get ' + (100 - sh) + '% of the hours, so new parts come ' + (sh >= 50 ? 'much ' : '') + 'slower. What is banked joins next year\'s car in the winter.</p></div>';
