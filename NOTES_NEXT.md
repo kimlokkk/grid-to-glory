@@ -378,6 +378,9 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.89.1 (23 Dec 2026): no Shelve button while research runs (src/shv192.js, qa/shv.js)
+`mhq-shelve` set `dev.banked`; `devInSeason` returns early for a banked team, so `rshAdd` never ran again. S27 save, 14 runs: All in #5.6 next year, with Shelve #10. Button and action are off while `rshOn`; a banked season is reopened on load with the split on All in. The rank text in ux169 named the leader's total as if it were the gap.
+
 ## 2.89.0 (23 Dec 2026): team orders he can live with (src/tru191.js, qa/tru.js)
 Player: at R11 Ng (medium, just pitted) sat behind Phromma (hard, 4 laps older); the swap cost trust as "cannot see a reason", and "susah nak dorang happy".
 - `truEdge`: laps newer + 3 a compound step; 4 or more is a reason (`MOOD.swap.tyre` -2, `none` -5). Title-fight rules unchanged.

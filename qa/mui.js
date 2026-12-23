@@ -20,7 +20,7 @@ const path = require('node:path');
       const ro = devThresholdLead(S, other, 5, null); A['mhq-tm']({ v: 'auto' }); S.mgr.noPrt = false;
       o.tm = { rb, re, ro, ok: rb === 2.0 && re === 1.0 && ro !== 2.0 && ro !== 1.0 };
       /* shelving: two taps, then banked */
-      tab('car'); A['mhq-shelve'](); const once = t.dev.banked; A['mhq-shelve'](); o.shelve = { once: !!once, done: !!t.dev.banked, bank: t.dev.bank > 0 };
+      SHV.on = false; /* 2.89.1: the button is off while research runs; its own rule is checked here */ tab('car'); A['mhq-shelve'](); const once = t.dev.banked; A['mhq-shelve'](); o.shelve = { once: !!once, done: !!t.dev.banked, bank: t.dev.bank > 0 }; SHV.on = true;
       const dr = tab('drv'); o.drv = { market: /Driver market|Scouts \d\/4 watching/i.test(dr), offers: document.querySelectorAll('[data-act="drv-sign"]').length >= 5, plan: !/Weekend plan/.test(dr) };
       const sf = tab('staff'); o.staff = { td: /Tech(nical)? director/i.test(sf), approach: document.querySelectorAll('[data-act="off-td"]').length >= 3, fac: /Wind tunnel/.test(sf), money: t.fin.fund <= FIN.cap ? /No money above the cap/.test(sf) : true };
       const fn = tab('fin'); o.fin = { board: /The board/.test(fn) && /patience/i.test(fn), cash: /Sponsors/.test(fn) };
