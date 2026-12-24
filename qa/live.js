@@ -23,7 +23,7 @@ const { assert, chooseStyle, clickUI, throughQuali } = require('./flow');
   assert.deepEqual(await pg.evaluate('({round:S.round,results:S.results.length,live:S.live})'), {round:2,results:2,live:null});
   /* bendera berkotak: keputusan dikunci sebelum "View results" */
   await toRace(); await click('[data-act=r-fast]');
-  for (let i = 0; i < 2500; i++) { await tick(250); if (await has('[data-act=r-done]')) break; if (await has('[data-act=pc-yes]')) await click('[data-act=pc-yes]'); if (await has('[data-act=r-ff]')) await click('[data-act=r-ff]'); }
+  for (let i = 0; i < 2500; i++) { await tick(250); if (await has('[data-act=r-done]')) break; if (await has('[data-act=pc-yes]')) await click('[data-act=pc-yes]'); if (await has('[data-act=to-yes]')) await click('[data-act=to-yes]'); /* team orders pause the race until answered */ if (await has('[data-act=r-ff]')) await click('[data-act=r-ff]'); }
   console.log('chequered: round', await pg.evaluate('S.round'), 'results', await pg.evaluate('S.results.length'), 'step', await pg.evaluate('UI.wk.step'), 'rep', await pg.evaluate('!!UI.wk.rep'));
   assert.equal(await has('[data-act=r-done]'), true, 'race reaches the flag');
   assert.equal(await pg.evaluate('!!UI.wk.rep'), true);
