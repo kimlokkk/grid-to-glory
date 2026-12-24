@@ -33,7 +33,7 @@ function rdpHTML(t, dossier) {
   var tdR = leadRating('td', t.dev.td), q = (d3 ? rd3Q(t) : 0.8 + 0.4 * tdR / 100) * (typeof chnFac === 'function' ? chnFac(S, t, 'aero') : 1) * (rules ? RSH.rulesMul : 1);
   var est = typeof rshEst === 'function' ? rshEst(S, t) : 0;
   if (d3 && typeof rd3Carry === 'function') est += rd3Carry(S, t);
-  var ready = !rules ? ['', 'No change'] : t.dev.regDecided ? (t.dev.regReady ? ['ok', 'Prepared'] : ['no', 'Not prepared']) : ['', 'Decision mid-season'];
+  var ready = !rules ? ['', 'No change'] : t.dev.regDecided ? (t.dev.regReady ? ['ok', 'Prepared'] : ['no', 'Not prepared']) : typeof rdyOf === 'function' && rdyOf(S, t) ? ['', rdyOf(S, t).pct + '% ready'] : ['', 'Decision mid-season'];
   var col = t.color || '#e2342b';
   var h = '<section class="card team-panel rdp rdp-' + st[0] + (dossier ? ' rdp-dos' : '') + '" style="--tc:' + esc(col) + '">';
   h += '<div class="rdp-head"><div><small>R&amp;D programme</small><h2>S' + N + ' car <i>vs</i> S' + nx + '</h2></div><span class="rdp-st"><i></i>' + st[1] + '</span></div>';
@@ -45,7 +45,7 @@ function rdpHTML(t, dossier) {
   h += '<div class="rdp-pk"><div><small>Upgrades brought in S' + N + '</small><b>' + np + '</b></div>' + (ds && ds.k && !(r && r.wo) && S.round < total ? '<div class="r"><small>Next package</small><b>' + (nm[ds.k] || ds.k) + ' <i>' + Math.min(100, Math.round(ds.prog / ds.th * 100)) + '%</i></b></div>' : '<div class="r"><small>Next package</small><b>' + (r && r.wo ? 'S' + nx + ' car' : 'Winter car') + '</b></div>') + '</div>';
   h += '<div class="rdp-tiles"><div><small>Banked for S' + nx + '</small><b>≈ ' + est.toFixed(2) + ' s</b><span>' + (d3 ? 'research + unfinished project' : 'a lap on the new car') + '</span></div>' +
     '<div><small>Research quality</small><b>×' + q.toFixed(2) + '</b><span>' + (d3 ? 'director (steady, no luck)' : 'director') + ' · wind tunnel' + (rules ? ' · rules' : '') + '</span></div>' +
-    '<div class="' + ready[0] + '"><small>Rules S' + nx + '</small><b>' + ready[1] + '</b><span>' + (rules ? (ready[0] === 'ok' ? 'softer fall' : ready[0] === 'no' ? 'bigger fall' : 'principal decides') : 'same rules') + '</span></div></div>';
+    '<div class="' + ready[0] + '"><small>Rules S' + nx + '</small><b>' + ready[1] + '</b><span>' + (rules ? (ready[0] === 'ok' ? 'softer fall' : ready[0] === 'no' ? 'bigger fall' : typeof rdyOf === 'function' && rdyOf(S, t) ? '100% by race ' + rdyBy(S) : 'principal decides') : 'same rules') + '</span></div></div>';
   if (typeof rshSplit === 'function') { try { var tops = {}; ['aero', 'engine', 'chassis'].forEach(function (k) { tops[k] = Math.max.apply(null, S.teams.map(function (x) { return x.car[k]; })); }); var sp = rshSplit(S, t, tops, true);
     h += '<p class="rdp-where"><small>Where the S' + nx + ' research goes</small>' + Object.keys(sp).map(function (k) { return '<span><b>' + Math.round(sp[k] * 100) + '%</b> ' + nm[k] + '</span>'; }).join('') + '</p>'; } catch (e) { } }
   if (d3) h += '<p class="rdp-where rdp-w3"><small>Winter</small><span>The S' + nx + ' car is this car plus what is banked above; then the whole grid moves together. No free winter package and no luck: you keep the gap you build.</span></p>';
