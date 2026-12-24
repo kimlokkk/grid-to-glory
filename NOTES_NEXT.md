@@ -378,6 +378,17 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.90.0 (24 Dec 2026): the manager's engineer plans without the rivals' error (src/epl193.js, qa/epl.js)
+In the manager career `S.pi` is -1, so `f.isP` is false for the manager's cars: `planAI2` and `planFrom` used `P2.aiNoise`, not `P2.engNoise`.
+- `f.eng1` marks the manager's cars. Start plan = the best of `mwPlans`; `planFrom` -> `eplFrom` (no noise, wear of used sets, no set left = no option); `pitLossOf` without `real` = `pitNorm` (steady, no dice).
+- The page's sums were checked first: S27 save, 800 grids x 4 forced plans. Gaps of 3 s and more on paper hold in the race (3.0 -> 3.3, 4.5 -> 4.8), gaps under 2 s do not show. `EPL.near` = 2 is only for the text.
+- Rain ahead (`eplRain`): `brainPit` / `brainSC` use `wetEval` only (it already works out every stop on the forecast). Without this the steadier dry plan stopped just before the rain and cost places.
+- Before / after, same save, the engineer alone: dry 800 grids: finish 13.51 -> 13.41, 0.45 s (+-0.24) quicker; rain 800 grids: finish 12.97 -> 12.77 (+-0.10), stops 2.26 -> 1.98. Rivals and the driver career unchanged.
+
+## 2.89.2 (24 Dec 2026): the right price for a pit stop (`pitEst` in src/crw132.js, qa/mwx.js)
+The race screen used `pitLossOf`, which rolls the crew's time: "A stop costs" jumped (13.1 s where 8.4 s is normal), looking at it used race dice, and the safety car price was missing.
+- `pitEst(f, R)`: the crew's normal stop, no dice, x0.5 under SC and x0.7 under VSC (the engine's factors). Used by the track panel, Pit Options and `mwfRejoin`. Never call `pitLossOf` from a screen.
+
 ## 2.89.1 (23 Dec 2026): no Shelve button while research runs (src/shv192.js, qa/shv.js)
 `mhq-shelve` set `dev.banked`; `devInSeason` returns early for a banked team, so `rshAdd` never ran again. S27 save, 14 runs: All in #5.6 next year, with Shelve #10. Button and action are off while `rshOn`; a banked season is reopened on load with the split on All in. The rank text in ux169 named the leader's total as if it were the gap.
 

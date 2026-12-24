@@ -18,7 +18,8 @@ const path = require('node:path');
       const a = cars[0], b = cars[1]; pwSet(R, a, 'push', 2); refreshRaceModes(R, a); const p2 = a.push; pwSet(R, a, 'push', -1); o.mode = { p2, auto: a.bot.push == null };
       /* calls: run to the first call, then box one car on a chosen tyre */
       const e1 = pwRun(R); o.e1 = e1.k;
-      const live = cars.filter(pwLive)[0], st0 = live.stops || 0, k = live.comp === 'H' ? 'M' : 'H', bx = pwBox(R, live, k);
+      let g0 = 0; while (!R.done && !cars.some(f => pwLive(f) && !(f.hold > 0) && !f.pitReq) && g0++ < 5) pwRun(R, 1);   /* a car already in the pit lane cannot be called in */
+      const live = cars.filter(f => pwLive(f) && !(f.hold > 0) && !f.pitReq)[0], st0 = live.stops || 0, k = live.comp === 'H' ? 'M' : 'H', bx = pwBox(R, live, k);
       let guard = 0; while (!R.done && (live.stops || 0) === st0 && guard++ < 50) pwRun(R, 1);
       o.box = { bx, comp: live.comp, stops: live.stops, want: k, why: R.pw.log.some(x => x.k === 'box') };
       /* team orders: hold blocks passing inside the team; the senior man ahead in the championship refuses a swap */

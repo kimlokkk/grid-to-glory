@@ -35,6 +35,7 @@ const path = require('node:path');
       /* a bad season on low patience: out by rule */
       S.mgr.pat = 3; t.dev.target = 1;
       while (S.round < seasonRounds(S)) mgrRace(S); endSeason(S); startNewSeason(S, null, null);
+      if (S.mgr.offer) { o.new = S.mgr.offer.team !== t.id; mgrDecline(S); }   /* another team can call in the same winter */
       o.out = { team: !!mgrTeam(S), stage: S.mgr.stage, sacked: S.mgr.log.some(x => x.k === 'sacked'), pat: S.mgr.pat, valid: worldValidate(S) };
       return o;
     });
@@ -45,7 +46,7 @@ const path = require('node:path');
     ck('backgrounds: business sponsors +12% (own team only), driver +6 appeal, engineer reads with 0.6 of the error', Math.abs(r.spon.ratio - 1.12) < 0.02 && r.spon.other && r.drv && Math.abs(r.eng.ratio - 0.6) < 0.01, [r.spon, r.drv, r.eng]);
     ck('the board sets the target from car rank and prestige, not the principal\'s ambition', JSON.stringify(r.tgt.res) === JSON.stringify(r.tgt.want), r.tgt);
     ck('a contract that ends on good patience is renewed by rule', r.kept.team && r.kept.end >= r.kept.s + 1 && r.kept.renew && r.kept.log === 1, r.kept);
-    ck('a bad season on low patience: sacked by rule, back in the pool, the world is valid', !r.out.team && r.out.stage === 'pool' && r.out.sacked && r.out.pat === 0 && r.out.valid, r.out);
+    ck('a bad season on low patience: sacked by rule, back in the pool, the world is valid', !r.out.team && r.out.stage === 'pool' && r.out.sacked && r.out.pat === 0 && r.out.valid && r.new !== false, r.out);
   } catch (e) { errors.push(String(e && e.stack || e)); }
   rows.forEach(r => console.log((r.p ? 'PASS ' : 'FAIL ') + r.n + (r.p ? '' : ' ' + JSON.stringify(r.d).slice(0, 500))));
   console.log('RESULT ' + rows.filter(r => r.p).length + '/' + rows.length); console.log('ERRS ' + JSON.stringify(errors)); await browser.close();

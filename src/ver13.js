@@ -1,6 +1,17 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.89.1', date: '23 Dec 2026', save: 2 };
+var APEX = { ver: '2.90.0', date: '24 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '2.90.0', d: 'Your engineer does the sums', date: '24 Dec 2026', l: [
+    'Manager mode: your engineer now starts from the fastest plan on paper for each car. Before, the game treated your two cars like a rival\'s and gave him the same planning error, so his plan was about 1 second slower on average and up to 3.7.',
+    'In the race he works out the stops again every lap without that error, and with your crew\'s normal stop.',
+    'When rain is on its way he waits for it. Before, he sometimes spent a stop on dry tyres a few laps before it came.',
+    'He knows which tyre sets are left. A used set starts with wear on it, and he no longer plans for a tyre you have run out of.',
+    'Strategy page: his card says how far behind the other plan is. When they are within 2 seconds, both work.',
+    'Rival teams and the driver career are the same as before.'] },
+  { v: '2.89.2', d: 'The right price for a pit stop', date: '24 Dec 2026', l: [
+    'Manager mode, race: "A stop costs" and "Rejoins about P" no longer jump around. They now use your crew\'s normal stop. Before, the number sometimes included a stop gone wrong.',
+    'Under a safety car both now show the cheaper stop (half the time, or 70% under a virtual safety car). The stops themselves were always right.',
+    'Looking at the race screen no longer uses up the dice of the race.'] },
   { v: '2.89.1', d: 'The Shelve button is gone', date: '23 Dec 2026', l: [
     'Manager mode, Car tab: the Shelve button is removed. It threw away most of the part in the wind tunnel and also stopped the research for next year\'s car, the opposite of what it said. All in does that job properly. A season already shelved opens again on All in.',
     'Next year\'s car: "Against the grid" now says what the leading team has banked and how much more that is than yours.'] },

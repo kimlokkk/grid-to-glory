@@ -135,7 +135,7 @@ vMwStrat = function (S, M) {
       return '<button class="sg-plan' + (on ? ' on' : '') + '" data-act="mw-plan" data-v="' + f.di + '|' + k + '" aria-pressed="' + on + '"><span class="sg-plan-top"><b>' + name + '</b><span class="sg-seq">' + seq.map(function (c) { return sgTyre(c, 22); }).join('<i>›</i>') + '</span>' + (k === 'eng' ? '<em class="sg-pick">Engineer\'s pick</em>' : '') + '</span>' +
         sgLine(comp, stops, L, band) + '<span class="sg-plan-foot"><span class="sg-est">' + (stops.length === 1 ? '1 stop' : stops.length + ' stops') + '</span><span class="sg-delta ' + (top ? 'best' : '') + '">' + (top ? 'Fastest' : d < 0.05 ? 'Same time' : '+' + d.toFixed(1) + 's') + '</span></span><span class="sg-why">' + why + '</span></button>';
     };
-    var cards = card('eng', 'Engineer', f.mwEng.comp, f.mwEng.plan, et, 'His read of the race, with his own margins.') + opts.map(function (p) {
+    var cards = card('eng', 'Engineer', f.mwEng.comp, f.mwEng.plan, et, typeof eplWhy === 'function' && f.eng1 && et < 0.05 ? eplWhy(opts) : 'His read of the race, with his own margins.') + opts.map(function (p) {
       var stops = p.seq.slice(1).map(function (k, i) { return { comp: k, lap: p.cuts[i] }; });
       return card(p.k, p.k === 'one' ? 'Best 1-stop' : p.k === 'two' ? 'Best 2-stop' : 'Other start tyre', p.seq[0], stops, p.d, p.k === 'two' ? 'Faster tyres, one more trip through the pit lane.' : p.k === 'alt' ? 'A different start: can pay off with a safety car.' : 'Fewer stops, less risk in traffic.');
     }).join('');

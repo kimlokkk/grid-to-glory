@@ -57,6 +57,14 @@ function crwStats(c) { return { avg: c.n ? c.sum / c.n : 0, n: c.n, best: c.best
     };
   }
 })();
+/* 2.89.2: what a stop costs right now, for the screen only: this crew's normal stop, half price under a safety car, 0.7 under a VSC
+   (the engine's own factors). Never pitLossOf on a screen: it rolls the crew's time, so the number jumped and looking used up race dice. */
+function pitEst(f, R) { return pitNorm(f, R) * (R.sc === 'SC' ? 0.5 : R.sc === 'VSC' ? 0.7 : 1); }
+function pitNorm(f, R) {   /* the same without the safety car */
+  var c = crwOf(f.t), r = c ? c.r / 100 : 0.5, ch = typeof TEAM_CHARS !== 'undefined' && TEAM_CHARS[f.t.char];
+  var crew = f.crewT != null ? f.crewT : clamp(2.35 + 0.8 * 0.45 * (1.2 - 0.4 * r) - (0.4 * r - 0.075) + (ch && ch.crew || 0), 1.9, 9);
+  return R.c.pit * P2.pitS + crew - 2.4;
+}
 /* ---------- the manager's Staff tab: the pit crew card ---------- */
 function crwCss() {
   return '<style>.crw{border-radius:18px;background:radial-gradient(120% 140% at 85% 0%,#263463 0%,#141a33 45%,#0d1120 100%);color:#fff;padding:14px}.crw .ey{font:700 9.5px var(--disp);letter-spacing:.18em;text-transform:uppercase;color:#ffd24a}.crw h2{font:italic 700 26px/1 var(--disp);text-transform:uppercase;margin:6px 0 0;color:#fff}' +

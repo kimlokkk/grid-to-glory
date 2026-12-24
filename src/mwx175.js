@@ -48,7 +48,7 @@ function mwxSpdHTML(M) {
 function mwxTrkHTML(M) {
   var R = M.R, w = R.wet || 0, sf = w > 0.7 ? 'Very wet' : w > PW.wet ? 'Wet' : w > 0.05 ? 'Damp' : 'Dry', f = pwCars(R).filter(pwLive)[0];
   var fl = R.done ? 'Chequered' : R.sc === 'SC' ? 'Safety car' : R.sc ? 'Virtual SC' : 'Green', fc = R.done ? '' : R.sc === 'SC' ? 'y' : R.sc ? 'o' : 'g';
-  var loss = f && typeof pitLossOf === 'function' ? pitLossOf(f, R) : null, left = Math.max(0, R.L - Math.max(1, Math.floor(R.lap)) + (R.done ? 0 : 1));
+  var loss = f ? pitEst(f, R) : null, left = Math.max(0, R.L - Math.max(1, Math.floor(R.lap)) + (R.done ? 0 : 1));
   return '<h5>TRACK</h5><p><span>Surface</span><b>' + sf + (w > 0.05 ? ' · ' + Math.round(w * 100) + '%' : '') + '</b></p><p><span>Flag</span><b class="' + fc + '">' + fl + '</b></p>' +
     '<p><span>Laps left</span><b>' + (R.done ? 0 : left) + '</b></p>' + (loss != null ? '<p><span>A stop costs</span><b>~' + loss.toFixed(1) + ' s</b></p>' : '');
 }
@@ -77,7 +77,7 @@ function mwxPitHTML(S, M) {
     '<tr><td>Lifetime / laps</td><td>' + cl(life) + '</td><td class="g">' + cl(nl) + '</td></tr>' +
     '<tr><td>Laps to go</td><td colspan="2">' + left + '</td></tr>' +
     (rj ? '<tr><td>Rejoins</td><td colspan="2">about P' + rj + '</td></tr>' : '') +
-    (typeof pitLossOf === 'function' ? '<tr><td>Stop costs</td><td colspan="2">~' + pitLossOf(f, R).toFixed(1) + ' s</td></tr>' : '') +
+    '<tr><td>Stop costs</td><td colspan="2">~' + pitEst(f, R).toFixed(1) + ' s' + (R.sc === 'SC' ? ' (safety car: half price)' : R.sc === 'VSC' ? ' (virtual safety car: cheaper)' : '') + '</td></tr>' +
     '</tbody></table><p class="mwx-nt' + (wrong ? ' bad' : '') + '">' + (wrong ? (wet ? 'Slicks on a wet track: he will slide off.' : 'Wet tyres on a dry track: slow and they cook.') : esc(note)) + '</p></div></div>' +
     '<div class="mwx-poa"><button class="mwx-cx" data-act="mw-pick" data-v="-1"><kbd>Esc</kbd> Cancel</button><button class="mwx-ok" data-act="mw-box" data-v="' + f.di + '|' + sel + '"><kbd>Enter</kbd> Box this lap · ' + COMP[sel].n + '</button></div></div>';
 }
@@ -88,7 +88,7 @@ function mwxPaint(S, M, full) {
   put('mwx-trk', [Math.round((R.wet || 0) * 20), R.sc || '', Math.floor(R.lap), R.done ? 1 : 0].join('|'), function () { return mwxTrkHTML(M); });
   put('mwx-feed', M.radio.length + '|' + (M.radio.length ? M.radio[M.radio.length - 1].t : ''), function () { return mwxFeedHTML(M); });
   pwCars(R).forEach(function (f, i) { put('mwx-tl' + i, [Math.floor(f.lap), f.pitReq || '', f.comp, f.stops, JSON.stringify(f.plan || []), f.dnf ? 1 : 0].join('|'), function () { return mwxTlHTML(M, R, f); }); });
-  put('mwx-pit', [M.pick == null ? '' : M.pick, M.mwxSel || '', Math.floor(R.lap), Math.round((R.wet || 0) * 20)].join('|'), function () { return mwxPitHTML(S, M); });
+  put('mwx-pit', [M.pick == null ? '' : M.pick, M.mwxSel || '', R.sc || '', Math.floor(R.lap), Math.round((R.wet || 0) * 20)].join('|'), function () { return mwxPitHTML(S, M); });
   var m = document.querySelector('.mwx'); if (m) m.classList.toggle('po', M.pick != null);
 }
 (function () {
