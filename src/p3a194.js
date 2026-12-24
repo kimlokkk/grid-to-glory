@@ -80,10 +80,11 @@ function p3Paint(im, name, mode, cols) {
 function p3Img(key, alt, attr) { return '<img data-p3="' + key + '" src="' + p3Url(key) + '" alt="' + esc(alt || '') + '"' + (attr ? ' ' + attr : '') + '>'; }
 function p3Svg(key, cls) { return '<svg class="' + (cls || 'ic') + '" viewBox="0 0 64 64"><image data-p3="' + key + '" href="' + p3Url(key) + '" width="64" height="64"/></svg>'; }
 /* icons by the short names the pages use */
-var P3_IC = { hq: 'fac', race: 'wheel', pace: 'watch', cons: 'target', wet: 'rain', fb: 'chat' }, P3_PT = { fw: 'fw', rw: 'rw', fl: 'fl', sus: 'su', su: 'su', brk: 'br', br: 'br', cool: 'co', co: 'co', gb: 'gb', pu: 'pu' };
+var P3_IC = { hq: 'fac', race: 'wheel', pace: 'watch', cons: 'target', wet: 'rain', fb: 'chat', team: 'people' }, P3_PT = { fw: 'fw', rw: 'rw', fl: 'fl', sus: 'su', su: 'su', brk: 'br', br: 'br', cool: 'co', co: 'co', gb: 'gb', pu: 'pu' };
 var P3_AERO = '<svg class="ic" viewBox="0 0 32 32"><g fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M2 12h16a4 4 0 1 0-4-4" stroke="#33416e"/><path d="M2 17.500h23a4.500 4.500 0 1 1-4.500 4.500" stroke="#d62839"/><path d="M2 23h10a3.500 3.500 0 1 1-3.500 3.500" stroke="#9aa5bd"/></g></svg>';
+var P3_LN = { aero: P3_AERO, over: '<svg class="ic" viewBox="0 0 32 32"><path d="M4 7l9 9-9 9" fill="none" stroke="#9aa5bd" stroke-width="5"/><path d="M15 7l9 9-9 9" fill="none" stroke="#d62839" stroke-width="5"/></svg>', eye: '<svg class="ic" viewBox="0 0 32 32"><path d="M2 16C7 8 25 8 30 16 25 24 7 24 2 16z" fill="#fff" stroke="#1b2f66" stroke-width="2.500"/><circle cx="16" cy="16" r="5" fill="#d62839"/></svg>' };
 function p3I(k, team) {
-  if (k === 'aero') return P3_AERO;
+  if (P3_LN[k]) return P3_LN[k];
   if (P3_PT[k]) { var t = team || (S && typeof offMyTeam === 'function' ? offMyTeam(S) : null), L = t ? p3Liv(t) : ['#d62839', '#ffffff', '#f5c518']; return p3Svg('part_' + P3_PT[k] + '@sq|' + L.join('|')); }
   return p3Svg('icon_' + (P3_IC[k] || k));
 }
@@ -167,18 +168,23 @@ function p3View() {
   p3Style(typeof p.css === 'function' ? p.css(sub) : p.css);
   return pcxCss() + '<div class="' + p3Cls() + '" style="' + p3Vars(t) + '">' + p3Top(S, t) + p3Rail(tab) + '<main class="pcx-main" data-p="' + tab + '-' + sub + '">' + body + '</main></div>';
 }
+/* a dialog of the new screens; html is the whole .zdl box */
+function p3Modal(html) { showModal(html); var b = document.querySelector('.modal .mbox'); if (!b) return; b.parentNode.className = 'modal p3m'; b.className = 'pcx zz mhq lt h3'; b.setAttribute('style', p3Vars(offMyTeam(S))); b.innerHTML = '<div class="zov">' + html + '</div>'; }
 function p3Fail(where, e) { P3.err.push(where + ': ' + (e && e.stack || e)); if (typeof console !== 'undefined') console.error(where, e); }
 (function () {
   if (typeof A !== 'undefined') {
     A['p3-go'] = function (d) { var p = String(d.v).split('|'); UI.mtab = p[0]; if (p[1]) P3.st.sub[p[0]] = p[1]; P3.st.arg = p[2] || ''; P3.st.argFor = p[0] + '-' + (p[1] || ''); render(); };
     A['p3-set'] = function (d) { var p = String(d.v).split('|'); P3.st[p[0]] = p[1]; render(); };
   }
+  if (typeof document !== 'undefined') document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.h3 [role=button]')) { e.preventDefault(); e.target.click(); } });
   if (typeof vMhq === 'function') { var v0 = vMhq; vMhq = function () {
     if (p3On() && S && mhqOn(S) && P3.pages[p3Tab()]) { try { return p3View(); } catch (e) { p3Fail('page ' + UI.mtab + ' ' + p3Sub(UI.mtab || 'hq'), e); } }
     p3Style([]); return v0.apply(this, arguments);
   }; }
   if (typeof render === 'function') { var r0 = render; render = function () {
+    var K = {}; [].forEach.call(document.querySelectorAll('[data-k]'), function (e) { K[e.dataset.k] = e.scrollTop; });
     var out = r0.apply(this, arguments), m = document.querySelector('.h3');
+    [].forEach.call(document.querySelectorAll('[data-k]'), function (e) { if (K[e.dataset.k]) e.scrollTop = K[e.dataset.k]; });
     if (!m) { if (P3.stack) p3Style([]); return out; }
     var tab = UI.mtab || 'hq', p = P3.pages[tab]; try { if (p && p.after && document.querySelector('.pcx-main[data-p]')) p.after(m, p3Sub(tab)); } catch (e) { p3Fail('after ' + tab, e); }
     return out;
