@@ -68,6 +68,12 @@ function p3Paint(im, name, mode, cols) {
     var x0 = w, y0 = h, x1 = 0, y1 = 0; for (i = 3; i < n; i += 4) if (a[i] > 8) { var X = (i >> 2) % w, Y = ((i >> 2) / w) | 0; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; }
     var bw = x1 - x0 + 1, bh = y1 - y0 + 1, m = Math.max(bw, bh), s = 200, e = document.createElement('canvas'); e.width = e.height = s; var z = s / m, ex = e.getContext('2d'); ex.imageSmoothingQuality = 'high'; ex.drawImage(c, x0, y0, bw, bh, (s - bw * z) / 2, (s - bh * z) / 2, bw * z, bh * z); return e;
   }
+  if (mode === 'bp') {   /* a blueprint: the edges of the drawing in pale blue */
+    var lum = new Float32Array(w * h), al = new Float32Array(w * h), Z = w * h, B = new Float32Array(Z), nb = [-1, 1, -w, w]; for (i = 0; i < Z; i++) { al[i] = a[i * 4 + 3]; lum[i] = al[i] ? a[i * 4] * 0.3 + a[i * 4 + 1] * 0.59 + a[i * 4 + 2] * 0.11 : 0; }
+    for (i = w + 1; i < Z - w - 1; i++) B[i] = (lum[i] * 4 + (lum[i - 1] + lum[i + 1] + lum[i - w] + lum[i + w]) * 2 + lum[i - w - 1] + lum[i - w + 1] + lum[i + w - 1] + lum[i + w + 1]) / 16;
+    for (i = w + 1; i < Z - w - 1; i++) { var gx = (B[i + 1] - B[i - 1]) / 2, gy = (B[i + w] - B[i - w]) / 2, E = al[i] > 40 ? Math.min(255, Math.sqrt(gx * gx + gy * gy) * 9) : 0, O = 0; for (var q = 0; q < 4; q++) O = Math.max(O, al[i] - al[i + nb[q]]); a[i * 4] = 205; a[i * 4 + 1] = 225; a[i * 4 + 2] = 255; a[i * 4 + 3] = Math.max(E, Math.min(255, O * 2), al[i] * 0.13); }
+    x.putImageData(D, 0, 0); return c;
+  }
   if (mode === 'r') { var u = document.createElement('canvas'); u.width = h; u.height = w; var ux = u.getContext('2d'); ux.translate(0, w); ux.rotate(-Math.PI / 2); ux.drawImage(c, 0, 0); return u; }   /* nose to the left */
   return c;
 }
@@ -83,7 +89,7 @@ function p3I(k, team) {
 }
 function p3Liv(t) { try { var L = carLivery(t); return [L.b, L.s, L.a].map(function (c) { return /^#[0-9a-f]{3,6}$/i.test(c) ? c : '#888888'; }); } catch (e) { return [t.color || '#888888', '#ffffff', '#222222']; } }
 /* view: top (nose up), topr (nose left), side, front, angle */
-function p3CarKey(t, view) { return 'car_' + (view === 'topr' ? 'top@r' : view) + '|' + p3Liv(t).join('|'); }
+function p3CarKey(t, view) { return 'car_' + (view === 'topr' ? 'top@r' : view === 'plan' ? 'top@bp' : view) + '|' + p3Liv(t).join('|'); }
 function p3Car(t, view, alt, attr) { return p3Img(p3CarKey(t, view), alt, attr); }
 function p3Spon(name) { var i = -1; SPX_BRANDS.some(function (b, j) { if (b[0] === name) { i = j; return true; } return false; }); return i < 0 ? '<svg class="sp3" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#e4ddcf"/><text x="32" y="42" text-anchor="middle" font-size="28" font-weight="700" fill="#33416e">' + esc(String(name || '?')[0]) + '</text></svg>' : p3Svg('sponsor_' + ('0' + i).slice(-2), 'sp3'); }
 function p3Logo(t, size) { return teamLogo(t.name, t.color, size || 48); }
@@ -121,6 +127,14 @@ function p3Go(tab, sub, arg) { return 'data-act="p3-go" data-v="' + tab + '|' + 
 function p3Card(cls, icon, title, link, body) { return '<section class="cd ' + (cls || '') + '"><h3>' + (icon ? '<span>' + p3I(icon) + '</span>' : '') + title + (link || '') + '</h3>' + body + '</section>'; }
 function p3Tg(items, cur, act, style) { return '<div class="tg"' + (style ? ' style="' + style + '"' : '') + '>' + items.map(function (x) { return '<button class="' + (x[0] === cur ? 'on' : '') + '" data-act="' + act + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
 function p3Races(S, uid) { return (S.rr || []).filter(function (r) { return r.s === S.season && (r.league || 'f1') === 'f1'; }).sort(function (a, b) { return a.r - b.r; }); }
+function p3Short(t) { return t.name.replace(/ (F1 Team|Racing|Motorsport|F1|Grand Prix|GP)$/, '').replace(/^Scuderia /, ''); }
+function p3Note(icon, a, b, cls) { return '<div class="wr ' + (cls || '') + '">' + p3I(icon) + '<span><b>' + a + '</b>' + b + '</span></div>'; }
+/* a car rating as it is shown: new parts at their wind tunnel number, reliability with the power unit's half; i = one of your two cars */
+function p3CarV(S, x, k, i) { var v = x === offMyTeam(S) && prtOn(S) ? prtSeenCar(S, x, prtState(S), k, i) : x.car[k]; return k === 'rel' && typeof relEff === 'function' ? v + relEff(S, x) - x.car.rel : v; }
+function p3PaceV(S, x, i) { return (p3CarV(S, x, 'aero', i) + p3CarV(S, x, 'engine', i) + p3CarV(S, x, 'chassis', i)) / 3; }
+function p3RankV(S, t, f, v) { if (v == null) v = f(t); return 1 + S.teams.filter(function (x) { return x !== t && f(x) > v + 1e-9; }).length; }
+var P3_ARE = [['aero', 'aero', 'Aero'], ['engine', 'pu', 'Power'], ['chassis', 'su', 'Chassis'], ['rel', 'shield', 'Reliability']];
+function p3Area(k) { for (var i = 0; i < 4; i++) if (P3_ARE[i][0] === k) return P3_ARE[i]; return P3_ARE[0]; }
 /* ---------- the shell ---------- */
 var P3_NAV = [['hq', 'Home', '<path d="M3.500 11 12 4l8.500 7M6 9.500V20h12V9.500M10 20v-6h4v6"/>'], ['sea', 'Season', '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/>'], ['car', 'Car', '<path d="M3 15l2-5h14l2 5v3H3zM7 18v2M17 18v2M5 13h14"/><circle cx="7.5" cy="15.5" r="1"/><circle cx="16.5" cy="15.5" r="1"/>'],
   ['drv', 'Drivers', '<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>'], ['staff', 'Team', '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.500"/><path d="M15.500 14.200c3 .2 5.500 2.600 5.500 5.800"/>'], ['you', 'You', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.500"/><path d="M5.500 16.500c.5-1.800 1.800-2.500 3.500-2.500s3 .7 3.500 2.500M15 9.500h3.500M15 13h3.500"/>']];

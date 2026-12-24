@@ -27,8 +27,10 @@ function p3Sen(s) { s = String(s || ''); return s === s.toUpperCase() ? s[0] + s
 function p3News(S, n, cls) {
   var st = typeof newsStory === 'function' ? newsStory(n, S) : null; if (!st || !st.head) return '';
   var T = st.team && S.teams[st.team.id] && S.teams[st.team.id].name === st.team.name ? S.teams[st.team.id] : null;
-  return '<button class="nw ' + (cls || '') + '" ' + p3Go('sea', 'news', n.id) + '>' + (T ? p3Logo(T, 30) : p3I(n.k === 'race' ? 'flag' : 'horn')) + '<span><b>' + esc(st.head) + '</b><small>' + esc(p3Sen(st.kick || 'News')) + (n.r ? ', R' + n.r : '') + '</small></span></button>';
+  return '<button class="nw ' + (cls || '') + '" ' + p3Go('sea', 'news', n.id) + '>' + (T ? p3Logo(T, 30) : p3I(n.k === 'race' ? 'flag' : 'horn')) + '<span><b>' + esc(p3Names(S, st.head)) + '</b><small>' + esc(p3Sen(st.kick || 'News')) + (n.r ? ', R' + n.r : '') + '</small></span></button>';
 }
+/* team names as people say them: "Kestrel F1 Team bring" is "Kestrel bring" */
+function p3Names(S, s) { S.teams.forEach(function (t) { var n = p3Short(t); if (n !== t.name) s = String(s).split(t.name).join(n); }); return s; }
 function p3HomeRace(S, t) {
   var n = seasonRounds(S);
   if (S.round >= n) return '<section class="cd nr"><h3><span>' + p3I('cup') + '</span>Season ' + S.season + ' is over</h3><div class="in"><div class="fl">' + n + ' of ' + n + ' races done</div><h2>' + p3Ord(mhqRank(S, t)) + ' place</h2><p>' + esc(t.name) + ', ' + p3Pl(t.pts, 'point') + '</p></div><div class="ft"><button class="rb" data-act="mgr-winter">Go to the winter</button></div></section>';
@@ -64,7 +66,7 @@ function p3HomeDrv(S, t) {
 }
 function p3Home(S, t) {
   var ts = teamStandings(S), ds = driverStandings(S), rk = ts.indexOf(t) + 1, N = S.teams.length, dr = P3.st.homeSt === 'd';
-  var kr = function (k) { return p3Rank(S, t, function (x) { return x.car[k]; }); }, pn = p3Rank(S, t, teamPace), p0 = p3PaceThen(S, t);
+  var kr = function (k) { return p3RankV(S, t, function (x) { return p3CarV(S, x, k); }); }, pn = p3RankV(S, t, function (x) { return p3PaceV(S, x); }), p0 = p3PaceThen(S, t);
   var team = '<section class="cd tm"><div class="lg"><i>' + p3Logo(t, 48) + '</i><span><b>' + esc(t.name) + '</b><small>' + p3Ord(rk) + ' place, ' + p3Pl(t.pts, 'point') + '</small></span></div><div class="pd"><div class="cph"><b>Car pace</b><button ' + p3Go('car', 'garage') + '>Garage</button></div>' +
     '<div class="bp">' + p3Car(t, 'top', 'Your car from above') + '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M27 11H39M73 23H60M27 64H43M73 64H57"/></svg>' + p3Box('q1', 'aero', 'Aero', kr('aero'), N) + p3Box('q3', 'su', 'Chassis', kr('chassis'), N) + p3Box('q2', 'pu', 'Power', kr('engine'), N) + p3Box('q4', 'shield', 'Reliability', kr('rel'), N) + '</div>' +
     '<div class="bpf"><b>' + (pn === 1 ? 'Fastest car' : pn === N ? 'Slowest car' : p3Ord(pn) + ' fastest') + '</b><span>' + (p0 ? p3Ord(p0) + ' at round 1' : '') + '</span></div></div></section>';
