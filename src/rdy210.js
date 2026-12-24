@@ -48,7 +48,9 @@ function rdyWord(S, t) {
     x.st === 'on' ? ['S' + Y + ' rules: ready after race ' + x.at, 'At this setting. Deadline: race ' + x.by + '.'] : ['S' + Y + ' rules: not ready in time', x.end + '% by race ' + x.by + '. Send more hours.'];
 }
 function rdyBand(S, t) {
-  var x = rdyOf(S, t), w = x && rdyWord(S, t); if (!x) return '';
+  var x = rdyOf(S, t), w = x && rdyWord(S, t), o = x && typeof offMine === 'function' && offMine(S, t) ? offState(S) : null; if (!x) return '';
+  if (x.st === 'on' && o && o.rs === 'auto' && o.rsReset && o.rsReset.s === S.season) w[1] = 'Back on Auto: ' + (o.rsReset.was === 'all' ? 'All in' : 'Next year') + ' was for last season only.';   /* the note this bar stands in for (rsx178.js) */
+  if (x.st === 'short' && o && o.rs === 'auto' && o.rsReset && o.rsReset.s === S.season) w[1] = 'Back on Auto. ' + w[1];
   return '<div class="rdy r-' + x.st + '"><s>' + p3I(x.st === 'ok' ? 'medal' : 'cal') + '</s><span><b>' + w[0] + '</b><small>' + w[1] + '</small></span><strong>' + x.pct + '%</strong><u><i style="width:' + x.pct + '%"></i><em style="width:' + Math.max(0, x.end - x.pct) + '%"></em></u></div>';
 }
 /* the end of each race: teams that got there, and at the deadline the ones that did not */
