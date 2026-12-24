@@ -76,7 +76,7 @@ function p3Paint(im, name, mode, cols) {
     for (i = w + 1; i < Z - w - 1; i++) { var gx = (B[i + 1] - B[i - 1]) / 2, gy = (B[i + w] - B[i - w]) / 2, E = al[i] > 40 ? Math.min(255, Math.sqrt(gx * gx + gy * gy) * 9) : 0, O = 0; for (var q = 0; q < 4; q++) O = Math.max(O, al[i] - al[i + nb[q]]); a[i * 4] = 205; a[i * 4 + 1] = 225; a[i * 4 + 2] = 255; a[i * 4 + 3] = Math.max(E, Math.min(255, O * 2), al[i] * 0.13); }
     x.putImageData(D, 0, 0); return c;
   }
-  if (mode === 'r') { var u = document.createElement('canvas'); u.width = h; u.height = w; var ux = u.getContext('2d'); ux.translate(0, w); ux.rotate(-Math.PI / 2); ux.drawImage(c, 0, 0); return u; }   /* nose to the left */
+  if (mode === 'r' || mode === 'rs') { var u = document.createElement('canvas'), k9 = mode === 'rs' ? 0.27 : 1; u.width = Math.round(h * k9); u.height = Math.round(w * k9); var ux = u.getContext('2d'); ux.imageSmoothingQuality = 'high'; ux.translate(0, u.height); ux.rotate(-Math.PI / 2); ux.scale(k9, k9); ux.drawImage(c, 0, 0); return u; }   /* nose to the left; rs = small */
   return c;
 }
 function p3Img(key, alt, attr) { return '<img data-p3="' + key + '" src="' + p3Url(key) + '" alt="' + esc(alt || '') + '"' + (attr ? ' ' + attr : '') + '>'; }

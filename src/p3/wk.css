@@ -44,3 +44,12 @@
 @media(max-height:805px){.kg3 .kb1{grid-template-columns:32px minmax(0,1fr) auto}.kg3 .kb1 b{font-size:13px}.rq.kg3 .kln{gap:2px}.rq.kg3 .kty{gap:3px}.rq.kg3 .ked{gap:4px}}
 
 .rq .kt{height:14px;border-radius:7px;margin:8px 18px 6px;cursor:pointer;touch-action:none;background:repeating-linear-gradient(90deg,transparent 0 calc(5.263% - 1.500px),#ffffffb0 calc(5.263% - 1.500px) 5.263%),#e3dccd}.kt:before{content:"";position:absolute;inset:-12px -18px}.rq .kt u{top:-5px;bottom:-5px;pointer-events:none;text-decoration:none}.rq .kt i{width:42px;height:32px;margin:-16px -21px;border-radius:10px;font:900 italic 17px/32px var(--disp);cursor:grab;box-shadow:0 3px 7px #0004,0 0 0 3px #fff;outline:0;padding:0 1px;box-sizing:border-box}.kt i:before,.kt i:after{content:"";position:absolute;top:11px;width:2px;height:10px;background:#ffffff90;border-radius:1px}.kt i:before{left:5px}.kt i:after{right:5px}.kt.dg i{cursor:grabbing;box-shadow:0 5px 14px #0006,0 0 0 4px #ffd23f}.kt i:focus-visible{box-shadow:0 0 0 4px #ffd23f}.rq .kl{padding:2px 0 0}.kc i{transition:background .15s}
+
+/* in the game */
+.c3r{transform:scaleX(-1)}.kc .c3r{width:100%;display:block;aspect-ratio:2.200;object-fit:contain}.kemp{display:grid;place-items:center;color:#fff}.rq .kemp p{font-size:14px;font-weight:600}
+.dc5 h5 .ktow{border:0;border-radius:7px;background:#ece7dc;font-size:12.5px;font-weight:700;padding:5px 11px;margin:-4px 0}.dc5 h5 .ktow.on{background:#12805a;color:#fff}.rq .kqp h5{align-items:center}
+.kwet{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;background:#e6effb;border-radius:12px;padding:20px}.kwet b{font:900 italic 21px/1.1 var(--disp)}.kwet p{font-size:14px;font-weight:600;line-height:1.45;max-width:330px}
+.kgt.w{color:#a35a00}.kln button:disabled,.kad:disabled{opacity:.35}.kad+.kad{margin-left:18px}.kst i svg{display:block}.pwm:hover,.kac button:hover{filter:brightness(.96)}.kac .yes:hover{filter:brightness(1.08)}
+.rq .twr .tws{overflow:hidden}.kmp{overflow:visible}
+.ken button>span,.kpl button>span{white-space:nowrap}
+.kb1 em{white-space:nowrap}@media(max-height:805px){.kpl small{white-space:nowrap;font-size:12px!important}}
