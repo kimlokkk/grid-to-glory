@@ -243,6 +243,8 @@ function p3StePop(R, f) {
     var M = UI.mw, p = String(d.v).split('|'), c = M && M.call; if (!p3mOn() && !p3vRc() || !c || c.k !== 'pit' || c.di !== +p[0]) return bx0.apply(this, arguments);
     M.pick = null; M.mwxSel = null; M.mwxWas = false; A['mw-cb']({ v: 'pbox|' + p[0] + '|' + p[1] });
   };
+  /* Pit options opens on the tyre he asked for in his call */
+  var pk0 = A['mw-pick']; A['mw-pick'] = function (d) { var r = pk0.apply(this, arguments), M = UI.mw, c = M && M.call; if (p3mOn() && M.R && M.pick != null && c && c.k === 'pit' && c.di === M.pick && c.comp && M.mwxSel !== c.comp) { M.mwxSel = c.comp; mwPaint(S, M, true); } return r; };
   A['p3-gap'] = function (d) { P3.st.gap = d.v; var M = UI.mw; if (M && M.R) mwPaint(S, M, true); };
   A['p3-dark'] = function () { P3.dk = !p3Dark(); try { localStorage.setItem('gtg-race-dark', P3.dk ? '1' : '0'); } catch (e) { } var r = document.getElementById('p3r'), b = r && r.querySelector('.dkb'); if (r) { r.classList.toggle('dk', P3.dk); r.classList.toggle('li', !P3.dk); b.innerHTML = P3_SVG[P3.dk ? 'sun' : 'moon']; } };
   if (typeof document !== 'undefined') document.addEventListener('keydown', function (e) {

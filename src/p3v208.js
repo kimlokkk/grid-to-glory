@@ -83,7 +83,7 @@ function p3vPlans(S, M, R, f) {
 }
 function p3vStrat(S, M, t) {
   var R = M.R, cars = pwCars(R), ds = cars.map(function (f) { return f.d; }), i = p3vI(ds), f = cars[i], T = typeof dtgTargets === 'function' ? dtgTargets(S, t) : {}, w = M.w, dry = !w || w.type === 'kering', sheet = '', pc = p3mStrat(S, M, t), lf = function (k) { return Math.round(mwfLaps(R, f, k)); };
-  var body = p3vSw(cars.map(function (x) { var q = M.grid ? M.grid.indexOf(x.di) + 1 : x.grid; return [x.d, p3Ord(x.grid), x.grid > q ? 'Back ' + p3Pl(x.grid - q, 'place') : T[x.d.uid] ? 'Goal: ' + p3Ord(T[x.d.uid]) : 'On the grid']; }), i);
+  var body = p3vSw(cars.map(function (x) { var q = M.grid ? M.grid.indexOf(x.di) + 1 : x.grid; return [x.d, p3Ord(x.grid), x.grid > q ? (x.grid - q) + ' back' : T[x.d.uid] ? 'Goal: ' + p3Ord(T[x.d.uid]) : 'On the grid']; }), i);
   if (R.wet > 0.28) body += '<section class="qc gr1 vwt">' + p3Ty(f.comp, 1, 'xl') + '<h2>Starts on ' + p3rCmp(f.comp) + '</h2><p>The track is wet. When it dries your engineer asks you when to change to slicks.</p></section>';
   else {
     var P = p3vPlans(S, M, R, f), pl = p3Segs(R.L, P.cur.comp, P.cur.stops), bad = p3PlanBad(R, f, P.cur, pl);
@@ -211,7 +211,7 @@ function p3vView(S, M) {
   /* Pit options: the race waits, as on a computer */
   var pk0 = A['mw-pick']; A['mw-pick'] = function (d) {
     if (!p3vRc()) return pk0.apply(this, arguments); var M = UI.mw, v = +d.v, f = v >= 0 ? mwxCar(M.R, v) : null; M.vs = '';
-    if (v >= 0) { if (!f || f.dnf || f.fin) return; M.mwxSel = mwrSug(M.R, f); M.pick = v; stop(M); } else { M.pick = null; M.mwxSel = null; go(M); } mwPaint(S, M, true);
+    if (v >= 0) { if (!f || f.dnf || f.fin) return; M.mwxSel = M.call && M.call.k === 'pit' && M.call.di === f.di ? M.call.comp : mwrSug(M.R, f); M.pick = v; stop(M); } else { M.pick = null; M.mwxSel = null; go(M); } mwPaint(S, M, true);
   };
   var bx0 = A['mw-box']; A['mw-box'] = function () { var r = bx0.apply(this, arguments), M = UI.mw; if (p3vRc()) { M.mwxSel = null; go(M); mwPaint(S, M, true); } return r; };
   var so0 = A['ste-o']; A['ste-o'] = function (d) {
