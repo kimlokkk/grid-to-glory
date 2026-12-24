@@ -161,7 +161,7 @@ function mwfTyreRow(R, f) {
 })();
 function mwfRejoin(R, f) {
   var gs = mwrGaps(R), me = gs.filter(function (x) { return x.f === f; })[0]; if (!me) return null;
-  var at = me.g + pitLossOf(f, R), p = 1; gs.forEach(function (x) { if (x.f !== f && !x.f.dnf && !x.f.fin && x.g < at) p++; });
+  var at = me.g + pitEst(f, R), p = 1; gs.forEach(function (x) { if (x.f !== f && !x.f.dnf && !x.f.fin && x.g < at) p++; });
   return p;
 }
 function mwfAskTxt(R, f, x) {

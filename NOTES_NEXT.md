@@ -378,6 +378,10 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 2.89.2 (24 Dec 2026): the right price for a pit stop (`pitEst` in src/crw132.js, qa/mwx.js)
+The race screen used `pitLossOf`, which rolls the crew's time: "A stop costs" jumped (13.1 s where 8.4 s is normal), looking at it used race dice, and the safety car price was missing.
+- `pitEst(f, R)`: the crew's normal stop, no dice, x0.5 under SC and x0.7 under VSC (the engine's factors). Used by the track panel, Pit Options and `mwfRejoin`. Never call `pitLossOf` from a screen.
+
 ## 2.89.1 (23 Dec 2026): no Shelve button while research runs (src/shv192.js, qa/shv.js)
 `mhq-shelve` set `dev.banked`; `devInSeason` returns early for a banked team, so `rshAdd` never ran again. S27 save, 14 runs: All in #5.6 next year, with Shelve #10. Button and action are off while `rshOn`; a banked season is reopened on load with the split on All in. The rank text in ux169 named the leader's total as if it were the gap.
 
