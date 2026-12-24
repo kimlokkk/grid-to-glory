@@ -55,7 +55,7 @@ const path = require('node:path');
     ck('columns keep their scroll on re-render', r.scroll, r);
     /* phones keep the old pages and the race modal */
     const ph = await browser.newPage({ viewport: { width: 390, height: 844 } }); ph.on('pageerror', e => errors.push(e.message));
-    await ph.goto(url); await ph.waitForFunction(() => STORE.ready);
+    await ph.goto(url); await ph.waitForFunction(() => STORE.ready); await ph.evaluate(() => { P3.on = false; });
     const p = await ph.evaluate(() => {
       const q = s => document.querySelector(s);
       seedRnd(17); S = mgrNewCareer('QA Season Phone', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); for (let i = 0; i < 2; i++) mgrRace(S); try { closeModal(); } catch (e) { }

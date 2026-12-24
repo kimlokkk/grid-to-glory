@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
     pg.on('pageerror', e => errs.push(e.message));
     await pg.goto(require('url').pathToFileURL(require('path').resolve(__dirname, '../index.html')).href);
     const ver = await pg.evaluate(() => APEX.ver);
-    assert.match(await pg.locator('[data-act=chlog]').textContent(), new RegExp('v' + ver.replace(/\./g, '\\.')));
+    await pg.waitForFunction(() => STORE.ready); assert.match(await pg.locator('#app').textContent(), new RegExp('Version ' + ver.replace(/\./g, '\\.')));
     const url0 = pg.url();
     await pg.click('[data-act=chlog]');
     const notes = await pg.locator('#modal').textContent();

@@ -6,7 +6,7 @@ const path = require('node:path');
   const browser = await chromium.launch(), errors = [], rows = [], ck = (n, p, d) => rows.push({ n, p: !!p, d });
   try {
     const pg = await browser.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push(e.message));
-    await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForFunction(() => STORE.ready);
+    await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForFunction(() => STORE.ready); await pg.evaluate(() => { P3.on = false; });   /* the older phone screens: they stand in when the 3.1 ones cannot be used (qa/p3p.js has the new ones) */
     const r = await pg.evaluate(() => {
       const o = {}, P = t => JSON.parse(JSON.stringify(facParts(t)));
       seedRnd(41); S = mgrNewCareer('QA Fac', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); const t = offMyTeam(S); t.fin.fund = 70; t.fin.cash = 70; S.mgr.fbl = null;
