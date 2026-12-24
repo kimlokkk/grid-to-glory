@@ -45,3 +45,11 @@ button.or{border:0;width:100%;font:inherit;color:inherit;text-align:left;cursor:
 button.seat{border:0;font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}.jf.many{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 42px)/4);overflow-x:auto;scrollbar-width:thin}.fre{cursor:default}.jrc.fre:hover{box-shadow:inset 0 0 0 2.5px #fff}
 @media(max-height:805px){.mk:not(.ca){grid-template-columns:54px 32px minmax(0,1.5fr) 26px minmax(0,.9fr) 82px 74px 88px 54px 66px 40px}.mkl .mk{min-height:32px}}
 .p3m.p3m{display:block;padding:0;background:none}.p3m .pcx{position:fixed;inset:0;display:block;background:none!important;width:auto}.p3m .zov{position:absolute}.zst .zh svg,.zwho .zh svg{width:100%;height:100%}.zwho .zh.fz{width:auto;height:auto;flex:1;min-height:0;margin:0 -10px}.zbt:disabled{opacity:.5}
+/* team */
+.cp .a,.fab .pic .a{fill:var(--tc)}.cp .b,.fab .pic .b{fill:var(--td)}.cp .c,.fab .pic .c{fill:color-mix(in srgb,var(--tc) 86%,#fff)}.cp .s,.fab .pic .s{stroke:var(--tc)}
+.pic .fc3{position:absolute;right:2px;bottom:0;height:97%;width:auto;aspect-ratio:1}.mkt .mkl .mr{flex:0 0 calc(100%/10);min-height:33px;box-sizing:border-box}.mr i .fc3{width:100%;height:100%}
+.pitb{background-image:linear-gradient(90deg,#0b1130d0,#0b113040 34%,#0b113000),linear-gradient(#0b113030,#0b113030),var(--mx-pit-floor-image)!important}.lb.bld b:after{content:" is being built";font-weight:600;color:#a56a00}.p3dots{display:flex;gap:4px;margin-top:8px}.p3dots i{flex:1;height:9px;border-radius:3px;background:#e4ddcf}.p3dots .y{background:#e39a00}
+div.spn{cursor:default}div.spn:not(.big):hover{background:#f6f2ea}.spn p.wn{color:#a56a00}.spn p.bd{color:#c81e30}.spn.big p.wn{color:#ffd23f}.spn.big p.bd{color:#ffb3b5}.csh.neg{background:linear-gradient(112deg,#d62839 70%,#a81c2b 70%)}.tgt .r{background:#fbe1e1}.tgt .r b{color:#a51726}
+.p3two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;flex:none}.p3two button{border:2px solid #e4ddcf;background:#fff;border-radius:10px;padding:8px 10px;text-align:left;color:#151a33;cursor:pointer}.p3two b{display:block;font-size:13.5px}.p3two small{font-size:12.5px;font-weight:600;color:#565d78}.p3two button:hover{border-color:var(--tc)}
+.tro .p3sw,.rs .p3sw{margin-left:auto}
+.csb p b{white-space:nowrap}

@@ -53,15 +53,17 @@ function p3Pump() {
    on a person only the pure green cloth changes, with a soft light so it does not look flat */
 function p3Paint(im, name, mode, cols) {
   var w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h;
-  var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); var D = x.getImageData(0, 0, w, h), a = D.data, C = cols.map(p3Rgb), i, n = a.length;
-  if (/^(driver|staff)_/.test(name)) {
+  var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); var D = x.getImageData(0, 0, w, h), a = D.data, C = cols.map(p3Rgb), i, j, n = a.length;
+  if (name === 'crew') {   /* the pit crew: light cloth takes the team colour */
+    for (i = 0; i < n; i += 4) { if (!a[i + 3]) continue; var cl = (a[i] + a[i + 1] + a[i + 2]) / 3, ck = clamp((cl - 125) / 40, 0, 1); if (((i >> 2) / w | 0) > 250) ck = 0; for (j = 0; j < 3; j++) a[i + j] = a[i + j] * (1 - ck) + cl / 215 * C[0][j] * 255 * ck; }
+  } else if (/^(driver|staff)_/.test(name)) {
     var k = C[0];
     for (i = 0; i < n; i += 4) { if (!a[i + 3]) continue; var g = (a[i + 1] - Math.max(a[i], a[i + 2])) / 255; if (g <= 0.12) continue;
       var px = (i >> 2) % w, py = ((i >> 2) / w) | 0, xx = Math.abs(2 * px / (w - 1) - 1), yy = py / (h - 1), lit = 1.04 - 0.30 * clamp((xx - 0.15) / 0.85, 0, 1) - 0.10 * clamp((yy - 0.8) / 0.2, 0, 1);
       a[i] = a[i] + 255 * g * k[0] * lit; a[i + 1] = a[i + 1] - 255 * g + 255 * g * k[1] * lit; a[i + 2] = a[i + 2] + 255 * g * k[2] * lit; }
   } else {
     for (i = 0; i < n; i += 4) { if (!a[i + 3]) continue; var r = a[i] / 255, gg = a[i + 1] / 255, b = a[i + 2] / 255, lo = Math.min(r, gg, b), q0 = r - lo, q1 = gg - lo, q2 = b - lo, t = clamp((Math.max(q0, q1, q2) - 0.10) / 0.12, 0, 1); if (!t) continue;
-      for (var j = 0; j < 3; j++) { var o = lo * 0.75 + q0 * C[0][j] + q1 * C[1][j] + q2 * C[2][j], p = a[i + j] / 255; a[i + j] = 255 * clamp(o * t + p * (1 - t), 0, 1); } }
+      for (j = 0; j < 3; j++) { var o = lo * 0.75 + q0 * C[0][j] + q1 * C[1][j] + q2 * C[2][j], p = a[i + j] / 255; a[i + j] = 255 * clamp(o * t + p * (1 - t), 0, 1); } }
   }
   x.putImageData(D, 0, 0);
   if (mode === 'sq') {   /* parts: cut to the drawing and centred on a square */
@@ -78,6 +80,8 @@ function p3Paint(im, name, mode, cols) {
   return c;
 }
 function p3Img(key, alt, attr) { return '<img data-p3="' + key + '" src="' + p3Url(key) + '" alt="' + esc(alt || '') + '"' + (attr ? ' ' + attr : '') + '>'; }
+/* the pit crew picture is already in the page for the pit stop game */
+function p3Crew(t, alt, attr) { if (!P3.art.crew) { var v = getComputedStyle(document.documentElement).getPropertyValue('--mx-pit-crew-image'), m = /base64,([^)"']+)/.exec(v); if (m) P3.art.crew = m[1]; } return p3Img('crew|' + p3Ink(t.color), alt, attr); }
 function p3Svg(key, cls) { return '<svg class="' + (cls || 'ic') + '" viewBox="0 0 64 64"><image data-p3="' + key + '" href="' + p3Url(key) + '" width="64" height="64"/></svg>'; }
 /* icons by the short names the pages use */
 var P3_IC = { hq: 'fac', race: 'wheel', pace: 'watch', cons: 'target', wet: 'rain', fb: 'chat', team: 'people' }, P3_PT = { fw: 'fw', rw: 'rw', fl: 'fl', sus: 'su', su: 'su', brk: 'br', br: 'br', cool: 'co', co: 'co', gb: 'gb', pu: 'pu' };
