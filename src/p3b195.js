@@ -33,7 +33,7 @@ function p3News(S, n, cls) {
 function p3Names(S, s) { S.teams.forEach(function (t) { var n = p3Short(t); if (n !== t.name) s = String(s).split(t.name).join(n).split(t.name.toLowerCase()).join(n); }); return s; }
 function p3HomeRace(S, t) {
   var n = seasonRounds(S);
-  if (S.round >= n) return '<section class="cd nr"><h3><span>' + p3I('cup') + '</span>Season ' + S.season + ' is over</h3><div class="in"><div class="fl">' + n + ' of ' + n + ' races done</div><h2>' + p3Ord(mhqRank(S, t)) + ' place</h2><p>' + esc(t.name) + ', ' + p3Pl(t.pts, 'point') + '</p></div><div class="ft"><button class="rb" data-act="mgr-winter">Go to the winter</button></div></section>';
+  if (S.round >= n) return '<section class="cd nr"><h3><span>' + p3I('cup') + '</span>Season ' + S.season + ' is over</h3><div class="in"><div class="fl">' + n + ' of ' + n + ' races done</div><h2>' + p3Ord(mhqRank(S, t)) + ' place</h2><p>' + esc(t.name) + ', ' + p3Pl(t.pts, 'point') + '</p></div><div class="ft"><button class="rb" data-act="p3-end" data-v="e1">See your season</button></div></section>';
   var ci = S.cal[S.round], c = circuitFor(S, ci) || CIRCUITS[ci], nat = typeof trackNat === 'function' ? trackNat(ci) : '';
   var prev = (S.rr || []).filter(function (r) { return r.s === S.season - 1 && r.ci === ci && (r.league || 'f1') === 'f1'; }).pop(), py = 'You have not raced here';
   if (prev) { var L = (prev.c || []).filter(function (x) { return x[1] === t.id; }).map(function (x) { return x[2]; }), ok = L.filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; }); if (L.length) py = ok.length ? p3Ord(ok[0]) + ' here last year' : 'No finish here last year'; }

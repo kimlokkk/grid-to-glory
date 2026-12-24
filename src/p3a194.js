@@ -15,7 +15,7 @@ function p3Load() {
   if (P3.packs.core || typeof document === 'undefined') return;
   ['core', 'people'].forEach(function (n) {
     P3.packs[n] = 1; var s = document.createElement('script'); s.async = true; s.src = 'art3-' + n + '.js?v=' + ((typeof P3ART_V !== 'undefined' && P3ART_V[n]) || 0);
-    s.onerror = function () { P3.packs[n] = 0; P3.dead = true; if (typeof render === 'function' && S && document.querySelector('.h3')) render(); };
+    s.onerror = function () { P3.packs[n] = 0; P3.dead = true; if (typeof render === 'function' && document.querySelector('.h3')) render(); };
     document.head.appendChild(s);
   });
 }
