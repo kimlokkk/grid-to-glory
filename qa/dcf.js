@@ -8,7 +8,7 @@ const path = require('node:path');
   try {
     for (const [w, h, tag] of [[390, 844, 'phone'], [1440, 900, 'pc']]) {
       const pg = await browser.newPage({ viewport: { width: w, height: h } }); pg.on('pageerror', e => errors.push(e.message));
-      await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForFunction(() => STORE.ready);
+      await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForFunction(() => STORE.ready); await pg.evaluate(() => { P3.on = false; });   /* the older console: it stands in when the 3.0 screens cannot be used (qa/p3.js, qa/p3w.js test those) */
       const r = await pg.evaluate((tag) => {
         const o = {}, q = s => [...document.querySelectorAll(s)], txt = s => (document.querySelector(s) || {}).textContent || '';
         seedRnd(11); S = mgrNewCareer('QA Dcf', 'eng'); closeModal();

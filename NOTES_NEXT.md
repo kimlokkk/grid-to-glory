@@ -378,6 +378,15 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 3.0.0 (24 Dec 2026): the manager on a computer, new look (src/p3*.js, src/p3/*.css, src/assets/v3, qa/p3.js)
+View only: no rule, number or dice changed. On when `p3On()` (`P3.on`, art loaded, `pcxOn()`: a computer-size window); otherwise, or when a page throws, the older console stands in.
+- `p3a194` art (packs `art3-core.js`, `art3-people.js`, loaded when first needed, colours painted on a canvas), shell, helpers. `p3b195` Home, `p3c196` Car, `p3d197` Drivers, `p3t198` Team, `p3s199` Season, `p3y200` You, `p3k201` race weekend, `p3r202` live race, `p3e203` season end, winter, new car, job offers, no team, `p3m204` menu, new manager, saves and settings, clothes for the older dialogs.
+- Style: `src/p3/*.css` are embedded as text, `p3Style([...])` puts the ones a page needs plus `core`. `p3Vars(t)` gives the team colour.
+- Season end: `UI.p3pg` = e1 (your season), e2 (awards), e3 (winter), e4 (new car), hh (another team calls). `S.mgr.awSeen` opens e1 once. `S.mgr.p3w` is a small picture of the grid and the team before the winter; it goes when the new season is opened.
+- Faces: `S.mgr.p3f` keeps who has which face.
+- qa/p3.js: every page at 1920x940, 1280x665 and 1366x625 draws, fits and uses no dice; the winter gives the same save with and without the new pages; menu, new manager, load a save, no team, offer.
+- Next: manager on a phone, then the driver career on a phone.
+
 ## 2.90.0 (24 Dec 2026): the manager's engineer plans without the rivals' error (src/epl193.js, qa/epl.js)
 In the manager career `S.pi` is -1, so `f.isP` is false for the manager's cars: `planAI2` and `planFrom` used `P2.aiNoise`, not `P2.engNoise`.
 - `f.eng1` marks the manager's cars. Start plan = the best of `mwPlans`; `planFrom` -> `eplFrom` (no noise, wear of used sets, no set left = no option); `pitLossOf` without `real` = `pitNorm` (steady, no dice).

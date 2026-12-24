@@ -54,7 +54,7 @@ function p3mSet() {
 }
 function p3mLoad(text) {   /* read first, ask, then replace */
   text = String(text || '').trim(); if (!text) { toast('That save is empty.'); return; }
-  expUnzip(text).then(function (json) {
+  Promise.resolve().then(function () { return expUnzip(text); }).then(function (json) {
     var o = JSON.parse(json); if (!o.drivers || !o.teams) throw 0; if (o.saveVer > APEX.save) { toast('This save needs a newer version of the game.'); return; }
     UI.p3in = text; var c = p3mCar(o), old = p3mCar(loadSave()); if (!old) { A['p3-in-yes'](); return; }
     p3eModal('<div class="zdl zall zask" style="' + p3Vars(p3mTeam(c)) + '"><h2>Load this save?</h2><div class="zcu"><div class="zco">' + p3mCard(o, c, 0) + '</div></div><p>It replaces ' + esc(old.t ? old.t.name : old.who.name) + ', season ' + old.s + ', on this device. This cannot be undone.</p><div class="zft"><span></span><button class="zbt" data-act="mclose">Cancel</button><button class="zbt go2" data-act="p3-in-yes">Load it</button></div></div>');

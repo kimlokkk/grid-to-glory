@@ -7,7 +7,7 @@ const path = require('node:path'), fs = require('node:fs');
   try {
     await Promise.all([[390, 844, 'phone'], [1440, 900, 'pc']].map(async ([w, h, tag]) => {
       const s = tag + ': ', pg = await browser.newPage({ viewport: { width: w, height: h }, acceptDownloads: true }); pg.on('pageerror', e => errors.push(e.message));
-      await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForFunction(() => STORE.ready);
+      await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForFunction(() => STORE.ready); await pg.evaluate(() => { P3.on = false; }); /* the older console: it stands in when the 3.0 screens cannot be used (qa/p3.js, qa/p3w.js test those) */
       const get = async sel => { const [d] = await Promise.all([pg.waitForEvent('download', { timeout: 15000 }), pg.click(sel)]); return { name: d.suggestedFilename(), text: fs.readFileSync(await d.path(), 'utf8') }; };
       const fits = () => pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('.spb .btn,.mwv-acts .btn,.spb-row button')].every(b => b.scrollWidth <= b.clientWidth + 1));
       const r0 = await pg.evaluate(() => { seedRnd(5); S = mgrNewCareer('QA Pack', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); UI.screen = 'hub'; UI.mtab = 'hq'; render(); const none = !document.querySelector('.spb-row'); A['mw-go0'](); if (UI.dgo) A['dgo-go'](); A['mw-sim'](); closeModal(); return { none, card: document.querySelectorAll('[data-act="spb-dl"]').length === 1, seen: [...document.querySelectorAll('[data-act="spb-dl"]')].every(b => innerWidth < 1100 || b.getBoundingClientRect().bottom <= innerHeight), race: CIRCUITS[S.rr[S.rr.length - 1].ci].name, s: S.season }; });

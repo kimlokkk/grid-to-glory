@@ -8,7 +8,7 @@ const path = require('node:path');
   try {
     const url = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
     const pg = await browser.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push(e.message));
-    await pg.goto(url); await pg.waitForFunction(() => STORE.ready);
+    await pg.goto(url); await pg.waitForFunction(() => STORE.ready); await pg.evaluate(() => { P3.on = false; });   /* the older console: it stands in when the 3.0 screens cannot be used (qa/p3.js, qa/p3w.js test those) */
     const r = await pg.evaluate(() => {
       const o = {}, q = s => document.querySelector(s), qa = s => [...document.querySelectorAll(s)];
       seedRnd(11); S = mgrNewCareer('QA Wall', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); mgrRace(S); save();
@@ -77,7 +77,7 @@ const path = require('node:path');
     ck('engineers finish and simulate still make the stops', r.fin.res && r.fin.eng && r.sim.res && r.sim.stops, { fin: r.fin, sim: r.sim });
     /* PC console: the bays and the guide sit in the columns, the race cards fit */
     const pc = await browser.newPage({ viewport: { width: 1440, height: 900 } }); pc.on('pageerror', e => errors.push(e.message));
-    await pc.goto(url); await pc.waitForFunction(() => STORE.ready);
+    await pc.goto(url); await pc.waitForFunction(() => STORE.ready); await pc.evaluate(() => { P3.on = false; });   /* the older console: it stands in when the 3.0 screens cannot be used (qa/p3.js, qa/p3w.js test those) */
     const p = await pc.evaluate(() => {
       const o = {}, qa = s => [...document.querySelectorAll(s)];
       seedRnd(11); S = mgrNewCareer('QA Wall PC', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); mgrRace(S); if (!S.pu) S.pu = { v: PU.v, from: S.season, d: {} };

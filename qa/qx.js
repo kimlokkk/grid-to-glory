@@ -9,7 +9,7 @@ const path = require('node:path');
     const url = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
     const start = async (W, H, extra) => {
       const pg = await browser.newPage(Object.assign({ viewport: { width: W, height: H } }, extra || {})); pg.on('pageerror', e => errors.push(e.message));
-      await pg.goto(url); await pg.waitForFunction(() => STORE.ready);
+      await pg.goto(url); await pg.waitForFunction(() => STORE.ready); await pg.evaluate(() => { P3.on = false; });   /* the older console: it stands in when the 3.0 screens cannot be used (qa/p3.js, qa/p3w.js test those) */
       await pg.evaluate(() => { seedRnd(11); S = mgrNewCareer('QA Quali PC', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); mgrRace(S);
         /* a Q1 that splits the two cars: one through, one out */
         const SAVE = JSON.stringify(S), go = sd => { UI.mw = null; S = migrate(JSON.parse(SAVE)); UI.screen = 'hub'; render(); A['mw-go0'](); if (UI.dgo) A['dgo-go'](); A['mw-q0'](); seedRnd(sd); };

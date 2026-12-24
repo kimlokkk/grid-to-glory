@@ -9,7 +9,7 @@ const path = require('node:path');
   try {
     const url = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
     const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } }); pg.on('pageerror', e => errors.push(e.message));
-    await pg.goto(url); await pg.waitForFunction(() => STORE.ready);
+    await pg.goto(url); await pg.waitForFunction(() => STORE.ready); await pg.evaluate(() => { P3.on = false; });   /* the older console: it stands in when the 3.0 screens cannot be used (qa/p3.js, qa/p3w.js test those) */
     const r = await pg.evaluate(() => {
       const o = {}, q = s => document.querySelector(s), qa = s => [...document.querySelectorAll(s)], bx = e => e.getBoundingClientRect();
       const fits = () => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight + 1;

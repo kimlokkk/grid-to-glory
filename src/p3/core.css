@@ -93,3 +93,8 @@ div.spn{cursor:default}div.spn:not(.big):hover{background:#f6f2ea}.spn p.wn{colo
 @media(min-width:1800px) and (min-height:880px){.modal .p3b.mbox{zoom:1.18;max-height:calc(100dvh/1.18 - 40px)}}@media(min-width:2300px) and (min-height:1100px){.modal .p3b.mbox{zoom:1.45;max-height:calc(100dvh/1.45 - 40px)}}
 .p3av{display:inline-block;border-radius:50%;overflow:hidden;flex:none}.p3av svg{width:100%;height:100%;display:block}.p3cr img{width:100%;height:auto;display:block;filter:drop-shadow(0 12px 9px #0006)}
 .p3b .p3cr{aspect-ratio:auto}.p3b .pd-team-hero{min-height:230px}.p3b .pd-team-hero .p3cr{width:46%;right:1%;bottom:8px;transform:none}
+.zgt em,.dr .nm b,.nm b,.nm em{white-space:nowrap}.zcn b{overflow-wrap:normal}
+.e small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.e>span:nth-child(2){min-width:0}
+@media(max-height:700px){.zb3 .im2 svg{height:62px;width:62px}}
+@media(max-width:1250px){.zhr>img,.zhr img{opacity:.35}.zcn{font-size:13px}.zcn b{font-size:14px}.zgt div .zh{display:none}.zgt div{grid-template-columns:1fr auto!important}}
+.tk em{white-space:nowrap}

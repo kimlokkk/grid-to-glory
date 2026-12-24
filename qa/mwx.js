@@ -9,7 +9,7 @@ const path = require('node:path');
     const url = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
     const start = async (W, H, extra) => {
       const pg = await browser.newPage(Object.assign({ viewport: { width: W, height: H } }, extra || {})); pg.on('pageerror', e => errors.push(e.message));
-      await pg.goto(url); await pg.waitForFunction(() => STORE.ready);
+      await pg.goto(url); await pg.waitForFunction(() => STORE.ready); await pg.evaluate(() => { P3.on = false; });   /* the older console: it stands in when the 3.0 screens cannot be used (qa/p3.js, qa/p3w.js test those) */
       await pg.evaluate(() => { seedRnd(11); S = mgrNewCareer('QA Race PC', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); mgrRace(S); UI.screen = 'hub'; render(); A['mw-go0'](); if (UI.dgo) A['dgo-go'](); A['mw-q0'](); A['mw-q'](); A['mw-q'](); A['mw-q'](); A['mw-strat'](); A['mw-go']();
         const M = UI.mw; if (UI.mwRaf) { cancelAnimationFrame(UI.mwRaf); UI.mwRaf = 0; } M.run.lights = false; const l = document.querySelector('.mwr-lights'); if (l) l.remove(); M.run.pause = true;
         for (let i = 0; i < 100; i++) { const c = mwTick(S, M); if (c) A['mw-cb']({ v: c.k === 'pit' ? 'pstay|' + c.di : 'stay' }); if (UI.mwRaf) { cancelAnimationFrame(UI.mwRaf); UI.mwRaf = 0; } M.run.pause = true; } mwPaint(S, M, true); });

@@ -7,7 +7,7 @@ const path = require('node:path');
   try {
     await Promise.all([[390, 844, 'phone'], [1440, 900, 'pc']].map(async ([w, h, tag]) => {
       const s = tag + ': ', pg = await browser.newPage({ viewport: { width: w, height: h } }); pg.on('pageerror', e => errors.push(e.message));
-      await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForFunction(() => STORE.ready);
+      await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForFunction(() => STORE.ready); await pg.evaluate(() => { P3.on = false; }); /* the older console: it stands in when the 3.0 screens cannot be used (qa/p3.js, qa/p3w.js test those) */
       const r = await pg.evaluate(() => {
         const o = {}, app = () => document.querySelector('#app'), md = () => (document.querySelector('#modal') || { textContent: '' }).textContent;
         seedRnd(5); S = mgrNewCareer('QA Offer', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); for (let i = 0; i < 2; i++) { mgrRace(S); closeModal(); }

@@ -1,6 +1,6 @@
 # Artwork for 3.0
 
-Not used by the build yet. Made by the player with an image tool, then cut into single files.
+Packed into `art3-core.js` and `art3-people.js` by `build.sh`; the game loads them when a 3.0 screen first needs them. Made by the player with an image tool, then cut into single files.
 
 - `car_angle`, `car_front`, `car_side`, `car_top`: pure red = main colour, green = second colour, blue = accent (`carLivery`: b, s, a).
 - `part_*`: pure red = team colour.

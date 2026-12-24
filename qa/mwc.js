@@ -9,7 +9,7 @@ const path = require('node:path');
   try {
     const url = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
     const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } }); pg.on('pageerror', e => errors.push(e.message));
-    await pg.goto(url); await pg.waitForFunction(() => STORE.ready);
+    await pg.goto(url); await pg.waitForFunction(() => STORE.ready); await pg.evaluate(() => { P3.on = false; });   /* the older console: it stands in when the 3.0 screens cannot be used (qa/p3.js, qa/p3w.js test those) */
     const race = (seed, mode) => pg.evaluate(([seed, mode]) => {
       seedRnd(seed); S = mgrNewCareer('QA Calls', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); mgrRace(S);
       S.mgr.mww = { s: S.season, r: S.round, w: { type: 'hujan', start: 9, end: 15, int: .7 } };

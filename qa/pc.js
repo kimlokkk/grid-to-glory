@@ -8,7 +8,7 @@ const path = require('node:path');
   const url = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
   const setup = async (w, h) => {
     const pg = await browser.newPage({ viewport: { width: w, height: h } }); pg.on('pageerror', e => errors.push(e.message));
-    await pg.goto(url); await pg.waitForFunction(() => STORE.ready);
+    await pg.goto(url); await pg.waitForFunction(() => STORE.ready); await pg.evaluate(() => { P3.on = false; });   /* the older console: it stands in when the 3.0 screens cannot be used (qa/p3.js, qa/p3w.js test those) */
     await pg.evaluate(() => { seedRnd(11); S = mgrNewCareer('QA Pc', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); for (let i = 0; i < 3; i++) mgrRace(S); try { closeModal(); } catch (e) { } UI.screen = 'hub'; render(); });
     return pg;
   };

@@ -1,6 +1,15 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '2.90.0', date: '24 Dec 2026', save: 2 };
+var APEX = { ver: '3.0.0', date: '24 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.0.0', d: 'The new manager screens for a computer', date: '24 Dec 2026', l: [
+    'The manager career has a completely new look on a computer or laptop: Home, Season, Car, Drivers, Team and You. Bright, with real pictures of the cars, drivers, staff and sponsors.',
+    'The race weekend is new: practice, qualifying, strategy, the live race, pit calls and the result. It works with the mouse and the keyboard, bright by default, dark with the moon button.',
+    'A new end of the season: your season, the awards, what the winter changed, and your new car next to the others.',
+    'Job offers show the two teams side by side. Going to another team asks twice.',
+    'New main menu, new manager career (you can pick your country), and one page for saves and settings. Loading a save asks before it replaces yours.',
+    'The game itself is the same: results, money and development work as in 2.90, and your save carries on.',
+    'The phone and the driver career keep their screens for now. They are next.'
+  ] },
   { v: '2.90.0', d: 'Your engineer does the sums', date: '24 Dec 2026', l: [
     'Manager mode: your engineer now starts from the fastest plan on paper for each car. Before, the game treated your two cars like a rival\'s and gave him the same planning error, so his plan was about 1 second slower on average and up to 3.7.',
     'In the race he works out the stops again every lap without that error, and with your crew\'s normal stop.',
