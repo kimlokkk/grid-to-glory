@@ -98,7 +98,7 @@ function p3mRead(f) { var r = new FileReader(); r.onload = function () { p3mLoad
   if (typeof showModal !== 'function') return;
   var s0 = showModal; showModal = function () {
     var out = s0.apply(this, arguments);
-    try { if (p3On() && (/^(menu|mgrnew|p3set)$/.test(UI.screen) || S && S.mgr && S.pi < 0)) { var b = document.querySelector('#modal .mbox'); if (b) { b.classList.add('p3b'); b.setAttribute('style', p3Vars(S && S.mgr && S.teams && UI.screen !== 'menu' ? p3eVT(S) : p3mTeam(p3mCar(loadSave())))); } } } catch (e) { }
+    try { if ((p3On() || document.querySelector('.ph')) && (/^(menu|mgrnew|p3set)$/.test(UI.screen) || S && S.mgr && S.pi < 0)) { var b = document.querySelector('#modal .mbox'); if (b) { b.classList.add('p3b'); b.setAttribute('style', p3Vars(S && S.mgr && S.teams && UI.screen !== 'menu' ? p3eVT(S) : p3mTeam(p3mCar(loadSave())))); } } } catch (e) { }
     return out;
   };
 })();

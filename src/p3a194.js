@@ -15,7 +15,7 @@ function p3Load() {
   if (P3.packs.core || typeof document === 'undefined') return;
   ['core', 'people'].forEach(function (n) {
     P3.packs[n] = 1; var s = document.createElement('script'); s.async = true; s.src = 'art3-' + n + '.js?v=' + ((typeof P3ART_V !== 'undefined' && P3ART_V[n]) || 0);
-    s.onerror = function () { P3.packs[n] = 0; P3.dead = true; if (typeof render === 'function' && document.querySelector('.h3')) render(); };
+    s.onerror = function () { P3.packs[n] = 0; P3.dead = true; if (typeof render === 'function' && document.querySelector('.h3,.ph')) render(); };
     document.head.appendChild(s);
   });
 }
@@ -70,13 +70,13 @@ function p3Paint(im, name, mode, cols) {
     var x0 = w, y0 = h, x1 = 0, y1 = 0; for (i = 3; i < n; i += 4) if (a[i] > 8) { var X = (i >> 2) % w, Y = ((i >> 2) / w) | 0; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; }
     var bw = x1 - x0 + 1, bh = y1 - y0 + 1, m = Math.max(bw, bh), s = 200, e = document.createElement('canvas'); e.width = e.height = s; var z = s / m, ex = e.getContext('2d'); ex.imageSmoothingQuality = 'high'; ex.drawImage(c, x0, y0, bw, bh, (s - bw * z) / 2, (s - bh * z) / 2, bw * z, bh * z); return e;
   }
-  if (mode === 'bp') {   /* a blueprint: the edges of the drawing in pale blue */
+  if (mode === 'bp' || mode === 'bpr') {   /* a blueprint: the edges of the drawing in pale blue */
     var lum = new Float32Array(w * h), al = new Float32Array(w * h), Z = w * h, B = new Float32Array(Z), nb = [-1, 1, -w, w]; for (i = 0; i < Z; i++) { al[i] = a[i * 4 + 3]; lum[i] = al[i] ? a[i * 4] * 0.3 + a[i * 4 + 1] * 0.59 + a[i * 4 + 2] * 0.11 : 0; }
     for (i = w + 1; i < Z - w - 1; i++) B[i] = (lum[i] * 4 + (lum[i - 1] + lum[i + 1] + lum[i - w] + lum[i + w]) * 2 + lum[i - w - 1] + lum[i - w + 1] + lum[i + w - 1] + lum[i + w + 1]) / 16;
     for (i = w + 1; i < Z - w - 1; i++) { var gx = (B[i + 1] - B[i - 1]) / 2, gy = (B[i + w] - B[i - w]) / 2, E = al[i] > 40 ? Math.min(255, Math.sqrt(gx * gx + gy * gy) * 9) : 0, O = 0; for (var q = 0; q < 4; q++) O = Math.max(O, al[i] - al[i + nb[q]]); a[i * 4] = 205; a[i * 4 + 1] = 225; a[i * 4 + 2] = 255; a[i * 4 + 3] = Math.max(E, Math.min(255, O * 2), al[i] * 0.13); }
-    x.putImageData(D, 0, 0); return c;
+    x.putImageData(D, 0, 0); if (mode === 'bp') return c;
   }
-  if (mode === 'r' || mode === 'rs') { var u = document.createElement('canvas'), k9 = mode === 'rs' ? 0.27 : 1; u.width = Math.round(h * k9); u.height = Math.round(w * k9); var ux = u.getContext('2d'); ux.imageSmoothingQuality = 'high'; ux.translate(0, u.height); ux.rotate(-Math.PI / 2); ux.scale(k9, k9); ux.drawImage(c, 0, 0); return u; }   /* nose to the left; rs = small */
+  if (mode === 'r' || mode === 'rs' || mode === 'bpr') { var u = document.createElement('canvas'), k9 = mode === 'rs' ? 0.27 : 1; u.width = Math.round(h * k9); u.height = Math.round(w * k9); var ux = u.getContext('2d'); ux.imageSmoothingQuality = 'high'; ux.translate(0, u.height); ux.rotate(-Math.PI / 2); ux.scale(k9, k9); ux.drawImage(c, 0, 0); return u; }   /* nose to the left; rs = small */
   return c;
 }
 function p3Img(key, alt, attr) { return '<img data-p3="' + key + '" src="' + p3Url(key) + '" alt="' + esc(alt || '') + '"' + (attr ? ' ' + attr : '') + '>'; }
@@ -94,7 +94,7 @@ function p3I(k, team) {
 }
 function p3Liv(t) { try { var L = carLivery(t); return [L.b, L.s, L.a].map(function (c) { return /^#[0-9a-f]{3,6}$/i.test(c) ? c : '#888888'; }); } catch (e) { return [t.color || '#888888', '#ffffff', '#222222']; } }
 /* view: top (nose up), topr (nose left), side, front, angle */
-function p3CarKey(t, view) { return 'car_' + (view === 'topr' ? 'top@r' : view === 'plan' ? 'top@bp' : view) + '|' + p3Liv(t).join('|'); }
+function p3CarKey(t, view) { return 'car_' + (view === 'topr' ? 'top@r' : view === 'plan' ? 'top@bp' : view === 'planr' ? 'top@bpr' : view) + '|' + p3Liv(t).join('|'); }
 function p3Car(t, view, alt, attr) { return p3Img(p3CarKey(t, view), alt, attr); }
 function p3Spon(name) { var i = -1; SPX_BRANDS.some(function (b, j) { if (b[0] === name) { i = j; return true; } return false; }); return i < 0 ? '<svg class="sp3" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#e4ddcf"/><text x="32" y="42" text-anchor="middle" font-size="28" font-weight="700" fill="#33416e">' + esc(String(name || '?')[0]) + '</text></svg>' : p3Svg('sponsor_' + ('0' + i).slice(-2), 'sp3'); }
 function p3Logo(t, size) { return teamLogo(t.name, t.color, size || 48); }
@@ -156,7 +156,7 @@ function p3Rail(tab) {
 function p3Style(list) {
   var key = list.join(); if (P3.stack === key) return; P3.stack = key;
   var e = document.getElementById('p3style'); if (!e) { e = document.createElement('style'); e.id = 'p3style'; document.head.appendChild(e); }
-  e.textContent = list.length ? list.concat('core').map(function (n) { var s = document.getElementById('p3css-' + n); return s ? s.textContent : ''; }).join('\n') : '';
+  e.textContent = list.length ? (list.indexOf('ph') >= 0 ? list : list.concat('core', 'dlg')).map(function (n) { var s = document.getElementById('p3css-' + n); return s ? s.textContent : ''; }).join('\n') : '';
 }
 function p3Cls(x) { return 'pcx mhq lt h3 ' + (x || ''); }
 function p3Vars(t) { var c = p3Ink(t.color); return '--tc:' + c + ';--td:' + p3Mix(c, '#000000', 0.17) + ';--tl:' + p3Mix(c, '#ffffff', 0.9); }
@@ -186,9 +186,9 @@ function p3Fail(where, e) { P3.err.push(where + ': ' + (e && e.stack || e)); if 
     p3Style([]); return v0.apply(this, arguments);
   }; }
   if (typeof render === 'function') { var r0 = render; render = function () {
-    var K = {}; [].forEach.call(document.querySelectorAll('[data-k]'), function (e) { K[e.dataset.k] = e.scrollTop; });
-    var out = r0.apply(this, arguments), m = document.querySelector('.h3');
-    [].forEach.call(document.querySelectorAll('[data-k]'), function (e) { if (K[e.dataset.k]) e.scrollTop = K[e.dataset.k]; });
+    var K = {}, X = {}; [].forEach.call(document.querySelectorAll('[data-k]'), function (e) { K[e.dataset.k] = e.scrollTop; X[e.dataset.k] = e.scrollLeft; });
+    var out = r0.apply(this, arguments), m = document.querySelector('.h3,.ph');
+    [].forEach.call(document.querySelectorAll('[data-k]'), function (e) { if (K[e.dataset.k]) e.scrollTop = K[e.dataset.k]; if (X[e.dataset.k]) e.scrollLeft = X[e.dataset.k]; });
     if (!m) { if (P3.stack) p3Style([]); return out; }
     var tab = UI.mtab || 'hq', p = P3.pages[tab]; try { if (p && p.after && document.querySelector('.pcx-main[data-p]')) p.after(m, p3Sub(tab)); } catch (e) { p3Fail('after ' + tab, e); }
     return out;
