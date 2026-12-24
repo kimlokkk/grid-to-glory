@@ -1,6 +1,16 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.0.0', date: '24 Dec 2026', save: 2 };
+var APEX = { ver: '3.1.0', date: '24 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.1.0', d: 'The new manager screens on a phone', date: '24 Dec 2026', l: [
+    'The manager career has the new look on a phone too: Home on one screen, then Season, Car, Drivers, Team and You.',
+    'The race weekend on a phone is new: setup sliders you can drag, qualifying, strategy, and the live race with the map, both of your cars and the running order on one screen. Tap a car for its modes and race plan.',
+    'Pit calls, safety cars and rain come up from the bottom, with the engineer\'s advice first.',
+    'The end of the season, the awards, the winter, your new car and job offers have their own phone pages.',
+    'New main menu, new manager career, saves and settings on a phone. Small phones and tablets are covered.',
+    'Other tyres in a pit call now opens on the tyre your engineer asked for, on a computer as well.',
+    'The game itself is the same: results, money and development work as before, and your save carries on.',
+    'The driver career keeps its screens for now.'
+  ] },
   { v: '3.0.0', d: 'The new manager screens for a computer', date: '24 Dec 2026', l: [
     'The manager career has a completely new look on a computer or laptop: Home, Season, Car, Drivers, Team and You. Bright, with real pictures of the cars, drivers, staff and sponsors.',
     'The race weekend is new: practice, qualifying, strategy, the live race, pit calls and the result. It works with the mouse and the keyboard, bright by default, dark with the moon button.',

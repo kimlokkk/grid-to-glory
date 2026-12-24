@@ -40,7 +40,7 @@
 .en .wst{flex:1.75 1 0;min-height:0;position:relative;overflow:hidden;border-radius:16px;color:#fff;background:radial-gradient(90% 60% at 50% 40%,#3b4a93 0,#26305c 50%,#151a33 100%)}
 .en .wst small,.en .wbt small{color:#fff}
 .en .wbm{position:absolute;inset:0;background:conic-gradient(from 160deg at 20% -6%,#0000 0 6deg,#fff1b83d 11deg,#0000 17deg 360deg),conic-gradient(from 176deg at 80% -6%,#0000 0 6deg,#fff1b83d 11deg,#0000 17deg 360deg),conic-gradient(from 168deg at 50% -12%,#0000 0 2deg,#fff6cf55 12deg,#0000 22deg 360deg)}
-.en .cf{position:absolute;inset:0;width:100%;height:100%}
+.en .cf{position:absolute;left:0;top:82px;width:100%;height:calc(100% - 82px)}
 .en .wt{position:absolute;left:16px;right:16px;top:12px;z-index:2}.en .wt>small{color:#ffd96a;font-size:13.5px;font-weight:700}
 .en .wt h2{font:italic 700 30px/1.05 var(--disp);margin:1px 0 0}.en .wt h2 small{display:inline;font:inherit;color:#fff;margin-right:.25em}
 .en .wt .tm{display:none}.en .wt .c3a,.en .wt>img{display:none}

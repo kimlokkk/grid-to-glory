@@ -223,7 +223,7 @@ function p3ePage(S) {   /* the page to show instead of the hub, if any */
   if (typeof vMgr === 'function') { var m0 = vMgr; vMgr = function () {
     if (p3eOn(S) && !offMyTeam(S) && !UI.p3old) { try { mgrGhost(S); p3Load(); p3Url('bg_track'); var o = S.mgr.open || S.mgr.offer; return p3eWrap(p3eVT(S), o ? 'rq li ze' : 'rq li ze znf', o ? p3eFirst(S) : p3eWait(S)); } catch (e) { p3Fail('no team', e); } }
     p3Style([]); var h = m0.apply(this, arguments);
-    return UI.p3old && p3eOn(S) ? '<button class="btn sm p3bk" data-act="p3-classic" style="position:fixed;right:18px;bottom:18px;z-index:50">Back</button>' + h : h;
+    return UI.p3old && p3eOn(S) ? '<button class="btn sm p3bk" data-act="p3-classic" style="position:fixed;right:14px;bottom:' + (p3qOn() ? 82 : 18) + 'px;z-index:50">Back</button>' + h : h;
   }; }
   /* after the last race the season page opens by itself, once; after the winter the two pages of the new season, until they are closed */
   var r0 = render; render = function () {

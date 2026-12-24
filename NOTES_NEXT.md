@@ -378,6 +378,16 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 3.1.0 (24 Dec 2026): the manager on a phone (src/p3p205.js to p3w209.js, src/p3/ph.css, vw.css, en.css, qa/p3p.js)
+View only, as 3.0.0. On when `p3qOn()` (`P3.on`, art loaded, not a computer-size window). A page that throws falls back to the older phone screens.
+- `p3p205` shell, sheets, Home, Car; `p3q206` Drivers and Season; `p3u207` Team and You; `p3v208` race weekend and live race; `p3w209` season end, awards, winter, new car, offers, no team, menu, new manager, saves.
+- Pages: `P3.ph[tab].html(S, t, sub)` gives a page or [page, sheet]. `p3qSheet` is the panel from the bottom; `P3.st.sh` names it (weekend: `P3.st.vs`, live race: `M.vs` and `M.sheet`, season end: `P3.st.wv`).
+- `p3w209` builds the computer page first and lays its pieces out again (`p3wQ`), so words, numbers and buttons cannot drift apart. A change in `p3e203` / `p3m204` markup must be checked on a phone.
+- Live race root is `#p3v`; `p3vPaint` runs through `mwPaint`. The map turns 90 degrees when the circuit is wide.
+- Styles: a list with `ph` in `p3Style` leaves the computer styles out. Short phones: `max-height: 690px`.
+- `p3eOn(S)` is now true on a phone too; `UI.p3pg` and `S.mgr.p3w` work the same.
+- The menu and settings are shared with the driver career; its own screens are untouched until agreed with the player.
+
 ## 3.0.0 (24 Dec 2026): the manager on a computer, new look (src/p3*.js, src/p3/*.css, src/assets/v3, qa/p3.js)
 View only: no rule, number or dice changed. On when `p3On()` (`P3.on`, art loaded, `pcxOn()`: a computer-size window); otherwise, or when a page throws, the older console stands in.
 - `p3a194` art (packs `art3-core.js`, `art3-people.js`, loaded when first needed, colours painted on a canvas), shell, helpers. `p3b195` Home, `p3c196` Car, `p3d197` Drivers, `p3t198` Team, `p3s199` Season, `p3y200` You, `p3k201` race weekend, `p3r202` live race, `p3e203` season end, winter, new car, job offers, no team, `p3m204` menu, new manager, saves and settings, clothes for the older dialogs.
@@ -385,7 +395,6 @@ View only: no rule, number or dice changed. On when `p3On()` (`P3.on`, art loade
 - Season end: `UI.p3pg` = e1 (your season), e2 (awards), e3 (winter), e4 (new car), hh (another team calls). `S.mgr.awSeen` opens e1 once. `S.mgr.p3w` is a small picture of the grid and the team before the winter; it goes when the new season is opened.
 - Faces: `S.mgr.p3f` keeps who has which face.
 - qa/p3.js: every page at 1920x940, 1280x665 and 1366x625 draws, fits and uses no dice; the winter gives the same save with and without the new pages; menu, new manager, load a save, no team, offer.
-- Next: manager on a phone, then the driver career on a phone.
 
 ## 2.90.0 (24 Dec 2026): the manager's engineer plans without the rivals' error (src/epl193.js, qa/epl.js)
 In the manager career `S.pi` is -1, so `f.isP` is false for the manager's cars: `planAI2` and `planFrom` used `P2.aiNoise`, not `P2.engNoise`.

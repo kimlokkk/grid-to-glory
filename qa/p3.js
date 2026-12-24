@@ -60,10 +60,10 @@ const path = require('node:path');
     await pg.setInputFiles('#p3-in', { name: 'a.gtg', mimeType: 'application/octet-stream', buffer: Buffer.from(code) }); await pg.waitForSelector('[data-act="p3-in-yes"]'); await pg.waitForTimeout(700); const kept = await pg.evaluate(() => S.season); await pg.click('[data-act="p3-in-yes"]'); await pg.waitForFunction(() => UI.screen === 'hub');
     ck('loading a file asks before it replaces the save', kept === s0 && await pg.evaluate(() => S.season) === s0 + 5);
     await pg.evaluate(() => { UI.screen = 'p3set'; render(); }); await pg.setInputFiles('#p3-in', { name: 'b.gtg', mimeType: 'text/plain', buffer: Buffer.from('not a save') }); await pg.waitForFunction(() => [...document.querySelectorAll('.toast')].some(x => /not a Grid to Glory save/.test(x.textContent))); ck('a wrong file says so and changes nothing', await pg.evaluate(() => S.season) === s0 + 5);
-    /* without the art, and on a phone, the older screens stand in */
+    /* without the art the older screens stand in; a phone has its own pages (p3p.js) */
     const f = await pg.evaluate(() => { const o = {}; UI.screen = 'hub'; UI.p3pg = null; P3.dead = true; render(); o.dead = !document.querySelector('.h3') && !!document.querySelector('.pcx'); UI.screen = 'menu'; render(); o.menu = !!document.querySelector('.mm44'); P3.dead = false; return o; });
-    await pg.setViewportSize({ width: 390, height: 844 }); f.phone = await pg.evaluate(() => { render(); const a = !!document.querySelector('.mm44'); UI.screen = 'hub'; render(); return a && !document.querySelector('.h3') && !document.querySelector('.pcx'); });
-    ck('no art files or a phone: the older screens stand in', f.dead && f.menu && f.phone, f); await pg.close();
+    await pg.setViewportSize({ width: 390, height: 844 }); f.phone = await pg.evaluate(() => { render(); const a = !!document.querySelector('.ph.en'); UI.screen = 'hub'; render(); return a && !document.querySelector('.h3') && !!document.querySelector('.ph'); });
+    ck('no art files: the older screens stand in; a phone gets its own pages', f.dead && f.menu && f.phone, f); await pg.close();
     };
     await Promise.all([sizes([1920, 940]), sizes([1280, 665]), sizes([1366, 625]), rest()]);
   } catch (e) { ck('no crash', false, String(e && e.stack || e).slice(0, 500)); }
