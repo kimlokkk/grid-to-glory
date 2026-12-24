@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.1.0', date: '24 Dec 2026', save: 2 };
+var APEX = { ver: '3.2.0', date: '24 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.2.0', d: 'Ready for new rules: earned, not drawn', date: '24 Dec 2026', l: [
+    'Before a rules change, a team used to be told by luck whether it had started its new car in time. Now the wind tunnel hours you send to next year\'s car decide it.',
+    'The Next year page has a bar for it: how far you are, after which race you will be ready at this setting, and the deadline.',
+    'Once you are ready it stays, even if you go back to this year\'s car. A better principal needs fewer hours.',
+    'Every team follows the same rule, so about three in four are ready in time, as before. The story pack lists how far each one is.',
+    'What the new rules do to the cars is unchanged, luck included. A season already past its deadline keeps its result.'
+  ] },
   { v: '3.1.0', d: 'The new manager screens on a phone', date: '24 Dec 2026', l: [
     'The manager career has the new look on a phone too: Home on one screen, then Season, Car, Drivers, Team and You.',
     'The race weekend on a phone is new: setup sliders you can drag, qualifying, strategy, and the live race with the map, both of your cars and the running order on one screen. Tap a car for its modes and race plan.',

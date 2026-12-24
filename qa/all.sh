@@ -171,6 +171,7 @@ run "Your engineer plans without the rivals' error" epl 400 'RESULT ([0-9]+)/\1$
 run "New manager look on a computer (3.0)" p3 400 'RESULT ([0-9]+)/\1$'
 run "New race weekend on a computer (3.0)" p3w 400 'RESULT ([0-9]+)/\1$'
 run "Manager career on a phone (3.1)" p3p 400 'RESULT ([0-9]+)/\1$'
+run "Ready for new rules (3.2)" rdy 400 'RESULT ([0-9]+)/\1$'
 run "The rivals build their parts too" aib 400 'RESULT ([0-9]+)/\1$'
 run "Former drivers as bosses"  exd 400 'RESULT ([0-9]+)/\1$'
 run "Team orders he can live with" tru 400 'RESULT ([0-9]+)/\1$'

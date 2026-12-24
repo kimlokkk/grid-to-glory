@@ -378,6 +378,15 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 3.2.0 (24 Dec 2026): ready for new rules is earned (src/rdy210.js, qa/rdy.js)
+`t.dev.regReady` was a draw at `seasonMilestone(S, 5)` (race 11 of 22): 20% to 95% by the principal's builder rating. It is worth `REGB.prep` on the concept, breakthroughs x1.6 and fewer duds (cpt151).
+- Now: sum of the research share race by race (`dev.rs.h`) x (0.6 + 0.8 x builder rating / 100) against `RDY.need` (0.3985) x deadline race. Set the race it gets there; at the deadline, not ready. No dice. All Pro teams with the research split; `RDY.off` or no split = the old draw.
+- AI hours are all alike before new rules (31% to 40%), so the principal decides: rated 66 or better is ready (75% of principals over 29 seasons, old draw 76%).
+- Old draw / new rule on the same seasons (S27 save, engineers on auto): major, 144 winters each: ready 7.6 / 7.0 of 10, places moved a team 1.95 / 2.00, old leader now P2.9 / P3.0, spread 4.91 / 5.09. Minor, 280 each: 7.9 / 7.3, 0.83 / 0.85, P1.7 / P1.7.
+- Manager settings with a rated 81 builder: this year first 46% (not ready), auto and balanced ready at the deadline, next year race 7, all in race 5.
+- `rdyOf` gives the state and the projection at the present setting, `rdyBand` the bar (Next year page, computer and phone), `rdyPack` the story pack lines.
+- Talked about and left for after S29: choosing a safe or a bold concept for new rules.
+
 ## 3.1.0 (24 Dec 2026): the manager on a phone (src/p3p205.js to p3w209.js, src/p3/ph.css, vw.css, en.css, qa/p3p.js)
 View only, as 3.0.0. On when `p3qOn()` (`P3.on`, art loaded, not a computer-size window). A page that throws falls back to the older phone screens.
 - `p3p205` shell, sheets, Home, Car; `p3q206` Drivers and Season; `p3u207` Team and You; `p3v208` race weekend and live race; `p3w209` season end, awards, winter, new car, offers, no team, menu, new manager, saves.
