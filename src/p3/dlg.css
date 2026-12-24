@@ -20,4 +20,5 @@
 
 /* on a phone the older dialogs come up from the bottom */
 @media(max-width:620px){.modal:has(.p3b){padding:0!important;align-items:flex-end!important;place-items:end stretch!important}.modal .p3b.mbox,.modal .p3b.mbox.pd-box,.p3b.mbox:has(.sctr){width:100%!important;max-width:none!important;border-radius:20px 20px 0 0;max-height:92dvh;margin:0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}.p3b,.p3b *{overflow-wrap:normal}
+.p3b .pd-stats small{letter-spacing:-.4px}
 .sctr-hero{padding:18px 18px 16px 104px}.sctr-hero .hm{left:14px;top:20px;width:76px;height:76px}.p3b .sctr-hero h2{font-size:24px}.sctr>*:not(.sctr-hero){margin-left:14px;margin-right:14px}.sctr-g{grid-template-columns:62px 1fr 1fr;gap:7px}.sctr-g>div{padding:9px 10px;min-width:0}.sctr-g b{font-size:18px;white-space:nowrap}.sctr-g>div:nth-child(2) b{letter-spacing:-2px}.sctr-at{padding:12px;gap:9px 16px}.sctr-at .row{grid-template-columns:minmax(0,1fr) 26px;font-size:13px}.sctr-at .trk{grid-column:1/-1;grid-row:2}.sctr-bt{display:grid;grid-template-columns:1fr 1fr;gap:7px}.p3b .sctr-bt .btn{width:100%;padding:10px 6px}}

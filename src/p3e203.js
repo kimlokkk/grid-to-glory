@@ -203,7 +203,7 @@ function p3eTeams(S) {
   return '<div class="zdl zall" style="' + p3Vars(tt) + '"><h2>Every team<small>Click one to look inside</small></h2><div class="zat th"><b></b><i></i><span>Team</span><span>Car</span><span>Drivers</span><span>Principal</span><span>Contract</span></div><div class="zts">' + T.map(function (x, i) { var p = x.dev && x.dev.tp; return '<button class="zat" data-act="pd-team" data-v="f1:' + x.id + '"><b>' + (i + 1) + '</b><i>' + p3Logo(x, 30) + '</i><span><strong>' + esc(p3Short(x)) + '</strong><small>' + p3Pl(x.pts, 'point') + '</small></span><span>' + p3eFast(p3ePace(S, x)) + '</span><span>' + S.drivers.filter(function (d) { return d.team === x.id; }).slice(0, 2).map(function (d) { return esc(p3Last(d)) + ' ' + ovr(d); }).join(', ') + '</span><span>' + (p ? esc(p.name) + ', ' + leadR('tp', p) : '–') + '</span><span>' + (p && p.con ? 'To S' + p.con.end : '–') + '</span></button>'; }).join('') + '</div><div class="zft"><span></span><button class="zbt go2" data-act="mclose">Close</button></div></div>';
 }
 /* ---------- wiring ---------- */
-function p3eOn(S) { return !!(S && S.mgr && S.mode === 'pro' && typeof mgrOn === 'function' && mgrOn(S) && p3On()); }
+function p3eOn(S) { return !!(S && S.mgr && S.mode === 'pro' && typeof mgrOn === 'function' && mgrOn(S) && (p3On() || typeof p3qOn === 'function' && p3qOn())); }
 function p3ePage(S) {   /* the page to show instead of the hub, if any */
   var g = UI.p3pg, t = offMyTeam(S), w = S.mgr.p3w, over = S.round >= seasonRounds(S); if (!t) return '';
   if (w && (w.s !== S.season || w.t !== t.id || S.round > 0)) { delete S.mgr.p3w; w = null; }
@@ -239,7 +239,7 @@ function p3ePage(S) {   /* the page to show instead of the hub, if any */
     var v = d && d.v || ''; UI.p3sure = ''; UI.p3pg = v; if (S.mgr.p3w) { if (v === 'e4') S.mgr.p3w.step = 'e4'; else if (v !== 'e3') delete S.mgr.p3w; if (typeof save === 'function') save(); }
     if (!v) UI.mtab = 'hq'; render(); try { window.scrollTo(0, 0); } catch (e) { }
   };
-  A['p3-sure'] = function (d) { UI.p3sure = d.v; render(); clearTimeout(P3.sureT); P3.sureT = setTimeout(function () { if (UI.p3sure === d.v) { UI.p3sure = ''; if (UI.screen === 'hub' && document.querySelector('.h3 .ze')) render(); } }, 6000); };
+  A['p3-sure'] = function (d) { UI.p3sure = d.v; render(); clearTimeout(P3.sureT); P3.sureT = setTimeout(function () { if (UI.p3sure === d.v) { UI.p3sure = ''; if (UI.screen === 'hub' && document.querySelector('.ze,.ph.en')) render(); } }, 6000); };
   A['p3-awall'] = function () { P3.st.hs = S.season; P3.st.hv = 'a'; p3eModal(p3eAll(S)); };
   A['p3-teams'] = function () { p3eModal(p3eTeams(S)); };
   A['p3-classic'] = function () { UI.p3old = !UI.p3old; render(); };
