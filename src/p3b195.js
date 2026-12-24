@@ -30,7 +30,7 @@ function p3News(S, n, cls) {
   return '<button class="nw ' + (cls || '') + '" ' + p3Go('sea', 'news', n.id) + '>' + (T ? p3Logo(T, 30) : p3I(n.k === 'race' ? 'flag' : 'horn')) + '<span><b>' + esc(p3Names(S, st.head)) + '</b><small>' + esc(p3Sen(st.kick || 'News')) + (n.r ? ', R' + n.r : '') + '</small></span></button>';
 }
 /* team names as people say them: "Kestrel F1 Team bring" is "Kestrel bring" */
-function p3Names(S, s) { S.teams.forEach(function (t) { var n = p3Short(t); if (n !== t.name) s = String(s).split(t.name).join(n); }); return s; }
+function p3Names(S, s) { S.teams.forEach(function (t) { var n = p3Short(t); if (n !== t.name) s = String(s).split(t.name).join(n).split(t.name.toLowerCase()).join(n); }); return s; }
 function p3HomeRace(S, t) {
   var n = seasonRounds(S);
   if (S.round >= n) return '<section class="cd nr"><h3><span>' + p3I('cup') + '</span>Season ' + S.season + ' is over</h3><div class="in"><div class="fl">' + n + ' of ' + n + ' races done</div><h2>' + p3Ord(mhqRank(S, t)) + ' place</h2><p>' + esc(t.name) + ', ' + p3Pl(t.pts, 'point') + '</p></div><div class="ft"><button class="rb" data-act="mgr-winter">Go to the winter</button></div></section>';

@@ -126,7 +126,7 @@ function p3Rc(n, N) { return n <= 3 ? 'g' : n >= (N || 10) - 1 ? 'b' : ''; }
 function p3M(v) { v = +v || 0; return (v < 0 ? '−' : '') + payTxt(Math.abs(v)); }
 function p3M1(v) { v = +v || 0; return (v < 0 ? '−' : '') + '$' + Math.abs(v).toFixed(1) + 'M'; }
 function p3Pl(n, w, ws) { return n + ' ' + (n === 1 ? w : ws || w + 's'); }
-function p3Last(d) { return lastName(d); }
+function p3Last(d) { var m = / ((?:van der|van den|van|von|de la|de|da|dos|di|del|della|le|ten) \S+)$/i.exec(d.name || ''); return m ? m[1] : lastName(d); }
 function p3Rank(S, t, f) { var v = f(t); return 1 + S.teams.filter(function (x) { return f(x) > v + 1e-9; }).length; }
 function p3Go(tab, sub, arg) { return 'data-act="p3-go" data-v="' + tab + '|' + (sub || '') + '|' + (arg == null ? '' : arg) + '"'; }
 function p3Card(cls, icon, title, link, body) { return '<section class="cd ' + (cls || '') + '"><h3>' + (icon ? '<span>' + p3I(icon) + '</span>' : '') + title + (link || '') + '</h3>' + body + '</section>'; }
