@@ -251,7 +251,7 @@ function p3mView(S, M) {
     var last = car.runs[car.runs.length - 1], l = last && last.rd ? last.rd.lines.filter(function (x) { return x.k === k; })[0] : null, st = p3SlSt(l, v, last ? last.sl[k] : v), h = T.querySelector('i'), box = T.closest('.ksl'), dot = T.closest('.kpp').querySelector('[data-h="' + k + '"]');
     h.textContent = v; h.style.left = ((v - 1) / 19 * 100).toFixed(1) + '%'; h.setAttribute('aria-valuenow', v); box.className = 'ksl ' + st[0]; box.querySelector('em').textContent = st[1]; if (dot) dot.className = st[2];
   }, at = function (T, e) { var b = T.getBoundingClientRect(); set(T, Math.round(1 + (e.clientX - b.left) / b.width * 19)); }, drag = null;
-  document.addEventListener('pointerdown', function (e) { var T = e.target.closest && e.target.closest('.h3 .kt'); if (!T || e.button) return; drag = T; T.classList.add('dg'); try { T.setPointerCapture(e.pointerId); } catch (x) { } at(T, e); T.querySelector('i').focus({ preventScroll: true }); e.preventDefault(); });
+  document.addEventListener('pointerdown', function (e) { var T = e.target.closest && e.target.closest('.h3 .kt,.vw .kt'); if (!T || e.button) return; drag = T; T.classList.add('dg'); try { T.setPointerCapture(e.pointerId); } catch (x) { } at(T, e); T.querySelector('i').focus({ preventScroll: true }); e.preventDefault(); });
   document.addEventListener('pointermove', function (e) { if (drag) at(drag, e); });
   ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { if (drag) { drag.classList.remove('dg'); drag = null; } }); });
   document.addEventListener('keydown', function (e) {

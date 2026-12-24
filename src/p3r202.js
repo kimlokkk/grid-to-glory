@@ -232,7 +232,7 @@ function p3StePop(R, f) {
     if (!M || !M.R || M.step !== 'race') return;
     try { p3rPaint(S, M, full); } catch (e) { p3Fail('race', e); }
   };
-  var sb0 = steBody; steBody = function (R, f) { return p3mOn() && steRace(R) ? p3StePop(R, f) : sb0.apply(this, arguments); };
+  var sb0 = steBody; steBody = function (R, f) { return (p3mOn() || p3vRc()) && steRace(R) ? p3StePop(R, f) : sb0.apply(this, arguments); };
   var so0 = A['ste-o']; A['ste-o'] = function (d) {
     var M = UI.mw; if (!p3mOn() || !M || !M.R || M.step !== 'race') return so0.apply(this, arguments);
     var f = mwxCar(M.R, parseInt(d.v, 10)); if (!f || !pwLive(f) || M.R.done) return; UI.ste = { was: !!(M.run && !M.run.pause) || !!M.mwxWas }; M.mwxWas = false; if (M.run) M.run.pause = true; M.sheet = null;
@@ -240,7 +240,7 @@ function p3StePop(R, f) {
   };
   /* boxing from Pit options while his own call is up is the answer to that call */
   var bx0 = A['mw-box']; A['mw-box'] = function (d) {
-    var M = UI.mw, p = String(d.v).split('|'), c = M && M.call; if (!p3mOn() || !c || c.k !== 'pit' || c.di !== +p[0]) return bx0.apply(this, arguments);
+    var M = UI.mw, p = String(d.v).split('|'), c = M && M.call; if (!p3mOn() && !p3vRc() || !c || c.k !== 'pit' || c.di !== +p[0]) return bx0.apply(this, arguments);
     M.pick = null; M.mwxSel = null; M.mwxWas = false; A['mw-cb']({ v: 'pbox|' + p[0] + '|' + p[1] });
   };
   A['p3-gap'] = function (d) { P3.st.gap = d.v; var M = UI.mw; if (M && M.R) mwPaint(S, M, true); };
