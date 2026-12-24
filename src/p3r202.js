@@ -20,7 +20,7 @@ function p3Wx(R) {
   if (st == null) return { k: 'dry', t: 'Dry to the flag', s: 'No more rain in the forecast' };
   return { k: 'inc', f: f, st: st, it: it, dry: dry, n: st - lp, t: 'Rain in ' + p3Pl(Math.max(1, st - lp), 'lap'), s: it ? 'About lap ' + st + (dry ? ' to ' + dry : ' to the flag') : 'Light, slicks should last' };
 }
-function p3Best(X, l) { var f = X.f; return f[l] > 0.68 ? 'W' : f[l] >= 0.25 ? 'I' : 'S'; }
+function p3WxB(X, l) { var f = X.f; return f[l] > 0.68 ? 'W' : f[l] >= 0.25 ? 'I' : 'S'; }
 /* the order with the time to the leader; cars over the line keep their real gap */
 function p3rGaps(R) {
   var o = trackOrder(R), a = o[0], g = 0; return o.map(function (f, i) {
@@ -104,7 +104,7 @@ function p3rSide(M, X) {
   var R = M.R, my = p3rCars(R).filter(pwLive), h = '', rows = []; if (R.done || !my.length) return '';
   if (X.f) {
     var lp = Math.max(1, Math.min(R.L, R.lap)), p = R.wet * 100, hi = lp, n = Math.min(8, R.L - lp + 1), l; for (l = lp; l < lp + n; l++) if (X.f[l] > X.f[hi] + 0.01) hi = l;
-    var nm = p < 8 ? 'Dry' : p < 28 ? 'Damp' : p < 60 ? 'Wet' : 'Very wet', c = ''; for (l = lp; l < lp + n; l++) { var b = p3Best(X, l); c += '<div class="' + (l === lp ? 'nwl' : '') + '"><small>' + l + '</small><u><i style="height:' + Math.min(100, X.f[l] / 0.75 * 100).toFixed(0) + '%"></i></u>' + (b === 'S' ? P3_SVG.slk : p3Ty(b)) + '</div>'; }
+    var nm = p < 8 ? 'Dry' : p < 28 ? 'Damp' : p < 60 ? 'Wet' : 'Very wet', c = ''; for (l = lp; l < lp + n; l++) { var b = p3WxB(X, l); c += '<div class="' + (l === lp ? 'nwl' : '') + '"><small>' + l + '</small><u><i style="height:' + Math.min(100, X.f[l] / 0.75 * 100).toFixed(0) + '%"></i></u>' + (b === 'S' ? P3_SVG.slk : p3Ty(b)) + '</div>'; }
     h += '<section class="pn wxc"><h4>Weather<em>' + nm + ', ' + p.toFixed(0) + '% wet</em></h4><div class="wxg"><p><span style="width:25%">Slicks</span><span style="width:43%">Inters</span><span style="width:32%">Wets</span></p><div><i style="left:' + p.toFixed(0) + '%"></i>' + (hi > lp ? '<s style="left:' + p.toFixed(0) + '%;width:' + Math.max(0, X.f[hi] * 100 - p).toFixed(0) + '%"></s><b style="left:' + clamp(X.f[hi] * 100, 10, 90).toFixed(0) + '%">Lap ' + hi + '</b>' : '') + '</div></div><div class="wxl">' + c + '</div><small>Best tyre for each lap, forecast</small></section>';
   }
   rows.push(['Time lost', pitEst(my[0], R).toFixed(1) + 's', R.sc ? 'g' : '']); if (R.sc) rows.push(['Normal stop', pitNorm(my[0], R).toFixed(1) + 's', '']);
