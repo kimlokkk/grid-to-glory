@@ -4,8 +4,9 @@ var CHANGELOG = [
   { v: '3.2.0', d: 'Ready for new rules: earned, not drawn', date: '24 Dec 2026', l: [
     'Before a rules change, a team used to be told by luck whether it had started its new car in time. Now the wind tunnel hours you send to next year\'s car decide it.',
     'The Next year page has a bar for it: how far you are, after which race you will be ready at this setting, and the deadline.',
-    'Once you are ready it stays, even if you go back to this year\'s car. A better principal needs fewer hours.',
+    'Once you are ready it stays, even if you go back to this year\'s car. A better principal needs fewer hours; your own team counts as the grid\'s average, as in the rest of development.',
     'Every team follows the same rule, so about three in four are ready in time, as before. The story pack lists how far each one is.',
+    'All in now really goes up to 100% of the hours. Chosen halfway, it used to stop at about 93%.',
     'What the new rules do to the cars is unchanged, luck included. A season already past its deadline keeps its result.'
   ] },
   { v: '3.1.0', d: 'The new manager screens on a phone', date: '24 Dec 2026', l: [

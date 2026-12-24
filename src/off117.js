@@ -42,7 +42,8 @@ function offRead(S, t) {
     if (!offMine(S, t)) return r0.apply(this, arguments);
     var o = offState(S); if (o.rs === 'auto') return r0.apply(this, arguments);
     var r = rshState(S, t), total = seasonRounds(S);
-    if (r.wo) { if (r.h && round >= 1 && round <= total) r.h[round - 1] = Math.round(r.sh * 100); return r.sh; }
+    if (r.wo) { if (o.rs === 'all') r.sh = Math.min(1, r.sh + RSH.step);   /* 3.2: all in goes on to 100%; it used to stay at the share it had when the season was written off (93% coming from auto) */
+      if (r.h && round >= 1 && round <= total) r.h[round - 1] = Math.round(r.sh * 100); return r.sh; }
     var tg = o.rs === 'now' ? RSH.base : OFF.research[o.rs] || RSH.base;
     r.sh = clamp(r.sh + clamp(tg - r.sh, -RSH.step, RSH.step), RSH.base, 1);
     if (!r.h) r.h = []; if (round >= 1 && round <= total) r.h[round - 1] = Math.round(r.sh * 100);

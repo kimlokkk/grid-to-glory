@@ -383,7 +383,8 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Now: sum of the research share race by race (`dev.rs.h`) x (0.6 + 0.8 x builder rating / 100) against `RDY.need` (0.3985) x deadline race. Set the race it gets there; at the deadline, not ready. No dice. All Pro teams with the research split; `RDY.off` or no split = the old draw.
 - AI hours are all alike before new rules (31% to 40%), so the principal decides: rated 66 or better is ready (75% of principals over 29 seasons, old draw 76%).
 - Old draw / new rule on the same seasons (S27 save, engineers on auto): major, 144 winters each: ready 7.6 / 7.0 of 10, places moved a team 1.95 / 2.00, old leader now P2.9 / P3.0, spread 4.91 / 5.09. Minor, 280 each: 7.9 / 7.3, 0.83 / 0.85, P1.7 / P1.7.
-- Manager settings with a rated 81 builder: this year first 46% (not ready), auto and balanced ready at the deadline, next year race 7, all in race 5.
+- A manager's own team counts as the grid's average principal (tpr183.js: his decisions are the skill), in the race and on the page alike. This year first 46% (not ready), auto and balanced ready at the deadline, next year race 7, all in race 5, auto for three races then all in race 7.
+- off117.js: All in chosen from another setting used to stop at the share it had when the season was written off (93% from auto). It goes on to 100% now. AI teams' write-offs are as they were.
 - `rdyOf` gives the state and the projection at the present setting, `rdyBand` the bar (Next year page, computer and phone), `rdyPack` the story pack lines.
 - Talked about and left for after S29: choosing a safe or a bold concept for new rules.
 

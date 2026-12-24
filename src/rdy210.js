@@ -16,7 +16,13 @@
 var RDY = { v: 1, off: false, need: 0.3985, q: [0.6, 0.8] };
 function rdyOn(S) { return !!(!RDY.off && S && S.teams && typeof rshOn === 'function' && rshOn(S) && typeof leadRulesNext === 'function' && leadRulesNext(S)); }
 function rdyBy(S) { return Math.min(seasonMilestone(S, 5), seasonRounds(S) - 1); }
-function rdyQ(t) { return RDY.q[0] + RDY.q[1] * (typeof tpsR === 'function' ? tpsR(t, 'b') : leadTPRating(t)) / 100; }
+/* a manager's own team runs on the grid's average principal, as everywhere in development (tpr183.js: his decisions are the skill);
+   the race already sees it that way, and the page has to ask the same question */
+function rdyQ(t) {
+  var me = typeof tprMe === 'function' && TPR.on && typeof S !== 'undefined' && S && S.mgr && S.mgr.tpr ? tprMe(S) : null, mine = me && t.dev.tp === me, k = mine ? me.skill : 0;
+  if (mine) me.skill = S.mgr.tpr.nr || tprNeutral(S);
+  try { return RDY.q[0] + RDY.q[1] * (typeof tpsR === 'function' ? tpsR(t, 'b') : leadTPRating(t)) / 100; } finally { if (mine) me.skill = k; }
+}
 function rdySum(S, t) {
   var r = t.dev && t.dev.rs, h = r && r.s === S.season && r.h || [], n = Math.min(S.round, rdyBy(S)), a = 0, i;
   for (i = 0; i < n; i++) a += (h[i] != null ? h[i] : 100 * RSH.base) / 100; return a;
