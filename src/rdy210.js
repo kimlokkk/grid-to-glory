@@ -31,7 +31,7 @@ function rdySum(S, t) {
 function rdyNext(S, t, sh, round) {
   var r = t.dev.rs, o = typeof offMine === 'function' && offMine(S, t) ? offState(S).rs : 'auto', tot = seasonRounds(S), want;
   if (r && r.s === S.season && r.wo || sh >= RSH.wo) return Math.max(sh, o === 'all' ? Math.min(1, sh + RSH.step) : sh);
-  want = o === 'auto' ? RSH.base + 0.15 + 0.2 * round / tot : o === 'now' ? RSH.base : OFF.research[o] || RSH.base;
+  want = o === 'auto' ? rgwWant(S, t, RSH.base + 0.15 + 0.2 * round / tot) : o === 'now' ? RSH.base : OFF.research[o] || RSH.base;
   return clamp(sh + clamp(want - sh, -RSH.step, RSH.step), RSH.base, 1);
 }
 /* { pct now, by: the deadline race, at: the race it gets there (null = not in time), end: pct at the deadline, st: ok | no | on | short } */

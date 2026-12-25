@@ -378,6 +378,15 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 3.3.0 (25 Dec 2026): a major rules change is a new car, and a Next year page that says what you get (src/rgw211.js, src/nyf212.js, qa/nyf.js)
+Player: "how is a player supposed to know?" All in before major rules filled the winter limit (30 points a part) at about 60% of the hours; the rest was wasted and the page never said so.
+- Rules, major winters only: the research of one part bends from 12 and ends at 42 (was 20 and 30, still so in other winters), scaled by the final order's wind tunnel allowance (70% to 115%), as F1 does. The player's Auto goes to at least 60%. Gated by `S.rgw.from`: new careers at once, older saves from their next season. `RGW.off` = 3.2.
+- Tried and dropped: no limit (first to last 23.9 instead of 16.7, rich teams run away), AI teams sending more the lower they stand (an arms race, the grid moved no more).
+- 16 careers x 14 seasons each from the player's save, old / new: champions per career 4.1 / 3.9, same champion again 35% / 40%, longest title run 6 / 6. Major winters: places moved 2.19 / 2.38, best car stays best 20% / 11%, first to last after it 19.1 / 19.4. Other winters 1.06 / 1.05.
+- Page: `nyfCopy` makes a light copy, `nyfSeason` plays the rest of the season's factory work with the real `devInSeason`, `nyfWinter` runs the real `devWinter` 80 times a setting with fixed seeds. The global `S` and the dice are put back; nothing is saved. About 1.5 s for all five settings, in small steps after the page is on screen; kept until `nyfKey` moves. An error switches it off (`NYF.on`) and the page before 3.3 comes back.
+- Left out: results still to come, the winter market. Checked against 20 full seasons and real winters: mean place within 0.5, Auto the furthest off when the market is left alone (7.2 against 6.4).
+- Removed from the page: hours race by race, and "Banked so far".
+
 ## 3.2.0 (24 Dec 2026): ready for new rules is earned (src/rdy210.js, qa/rdy.js)
 `t.dev.regReady` was a draw at `seasonMilestone(S, 5)` (race 11 of 22): 20% to 95% by the principal's builder rating. It is worth `REGB.prep` on the concept, breakthroughs x1.6 and fewer duds (cpt151).
 - Now: sum of the research share race by race (`dev.rs.h`) x (0.6 + 0.8 x builder rating / 100) against `RDY.need` (0.3985) x deadline race. Set the race it gets there; at the deadline, not ready. No dice. All Pro teams with the research split; `RDY.off` or no split = the old draw.

@@ -41,7 +41,7 @@ function rshShare(S, t, ranks, round, last) {
   if (r.wo) { if (r.h && round >= 1 && round <= total) r.h[round - 1] = Math.round(r.sh * 100); return r.sh; }   /* a write-off is a commitment */
   var lost = rshLost(S, t, ranks, round), rules = typeof leadRulesNext === 'function' && leadRulesNext(S);
   var want = RSH.base + (round / total >= RSH.lateFrom ? (RSH.late - RSH.base) * (round / total - RSH.lateFrom) / (1 - RSH.lateFrom) : 0);
-  if (rules) want += 0.15 + 0.2 * clamp(round / total, 0, 1);
+  if (rules) { want += 0.15 + 0.2 * clamp(round / total, 0, 1); if (typeof rgwWant === 'function') want = rgwWant(S, t, want); }   /* 3.3: rgw211.js */
   want = Math.max(want, lost >= 0.6 ? 0.85 + 0.15 * lost : RSH.base + lost * 0.6);
   r.sh = clamp(r.sh + clamp(want - r.sh, -RSH.step, RSH.step), RSH.base, 1);
   if (!r.h) r.h = []; if (round >= 1 && round <= total) r.h[round - 1] = Math.round(r.sh * 100);   /* the split race by race, for the R&D programme card */

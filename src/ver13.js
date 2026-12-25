@@ -1,6 +1,15 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.2.0', date: '24 Dec 2026', save: 2 };
+var APEX = { ver: '3.3.0', date: '25 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.3.0', d: 'New rules, a new car; Next year shows what you get', date: '25 Dec 2026', l: [
+    'Before major new rules, more research now gives a better car all the way up to All in. It used to hit a limit at about 60% of the hours, so All in cost you the season and brought nothing extra.',
+    'That research is also scaled by where you finish: the champion gets the least out of it, the last team the most, like the wind tunnel limits in F1.',
+    'Auto sends at least 60% of the hours to the new car when major new rules are coming.',
+    'Winters without major new rules are as before. A career under way starts with this from its next season.',
+    'The Next year page now shows, for every setting, where next year\'s car could start and how many new parts you still get this year.',
+    'You see how the new car adds up against the average team, the odds of every starting place, when more research stops helping, and the winter bill.',
+    'It is a forecast: the engineers play next winter 80 times. Luck, new staff and the results still to come can change it.'
+  ] },
   { v: '3.2.0', d: 'Ready for new rules: earned, not drawn', date: '24 Dec 2026', l: [
     'Before a rules change, a team used to be told by luck whether it had started its new car in time. Now the wind tunnel hours you send to next year\'s car decide it.',
     'The Next year page has a bar for it: how far you are, after which race you will be ready at this setting, and the deadline.',
