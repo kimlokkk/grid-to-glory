@@ -35,11 +35,12 @@ const path = require('node:path');
       ck('a change between races is the loadout from the next weekend', after.indexOf(before[0]) < 0 && after.indexOf(bench) >= 0 && JSON.stringify(e0) !== JSON.stringify(e1), { before, after, bench });
       trainingPrepare(S);
       ck('the next weekend keeps the new loadout and locks it', !abilityEditable(S) && JSON.stringify(activeAbilityIds(S)) === JSON.stringify(after), activeAbilityIds(S));
-      UI.screen = 'hub'; UI.tab = 'aku'; render();
+      D3.on = false; UI.screen = 'hub'; UI.tab = 'aku'; render();   /* the computer's page; the phone's is in d3you.js */
       const txt = (document.querySelector('#ability-loadout') || {}).innerText || '';
       ck('the driver page says it is locked for this weekend', /locked for this weekend/i.test(txt) && !/locked for this season/i.test(txt), txt.slice(0, 200));
       S.round = 2; render();
       ck('and that it can be changed after the race', /change these now/i.test((document.querySelector('#ability-loadout') || {}).innerText || ''));
+      D3.on = true;
       S.live = { r: S.round }; ck('a race in progress (save reloaded mid-race) stays locked', !abilityEditable(S)); delete S.live;
       ABL2.off = true; ck('ABL2.off puts the season lock back', !abilityEditable(S)); ABL2.off = false;
       { const G = JSON.parse(JSON.stringify(S)); G.mode = 'classic'; ck('classic mode has no loadout to edit', !abilityEditable(G)); }

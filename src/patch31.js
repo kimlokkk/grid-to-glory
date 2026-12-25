@@ -170,17 +170,18 @@ abilityRace = function (game, R) {
   if (pos === 1 && grid >= 8) e.charger++;
   abilityUnlock(game);
 };
+/* what each ability asks for: [counter, number, words, junior leagues, best run instead of a total]. The check, the texts and the pages all read this. */
+var ABILITY_NEED = {
+  qualifier: ['poles', 9, 'F1 poles'], racer: ['wins', 16, 'F1 wins'], raincraft: ['wetPods', 10, 'wet F1 podiums'], strategist: ['cleanTop5', 85, 'clean F1 top-5 finishes'],
+  technical: ['beatMate', 110, 'F1 races ahead of your team-mate'], composure: ['bestCs', 25, 'clean F1 finishes in a row', 0, 1], tyrecraft: ['fl', 18, 'F1 fastest laps'], opportunist: ['comebacks', 12, 'F1 comebacks (8+ places, into the points)'],
+  grandslam: ['slam', 2, 'F1 grand slams (pole, win, fastest lap)'], ironman: ['bestCs', 40, 'clean F1 finishes in a row', 0, 1], podiummachine: ['bestPs', 8, 'F1 podiums in a row', 0, 1], charger: ['charger', 6, 'F1 wins from 8th or lower'],
+  b_quali: ['poles', 3, 'junior poles', 1], b_race: ['wins', 4, 'junior wins', 1], b_wet: ['wetPods', 4, 'wet junior podiums', 1], b_clean: ['clean', 24, 'clean junior finishes', 1], b_tyre: ['pods', 10, 'junior podiums', 1]
+};
+Object.keys(ABILITY_NEED).forEach(function (id) { ABILITIES[id].need = ABILITY_NEED[id][1] + ' ' + ABILITY_NEED[id][2] + (id === 'raincraft' ? ', 3 of them wins' : ''); });
 abilityUnlock = function (game) {
   var p = progressionPlayer(game), a = p.abilities; if (!a) return;
-  var F = ['f1'], J = ['f3', 'f2'], S1 = function (k) { return abilityExtSum(a, F, k); }, SJ = function (k) { return abilityExtSum(a, J, k); };
-  var checks = {
-    qualifier: S1('poles') >= 9, racer: S1('wins') >= 16, raincraft: S1('wetPods') >= 10 && S1('wetWins') >= 3, strategist: S1('cleanTop5') >= 85,
-    technical: S1('beatMate') >= 110, composure: abilityExtMax(a, F, 'bestCs') >= 25, tyrecraft: S1('fl') >= 18, opportunist: S1('comebacks') >= 12,
-    grandslam: S1('slam') >= 2, ironman: abilityExtMax(a, F, 'bestCs') >= 40, podiummachine: abilityExtMax(a, F, 'bestPs') >= 8, charger: S1('charger') >= 6,
-    legend: p.evaluation.tier === 3,
-    b_quali: SJ('poles') >= 3, b_race: SJ('wins') >= 4, b_wet: SJ('wetPods') >= 4, b_clean: SJ('clean') >= 24, b_tyre: SJ('pods') >= 10
-  };
-  Object.keys(checks).forEach(function (id) { if (checks[id] && a.owned.indexOf(id) < 0) { a.owned.push(id); (a.log = a.log || {})[id] = p.age; } });
+  var ok = function (id) { var n = ABILITY_NEED[id], L = n[3] ? ['f3', 'f2'] : ['f1']; return (n[4] ? abilityExtMax(a, L, n[0]) : abilityExtSum(a, L, n[0])) >= n[1] && (id !== 'raincraft' || abilityExtSum(a, L, 'wetWins') >= 3); };
+  Object.keys(ABILITY_NEED).concat('legend').forEach(function (id) { if ((id === 'legend' ? p.evaluation.tier === 3 : ok(id)) && a.owned.indexOf(id) < 0) { a.owned.push(id); (a.log = a.log || {})[id] = p.age; } });
 };
 
 /* ---- Topic 4: limited interest, academy as a home, runway, buyouts ---- */

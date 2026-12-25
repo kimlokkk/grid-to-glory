@@ -8,6 +8,7 @@ var D3_NAV = [['utama', 'Home', '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'], ['
 function d3On() { return D3.on && P3.on && !P3.dead && !pcxOn() && !!S && S.mode === 'pro' && S.pi >= 0 && !S.sit && !S.playerRetired && !!me() && !!myTeam(); }
 function d3Set(s) { return 'data-act="d3-q" data-v="' + s + '"'; }
 function d3Tab(v) { return 'data-act="tab" data-v="' + v + '"'; }
+function d3Go(v) { return 'data-act="d3-go" data-v="' + v + '"'; }   /* a tab on one of its views, d3y214.js */
 function d3Row(ic, a, b, act, r, cls) { return '<button class="drw ' + (cls || '') + '" ' + act + '><s>' + ic + '</s><span><b>' + a + '</b><small>' + b + '</small></span><em>' + (r || '') + '</em><u></u></button>'; }
 /* the cheapest skill that can still grow: { k, n, v, cost, ok } */
 function d3Next(S) {
@@ -28,7 +29,7 @@ function d3Todo(S) {
 /* ---------- shell ---------- */
 function d3Top(S, t) {
   var p = me(), n = driverStandings(S).indexOf(p) + 1;
-  return '<header class="pht"><button class="ph1" ' + d3Tab('utama') + '><i>' + p3Logo(t, 27) + '</i><span><b>' + esc(p3Last(p)) + '</b><small>' + (S.round ? p3Ord(n) + ', ' + p3Pl(p.pts || 0, 'point') : leagueOf(S).toUpperCase() + ', season ' + S.season) + '</small></span></button><button class="ph2" ' + d3Tab('aku') + ' aria-label="' + S.xp + ' XP"><s>' + p3I('star') + '</s><b>' + S.xp + ' XP</b></button><button class="phm" ' + d3Set('sh|menu') + ' aria-label="Menu"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>';
+  return '<header class="pht"><button class="ph1" ' + d3Tab('utama') + '><i>' + p3Logo(t, 27) + '</i><span><b>' + esc(p3Last(p)) + '</b><small>' + (S.round ? p3Ord(n) + ', ' + p3Pl(p.pts || 0, 'point') : leagueOf(S).toUpperCase() + ', season ' + S.season) + '</small></span></button><button class="ph2" ' + d3Go('aku|yt|sk') + ' aria-label="' + S.xp + ' XP"><s>' + p3I('star') + '</s><b>' + S.xp + ' XP</b></button><button class="phm" ' + d3Set('sh|menu') + ' aria-label="Menu"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>';
 }
 function d3Nav(S, tab) {
   var n = {}, x = d3Next(S); d3Todo(S).forEach(function (q) { if (q[4]) n[q[5]] = (n[q[5]] || 0) + 1; }); if (x && x.ok) n.aku = 1;
@@ -50,7 +51,7 @@ function d3View() {
 /* ---------- Home ---------- */
 function d3Hero(S, t) {
   var n = seasonRounds(S), p = me(), ds = driverStandings(S), i = ds.indexOf(p), bg = '<i class="bgi"></i>', hel = '<button class="dhm" data-act="prof" data-v="d:' + p.id + '" aria-label="Your profile">' + helmetSVG(p, 232) + '</button>';
-  var st = function (a, b) { return '<div><b>' + a + '</b><small>' + b + '</small></div>'; }, dl = hpOvrDelta(p), o = ds[i ? i - 1 : 1], gap = o ? Math.abs(p.pts - o.pts) : 0, fc = Math.round(driverFocus(S, S.pi));
+  var st = function (a, b) { return '<div><b>' + a + '</b><small>' + b + '</small></div>'; }, dl = hpOvrDelta(p), o = ds[i ? i - 1 : 1], gap = o ? Math.abs(p.pts - o.pts) : 0, fc = S.round < n ? d3Plan(S).focus : 0;
   var stats = '<div class="dst">' + (S.round ? st(p3Ord(i + 1), !gap ? 'Level on points' : i ? p3Pl(gap, 'point') + ' behind' : p3Pl(gap, 'point') + ' clear') : st('S' + S.season, 'New season')) + st(ovr(p), 'Rating' + (dl ? ', ' + (dl > 0 ? 'up ' : 'down ') + Math.abs(dl) : '')) + (S.round < n ? st(fc, 'Focus') : st(p.wins || 0, p.wins === 1 ? 'Win' : 'Wins')) + '</div>';
   if (S.round >= n) {
     var rev = S.revSeen === S.season && !S.lastSummary;
@@ -65,8 +66,8 @@ function d3Rival(S) { var r = S.rival, d = r && r.season === S.season ? S.driver
 function d3Rows(S) {
   var T = d3Todo(S), p = me(), h = '', x = d3Next(S), f = p.training && p.mind ? effectiveTraining(p) : null, m = d3Mis(S), r = d3Rival(S), l = leagueOf(S), a = T[0], over = S.round >= seasonRounds(S);
   if (a) h += d3Row(p3I(a[0]), esc(a[1]), T.length > 1 ? 'and ' + (T.length - 1) + ' more' : esc(a[2]), T.length > 1 ? d3Set('sh|todo') : a[3], '', a[4] ? 'hot' : '');
-  if (f && !over) h += d3Row(p3I('gym'), 'Training', f.slots.map(function (k) { return TRAINING.focuses[k].replace(' / Tyre', ''); }).filter(function (k, i, L) { return L.indexOf(k) === i; }).join(' and '), d3Tab('aku'), p.mind.fatigue >= 55 ? '<i class="bad">Tired</i>' : TRAINING.intensity[f.intensity].n);
-  h += x ? d3Row(p3I('up'), 'Skills', x.ok ? 'You can raise ' + x.n + ' to ' + (x.v + 1) : (x.cost - S.xp) + ' more XP for ' + x.n + ' ' + (x.v + 1), d3Tab('aku'), x.ok ? '<i class="gd">Ready</i>' : S.xp + ' XP') : d3Row(p3I('up'), 'Skills', 'Every skill is at its limit', d3Tab('aku'), S.xp + ' XP');
+  if (f && !over) h += d3Row(p3I('gym'), 'Training', f.slots.map(function (k) { return TRAINING.focuses[k].replace(' / Tyre', ''); }).filter(function (k, i, L) { return L.indexOf(k) === i; }).join(' and '), d3Go('aku|yt|tr'), p.mind.fatigue >= 55 ? '<i class="bad">Tired</i>' : TRAINING.intensity[f.intensity].n);
+  h += x ? d3Row(p3I('up'), 'Skills', x.ok ? 'You can raise ' + x.n + ' to ' + (x.v + 1) : (x.cost - S.xp) + ' more XP for ' + x.n + ' ' + (x.v + 1), d3Go('aku|yt|sk'), x.ok ? '<i class="gd">Ready</i>' : S.xp + ' XP') : d3Row(p3I('up'), 'Skills', 'Every skill is at its limit', d3Go('aku|yt|sk'), S.xp + ' XP');
   if (m) h += d3Row(p3I('target'), 'Mission', m.t.replace(/ in the (drivers’ )?championship$/, ''), d3Set('sh|mis'), m.k === 'ok' ? '<i class="gd">On track</i>' : m.k === 'mid' ? 'Close' : m.k === 'bad' ? '<i class="bad">Behind</i>' : '');
   if (l !== 'f1') { var q = S.market8.license; h += d3Row(p3I('grad'), 'Road to F1', q.earned ? 'You have your F1 licence' : 'F1 licence points', d3Tab('kerjaya'), q.earned ? '<i class="gd">Done</i>' : clamp(q.points, 0, 40) + ' of 40'); }
   if (r) h += d3Row('<i class="hh">' + helmetSVG(r.d, 36) + '</i>', 'Rival: ' + esc(p3Last(r.d)), r.w + r.l ? r.w > r.l ? 'You are ahead' : r.w < r.l ? 'He is ahead' : 'It is level' : 'The duel starts at the next race', d3Set('sh|riv'), r.w + '–' + r.l);
