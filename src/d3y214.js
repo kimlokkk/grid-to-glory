@@ -148,7 +148,7 @@ D3.ph.aku = { html: d3You };
 (function () {
   if (typeof A === 'undefined') return;
   /* open a tab on one of its views: "aku|yt|tr" */
-  A['d3-go'] = function (d) { var p = String(d.v).split('|'); if (p[1]) D3.st[p[1]] = p[2]; A.tab({ v: p[0] }); };
+  A['d3-go'] = function (d) { var p = String(d.v).split('|'), o = {}; for (var i = 1; i < p.length; i += 2) o[p[i]] = p[i + 1]; Object.assign(D3.st, o); D3.st.tab = p[0]; A.tab({ v: p[0] }); if (o.sh) { Object.assign(D3.st, o); render(); } };
   A['d3-tr'] = function (d) {
     if (!S || S.mode !== 'pro' || S.sit || S.playerRetired) return;
     var p = String(d.v).split('|'), t = me().training, n = trainingSlots(me()), i = clamp(+D3.st.ts || 0, 0, n - 1);

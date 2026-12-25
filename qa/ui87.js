@@ -27,7 +27,7 @@ const path = require('node:path');
         UI.musimView = 'history'; render(); ck('a save left on History opens Records', UI.musimView === 'archive' && !!document.querySelector('.ar47'));
         ck('no trophy cabinet in Season', !document.querySelector('.sh-cab'));
         S.hist = [{ season: 1, league: 'f1', team: 'AAA', pos: 1, pts: 400, wins: 9 }, { season: 2, league: 'f1', team: 'AAA', pos: 4, pts: 150, wins: 1 }];
-        UI.tab = 'kerjaya'; render();
+        D3.on = false; UI.tab = 'kerjaya'; render();
         const ps = [...document.querySelectorAll('.cv-seasons .p')].map(x => x.textContent);
         ck('career rows show wins, newest first', ps[0] === '150 pts1 win' && ps[1] === '400 pts9 wins', ps);
         const fa = leadFreeAgentsHTML(S);

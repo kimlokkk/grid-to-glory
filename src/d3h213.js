@@ -18,10 +18,12 @@ function d3Next(S) {
 /* what waits for you, the most important first: [icon, title, detail, action, urgent, tab] */
 function d3Todo(S) {
   var L = [], w = S.market8 && S.market8.window, of = w && w.season === S.season ? w.offers.filter(function (o) { return o.status === 'open'; }).length : 0, sp = S.round === 0 ? (S.sponOffers || []).length : 0, over = S.round >= seasonRounds(S);
-  if (of) L.push(['deal', p3Pl(of, 'contract offer'), 'Read ' + (of === 1 ? 'it' : 'them') + ' before they expire', d3Tab('kerjaya'), 1, 'kerjaya']);
-  if (sp) L.push(['shake', p3Pl(sp, 'sponsor') + (sp === 1 ? ' wants' : ' want') + ' you', 'Pick before the first race', d3Tab('kerjaya'), 1, 'kerjaya']);
+  if (of) L.push(['deal', p3Pl(of, 'contract offer'), 'Read ' + (of === 1 ? 'it' : 'them') + ' before they expire', d3Go('kerjaya|kt|co'), 1, 'kerjaya']);
+  var ac = S.market8 && leagueOf(S) !== 'f1' && !S.market8.academy ? S.market8.academyOffers.filter(function (o) { return o.status === 'open' && o.season === S.season; }).length : 0;
+  if (ac) L.push(['grad', p3Pl(ac, 'academy offer'), 'An F1 team will help pay your seat', d3Go('kerjaya|kt|co|sh|aca'), 1, 'kerjaya']);
+  if (sp) L.push(['shake', p3Pl(sp, 'sponsor') + (sp === 1 ? ' wants' : ' want') + ' you', 'Pick before the first race', d3Go('kerjaya|kt|mo'), 1, 'kerjaya']);
   var c = S.clinch; if (c && c.s === S.season && c.lg === leagueOf(S) && c.d && c.d.me && !over) L.push(['cup', 'You are the champion', c.d.left ? 'With ' + p3Pl(c.d.left, 'race') + ' to spare' : 'Won at the last race', d3Set('sh|mis'), 0, '']);
-  if (S.contract === 1 && !of && !over) L.push(['deal', 'Your contract ends this year', 'See which teams want you', d3Tab('kerjaya'), 0, 'kerjaya']);
+  if (S.contract === 1 && !of && !over) L.push(['deal', 'Your contract ends this year', 'See which teams want you', d3Go('kerjaya|kt|co'), 0, 'kerjaya']);
   var g = rgWatch(S); if (g.state === 'warn') { var m = g.rows.filter(function (r) { return r.mine; })[0]; L.push(['news', g.kind === 'major' ? 'New rules next year' : 'Small rule change next year', m ? 'Your team: ' + RG_BANDS[m.band].t.charAt(0).toLowerCase() + RG_BANDS[m.band].t.slice(1) : 'See who it hurts', 'data-act="rg-open"', 0, '']); }
   var r = S.tst && S.tst.r; if (r && r.s === S.season && S.round === 0 && r.rows && r.rows.length) { var i = -1; r.rows.forEach(function (x, k) { if (x.t === me().team) i = k; }); L.push(['watch', 'Testing is done', i >= 0 ? 'Your team was ' + p3Ord(i + 1) + ' fastest' : 'See the times', 'data-act="tst-open"', 0, '']); }
   return L;
@@ -69,7 +71,7 @@ function d3Rows(S) {
   if (f && !over) h += d3Row(p3I('gym'), 'Training', f.slots.map(function (k) { return TRAINING.focuses[k].replace(' / Tyre', ''); }).filter(function (k, i, L) { return L.indexOf(k) === i; }).join(' and '), d3Go('aku|yt|tr'), p.mind.fatigue >= 55 ? '<i class="bad">Tired</i>' : TRAINING.intensity[f.intensity].n);
   h += x ? d3Row(p3I('up'), 'Skills', x.ok ? 'You can raise ' + x.n + ' to ' + (x.v + 1) : (x.cost - S.xp) + ' more XP for ' + x.n + ' ' + (x.v + 1), d3Go('aku|yt|sk'), x.ok ? '<i class="gd">Ready</i>' : S.xp + ' XP') : d3Row(p3I('up'), 'Skills', 'Every skill is at its limit', d3Go('aku|yt|sk'), S.xp + ' XP');
   if (m) h += d3Row(p3I('target'), 'Mission', m.t.replace(/ in the (drivers’ )?championship$/, ''), d3Set('sh|mis'), m.k === 'ok' ? '<i class="gd">On track</i>' : m.k === 'mid' ? 'Close' : m.k === 'bad' ? '<i class="bad">Behind</i>' : '');
-  if (l !== 'f1') { var q = S.market8.license; h += d3Row(p3I('grad'), 'Road to F1', q.earned ? 'You have your F1 licence' : 'F1 licence points', d3Tab('kerjaya'), q.earned ? '<i class="gd">Done</i>' : clamp(q.points, 0, 40) + ' of 40'); }
+  if (l !== 'f1') { var q = S.market8.license; h += d3Row(p3I('grad'), 'Road to F1', q.earned ? 'You have your F1 licence' : 'F1 licence points', d3Go('kerjaya|kt|co'), q.earned ? '<i class="gd">Done</i>' : clamp(q.points, 0, 40) + ' of 40'); }
   if (r) h += d3Row('<i class="hh">' + helmetSVG(r.d, 36) + '</i>', 'Rival: ' + esc(p3Last(r.d)), r.w + r.l ? r.w > r.l ? 'You are ahead' : r.w < r.l ? 'He is ahead' : 'It is level' : 'The duel starts at the next race', d3Set('sh|riv'), r.w + '–' + r.l);
   return h;
 }
