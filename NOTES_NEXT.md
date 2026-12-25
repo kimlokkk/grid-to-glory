@@ -378,6 +378,9 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 3.3.1 (25 Dec 2026): the manager screens without internet (sw.js, src/p3a194.js, qa/upd.js)
+- `art3-core.js` and `art3-people.js` were never cached, so an offline start set `P3.dead` and showed the older screens. `p3Keep` puts each file in the `gtg-art-v1` cache once it has loaded (the first visit has no worker in control yet, so the page does it); the worker hands it out first, by its versioned address, and offline any saved version. Older versions go when the new one is in.
+
 ## 3.3.0 (25 Dec 2026): a major rules change is a new car, and a Next year page that says what you get (src/rgw211.js, src/nyf212.js, qa/nyf.js)
 Player: "how is a player supposed to know?" All in before major rules filled the winter limit (30 points a part) at about 60% of the hours; the rest was wasted and the page never said so.
 - Rules, major winters only: the research of one part bends from 12 and ends at 42 (was 20 and 30, still so in other winters), scaled by the final order's wind tunnel allowance (70% to 115%), as F1 does. The player's Auto goes to at least 60%. Gated by `S.rgw.from`: new careers at once, older saves from their next season. `RGW.off` = 3.2.

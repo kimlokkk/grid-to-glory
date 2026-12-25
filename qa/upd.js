@@ -7,7 +7,7 @@ const ROOT = path.resolve(__dirname, '..');
   const srv = http.createServer((q, s) => {
     const u = q.url.split('?')[0], f = u === '/' ? 'index.html' : u.slice(1);
     if (f === 'version.json' && fake) { s.writeHead(200, { 'content-type': 'application/json' }); return s.end(JSON.stringify({ ver: fake })); }
-    if (!['index.html', 'sw.js', 'version.json'].includes(f)) { s.writeHead(404); return s.end(); }
+    if (!['index.html', 'sw.js', 'version.json', 'art3-core.js', 'art3-people.js'].includes(f)) { s.writeHead(404); return s.end(); }
     s.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : 'text/html' }); fs.createReadStream(path.join(ROOT, f)).pipe(s);
   });
   await new Promise(r => srv.listen(0, r)); const URL0 = 'http://localhost:' + srv.address().port + '/';
@@ -26,6 +26,16 @@ const ROOT = path.resolve(__dirname, '..');
     try { await pg.reload({ timeout: 20000 }); await pg.waitForFunction(() => typeof STORE !== 'undefined' && STORE.ready, null, { timeout: 20000 }); off = await pg.evaluate(() => typeof APEX === 'object'); } catch (e) { errors.push('offline: ' + e.message); }
     await ctx.setOffline(false);
     ck('plays offline after one visit', ctl && off, { ctl, off });
+    /* offline: the pictures of the manager screens too (3.3.1), after one visit, on a phone and on a computer; an older saved file is replaced */
+    for (const [w, h, el] of [[390, 844, '.ph'], [1280, 665, '.h3']]) {
+      const c2 = await browser.newContext({ viewport: { width: w, height: h } }), p2 = await c2.newPage(); p2.on('pageerror', e => errors.push(e.message));
+      const hub = () => p2.evaluate(async (q) => { DGO.on = false; seedRnd(7); S = mgrNewCareer('QA Offline', 'eng'); closeModal(); mgrTakeOpen(S, S.mgr.open[0]); UI.screen = 'hub'; UI.mtab = 'hq'; render();
+        for (let i = 0; i < 200 && !P3.dead && !(P3.packs.core == 2 && P3.packs.people == 2 && !P3.busy && !P3.queue.length); i++) await new Promise(r => setTimeout(r, 50)); render(); return { look: !!document.querySelector(q), dead: P3.dead, core: P3.packs.core, people: P3.packs.people }; }, el);
+      await p2.goto(URL0); await p2.waitForFunction(() => STORE.ready); await p2.evaluate(() => caches.open('gtg-art-v1').then(c => c.put(new URL('art3-core.js?v=old', location.href).href, new Response('old')))); const on = await hub();
+      const kept = await p2.evaluate(async () => { await navigator.serviceWorker.ready; for (let i = 0; i < 100; i++) { const k = (await (await caches.open('gtg-art-v1')).keys()).map(x => x.url); if (k.length === 2 && !k.some(x => /v=old/.test(x))) return true; await new Promise(r => setTimeout(r, 50)); } return false; });
+      await c2.setOffline(true); let o = null; try { await p2.goto(URL0, { timeout: 20000 }); await p2.waitForFunction(() => typeof STORE !== 'undefined' && STORE.ready, null, { timeout: 20000 }); o = await hub(); } catch (e) { errors.push('offline art: ' + e.message); }
+      ck(w + ' wide: the new manager screens work offline after one visit', on.look && kept && o && o.look && !o.dead && o.core === 2 && o.people === 2, { on, kept, o }); await c2.close();
+    }
     /* the update bar */
     await pg.evaluate(() => { const b = document.getElementById('updbar'); if (b) b.remove(); UPD.later = null; });
     fake = ver; const same = await pg.evaluate(() => updCheck(true).then(v => [v, !!document.getElementById('updbar')]));

@@ -10,11 +10,21 @@
    Pages   P3.pages[tab] = { css: [...], subs: [[id, name]...], html: function (S, t, sub), after: function (root) }. */
 var P3 = { on: true, err: [], pages: {}, st: { sub: {} }, art: {}, url: {}, jobs: {}, queue: [], packs: {}, busy: false, dead: false, stack: '' };
 /* ---------- art: packs, colours, placeholders ---------- */
-function P3ART(name, o) { for (var k in o) P3.art[k] = o[k]; P3.packs[name] = 2; p3Pump(); }
+function P3ART(name, o) { for (var k in o) P3.art[k] = o[k]; P3.packs[name] = 2; p3Pump(); p3Keep(name); }
+/* keep the picture file for playing without internet (3.3.1; sw.js hands it out); older versions of it go once the new one is in */
+function p3ArtUrl(n) { return 'art3-' + n + '.js?v=' + ((typeof P3ART_V !== 'undefined' && P3ART_V[n]) || 0); }
+function p3Keep(n) {
+  if (typeof caches === 'undefined' || typeof updWeb !== 'function' || !updWeb()) return;
+  var u = new URL(p3ArtUrl(n), location.href);
+  caches.open('gtg-art-v1').then(function (c) {
+    return c.match(u.href).then(function (hit) { return hit || c.add(u.href); }).then(function () { return c.keys(); })
+      .then(function (ks) { return Promise.all(ks.filter(function (k) { var x = new URL(k.url); return x.pathname === u.pathname && x.search !== u.search; }).map(function (k) { return c.delete(k); })); });
+  }).catch(function () { });
+}
 function p3Load() {
   if (P3.packs.core || typeof document === 'undefined') return;
   ['core', 'people'].forEach(function (n) {
-    P3.packs[n] = 1; var s = document.createElement('script'); s.async = true; s.src = 'art3-' + n + '.js?v=' + ((typeof P3ART_V !== 'undefined' && P3ART_V[n]) || 0);
+    P3.packs[n] = 1; var s = document.createElement('script'); s.async = true; s.src = p3ArtUrl(n);
     s.onerror = function () { P3.packs[n] = 0; P3.dead = true; if (typeof render === 'function' && document.querySelector('.h3,.ph')) render(); };
     document.head.appendChild(s);
   });

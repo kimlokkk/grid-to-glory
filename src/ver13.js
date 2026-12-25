@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.3.0', date: '25 Dec 2026', save: 2 };
+var APEX = { ver: '3.3.1', date: '25 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.3.1', d: 'The manager screens without internet', date: '25 Dec 2026', l: [
+    'Playing without internet now keeps the new manager screens. Their pictures were not saved, so the game fell back to the older screens.',
+    'Open your manager career once with internet after an update, so the new version is saved on your device.'
+  ] },
   { v: '3.3.0', d: 'New rules, a new car; Next year shows what you get', date: '25 Dec 2026', l: [
     'Before major new rules, more research now gives a better car all the way up to All in. It used to hit a limit at about 60% of the hours, so All in cost you the season and brought nothing extra.',
     'That research is also scaled by where you finish: the champion gets the least out of it, the last team the most, like the wind tunnel limits in F1.',
