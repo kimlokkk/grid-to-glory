@@ -17,7 +17,7 @@ const path = require('node:path');
         A['mgr-winter']();
         const t2 = offMyTeam(S), x = { before, season: S.season, rs: offState(S).rs, news: (S.news || []).filter(n => /research split back on Auto/.test(n.head)).length, h: [] };
         UI.screen = 'hub'; UI.mtab = 'car'; render(); x.note = !!document.querySelector('.rsx-note'); P3.on = true; A['p3-go']({ v: 'car|next|' }); x.note3 = !!document.querySelector('.h3') && /Back on Auto/.test(document.querySelector('.h3').innerText); P3.on = false; render();
-        for (let i = 0; i < 4; i++) { mgrRace(S); x.h.push(rshState(S, t2).wo ? 'wo' : Math.round(100 * rshState(S, t2).sh)); }
+        for (let i = 0; i < 4; i++) { mgrRace(S); x.h.push(rshState(S, t2).wo ? 'wo' : Math.round(100 * rshState(S, t2).sh)); } x.major = rgwNext(S);   /* 3.3: Auto itself goes to 60% before a major change */
         x.line = storyPackText('latest').split('\n').filter(l => /^The office/.test(l))[0] || '';
         return x;
       };
@@ -28,7 +28,7 @@ const path = require('node:path');
       return o;
     });
     ck('All in: the season it was set is written off; the next season starts on Auto with a news item and a panel note', r.all.before.rs === 'all' && r.all.before.wo && r.all.rs === 'auto' && r.all.news === 1 && r.all.note && r.all.note3, r.all);
-    ck('All in carried over no longer writes the new season off (4 races in, no write-off)', r.all.h.every(x => x !== 'wo' && x < 50), r.all.h);
+    ck('All in carried over no longer writes the new season off (4 races in, no write-off)', r.all.h.every(x => x !== 'wo' && (r.all.major ? x <= 60 : x < 50)), [r.all.h, r.all.major]);
     ck('Next year goes back to Auto too', r.next.rs === 'auto' && r.next.news === 1 && r.next.h.every(x => x !== 'wo'), r.next);
     ck('Balanced stays as set, no news', r.bal.rs === 'bal' && r.bal.news === 0 && !r.bal.note && !r.bal.note3, r.bal);
     ck('the panel says All in is for this season only', r.panel, null);
