@@ -1,3 +1,4 @@
+require('./oldpages');
 /* Annual awards (2.6.21): season counts (not career totals), team awards judged on the average car pace of the season,
    prizes granted once, the gala fits a phone, the Story pack lists the awards. */
 const { chromium } = require('playwright');

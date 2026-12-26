@@ -1,3 +1,4 @@
+require('./oldpages');
 /* 2.19.1: the car pace ladder is a slider: Pace, Aero, Engine, Chassis, Reliability; tabs jump, a swipe moves the tab; no sideways page scroll. */
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');

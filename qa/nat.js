@@ -1,3 +1,4 @@
+require('./oldpages');
 /* National helmet designs (2.59, nat155.js): Malaysia's "Jalur Gemilang" and "Harimau Malaya".
    Checks: both designs draw (flag art, number, no NaN); AI helmets are untouched (HPAT still 21, an AI driver's SVG is the same
    with and without the module's wrapper path); the pre-season editor lists them first, a click selects one and Save keeps

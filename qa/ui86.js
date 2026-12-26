@@ -1,3 +1,4 @@
+require('./oldpages');
 /* UI audit phase 3 (2.10.6): Team HQ in four parts; every panel is on exactly one of them */
 const { chromium } = require('playwright');
 const { assert } = require('./flow');

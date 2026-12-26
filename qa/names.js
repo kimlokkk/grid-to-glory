@@ -1,3 +1,4 @@
+require('./oldpages');
 /* Names and racing families (2.6.12): bigger pools, no repeated surnames inside a nation unless brothers, about 1% of new drivers are
    younger brothers (at most 3 families racing), older careers get at most two brother pairs once (F1 team-mates first), shown in the dossier only. */
 const { chromium } = require('playwright');

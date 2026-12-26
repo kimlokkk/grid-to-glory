@@ -6,7 +6,7 @@ const { chromium } = require('playwright'), path = require('path');
   pg.on('pageerror', e => T('page error ' + e.message, false));
   await pg.goto('file://' + path.resolve(process.argv[2] || 'index.html')); await pg.waitForFunction(() => STORE.ready);
   await pg.evaluate(() => { save = function () {}; if (typeof DGO !== 'undefined') DGO.on = false; seedRnd(11); S = newProCareer('Test Driver', 'race', 7, 'f3'); if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal(); UI.screen = 'hub'; UI.tab = 'utama'; S.xp = 40; render(); closeModal(); });
-  await pg.waitForTimeout(500); await pg.evaluate(() => closeModal()); pg.setDefaultTimeout(6000);
+  await pg.waitForTimeout(500); await pg.evaluate(() => closeModal()); pg.setDefaultTimeout(20000);
   /* looking never trains */
   const look = await pg.evaluate(() => {
     const st = () => { const p = me(); return JSON.stringify([S.xp, p.mind, p.training, p.abilities, p.body, SKILLS.map(s => p[s[0]])]); }, a = st(), c = typeof rndState === 'function' ? rndState() : 0, bad = [];

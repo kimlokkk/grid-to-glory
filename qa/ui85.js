@@ -1,3 +1,4 @@
+require('./oldpages');
 /* UI audit phase 2 (2.10.5): News shows a page at a time; Calendar puts the next race first, compact rows after */
 const { chromium } = require('playwright');
 const { assert } = require('./flow');

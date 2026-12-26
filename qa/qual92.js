@@ -1,3 +1,4 @@
+require('./oldpages');
 /* Qualifying v3 (2.13.0): track evolution, banker laps, the tow, 13 tyre sets carried into the race, an old save */
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');

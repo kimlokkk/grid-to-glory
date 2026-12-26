@@ -1,3 +1,4 @@
+require('./oldpages');
 /* UI audit phase 4 (2.10.7): Season nav slimmed, History folded into Records, free staff only in World > Staff */
 const { chromium } = require('playwright');
 const { assert } = require('./flow');

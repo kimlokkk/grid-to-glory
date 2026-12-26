@@ -1,3 +1,4 @@
+require('./oldpages');
 /* 2.17.0: the R&D programme card (rdp109.js): research split race by race, write-off, banked work, rules readiness and the principal's plan,
    on the team screen and in every F1 team's paddock dossier. Mobile and desktop, no sideways scroll. */
 const { chromium } = require('playwright');

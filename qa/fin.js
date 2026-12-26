@@ -1,3 +1,4 @@
+require('./oldpages');
 /* Balance sheet and factory (2.6.15): the fund lines add up to the R&D fund (with the breakdown and, for older saves, without it),
    the R&D money shown matches the team's cash, the dossier panels fit a phone, the factory shows the same wind tunnel share as the workshop. */
 const { chromium } = require('playwright');

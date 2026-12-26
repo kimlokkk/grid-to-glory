@@ -1,3 +1,4 @@
+require('./oldpages');
 /* 2.64.0: the Hall of Fame book, one HTML file (src/hof160.js). */
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');

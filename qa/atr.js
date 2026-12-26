@@ -1,3 +1,4 @@
+require('./oldpages');
 /* Wind tunnel allowance (ATR): the leader gets the least, the last team the most, the league average stays the same, the order resets at mid-season, the winter car uses the final order, older saves from the next season, the workshop strip and the story pack line. */
 const { chromium } = require('playwright');
 const { assert } = require('./flow');

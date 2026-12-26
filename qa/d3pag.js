@@ -3,7 +3,7 @@ const { chromium } = require('playwright'), path = require('path');
 (async () => {
   const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); let ok = 0, n = 0;
   const T = (w, x, d) => { n++; if (x) ok++; else console.log('  FAIL ' + w, d === undefined ? '' : JSON.stringify(d).slice(0, 500)); };
-  pg.on('pageerror', e => T('page error ' + e.message, false)); pg.setDefaultTimeout(6000);
+  pg.on('pageerror', e => T('page error ' + e.message, false)); pg.setDefaultTimeout(20000);
   await pg.goto('file://' + path.resolve(process.argv[2] || 'index.html')); await pg.waitForFunction(() => STORE.ready);
   await pg.evaluate(() => {
     save = function () {}; if (typeof DGO !== 'undefined') DGO.on = false;

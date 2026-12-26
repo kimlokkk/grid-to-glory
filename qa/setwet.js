@@ -1,3 +1,4 @@
+require('./oldpages');
 /* Setup in the rain (2.16.1): the race has a dry and a wet figure, a car pays the wet one only while the track is wet, the same for
    every team; the setup card shows qualifying, race dry, race wet. */
 const { chromium } = require('playwright');

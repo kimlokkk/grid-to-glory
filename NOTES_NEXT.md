@@ -386,7 +386,7 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - `driverFocus(S, S.pi)` runs the training, so pages use `d3Plan(S)`.
 - Class names in quirks mode are case-insensitive: check `ph.css`, `vw.css` and `d3.css` before adding a short one.
 - Dialogs over a new driver page get the light style (`.p3b.d3b`) in the `showModal` wrapper of `d3w218.js`; mini games keep theirs.
-- QA: `d3you`, `d3car`, `d3pag`, `d3wk`, `d3end`.
+- QA: `d3you`, `d3car`, `d3pag`, `d3wk`, `d3end`, `d3mk` (random taps). Tests of the pages a computer still shows start with `require('./oldpages')`, which turns the phone pages off.
 
 ## 3.3.1 (25 Dec 2026): the manager screens without internet (sw.js, src/p3a194.js, qa/upd.js)
 - `art3-core.js` and `art3-people.js` were never cached, so an offline start set `P3.dead` and showed the older screens. `p3Keep` puts each file in the `gtg-art-v1` cache once it has loaded (the first visit has no worker in control yet, so the page does it); the worker hands it out first, by its versioned address, and offline any saved version. Older versions go when the new one is in.

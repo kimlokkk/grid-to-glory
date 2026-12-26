@@ -1,3 +1,4 @@
+require('./oldpages');
 /* Era rating (2.53, era149.js): the car numbers on screen add the time the whole grid has found over the winters (S.chn.sec / P2.carK).
    Display only: the sim, bars, gaps and ranks use the raw values; reliability never carries the era. Plays two seasons with real races
    and reports the grid's shown car pace before and after each winter (it used to drop every winter, from the mean reset). */

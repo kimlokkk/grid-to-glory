@@ -1,3 +1,4 @@
+require('./oldpages');
 /* Focused 6D checks: scoring, exclusions, tier boundaries and old saves. */
 const {chromium}=require('playwright');
 const {assert}=require('./flow');

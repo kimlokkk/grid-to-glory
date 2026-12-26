@@ -1,3 +1,4 @@
+require('./oldpages');
 /* Prestige (2.6.15): the panel is in the team dossier and Team HQ, fits a phone, the effects use the real formulas,
    and the next-winter projection (current constructors' place as the newest season) matches what the winter does, within its noise. */
 const { chromium } = require('playwright');

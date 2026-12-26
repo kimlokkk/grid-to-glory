@@ -1,0 +1,4 @@
+/* Tests of the driver pages a computer still shows, run at phone width: since 3.4 a phone has its own pages, so these switch them off. First line of the test: require('./oldpages'); */
+const { chromium } = require('playwright'), launch = chromium.launch.bind(chromium);
+const off = () => { const f = () => { try { D3.on = false; if (typeof render === 'function' && typeof S !== 'undefined' && S) render(); } catch (e) { } }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); };
+chromium.launch = async (...a) => { const b = await launch(...a), np = b.newPage.bind(b), nc = b.newContext.bind(b); b.newPage = async o => { const p = await np(o); await p.addInitScript(off); return p; }; b.newContext = async o => { const c = await nc(o); await c.addInitScript(off); return c; }; return b; };

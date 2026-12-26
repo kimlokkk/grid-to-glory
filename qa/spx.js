@@ -1,3 +1,4 @@
+require('./oldpages');
 /* Team sponsors: a title sponsor and partners per team, about 2x between the top and the bottom, naming rights (not for heritage teams), race bonuses, driver backing, the gate for older saves, the Partners panel and the story pack line. */
 const { chromium } = require('playwright');
 const { assert } = require('./flow');

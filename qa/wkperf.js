@@ -1,3 +1,4 @@
+require('./oldpages');
 /* Weekend responsiveness (2.16.2): renders during practice/qualifying/strategy do not write the save each time, results still save at
    once, a pause saves the rest, and the race view does not measure the train every frame. */
 const { chromium } = require('playwright');

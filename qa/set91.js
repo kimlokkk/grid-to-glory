@@ -1,3 +1,4 @@
+require('./oldpages');
 /* Practice and setup (2.13.0): the ideal, the hints, parc fermé, the engineer, the pit crew queue, an old save */
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');

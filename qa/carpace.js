@@ -1,3 +1,4 @@
+require('./oldpages');
 /* Car pace (2.6.13): every screen shows the same car pace rank (Team HQ header, blueprint, ladder, regulation outlook); the ladder shows
    the trend since the first race; every package is logged; the Story pack has your car, each team's pace trend and upgrades. */
 const { chromium } = require('playwright');

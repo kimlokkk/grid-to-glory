@@ -1,3 +1,4 @@
+require('./oldpages');
 const {chromium}=require('playwright'),{assert,clickUI,waitUI}=require('./flow'),{pathToFileURL}=require('node:url'),path=require('node:path');
 // map 2 (Hanabi) is a figure eight: its crossing is the layout, not a broken map
 (async()=>{const b=await chromium.launch(),errors=[],rows=[];const check=(name,pass,data)=>{rows.push({name,pass:!!pass,data});console.log(pass?'PASS':'FAIL',name,pass?'':JSON.stringify(data));};try{

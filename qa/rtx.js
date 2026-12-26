@@ -1,3 +1,4 @@
+require('./oldpages');
 /* 2.65.0: the retirement screen as a send-off (src/rtx161.js). */
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');
