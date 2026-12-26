@@ -18,7 +18,7 @@ const { chromium } = require('playwright'), path = require('path');
       L.push(['musim', { ks: 'nw', sh: 'nw', nid }], ['musim', { ks: 'nw', sh: 'reg' }], ['musim', { ks: 'hi' }], ['musim', { ks: 'hi', sh: 'rec', hr: 'dWins' }]); for (const hv of ['s', 't', 'r', 'a']) L.push(['musim', { ks: 'hi', sh: 'sea', hv, hs: S.season - 1 }]);
       for (const tt of ['ca', 'pe', 'bu']) for (const sh of ['', 'bld', 'boss', 'club', 'cons', 'dev', 'eng', 'fnd', 'mate', 'par', 'spt', 'tdr', 'acd']) L.push(['team', { tt, sh, cp: 'aero', fk: 'tun' }]);
       L.push(['settings', { xt: 'g' }], ['settings', { xt: 's' }], ['settings', { xt: 's', sh: 'ret' }], ['settings', { xt: 's', sh: 'del' }], ['utama', { sh: 'menu' }]); return L; };
-    window.sweep = () => { const bad = [], q = () => JSON.stringify(Object.assign({}, S, { hp: 0, atrP: 0 })), a = q(), c = typeof _s === 'undefined' ? 0 : _s; P3.err.length = 0;
+    window.sweep = () => { const bad = [], q = () => JSON.stringify(Object.assign({ p3f: 0 }, S, { hp: 0, atrP: 0, p3f: 0 /* the faces, kept once somebody was seen */ })), a = q(), c = typeof _s === 'undefined' ? 0 : _s; P3.err.length = 0;
       views().forEach(([tab, o]) => { go(tab, o); const R = document.querySelector('.d3'), w = tab + JSON.stringify(o); if (!R) { bad.push(w + ' no page ' + P3.err.join().slice(0, 200)); return; }
         if ([...R.children].some(x => !/^(pht|qm|ptb|qov)\b/.test(x.className))) bad.push(w + ' outside');
         const m = R.innerText.match(/.{0,20}(NaN|undefined|null|\[object).{0,20}/); if (m) bad.push(w + ' ' + m[0]); if (document.documentElement.scrollWidth > innerWidth) bad.push(w + ' wide'); });
