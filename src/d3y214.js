@@ -29,7 +29,7 @@ function d3FocusW(f) { return typeof foLabel === 'function' ? foLabel(f) : f >= 
 /* ---------- skills ---------- */
 function d3YHero(S) {
   var p = me(), e = p.evaluation;
-  return '<button class="dyh" ' + d3Set('sh|rate') + '><b class="n">' + ovr(p) + '</b><small class="r">Rating, ' + EVALUATION.tiers[e.tier] + '</small><i class="hm">' + helmetSVG(p, 158) + '</i><span class="w"><small>' + p3Flag(p.nat, 'class="fg"') + p.age + ' years old</small><b>' + esc(p3Last(p)) + '</b></span></button>';
+  return '<div class="dyw"><button class="dyh" ' + d3Set('sh|rate') + '><b class="n">' + ovr(p) + '</b><small class="r">Rating, ' + EVALUATION.tiers[e.tier] + '</small><i class="fm">' + scnFace(p, myTeam()) + '</i><i class="hm">' + helmetSVG(p, 84) + '</i><span class="w"><small>' + p3Flag(p.nat, 'class="fg"') + p.age + ' years old</small><b>' + esc(p3Last(p)) + '</b></span></button><button class="dyl" data-act="lk-open">Change look</button></div>';
 }
 function d3Skills(S) {
   var p = me(), x = d3Next(S);
@@ -141,7 +141,7 @@ function d3PtsSheet(S) {
     P.L.slice().reverse().map(function (x) { return '<div class="dpr"><b>+' + x.p + '</b><span>' + esc(x.why.charAt(0).toUpperCase() + x.why.slice(1)) + '<small>Season ' + x.s + ', race ' + (x.r + 1) + '. Clears in ' + p3Pl(Math.max(1, STW.window - (S.stew.n - x.n)), 'race') + '</small></span></div>'; }).join('') + '<p class="dtx">Points clear after ' + STW.window + ' races. ' + STW.ban + ' points means you miss one race.</p>');
 }
 function d3You(S) {
-  var y = D3.st.yt || 'sk', k = D3.st.sh, sh = { skill: d3SkillSheet, rate: d3RateSheet, foc: d3FocSheet, tier: d3TierSheet, abi: d3AbiSheet, abs: d3AbsSheet, trk: d3TrkSheet, pts: typeof stewOn === 'function' && stewOn(S) ? d3PtsSheet : null }[k];
+  var y = D3.st.yt || 'sk', k = D3.st.sh, sh = { skill: d3SkillSheet, rate: d3RateSheet, foc: d3FocSheet, tier: d3TierSheet, abi: d3AbiSheet, abs: d3AbsSheet, trk: d3TrkSheet, look: function (g) { return scnSheet(g, myTeam()); }, pts: typeof stewOn === 'function' && stewOn(S) ? d3PtsSheet : null }[k];
   return ['<div class="qsg dsg">' + [['sk', 'Skills'], ['tr', 'Training'], ['ab', 'Abilities']].map(function (x) { return '<button class="' + (y === x[0] ? 'on' : '') + '" aria-pressed="' + (y === x[0]) + '" ' + d3Set('yt|' + x[0]) + '>' + x[1] + '</button>'; }).join('') + '</div>' + (y === 'tr' ? d3Train(S) : y === 'ab' ? d3Abi(S) : d3Skills(S)), sh ? sh(S) : ''];
 }
 D3.ph.aku = { html: d3You };

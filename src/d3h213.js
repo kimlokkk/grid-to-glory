@@ -53,7 +53,7 @@ function d3View() {
 }
 /* ---------- Home ---------- */
 function d3Hero(S, t) {
-  var n = seasonRounds(S), p = me(), ds = driverStandings(S), i = ds.indexOf(p), bg = '<i class="bgi"></i>', hel = '<button class="dhm" data-act="prof" data-v="d:' + p.id + '" aria-label="Your profile">' + helmetSVG(p, 232) + '</button>';
+  var n = seasonRounds(S), p = me(), ds = driverStandings(S), i = ds.indexOf(p), bg = '<i class="bgi" style="--bgs:' + scnCss(scnKey(S.cal[Math.min(S.round, n - 1)])) + '"></i>', hel = '<button class="dhm" data-act="prof" data-v="d:' + p.id + '" aria-label="Your profile">' + helmetSVG(p, 232) + '</button>';
   var st = function (a, b) { return '<div><b>' + a + '</b><small>' + b + '</small></div>'; }, dl = hpOvrDelta(p), o = ds[i ? i - 1 : 1], gap = o ? Math.abs(p.pts - o.pts) : 0, fc = S.round < n ? d3Plan(S).focus : 0;
   var stats = '<div class="dst">' + (S.round ? st(p3Ord(i + 1), !gap ? 'Level on points' : i ? p3Pl(gap, 'point') + ' behind' : p3Pl(gap, 'point') + ' clear') : st('S' + S.season, 'New season')) + st(ovr(p), 'Rating' + (dl ? ', ' + (dl > 0 ? 'up ' : 'down ') + Math.abs(dl) : '')) + (S.round < n ? st(fc, 'Focus') : st(p.wins || 0, p.wins === 1 ? 'Win' : 'Wins')) + '</div>';
   if (S.round >= n) {
@@ -88,7 +88,7 @@ function d3MisSheet(S) {
 }
 function d3RivSheet(S, t) {
   var r = d3Rival(S), p = me(), d = r.d, F = S.teams[d.team], bar = function (n, a, b) { return '<div class="dvs"><b class="' + (a >= b ? 'w' : '') + '">' + a + '</b><span>' + n + '</span><b class="' + (b >= a ? 'w' : '') + '">' + b + '</b></div>'; };
-  return d3Sheet('Your rival', '<section class="dtf" style="--rc:' + p3Ink(F.color) + '"><i>' + helmetSVG(p, 84) + '</i><strong>' + r.w + '–' + r.l + '</strong><i>' + helmetSVG(d, 84) + '</i><p><b>' + esc(p3Last(p)) + '</b><b>' + esc(p3Last(d)) + '</b></p></section>' + bar('Points', p.pts || 0, d.pts || 0) + bar('Rating', ovr(p), ovr(d)) + bar('Wins', p.wins || 0, d.wins || 0) + bar('Podiums', p.pods || 0, d.pods || 0) +
+  return d3Sheet('Your rival', '<section class="dtf" style="--rc:' + p3Ink(F.color) + '"><i>' + scnFace(p, t) + '</i><strong>' + r.w + '–' + r.l + '</strong><i>' + scnFace(d, F) + '</i><p><b>' + esc(p3Last(p)) + '</b><b>' + esc(p3Last(d)) + '</b></p></section>' + bar('Points', p.pts || 0, d.pts || 0) + bar('Rating', ovr(p), ovr(d)) + bar('Wins', p.wins || 0, d.wins || 0) + bar('Podiums', p.pods || 0, d.pods || 0) +
     '<p class="dtx">The score counts who finished ahead in each race this season.</p>', '<button class="qgo dk" data-act="prof" data-v="d:' + d.id + '">His profile</button>');
 }
 D3.ph.utama = { html: d3Home };

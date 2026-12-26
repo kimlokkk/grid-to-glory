@@ -92,7 +92,7 @@ function tvPaint(R) {   /* laps to go, the fastest lap, the radio */
 function tvShut() { TVS.T.forEach(clearTimeout); TVS.T = []; if (TVS.el) { TVS.el.remove(); TVS.el = null; } var f = TVS.next; TVS.next = null; if (f) f(); }
 function tvScene(k, t, h, next) {
   TVS.T.forEach(clearTimeout); TVS.T = []; if (TVS.el) TVS.el.remove();
-  var e = document.createElement('div'); e.id = 'tvs'; e.className = 'ph vw d3 tvs tv-' + k; e.setAttribute('style', p3Vars(t) + ';--bgt:url(' + p3Url('bg_track') + ')'); e.setAttribute('data-act', 'tv-skip'); e.innerHTML = h; document.body.appendChild(e); TVS.el = e; TVS.at = Date.now(); TVS.next = next || null; return e;
+  var e = document.createElement('div'); e.id = 'tvs'; e.className = 'ph vw d3 tvs tv-' + k; e.setAttribute('style', p3Vars(t) + ';--bgt:' + scnCss(k === 'pod' || k === 'champ' ? 'podium' : UI.wk && k !== 'sign' ? scnWk(UI.wk) : 'sun')); e.setAttribute('data-act', 'tv-skip'); e.innerHTML = h; document.body.appendChild(e); TVS.el = e; TVS.at = Date.now(); TVS.next = next || null; return e;
 }
 function tvGp(S, ci) { return esc(p3Gp((circuitFor(S, ci) || CIRCUITS[ci]).name)); }
 function tvGrid(wk, next) {
@@ -119,13 +119,13 @@ function tvPole(wk, next) {
   snd('podium'); snd('crowd'); tvVib([40, 60, 40, 60, 120]);
 }
 function tvPodium(wk, next) {
-  var C = wk.old.cls, P = wk.rep.P, m = function (i, h, k) { var f = C[i].car, t = S.teams[f.d.team]; return '<div class="p' + (i + 1) + (f.isP ? ' me' : '') + '"><s>' + p3Cup(k) + '</s><i>' + helmetSVG(f.d, h) + '</i><b>' + esc(p3Last(f.d)) + '</b><small>' + esc(p3Short(t)) + '</small><u style="--c:' + p3Ink(t.color) + '">' + (i + 1) + '</u></div>'; };
-  tvScene('pod', myTeam(), tvConf(P.pos === 1 ? 90 : 46, myTeam().color) + '<div class="tvt"><small>' + tvGp(S, wk.ci) + ', season ' + S.season + '</small><h1>' + (P.pos === 1 ? 'You win!' : 'On the podium') + '</h1><p>' + (P.car.grid > P.pos ? 'From ' + p3Ord(P.car.grid) + ' to ' + p3Ord(P.pos) : P.pos === 1 ? 'From ' + (P.car.grid === 1 ? 'pole to the flag' : p3Ord(P.car.grid)) : 'You finish ' + p3Ord(P.pos)) + '</p></div><div class="tvp">' + m(1, 120, 'silver') + m(0, 150, 'gold') + m(2, 110, 'bronze') + '</div><div class="vft"><button class="yes" data-act="tv-skip">Continue</button></div>', next);
+  var C = wk.old.cls, P = wk.rep.P;
+  tvScene('pod', myTeam(), tvConf(P.pos === 1 ? 90 : 46, myTeam().color) + '<div class="tvt"><small>' + tvGp(S, wk.ci) + ', season ' + S.season + '</small><h1>' + (P.pos === 1 ? 'You win!' : 'On the podium') + '</h1><p>' + (P.car.grid > P.pos ? 'From ' + p3Ord(P.car.grid) + ' to ' + p3Ord(P.pos) : P.pos === 1 ? 'From ' + (P.car.grid === 1 ? 'pole to the flag' : p3Ord(P.car.grid)) : 'You finish ' + p3Ord(P.pos)) + '</p></div>' + scnPod(C, S) + '<div class="vft"><button class="yes" data-act="tv-skip">Continue</button></div>', next);
   tvLater(900, function () { snd('crowd'); tvVib(P.pos === 1 ? [60, 60, 60, 60, 60, 60, 260] : [60, 60, 160]); });
 }
 function tvChamp(next) {
   var p = me(), l = leagueOf(S), ds = driverStandings(S), t = myTeam();
-  tvScene('champ', t, tvConf(110, t.color) + '<div class="tvt"><small>Season ' + S.season + '</small><h1>' + (l === 'f1' ? 'World champion' : l.toUpperCase() + ' champion') + '</h1><p>' + esc(p.name) + '</p></div><div class="tvo"><s>' + p3Cup('gold') + '</s>' + helmetSVG(p, 250) + '</div><div class="tvn">' + d3eNums([[p.pts || 0, 'Points'], [p.wins || 0, p.wins === 1 ? 'Win' : 'Wins'], ['+' + Math.max(0, (p.pts || 0) - (ds[1] ? ds[1].pts || 0 : 0)), 'Points ahead']]) + '</div><div class="vft"><button class="yes" data-act="tv-skip">Continue</button></div>', next);
+  tvScene('champ', t, tvConf(110, t.color) + '<div class="tvt"><small>Season ' + S.season + '</small><h1>' + (l === 'f1' ? 'World champion' : l.toUpperCase() + ' champion') + '</h1><p>' + esc(p.name) + '</p></div><div class="pdx one"><div class="p1"><s>' + p3Cup('gold') + '</s><i>' + scnFace(p, t) + '</i><em>' + helmetSVG(p, 110) + '</em></div></div><div class="tvn">' + d3eNums([[p.pts || 0, 'Points'], [p.wins || 0, p.wins === 1 ? 'Win' : 'Wins'], ['+' + Math.max(0, (p.pts || 0) - (ds[1] ? ds[1].pts || 0 : 0)), 'Points ahead']]) + '</div><div class="vft"><button class="yes" data-act="tv-skip">Continue</button></div>', next);
   snd('win'); snd('crowd'); tvVib([80, 60, 80, 60, 80, 60, 400]);
 }
 

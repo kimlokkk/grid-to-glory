@@ -7,7 +7,7 @@ const ROOT = path.resolve(__dirname, '..');
   const srv = http.createServer((q, s) => {
     const u = q.url.split('?')[0], f = u === '/' ? 'index.html' : u.slice(1);
     if (f === 'version.json' && fake) { s.writeHead(200, { 'content-type': 'application/json' }); return s.end(JSON.stringify({ ver: fake })); }
-    if (!['index.html', 'sw.js', 'version.json', 'art3-core.js', 'art3-people.js'].includes(f)) { s.writeHead(404); return s.end(); }
+    if (!['index.html', 'sw.js', 'version.json', 'art3-core.js', 'art3-people.js', 'art3-scene.js'].includes(f)) { s.writeHead(404); return s.end(); }
     s.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : 'text/html' }); fs.createReadStream(path.join(ROOT, f)).pipe(s);
   });
   await new Promise(r => srv.listen(0, r)); const URL0 = 'http://localhost:' + srv.address().port + '/';

@@ -113,11 +113,12 @@ function p3Flag(nat, attr) { nat = String(nat || '').toUpperCase(); return FLAG_
 var P3_RG = { GB: 'W', DE: 'W', FR: 'W', NL: 'W', BE: 'W', AT: 'W', CH: 'W', FI: 'W', SE: 'W', DK: 'W', IE: 'W', PL: 'W', NO: 'W', US: 'W', CA: 'W', AU: 'W', NZ: 'W', IT: 'S', ES: 'S', MC: 'S', PT: 'S', BG: 'S', TR: 'S', AZ: 'S',
   BR: 'L', AR: 'L', MX: 'L', CO: 'L', JP: 'A', CN: 'A', KR: 'A', SG: 'A', TH: 'E', MY: 'E', ID: 'E', IN: 'M', LK: 'M', AE: 'M', QA: 'M', BH: 'M', ZA: 'B' },
   P3_MIX = { GB: 6, FR: 5, US: 4, NL: 7, BE: 8, BR: 3, CA: 7, CO: 5, PT: 8, DE: 12 },   /* one in so many has the mixed-heritage set */
-  P3_DF = { W: [11, 13, 15, 16, 12, 71, 72, 73, 74, 75, 76, 81, 82, 83, 84, 85, 86], S: [21, 22, 23, 24, 25, 26, 14, 36], L: [31, 32, 33, 34, 35, 36, 56], A: [41, 43, 45, 46], E: [42, 44, 46], B: [51, 52, 53, 54, 55, 56], M: [61, 62, 63, 64, 65, 66] },
+  P3_DF = { W: [11, 13, 15, 16, 12, 71, 72, 73, 74, 75, 76, 81, 82, 83, 84, 85, 86], S: [21, 22, 23, 24, 25, 26, 14, 36], L: [31, 32, 33, 34, 35, 36, 56], A: [41, 43, 45, 46, 91, 92, 93, 94, 95, 96], E: [42, 44, 46, 97, 98, 99, 100, 101, 102], B: [51, 52, 53, 54, 55, 56], M: [61, 62, 63, 64, 65, 66] },
   P3_SF = { m: { W: [32, 35, 41, 11, 46], S: [46, 11, 34, 32], L: [36, 44, 46], A: [13, 45], E: [33, 13, 45], B: [31, 43, 44], M: [15, 34, 42] }, w: { W: [14, 22, 26], S: [25, 26, 14], L: [16, 25], A: [21, 16], E: [16, 21], B: [12, 24], M: [23, 25] } },
   P3_OLD = { 11: 1, 32: 1, 43: 1, 45: 1, 21: 1, 36: 1 };
 var P3_SEED = { 'd:Wuttichai Phromma': 46, 'd:Shawn Ng': 43, 'd:Marco Bellini': 23, 'd:Austin Prescott': 11, 'd:Henrique Azevedo': 36, 'd:Georgi Todorov': 21, 'd:Radoslav Yankov': 24, 'd:Ollie Fenwick': 16 };
-function p3FaceMap() { var m = S.mgr; if (!m) return { }; if (!m.p3f) m.p3f = {}; return m.p3f; }
+/* a driver career keeps its faces in S.p3f; if you go on as a team principal, the drivers keep theirs */
+function p3FaceMap() { var m = S.mgr, o = S.p3f; if (!m) return S.pi >= 0 ? o || (S.p3f = {}) : { }; if (!m.p3f) { m.p3f = {}; for (var k in o) if (k[0] === 'd') m.p3f[k] = o[k]; } return m.p3f; }
 function p3FaceNo(id, nat, kind, sex, age, name) {
   var M = p3FaceMap(), k = (kind === 'd' ? 'd:' : 's:') + id; if (M[k]) return M[k];
   if (kind === 'd' && name && P3_SEED['d:' + name]) return M[k] = P3_SEED['d:' + name];

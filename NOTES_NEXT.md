@@ -378,6 +378,14 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 3.6.0 (26 Dec 2026): faces and places (driver career, phone)
+- `src/scn222.js`, CSS at the end of `src/p3/d3.css`. Pictures `src/assets/v3/sc_*.webp` (780×1386) go into `art3-scene.js`, loaded by `scnLoad()` only when a driver phone page asks for one. `scnCss(k)` gives `var(--sc-k, var(--p3race))`, so the old track picture stands there until it is in, or if it never comes.
+- `SCN.by`: circuit index to picture (a new circuit needs an entry; `qa/d3fc.js` checks the length). `scnWet(R)`: rain only when the track was wet for over a third of the replay frames. `SCN_G`: ground colours of the replay.
+- Faces: `p3FaceMap()` is now `S.p3f` in a driver career, `S.mgr.p3f` in a manager career (starts from the drivers' part of `S.p3f`). Your face is the entry of your uid. `scnTake` gives whoever had the face another one. Faces 91–96 East Asia, 97–102 South-East Asia; a new face must be in `P3_DF` and in `SCN_ALL`.
+- Look sheet: `UI.draft` with `look: 1` holds the helmet and face until Save; `d3eHelm` is the helmet designer of the creator, used by both.
+- Podium and champion: the picture is the background of the scene (100% wide, at the bottom), people stand in `.pdx`, measured in `cqw` of the picture.
+- `ceremonyModal` opens the contract scene when TV moments are on, the old card when off.
+
 ## 3.5.0 (26 Dec 2026): the race as a TV show (driver career, phone)
 - `src/tvs220.js`, CSS at the end of `src/p3/d3.css`. Wrappers only: `s-go` (grid, lights), `r-done` (podium, champion, moving rows), `readLog`, `cap`, `d3wPaint` (banner `#d3v-tv`), `drawCars` (engine), `render` (pages come in, pole).
 - `tvOn()`: `S.settings.tv !== false`, new phone pages, no "less motion" on the device. Scenes live in `#tvs` on the body; `tvShut()` closes and always runs what comes next once. A tap in the first 350 ms is ignored.

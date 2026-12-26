@@ -1,6 +1,15 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.5.0', date: '26 Dec 2026', save: 2 };
+var APEX = { ver: '3.6.0', date: '26 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.6.0', d: 'Your face, and a place for every race', date: '26 Dec 2026', l: [
+    'Driver career on the phone: every driver now has a face. You see it on the driver cards, next to your team-mate and rival, and on the podium.',
+    'Pick your own face, from 60, when you start a career. Change it, and your helmet, at any time: You page, Change look.',
+    'Twelve new faces from East and South-East Asia. Manager mode uses them for new drivers too; the people you know keep their faces.',
+    'Each circuit has its own place: sunset, night, street, desert, forest, sea or tropics. Rain when the race was wet. You see it on Home, the grid, the lights, pole, the result and the picture you share.',
+    'The replay ground fits the place too: sand in the desert, dark grass at night.',
+    'New scenes: a real podium, signing your contract, and the press room.',
+    'The new pictures are one download of about 1.5 MB, once. Without it you see the old track picture.'
+  ] },
   { v: '3.5.0', d: 'The race as a TV show', date: '26 Dec 2026', l: [
     'Driver career on the phone: before the race the grid comes in car by car, then the five lights go on and out. Tap to skip.',
     'In the race a banner shows what happens: an overtake, a place lost, contact, a pit stop, the fastest lap, the safety car, rain, the last laps.',
