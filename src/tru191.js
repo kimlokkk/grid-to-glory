@@ -93,7 +93,12 @@ function truRepair(g) {
   }; }
   if (typeof moodSection === 'function') { var n0 = moodSection; moodSection = function () { return n0.apply(this, arguments).replace('Team orders and a new part on one car first cost trust, unless he can see why: a team-mate in the title fight, fresher tyres, the championship order.', 'Team orders and a new part on one car first cost trust, less when he can see why: a team-mate in the title fight, newer or softer tyres, the championship order. A swap that works is forgiven. Strong results build trust, and a bad mood fades race by race.'); }; }
   /* 2.89.0: the summer break news named the retired player's own target ("Target P8, you are P0"); a principal's target is his team's */
-  if (typeof driverStandings === 'function' && typeof pushNews === 'function') { var w0 = pushNews; pushNews = function (S, n) {
-    try { var t = n && n.head === 'Summer break: the factories close' && S.mgr ? moodTeam(S) : null; if (t) n.sub = n.sub.replace(/ ?Target P\d+, you are P\d+\./, '').replace(' Factories close for the break', ' Target P' + t.dev.target + ' in the constructors\', you are P' + (teamStandings(S).indexOf(t) + 1) + '. Factories close for the break'); } catch (e) { }
-    return w0.apply(this, arguments); }; }
+  if (typeof driverStandings === 'function' && typeof pushNews === 'function') {
+    var RX = / ?Target P\d+, you are P\d+\./, w0 = pushNews; pushNews = function (S, n) {
+      try { var t = n && n.head === 'Summer break: the factories close' && S.mgr ? moodTeam(S) : null, tx = t ? ' Target P' + t.dev.target + ' in the constructors\', you are P' + (teamStandings(S).indexOf(t) + 1) + '.' : '';
+        if (t) [n, n.story].forEach(function (x) { if (x && x.sub) x.sub = x.sub.replace(RX, '').replace(' Factories close for the break', tx + ' Factories close for the break'); }); } catch (e) { }   /* 3.5.0: the copy for the story pack too */
+      return w0.apply(this, arguments); };
+    /* a save that already has the wrong line: take it out, the place at that moment is not known any more */
+    if (typeof migrate === 'function') { var m1 = migrate; migrate = function () { var g = m1.apply(this, arguments); try { if (g && g.mgr) (function f(x, d) { if (!x || typeof x !== 'object' || d > 4) return; Object.keys(x).forEach(function (k) { if (k === 'sub' && typeof x[k] === 'string' && / you are P0\./.test(x[k])) x[k] = x[k].replace(/ ?Target P\d+, you are P0\./, ''); else f(x[k], d + 1); }); })([g.news, g.events], 0); } catch (e) { } return g; }; }
+  }
 })();

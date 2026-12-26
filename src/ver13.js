@@ -10,7 +10,8 @@ var CHANGELOG = [
     'Share on the result page: a picture of your result with your helmet and car, to save or send.',
     'New sounds: your engine in the live race (it follows the corners), the crowd, the team radio. Android phones also vibrate; iPhones do not allow it.',
     'Settings has a switch for each: TV moments, Engine sound, Vibration.',
-    'It is only a show: races, points and money are the same with it on or off.'
+    'It is only a show: races, points and money are the same with it on or off.',
+    'Fixed: in manager mode the summer break story could still say "you are P0". Old saves are corrected too.'
   ] },
   { v: '3.4.0', d: 'A new driver career on the phone', date: '26 Dec 2026', l: [
     'The whole driver career has new phone screens, made for one hand: Home, Season, You, Team and Career, each with short tabs instead of long pages.',
