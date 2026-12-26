@@ -4,7 +4,7 @@
 .vw .vft{flex:none;background:#fff;padding:8px 10px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 #0001}.vw .vft>div{display:flex;gap:8px}.vw .vft button{flex:1;height:50px;border-radius:12px;background:#ece7dc;text-align:center;font-weight:700;font-size:15px}.vw .vft .yes{flex:2.2;background:#e10600;color:#fff;font:italic 700 18px/1 var(--disp)}
 .vw .vh{display:block;flex:none}.vw .vh svg,.vw .hx svg,.vw .t5 i svg,.vw .eng i svg,.vw .vs5 i svg,.vw .kb1 .h svg{width:100%;height:100%;display:block}.vw .helm5>rect:first-child{display:none}
 .vw .up{color:#0d6a49!important}.vw .dn{color:#b81a2c!important}.vw .g{color:#12805a}.vw .r,.vw .red{color:#c81e30!important}
-.vw .tyr{width:26px;height:26px;display:block;flex:none}.vw .tyr text{font:700 15px var(--body)}.vw .c3r{display:block;width:100%;height:100%;object-fit:contain}
+.vw .tyr{width:26px;height:26px;display:block;flex:none}.vw .tyr text{font:700 15px var(--body)}.vw .c3r{display:block;width:100%;height:100%;object-fit:contain}.vw .cr .c3r,.vw .kgs .c3r,.vw .tvg .c3r{transform:scaleX(-1)}
 .vw .qsb>*,.vw .vsc>*{flex:none}
 /* driver switch */
 @media(max-width:374px){.vw .vsw small i{display:none}.vw .vsw button{grid-template-columns:30px minmax(0,1fr) auto;gap:6px;padding:4px 7px 4px 6px}.vw .vsw .vh{width:30px;height:30px}.vw .vsw b{font-size:15px!important;letter-spacing:-.3px}.vw .vsw small{font-size:11.5px;letter-spacing:-.2px}.vw .vsw em{font-size:17px!important}}

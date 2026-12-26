@@ -11,6 +11,7 @@ var CHANGELOG = [
     'New sounds: your engine in the live race (it follows the corners), the crowd, the team radio. Android phones also vibrate; iPhones do not allow it.',
     'Settings has a switch for each: TV moments, Engine sound, Vibration.',
     'It is only a show: races, points and money are the same with it on or off.',
+    'Fixed: on a phone the small cars in the live race and on the grid pointed backwards.',
     'Fixed: in manager mode the summer break story could still say "you are P0". Old saves are corrected too.'
   ] },
   { v: '3.4.0', d: 'A new driver career on the phone', date: '26 Dec 2026', l: [
