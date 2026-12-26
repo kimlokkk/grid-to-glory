@@ -22,7 +22,7 @@ function pitGame(cb) {
       if (st.i >= 4) {
         var t = (performance.now() - st.t0) / 1000, stop = clamp(1.9 + Math.max(0, t - 1.6) * 0.9 + st.err * 0.4, 1.9, 7), q = clamp(1 - (stop - 1.9) / 2.2, 0, 1);
         draw();
-        setTimeout(function () {
+        st.timer = setTimeout(function () {
           showModal('<h2>Pit stop done</h2>' + pitCarH(['done', 'done', 'done', 'done'], false) + '<div class="big">' + stop.toFixed(1) + ' s</div><p style="text-align:center" class="' + (stop < 2.4 ? 'pur' : stop < 3.2 ? 'good' : 'warn') + '">' + (stop < 2.4 ? 'World-class pit stop!' : stop < 3.2 ? 'Good stop.' : 'A touch slow.') + (st.err ? ' (' + st.err + ' wrong taps)' : '') + '</p><button class="btn pri wide" data-act="mg-ok">Leave the pit lane</button>');
           A['mg-ok'] = function () { closeModal(); cb(stop, q); };
         }, 220);

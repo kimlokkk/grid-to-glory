@@ -7,6 +7,7 @@ var CHANGELOG = [
     'In the race you see the map, the gaps, your tyres and your energy on one screen. Overtake and Box are the two big buttons.',
     'The season review, the winter, contract offers and the year out are new. Winter shows what your birthday does to your skills before you go on.',
     'New screens for making a driver, for retirement and for settings, with your save files in one place.',
+    'Fixed: pressing Auto just after a sector or the last wheel in a mini game could play that session or stop twice.',
     'Fixed: some driver profiles said "NaN race starts" and "NaN poles".',
     'Nothing in the racing, the money or the ratings changed. On a computer the driver career looks as before.'
   ] },

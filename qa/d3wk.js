@@ -31,6 +31,11 @@ const { chromium } = require('playwright'), path = require('path');
     const a = await go(false), c = await go(true); T(lg + ' same dice: same grid, same plan, same dice after', !a.n && c.n && a.q.join() === c.q.join() && a.pl === c.pl && a.d === c.d, [a.n, c.n, a.d, c.d, a.pl, c.pl]);
     const race = on => pg.evaluate(on => { D3.on = on; start(9, 'f3'); const ci = S.cal[S.round]; const R = runRace2(S, ci, qualiGrid2(S, ci), {}); return R.cls.map(f => f.di).join() + _s; }, on); T('a new career starts the same: same dice, same race', await race(false) === await race(true));
     await pg.setViewportSize({ width: 1366, height: 768 }); await pg.waitForTimeout(120); T('the computer keeps the old weekend', await pg.evaluate(() => { start(9, 'f3'); A['wk-start']({}); return !document.querySelector('.dwk'); })); await pg.close(); };
-  const L = [() => weekend(390, 844, 'f1'), () => weekend(360, 640, 'f3'), () => same('f1')]; await Promise.all(L.map(f => f().catch(e => T('stopped: ' + e.message.slice(0, 400), false))));
+  /* Auto right after a lock: the lap is over, the next sector must not come back; the same for the last wheel of a pit stop */
+  const auto = async () => { const pg = await open(390, 844); const r = await pg.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); let q = 0, p = 0; start(5, 'f3');
+      qualiGame(() => { q++; }); await w(900); A['mg-lock']({}, null, { timeStamp: performance.now() }); const locked = /S1/.test($modal.innerText) && !!$modal.querySelector('.sec.good,.sec.pur,.sec.warn,.sec.bad,.sec[class*=" "]'); A['mg-auto']({}); await w(1100); const a = !$modal.innerHTML;
+      pitGame(() => { p++; }); await w(200); A['mg-begin']({}); await w(1200); for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) if ($modal.querySelectorAll('.pty')[k].classList.contains('lit')) { A['mg-w']({ k }); break; } A['mg-auto']({}); await w(500); return { locked, a, q, p, b: !$modal.innerHTML }; });
+    T('Auto after a lock ends the mini game once', r.locked && r.a && r.b && r.q === 1 && r.p === 1, r); await pg.close(); };
+  const L = [auto, () => weekend(390, 844, 'f1'), () => weekend(360, 640, 'f3'), () => same('f1')]; await Promise.all(L.map(f => f().catch(e => T('stopped: ' + e.message.slice(0, 400), false))));
   console.log('RESULT ' + ok + '/' + n); await b.close();
 })();

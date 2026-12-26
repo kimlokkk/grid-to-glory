@@ -93,7 +93,7 @@ function apexGame(title, hint, skill, cb) {
 /* 4. Kelayakan: 3 sektor, gred setiap sektor */
 var QMOD = { P: -0.11, B: -0.04, O: 0.06, M: 0.18 };
 function qualiGame(cb) {
-  var sec = 0, gs = [], c = 0, sp = 1, t0 = 0, raf = 0, busy = false, zw = 0.15, sw = 0.06, wP = 0.04, wB = 0.085, wO = 0.13;
+  var sec = 0, gs = [], c = 0, sp = 1, t0 = 0, raf = 0, nx = 0, busy = false, zw = 0.15, sw = 0.06, wP = 0.04, wB = 0.085, wO = 0.13;
   function pos(t) { var ph = ((t - t0) / 1000 * sp) % 2; return ph < 1 ? ph : 2 - ph; }
   function secH() { var h = ''; for (var i = 0; i < 3; i++) { var g = gs[i]; h += '<div class="sec ' + (g ? GRD[g].c : '') + '">S' + (i + 1) + '<br>' + (g ? GRD[g].n : i === sec ? '…' : '–') + '</div>'; } return h; }
   function draw() {
@@ -108,7 +108,7 @@ function qualiGame(cb) {
     var t = tEv(e) - MGT.lat, x = pos(t), a = Math.abs(x - c), ms = a / sp, g = ms <= wP ? 'P' : ms <= wB ? 'B' : ms <= wO ? 'O' : 'M';
     var m = document.getElementById('q3m'); if (m) m.style.left = (x * 100) + '%';
     hitMark('q3', x); gs.push(g); verdict(g, g === 'P' ? 'Perfect sector' : Math.round(a / sp * 1000) + ' ms off centre'); sec++;
-    setTimeout(function () { if (sec < 3) draw(); else finish(); }, 850);
+    nx = setTimeout(function () { if (sec < 3) draw(); else finish(); }, 850);
   }
   function finish() {
     UI.mkey = null;
@@ -117,7 +117,7 @@ function qualiGame(cb) {
     A['mg-ok'] = function () { closeModal(); cb(mod / 0.6, q); };
   }
   A['mg-lock'] = function (d, b, e) { lock(e); };
-  A['mg-auto'] = function () { busy = true; cancelAnimationFrame(raf); UI.mkey = null; closeModal(); var avg = clamp(0.35 + gauss() * 0.12 - (me().pace - 70) / 400, 0, 1); cb(-0.35 + 1.0 * avg, 0.5); };
+  A['mg-auto'] = function () { busy = true; clearTimeout(nx); cancelAnimationFrame(raf); UI.mkey = null; closeModal(); var avg = clamp(0.35 + gauss() * 0.12 - (me().pace - 70) / 400, 0, 1); cb(-0.35 + 1.0 * avg, 0.5); };
   UI.mkey = lock; draw();
 }
 

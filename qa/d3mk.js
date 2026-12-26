@@ -20,7 +20,9 @@ const { chromium } = require('playwright'), path = require('path');
         if (!R(25)) { S.xp += 40; S.wallet.balance += 0.2; }
         if (live && !M && !R(8)) { __t.push('r-ff'); A['r-ff'](); return; }
         let L = [...(M || ov || document).querySelectorAll('[data-act]')].filter(e => vis(e) && !NO.test(e.dataset.act)); if (M) { const X = L.filter(e => e.closest('#modal')); if (X.length) L = X; }
-        if (!L.length) { if (M) { closeModal(); return; } same++; if (same > 40) { note('no buttons ' + UI.screen + '/' + UI.tab); same = 0; UI.screen = 'hub'; UI.tab = 'utama'; D3.st.sh = ''; render(); } return; } same = 0;
+        const tp = M && [...M.querySelectorAll('[data-tap]')].filter(vis); if (tp && tp.length && (!L.length || !R(3))) { const q = tp[R(tp.length)]; __t.push('tap ' + q.dataset.tap); __a['tap ' + q.dataset.tap] = 1; q.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch' })); return; }
+        if (M && !L.length) { window.__c = (window.__c || 0) + 1; if (window.__c > 400) { note('a dialog with no way out: ' + M.innerText.slice(0, 60)); window.__c = 0; closeModal(); } return; } window.__c = 0;   /* a player cannot close a mini game by force either */
+        if (!L.length) { same++; if (same > 40) { note('no buttons ' + UI.screen + '/' + UI.tab); same = 0; UI.screen = 'hub'; UI.tab = 'utama'; D3.st.sh = ''; render(); } return; } same = 0;
         const go = L.filter(e => /^(season-end|rev-done|season-start|next-season|market-sign|wk-start|set-go|q-fin|q-next|s-go|r-done|r-next)$/.test(e.dataset.act)), e = go.length && !R(9) ? go[R(go.length)] : L[R(L.length)], a = e.dataset.act; if (a === 'wk-start') __w++;
         __a[a] = (__a[a] || 0) + 1; __t.push(a + (e.dataset.v ? ':' + e.dataset.v : '')); if (__t.length > 40) __t.shift(); e.click(); if (a === 'comeback-go' || a === 'retire') return;
         if (S.playerRetired || UI.screen === 'retire' || UI.screen === 'menu' || UI.screen === 'new') { seedRnd(++seed); S = newProCareer('Test Driver', 'race', 7, 'f3'); closeModal(); UI.screen = 'hub'; UI.tab = 'utama'; render(); }
