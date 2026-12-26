@@ -387,6 +387,9 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Engine: three oscillators, speed from the bends of the circuit (`tvLap`), eight gears (`tvRev`). Silent on pause, Max, a dialog, a hidden tab.
 - Result page: tab `p` (Table), `tvTable` works out the order before the race from the points of this race.
 - Device switches in localStorage: `g2g_amb`, `g2g_vib`.
+- Replay (`src/tvr221.js`): `stepOne` is wrapped and keeps one frame a step (`TVR.F`, about 5 s of race each, one race in memory, not in the save). `tvMoms` picks up to 10 clips; `tvFrame` draws on a canvas in metres with the car heading up; cars are drawn wider and longer than real so they can be seen. No frames (reloaded page) = no Replay button.
+- Share picture (`tvPic`, 1080×1350): made on the phone from the same art; sent only by the phone's own share sheet after a tap. The helmet needs the shapes it points at copied in (`tvSvgAlone`).
+- `qa/d3rp.js`: frames equal the race, every circuit draws, the buttons, the picture, no dice.
 
 ## 3.4.0 (26 Dec 2026): the driver career on a phone
 - Presentation only. Every page of a pro driver career is redrawn when `pcxOn()` is false (phones and tablets); a computer keeps the old pages. An error in a new page falls back to the old one and lands in `P3.err`.

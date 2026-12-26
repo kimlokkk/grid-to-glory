@@ -40,8 +40,9 @@ function tvAmb() {
   var now = Date.now(); if (now - (TVS.at2 || 0) < 45) return; TVS.at2 = now;
   var on = false, R = typeof RUN !== 'undefined' && RUN && RUN.R, p = R && R.p;
   if (R && SND.on && TVS.amb && tvOn() && d3wRc() && !RUN.pause && !RUN.wait && !RUN.fast && !R.done && !p.dnf && !p.fin && !document.hidden && !document.querySelector('#modal > *')) on = true;
-  if (!on) { if (TVS.e) TVS.e.g.gain.setTargetAtTime(0, TVS.e.c.currentTime, 0.05); return; }
-  var E = tvEng(); if (!E) return; var V = tvLap(R.ci), x = p.s - Math.floor(p.s), v = V[Math.floor(x * V.length) % V.length]; if (R.sc) v = Math.min(v, 0.42); if (p.hold > 0) v = 0.1; if (p.atk > 0) v = Math.min(1, v + 0.06);
+  var rp = TVS.rp != null && SND.on && TVS.amb && !document.hidden ? TVS.rp : null;   /* the replay has the engine too */
+  if (!on && rp == null) { if (TVS.e) TVS.e.g.gain.setTargetAtTime(0, TVS.e.c.currentTime, 0.05); return; }
+  var E = tvEng(); if (!E) return; var V = tvLap(rp == null ? R.ci : TVR.ci), x = rp == null ? p.s - Math.floor(p.s) : rp, v = V[Math.floor(x * V.length) % V.length]; if (rp == null) { if (R.sc) v = Math.min(v, 0.42); if (p.hold > 0) v = 0.1; if (p.atk > 0) v = Math.min(1, v + 0.06); }
   var h = tvRev(v), t = E.c.currentTime; E.o[0].frequency.setTargetAtTime(h, t, 0.03); E.o[1].frequency.setTargetAtTime(h * 1.012, t, 0.03); E.o[2].frequency.setTargetAtTime(h * 2, t, 0.03); E.f.frequency.setTargetAtTime(420 + v * 1100, t, 0.06); E.g.gain.setTargetAtTime((0.05 + 0.05 * v) * SND.vol, t, 0.08);
 }
 
@@ -189,5 +190,5 @@ function tvSet() {
       if (TVS.el && UI.screen !== 'wk') { TVS.next = null; tvShut(); }
     } catch (e) { p3Fail('tv page', e); } return o;
   };
-  document.addEventListener('keydown', function (e) { if (TVS.el && /^(Escape|Enter| )$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); A['tv-skip'](); } }, true);
+  document.addEventListener('keydown', function (e) { if (TVS.el && (/tv-(rep|card)/.test(TVS.el.className) ? e.key === 'Escape' : /^(Escape|Enter| )$/.test(e.key))) { e.preventDefault(); e.stopImmediatePropagation(); A['tv-skip'](); } }, true);
 })();

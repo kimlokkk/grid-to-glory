@@ -6,6 +6,8 @@ var CHANGELOG = [
     'In the race a banner shows what happens: an overtake, a place lost, contact, a pit stop, the fastest lap, the safety car, rain, the last laps.',
     'Pole position, the podium and the title have their own screens.',
     'After the race the rows move from where each driver was to where they are now. A new Table tab shows the championship and who moved.',
+    'Replay on the result page: watch the start, your overtakes and the finish again from above your car, clip by clip.',
+    'Share on the result page: a picture of your result with your helmet and car, to save or send.',
     'New sounds: your engine in the live race (it follows the corners), the crowd, the team radio. Android phones also vibrate; iPhones do not allow it.',
     'Settings has a switch for each: TV moments, Engine sound, Vibration.',
     'It is only a show: races, points and money are the same with it on or off.'

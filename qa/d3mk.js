@@ -19,7 +19,7 @@ const { chromium } = require('playwright'), path = require('path');
         if (!M && UI.screen === 'hub' && S.round < seasonRounds(S) && !R(60)) { __t.push('RACES'); for (let i = 0; i < 6 && S.round < seasonRounds(S); i++) race(); render(); return; }
         if (!R(25)) { S.xp += 40; S.wallet.balance += 0.2; }
         if (live && !M && !R(8)) { __t.push('r-ff'); A['r-ff'](); return; }
-        const tv = document.getElementById('tvs'); if (tv && !M) { if (R(3)) return; __a['tv-skip'] = (__a['tv-skip'] || 0) + 1; (tv.querySelector('button') || tv).click(); return; }   /* a scene covers the page */
+        const tv = document.getElementById('tvs'); if (tv && !M) { if (R(3)) return; const q = [...tv.querySelectorAll('button')].filter(vis), e = q[R(q.length || 1)] || tv; if (e.dataset.act) { __a[e.dataset.act] = (__a[e.dataset.act] || 0) + 1; __t.push(e.dataset.act); } e.click(); return; }   /* a scene covers the page */
         let L = [...(M || ov || document).querySelectorAll('[data-act]')].filter(e => vis(e) && !NO.test(e.dataset.act)); if (M) { const X = L.filter(e => e.closest('#modal')); if (X.length) L = X; }
         const tp = M && [...M.querySelectorAll('[data-tap]')].filter(vis); if (tp && tp.length && (!L.length || !R(3))) { const q = tp[R(tp.length)]; __t.push('tap ' + q.dataset.tap); __a['tap ' + q.dataset.tap] = 1; q.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch' })); return; }
         if (M && !L.length) { window.__c = (window.__c || 0) + 1; if (window.__c > 400) { note('a dialog with no way out: ' + M.innerText.slice(0, 60)); window.__c = 0; closeModal(); } return; } window.__c = 0;   /* a player cannot close a mini game by force either */

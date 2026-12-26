@@ -179,6 +179,7 @@ run "Driver phone: Season, Team, Settings" d3pag 300 'RESULT ([0-9]+)/\1$'
 run "Driver phone: race weekend" d3wk 300 'RESULT ([0-9]+)/\1$'
 run "Driver phone: review, winter, retirement, new driver" d3end 300 'RESULT ([0-9]+)/\1$'
 run "Driver phone: the race as a TV show (3.5)" d3tv 300 'RESULT ([0-9]+)/\1$'
+run "Driver phone: replay and share picture (3.5)" d3rp 300 'RESULT ([0-9]+)/\1$'
 run "Driver phone: random taps" d3mk 200 'RESULT ([0-9]+)/\1$' "60 1,2"
 run "The rivals build their parts too" aib 400 'RESULT ([0-9]+)/\1$'
 run "Former drivers as bosses"  exd 400 'RESULT ([0-9]+)/\1$'
