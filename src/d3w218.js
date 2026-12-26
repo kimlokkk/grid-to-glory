@@ -206,7 +206,7 @@ function d3wWheelSvg() {
 }
 function d3wRace(wk, t) {
   var R = wk.R, B = function (id, c) { return '<div id="d3v-' + id + '"' + (c ? ' class="' + c + '"' : ' style="display:contents"') + '></div>'; };
-  UI.phone = isPhone(); UI.rtab = 'trek'; D3W.k = {}; if (RUN) RUN.sig = '';
+  UI.phone = isPhone(); UI.rtab = 'trek'; D3W.k = {}; D3W.sw = 0; if (RUN) RUN.sig = '';
   if (D3W.R !== R) { D3W.R = R; D3W.sh = ''; D3W.was = false; D3W.ns = R.p.stops; D3W.st = [{ c: R.p.comp, from: R.p.stops ? Math.floor(R.p.s) : 0 }]; }
   setTimeout(function () { if (RUN && UI.wk && UI.wk.R === RUN.R && document.getElementById('d3v')) { drawCars(RUN.R, 1); paintPanels(true); } }, 0);
   return '<div class="ph vw vrc d3 dwk dwx ' + (p3Dark() ? 'dk' : 'li') + '" id="d3v" style="' + p3Vars(t) + '"><header class="vrt">' + B('lap', 'vlp') + '<button class="vfw" ' + d3wA('wx') + '>' + B('fw') + '</button><button class="phm" ' + d3wA('menu') + ' aria-label="Menu"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>' + B('tk', 'vtk') +
@@ -275,6 +275,11 @@ function d3wEnd(R, G, j) {   /* the flag, or the end of your race */
   return '';
 }
 /* ---------- the painter ---------- */
+/* two cars side by side: the one closer to you keeps its name and gap */
+function d3wNames(box, p) {
+  var w = D3W.sw || (D3W.sw = box.clientWidth) || 316, L = [].slice.call(box.querySelectorAll('.cr')).map(function (e) { var b = e.querySelector('b'); return { e: e, x: parseFloat(e.style.left) / 100 * w, h: b ? b.textContent.length * 3.4 + 3 : 0, me: +e.dataset.c === p.di }; }), me = L.filter(function (c) { return c.me; })[0], done = [];
+  L.sort(function (a, b) { return me ? Math.abs(a.x - me.x) - Math.abs(b.x - me.x) : a.x - b.x; }).forEach(function (c) { var hit = !c.me && done.some(function (d) { return Math.abs(d.x - c.x) < d.h + c.h; }); if (c.e.classList.contains('nmx') !== hit) c.e.classList.toggle('nmx', hit); if (!hit && !c.me) done.push(c); });
+}
 function d3wPaint(R, force) {
   var k = D3W.k, p = R.p, el = function (id) { return document.getElementById(id); }, put = function (id, key, fn) { if (k[id] === key) return; var e = el('d3v-' + id); if (!e) return; k[id] = key; e.innerHTML = fn ? fn() : key; };
   if (p.stops !== D3W.ns) { D3W.ns = p.stops; if (D3W.st) D3W.st.push({ c: p.comp, from: Math.floor(p.s) }); }
@@ -289,7 +294,7 @@ function d3wPaint(R, force) {
   if (k.pos !== j) { k.pos = j; var tw = el('d3v-tw'), row = tw && tw.children[j]; if (row && tw.scrollHeight > tw.clientHeight + 2) tw.scrollTop = row.offsetTop - tw.offsetTop - tw.clientHeight * 0.45; }
   var r1 = (R.radio || []).filter(function (x) { return x.k !== 'i'; }).slice(-1)[0]; put('rad', r1 ? '<p><s>' + p3I(r1.k === 'sc' ? 'yflag' : r1.k === 'w' ? 'rain' : 'headset') + '</s><span>' + esc(p3Pp(r1.t.replace(/^Engineer:\s*/, ''))) + '</span></p>' : '<p><s>' + p3I('headset') + '</s><span>Red lights. Focus.</span></p>');
   put('al', al ? '<button class="dal ' + (al.cls === 'danger' ? 'x' : '') + '" ' + (al.pit ? 'data-act="r-pitm"' : 'data-act="r-mode" data-k="' + al.key + '" data-v="' + al.value + '"') + '><b>' + d3wAlT(R, al) + '</b><span>' + (al.pit ? 'Pit options' : { push: 'Save the tyres', fuelMode: 'Save fuel', energyMode: 'Charge it' }[al.key]) + '</span></button>' : '');
-  p3rStrip(el('d3v-st'), G, p); el('d3v-st').classList.toggle('empt', out || G[0].f.s < 0.15); put('ln', d3wLine(R));
+  p3rStrip(el('d3v-st'), G, p); d3wNames(el('d3v-st'), p); el('d3v-st').classList.toggle('empt', out || G[0].f.s < 0.15); put('ln', d3wLine(R));
   if (!out) {
     var a = G[j - 1], gap = a ? G[j].g - a.g : 99, lit = R.sc ? 15 : G[0].f.s < 0.15 ? 0 : clamp(Math.round((2.5 - gap) / 2.5 * 15), 0, 15), h = ''; for (var i = 0; i < 15; i++) h += '<i class="' + (i < 5 ? 'a' : i < 10 ? 'b' : 'c') + (i < lit ? ' o' : '') + '"></i>'; put('led', h);
     put('scr', d3wScr(R, G, j, bst)); put('dl', d3wDials(R));
