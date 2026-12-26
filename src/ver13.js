@@ -1,6 +1,14 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.3.1', date: '25 Dec 2026', save: 2 };
+var APEX = { ver: '3.4.0', date: '26 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.4.0', d: 'A new driver career on the phone', date: '26 Dec 2026', l: [
+    'The whole driver career has new phone screens, made for one hand: Home, Season, You, Team and Career, each with short tabs instead of long pages.',
+    'The race weekend is new from practice to the result: the grid with real cars, strategy with the tyres you pick, a live race that looks like TV, and a clear result.',
+    'In the race you see the map, the gaps, your tyres and your energy on one screen. Overtake and Box are the two big buttons.',
+    'The season review, the winter, contract offers and the year out are new. Winter shows what your birthday does to your skills before you go on.',
+    'New screens for making a driver, for retirement and for settings, with your save files in one place.',
+    'Nothing in the racing, the money or the ratings changed. On a computer the driver career looks as before.'
+  ] },
   { v: '3.3.1', d: 'The manager screens without internet', date: '25 Dec 2026', l: [
     'Playing without internet now keeps the new manager screens. Their pictures were not saved, so the game fell back to the older screens.',
     'Open your manager career once with internet after an update, so the new version is saved on your device.'

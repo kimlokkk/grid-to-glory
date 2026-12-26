@@ -378,6 +378,16 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 3.4.0 (26 Dec 2026): the driver career on a phone
+- Presentation only. Every page of a pro driver career is redrawn when `pcxOn()` is false (phones and tablets); a computer keeps the old pages. An error in a new page falls back to the old one and lands in `P3.err`.
+- Files: `d3h213.js` (frame, Home), `d3y214.js` (You), `d3c215.js` (Career), `d3s216.js` (Season), `d3t217.js` (Team), `d3w218.js` (race weekend and live race), `d3e219.js` (settings, season review, winter, retirement, new driver, reserve year). Styles: `src/p3/d3.css` over the manager phone kit (`ph.css`, `vw.css`, `dlg.css`).
+- State lives in `D3.st` (open tab, sheet) and is never saved. `d3Set('k|v')` = open a view, `d3Go('tab|k|v')` = go to a tab. `D3.on = false` gives the old pages back (old QA scripts use it).
+- The weekend runs the old page once per step (it prepares the setup, session and engineer plans), then draws its own. The live race paints `#d3v` from `paintPanels` and `drawCars`.
+- `driverFocus(S, S.pi)` runs the training, so pages use `d3Plan(S)`.
+- Class names in quirks mode are case-insensitive: check `ph.css`, `vw.css` and `d3.css` before adding a short one.
+- Dialogs over a new driver page get the light style (`.p3b.d3b`) in the `showModal` wrapper of `d3w218.js`; mini games keep theirs.
+- QA: `d3you`, `d3car`, `d3pag`, `d3wk`, `d3end`.
+
 ## 3.3.1 (25 Dec 2026): the manager screens without internet (sw.js, src/p3a194.js, qa/upd.js)
 - `art3-core.js` and `art3-people.js` were never cached, so an offline start set `P3.dead` and showed the older screens. `p3Keep` puts each file in the `gtg-art-v1` cache once it has loaded (the first visit has no worker in control yet, so the page does it); the worker hands it out first, by its versioned address, and offline any saved version. Older versions go when the new one is in.
 
