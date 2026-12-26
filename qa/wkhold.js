@@ -29,7 +29,7 @@ const path = require('node:path');
       ck('after a reload the grid is still the same', UI.wk && UI.wk.q && UI.wk.q.map(r => r.di).join() === g1);
       A['q-next'](); ck('strategy page reached', UI.wk.step === 'strat'); A['wk-quit'](); A['wk-start']();
       ck('Exit from strategy and back returns to the strategy page', UI.wk.step === 'strat');
-      A['s-start']({ v: UI.wk.R && UI.wk.R.p ? (UI.wk.R.p.comp || 'M') : 'M' }); A['s-go'](); stopRace && stopRace(); ck('starting the race clears the hold (the race lock takes over)', UI.wk.step === 'race' && !S.wkHold);
+      A['s-start']({ v: UI.wk.R && UI.wk.R.p ? (UI.wk.R.p.comp || 'M') : 'M' }); A['s-go'](); if (TVS.el) tvShut(); /* a tap skips the grid (3.5) */ stopRace && stopRace(); ck('starting the race clears the hold (the race lock takes over)', UI.wk.step === 'race' && !S.wkHold);
       return rows;
     }, a.g1);
     const rows = a.rows.concat(b);
