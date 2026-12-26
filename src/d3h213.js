@@ -44,6 +44,7 @@ function d3Menu(S, t) {
 }
 function d3Sheet(title, body, foot) { return p3qSheet('<div class="qhh1"><h2>' + title + '</h2><button class="qx" data-act="d3-qx" aria-label="Close"></button></div>' + body, '', foot).replace(/p3-qx/g, 'd3-qx'); }
 function d3View() {
+  if (typeof ensureDev === 'function') ensureDev(S);   /* as the old Home did: a new career gets its team plans on the first page */
   var t = myTeam(), tab = UI.tab, o; p3Load(); p3Url('bg_track');
   if (D3.st.tab !== tab) { D3.st.tab = tab; D3.st.sh = ''; }
   o = D3.ph[tab].html(S, t); var body = Array.isArray(o) ? o[0] : o, sh = Array.isArray(o) ? o[1] || '' : ''; if (D3.st.sh === 'menu') sh = d3Menu(S, t);
