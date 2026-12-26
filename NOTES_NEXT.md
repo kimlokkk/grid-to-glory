@@ -378,6 +378,16 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## 3.5.0 (26 Dec 2026): the race as a TV show (driver career, phone)
+- `src/tvs220.js`, CSS at the end of `src/p3/d3.css`. Wrappers only: `s-go` (grid, lights), `r-done` (podium, champion, moving rows), `readLog`, `cap`, `d3wPaint` (banner `#d3v-tv`), `drawCars` (engine), `render` (pages come in, pole).
+- `tvOn()`: `S.settings.tv !== false`, new phone pages, no "less motion" on the device. Scenes live in `#tvs` on the body; `tvShut()` closes and always runs what comes next once. A tap in the first 350 ms is ignored.
+- No `rnd()`/`gauss()` anywhere in it: `Math.random` or `hashS`. `qa/d3tv.js` runs one race with the show on and off and compares result, points and dice.
+- With the start mini game on, the grid shows and the game does its own lights.
+- Banner priority `TV_PR`: a safety car is not covered by a fastest lap; the smaller one waits up to 5 s.
+- Engine: three oscillators, speed from the bends of the circuit (`tvLap`), eight gears (`tvRev`). Silent on pause, Max, a dialog, a hidden tab.
+- Result page: tab `p` (Table), `tvTable` works out the order before the race from the points of this race.
+- Device switches in localStorage: `g2g_amb`, `g2g_vib`.
+
 ## 3.4.0 (26 Dec 2026): the driver career on a phone
 - Presentation only. Every page of a pro driver career is redrawn when `pcxOn()` is false (phones and tablets); a computer keeps the old pages. An error in a new page falls back to the old one and lands in `P3.err`.
 - Files: `d3h213.js` (frame, Home), `d3y214.js` (You), `d3c215.js` (Career), `d3s216.js` (Season), `d3t217.js` (Team), `d3w218.js` (race weekend and live race), `d3e219.js` (settings, season review, winter, retirement, new driver, reserve year). Styles: `src/p3/d3.css` over the manager phone kit (`ph.css`, `vw.css`, `dlg.css`).

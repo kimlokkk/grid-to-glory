@@ -1,6 +1,15 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.4.0', date: '26 Dec 2026', save: 2 };
+var APEX = { ver: '3.5.0', date: '26 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.5.0', d: 'The race as a TV show', date: '26 Dec 2026', l: [
+    'Driver career on the phone: before the race the grid comes in car by car, then the five lights go on and out. Tap to skip.',
+    'In the race a banner shows what happens: an overtake, a place lost, contact, a pit stop, the fastest lap, the safety car, rain, the last laps.',
+    'Pole position, the podium and the title have their own screens.',
+    'After the race the rows move from where each driver was to where they are now. A new Table tab shows the championship and who moved.',
+    'New sounds: your engine in the live race (it follows the corners), the crowd, the team radio. Android phones also vibrate; iPhones do not allow it.',
+    'Settings has a switch for each: TV moments, Engine sound, Vibration.',
+    'It is only a show: races, points and money are the same with it on or off.'
+  ] },
   { v: '3.4.0', d: 'A new driver career on the phone', date: '26 Dec 2026', l: [
     'The whole driver career has new phone screens, made for one hand: Home, Season, You, Team and Career, each with short tabs instead of long pages.',
     'The race weekend is new from practice to the result: the grid with real cars, strategy with the tyres you pick, a live race that looks like TV, and a clear result.',
