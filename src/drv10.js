@@ -172,7 +172,7 @@ function starsH(n) { var h = ''; for (var i = 0; i < 5; i++) h += '<i class="' +
 /* ---------- profil pemandu (popup) ---------- */
 function careerOf(d) {
   var c = d.cs || { starts: 0, wins: 0, pods: 0, poles: 0, titles: 0 }, done = c.rec === S.season;
-  return { starts: c.starts + (d.starts || 0), wins: c.wins + (done ? 0 : d.wins || 0), pods: c.pods + (done ? 0 : d.pods || 0), poles: c.poles + (d.poles || 0), titles: c.titles };
+  return { starts: (c.starts || 0) + (d.starts || 0), wins: c.wins + (done ? 0 : d.wins || 0), pods: c.pods + (done ? 0 : d.pods || 0), poles: (c.poles || 0) + (d.poles || 0), titles: c.titles };
 }
 /* which league a season line belongs to: the line itself, the player's own season record, the world history, then the driver's last known league */
 function shLeague(d, h) {
