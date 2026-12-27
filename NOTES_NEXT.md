@@ -385,6 +385,7 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - `attemptPass` in engine2.js is split into `passChance` (no dice), the rolls and `passLog`; dice order unchanged.
 - Start: `ckPlaces` puts the player on the place the picture showed.
 - QA: `qa/ckpit.js` (rule, play). Tests that drive the older mini games switch `ckp` off.
+- Manager race fixes in 3.7.0 (qa/rdo.js): `mwReadLog` (mwk125) says `dmg` and `nose`; `p3rDmg` chip on the cards (p3r202 PC, p3v208 phone), `p3rNose` in `p3rAfter`, `p3rPays`, Pit options and `mwfRejoin`; `pitEst` itself is unchanged. The radio lists are filled on their own (`p3rKeep`, ids p3r-rl, p3r-wr, p3v-rl), so repainting the pit wall no longer resets the scroll. Shown only: no race dice.
 
 ## 3.6.0 (26 Dec 2026): faces and places (driver career, phone)
 - `src/scn222.js`, CSS at the end of `src/p3/d3.css`. Pictures `src/assets/v3/sc_*.webp` (780×1386) go into `art3-scene.js`, loaded by `scnLoad()` only when a driver phone page asks for one. `scnCss(k)` gives `var(--sc-k, var(--p3race))`, so the old track picture stands there until it is in, or if it never comes.

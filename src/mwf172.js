@@ -13,7 +13,7 @@
 var MWF = {
   md: [['push', 'Tyres', ['Save', 'Normal', 'Push'], ['Save', 'Std', 'Push']], ['energyMode', 'ERS', ['Charge', 'Normal', 'Boost'], ['Charge', 'Std', 'Boost']], ['fuelMode', 'Fuel', ['Save', 'Normal', 'Rich'], ['Save', 'Std', 'Rich']]],
   fpNote: ['FP1: green track, the car is hard to read.', 'FP2: the track is rubbering in, a clearer read.', 'FP3: the last run before parc fermé, the clearest read.'],
-  why: { pelan: 'the plan says this lap', plan: 'the plan says this lap', undercut: 'an undercut is on', sc: 'a cheap stop under the safety car', cuaca: 'the weather has changed', overcut: 'the plan says this lap' }
+  why: { pelan: 'the plan says this lap', plan: 'the plan says this lap', undercut: 'an undercut is on', sc: 'a cheap stop under the safety car', cuaca: 'the weather has changed', overcut: 'the plan says this lap', nose: 'the front wing costs more than a stop' }
 };
 function mwfLive(R, f) { var M = typeof UI !== 'undefined' ? UI.mw : null; return !!(M && M.R === R && M.step === 'race' && M.run && M.auto && R.pw && !R.pw.eng && f.team === R.pw.team); }
 
@@ -161,7 +161,7 @@ function mwfTyreRow(R, f) {
 })();
 function mwfRejoin(R, f) {
   var gs = mwrGaps(R), me = gs.filter(function (x) { return x.f === f; })[0]; if (!me) return null;
-  var at = me.g + pitEst(f, R), p = 1; gs.forEach(function (x) { if (x.f !== f && !x.f.dnf && !x.f.fin && x.g < at) p++; });
+  var at = me.g + pitEst(f, R) + (f.dmgW ? DMG.nose : 0), p = 1; gs.forEach(function (x) { if (x.f !== f && !x.f.dnf && !x.f.fin && x.g < at) p++; });
   return p;
 }
 function mwfAskTxt(R, f, x) {

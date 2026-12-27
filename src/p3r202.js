@@ -60,7 +60,7 @@ function p3rTower(M, G) {
 function p3rHead(R, G, f) {
   var j = G.map(function (x) { return x.f; }).indexOf(f), A = G[j - 1], B = G[j + 1], g = f.grid - j - 1; if (B && B.f.dnf) B = null;
   var gp = function (x, w, v) { return x && G[0].f.s > 0.15 ? p3Gpk(esc(p3Last(x.f.d)) + ' ' + w, v < 90 ? v.toFixed(1) + 's' : '1 lap') : ''; };
-  return p3mHead(f.d, f.dnf ? 'Out' : p3Ord(j + 1), f.dnf ? 'Out: ' + p3Dnf(f) : f.fin ? 'Finished' : g > 0 ? 'Up ' + p3Pl(g, 'place') + ' from the grid' : g < 0 ? 'Down ' + -g + ' from the grid' : 'Same place as the grid', f.dnf || f.fin ? '' : gp(A, 'ahead', A ? G[j].g - A.g : 0) + gp(B, 'behind', B ? B.g - G[j].g : 0), f.dnf ? 'kout' : '');
+  return p3mHead(f.d, f.dnf ? 'Out' : p3Ord(j + 1), f.dnf ? 'Out: ' + p3Dnf(f) : f.fin ? 'Finished' : p3rDmgS(f) ? '</small>' + p3rDmg(f) + '<small>' : g > 0 ? 'Up ' + p3Pl(g, 'place') + ' from the grid' : g < 0 ? 'Down ' + -g + ' from the grid' : 'Same place as the grid', f.dnf || f.fin ? '' : gp(A, 'ahead', A ? G[j].g - A.g : 0) + gp(B, 'behind', B ? B.g - G[j].g : 0), f.dnf ? 'kout' : '');
 }
 /* who is around him: cars ahead to the right; the cars slide, they are not drawn again */
 function p3rNear(G, f, at, rng) {
@@ -84,6 +84,15 @@ function p3rModes(f) {
   if (f.dnf || f.fin) return '';
   return '<div class="mdw">' + P3_MD.map(function (m) { var now = raceMode(f, m[0]), own = !!(f.bot && f.bot[m[0]] != null); return '<div class="mds"><label>' + m[1] + '</label><div>' + m[2].map(function (n, v) { var on = v === now; return '<button class="' + (on ? 'on z' + v + (own ? '' : ' au') : '') + '" aria-pressed="' + on + '" data-act="mw-mode" data-v="' + f.di + '|' + m[0] + '|' + (on && own ? -1 : v) + '" title="' + n + ': ' + mwfEff(m[0], v) + (on ? own ? '. Your choice. Click again to give it back to the engineer' : '. The engineer’s choice' : '') + '">' + n + '</button>'; }).join('') + '</div></div>'; }).join('') + '</div>';
 }
+/* what is broken on the car, for the driver cards (dmg79): the wing gets fixed in a stop, the floor does not */
+function p3rDmgS(f) { return (f.dmgW || 0) + (f.dmgF || 0); }
+function p3rDmg(f, short) {
+  var v = p3rDmgS(f); if (!v || f.dnf || f.fin) return ''; var w = f.dmgW, n = w && f.dmgF ? (short ? 'Damage' : 'Wing and floor') : w ? (short ? 'Wing' : 'Front wing') : 'Floor';
+  return '<small class="dmc" title="' + (w ? 'The next stop also fits a new front wing: ' + DMG.nose + 's more.' : '') + (f.dmgF ? (w ? ' ' : '') + 'The floor cannot be fixed in the race.' : '') + '">' + n + ' −' + v.toFixed(1) + 's' + (short ? '' : ' a lap') + '</small>';
+}
+function p3rNose(f) { return f && f.dmgW && !f.dnf && !f.fin ? DMG.nose : 0; }
+/* a list that is being read stays where it is when new lines come in on top */
+function p3rKeep(e, h) { if (!e) return; var t = e.scrollTop, a = e.scrollHeight; e.innerHTML = h; if (t > 4) e.scrollTop = t + Math.max(0, e.scrollHeight - a); }
 function p3rBox(R, f) {
   if (f.dnf || f.fin) return '';
   if (f.hold > 0) return '<button class="bxb off" disabled>In<small>the pits</small></button>';
@@ -118,17 +127,20 @@ function p3rTo(M, X, G) {
   if (X.f) return '<section class="pn oneo' + (M.toMsg ? ' ms' : '') + '"><h4>Your cars</h4>' + bt + '</section>';
   return '<section class="pn"><h4>Your two cars</h4><div class="vs5"><i>' + helmetSVG(o[0].f.d, 46) + '</i><span><b>' + (g < 90 ? g.toFixed(1) + 's' : '1 lap') + '</b><small>' + esc(p3Last(o[0].f.d)) + ' leads ' + esc(p3Last(o[1].f.d)) + '</small></span><i>' + helmetSVG(o[1].f.d, 46) + '</i></div>' + bt + '</section>';
 }
+function p3rRadK(M) { var x = M.radio[M.radio.length - 1]; return M.radio.length + '|' + (x ? x.lap + x.t : ''); }
 function p3rRadL(M, n) { return M.radio.slice(-n).reverse().map(function (x) { var k = x.k === 'up' ? 'up' : x.k === 'down' || x.k === 'dn' ? 'dn' : 'ms'; if (k === 'ms' && / (passes|takes|gains) /.test(x.t)) k = 'up'; if (k === 'ms' && /loses a place| is passed /.test(x.t)) k = 'dn'; return '<p class="' + k + '"><em>L' + Math.max(1, x.lap) + '</em><s>' + (k === 'ms' ? p3I('horn') : P3_AR[k]) + '</s><span>' + esc(x.t) + '</span></p>'; }).join('') || '<p class="ms"><em></em><s></s><span>Quiet so far.</span></p>'; }
 /* ---------- the calls ---------- */
 function p3rGain(R, f, k) { var w = wetPath(R, f, 2)[1]; return lossW(f, R, f.comp, f.eff + 1, w) - lossW(f, R, k, 1, w); }
 /* would a stop now pay? the time to the flag, stopping now against going on (dry); the engineer's own answer when it is wet */
 function p3rPays(R, f, k) {
   var rem = Math.max(1, R.L - f.lap); if (f.pitReq) return true; if (R.wet > 0.05 || X4(R, f, rem) || !SLICK[f.comp] || !SLICK[k]) { var w = wetEval(R, f, rem); return !!w; }
-  var m = mandOf(f), a = pitEst(f, R) + planFrom(f, R, k, 0, rem, m && !!f.used[k], pitNorm(f, R)).cost, b = planFrom(f, R, f.comp, f.eff, rem, m, pitNorm(f, R)).cost; return a < b - 0.3;
+  var m = mandOf(f), a = pitEst(f, R) + planFrom(f, R, k, 0, rem, m && !!f.used[k], pitNorm(f, R)).cost, b = planFrom(f, R, f.comp, f.eff, rem, m, pitNorm(f, R)).cost;
+  if (p3rNose(f)) { var nx = steNow(R, f).stops[0], on = nx ? clamp(nx.lap - f.lap, 0, rem) : rem; a += DMG.nose; b += on * f.dmgW + (nx ? DMG.nose : 0); }   /* a stop also fits the new wing */
+  return a < b - 0.3;
   function X4(R, f, r) { return R.w && R.w.type !== 'kering' && Math.max.apply(null, wetPath(R, f, Math.min(r, 24))) > 0.28; }
 }
 function p3rAfter(R, G, f) {
-  var x = G.filter(function (q) { return q.f === f; })[0], at = x.g + pitEst(f, R), A = null, p = 1; G.forEach(function (q) { if (q.f !== f && !q.f.dnf && !q.f.fin && q.g < at) { p++; A = q; } });
+  var x = G.filter(function (q) { return q.f === f; })[0], at = x.g + pitEst(f, R) + p3rNose(f), A = null, p = 1; G.forEach(function (q) { if (q.f !== f && !q.f.dnf && !q.f.fin && q.g < at) { p++; A = q; } });
   return { g: at, p: p, a: A, now: G.indexOf(x) + 1 };
 }
 function p3rAftr(R, f) { return Math.max(1, R.L - f.lap); }   /* he stops at the end of this lap */
@@ -139,8 +151,8 @@ function p3rCall(S, M, G) {
   var eng = function (ic, a, b, bs, cls) { return '<div class="eng mwr-ans ' + (cls || '') + '"><i>' + ic + '</i><span><b>' + a + '</b><small>' + b + '</small></span>' + bs.join('') + '</div>'; };
   if (c.k === 'pit') {
     var f = my.filter(function (x) { return x.di === c.di; })[0]; if (!f) return eng(p3I('horn'), esc(c.t), '', [bt('ok', 'Go on', 1)]);
-    var n = mwfLeft(R, f), q = p3rAfter(R, G, f), t = c.why === 'undercut' ? nm(f) + ' can jump a car with an early stop' : c.why === 'sc' ? 'A cheap stop for ' + nm(f) + ' now' : c.why === 'cuaca' ? nm(f) + ' needs ' + p3rCmp(c.comp) + ' for this track' : c.why === 'worn' ? nm(f) + '’s tyres will not last until the rain' : n < 3 ? nm(f) + ' has ' + (n ? p3Pl(n, 'lap') : 'nothing') + ' left in these tyres' : 'This is ' + nm(f) + '’s planned stop';
-    return eng(helmetSVG(f.d, 44), t, p3rLast(R, f, c.comp) + 'He comes out ' + p3Ord(q.p) + (q.a ? ', ' + (q.g - q.a.g).toFixed(1) + 's behind ' + nm(q.a.f) : '') + '.', [bt('pbox|' + f.di + '|' + c.comp, 'Box for ' + p3rCmp(c.comp), 1), bt('pstay|' + f.di, 'Stay out'), bt(f.di, 'Other tyres', 0, 'mw-pick')]);
+    var n = mwfLeft(R, f), q = p3rAfter(R, G, f), t = c.why === 'nose' ? nm(f) + ' needs a new front wing' : c.why === 'undercut' ? nm(f) + ' can jump a car with an early stop' : c.why === 'sc' ? 'A cheap stop for ' + nm(f) + ' now' : c.why === 'cuaca' ? nm(f) + ' needs ' + p3rCmp(c.comp) + ' for this track' : c.why === 'worn' ? nm(f) + '’s tyres will not last until the rain' : n < 3 ? nm(f) + ' has ' + (n ? p3Pl(n, 'lap') : 'nothing') + ' left in these tyres' : 'This is ' + nm(f) + '’s planned stop';
+    return eng(helmetSVG(f.d, 44), t, (c.why === 'nose' ? 'He loses ' + f.dmgW.toFixed(1) + 's a lap. ' : p3rNose(f) ? 'New front wing too. ' : p3rLast(R, f, c.comp)) + 'He comes out ' + p3Ord(q.p) + (q.a ? ', ' + (q.g - q.a.g).toFixed(1) + 's behind ' + nm(q.a.f) : '') + '.', [bt('pbox|' + f.di + '|' + c.comp, 'Box for ' + p3rCmp(c.comp), 1), bt('pstay|' + f.di, 'Stay out'), bt(f.di, 'Other tyres', 0, 'mw-pick')]);
   }
   if (c.k === 'sc') {
     var full = R.sc === 'SC', cost = pitEst(my[0] || pwCars(R)[0], R), nor = pitNorm(my[0] || pwCars(R)[0], R), out = R.cars.filter(function (x) { return x.dnf; }).sort(function (a, b) { return (b.dnfS || 0) - (a.dnfS || 0); })[0], rec = {};
@@ -185,13 +197,13 @@ function p3rPit(M, G) {
   }).join('');
   var y = G.filter(function (x) { return x.g < q.g && x.f.team !== R.pw.team && !x.f.dnf && !x.f.fin && !x.f.stops; }).length;
   return '<div class="pop"><div class="ph5"><div class="hx">' + helmetSVG(f.d, 52) + '</div><span><small>Pit stop</small><b>' + esc(f.d.name) + '</b></span><p>The race waits for you</p></div><div class="tps">' + opt + '</div><div class="aft"><div><h5>Where he comes out</h5><div class="stp5"><i class="ln3"></i>' + sim.map(function (x) { return p3rCr(x, x[0] === f); }).join('') + '</div></div><div class="res5"><p><small>Now</small><b>' + p3Ord(q.now) + '</b></p><s></s><p class="' + (q.p > q.now ? 'r' : '') + '"><small>After the stop</small><b>' + p3Ord(q.p) + '</b></p></div></div>' +
-    '<div class="fc5"><span><small>Time lost</small><b>' + pitEst(f, R).toFixed(1) + 's</b></span><span><small>Laps after the stop</small><b>' + left + '</b></span><span><small>Rivals ahead yet to stop</small><b>' + y + '</b></span></div><div class="act5"><button data-act="mw-pick" data-v="-1">Cancel</button><button class="yes" data-act="mw-box" data-v="' + f.di + '|' + sel + '">Box for ' + p3rCmp(sel) + '</button></div></div>';
+    '<div class="fc5"><span><small>' + (p3rNose(f) ? 'Time lost, new wing too' : 'Time lost') + '</small><b>' + (pitEst(f, R) + p3rNose(f)).toFixed(1) + 's</b></span><span><small>Laps after the stop</small><b>' + left + '</b></span><span><small>Rivals ahead yet to stop</small><b>' + y + '</b></span></div><div class="act5"><button data-act="mw-pick" data-v="-1">Cancel</button><button class="yes" data-act="mw-box" data-v="' + f.di + '|' + sel + '">Box for ' + p3rCmp(sel) + '</button></div></div>';
 }
 /* ---------- pit wall: the race controls, both plans, the whole radio ---------- */
 function p3rWall(M, t) {
   var R = M.R; if (!M.sheet) return '';
   return '<div class="pop pwl"><div class="ph5"><span><small>' + esc(t.name) + '</small><b>Pit wall</b></span><button data-act="mw-sheet" data-v="">Close</button></div><div class="pwg"><div><div class="pwr"><span><b>Stop the race for calls</b><small>On your pit laps, safety cars and rain.</small></span><button class="' + (M.auto ? 'on' : '') + '" data-act="mw-auto" aria-pressed="' + !!M.auto + '">' + (M.auto ? 'On' : 'Off') + '</button></div><div class="pwr"><span><b>Skip to the next call</b><small>Full speed until you are needed.</small></span><button data-act="mw-next">Skip</button></div><div class="pwr"><span><b>Engineers finish the race</b><small>They run both cars to the flag.</small></span><button data-act="mw-fin">Finish</button></div>' +
-    p3rCars(R).filter(pwLive).map(function (f) { return '<h5>' + esc(p3Last(f.d)) + '’s plan' + (M.call && M.call.di === f.di ? '' : '<button data-act="ste-o" data-v="' + f.di + '">Change</button>') + '</h5>' + p3rLine(M, R, f, 1); }).join('') + '</div><section class="rad"><h5>Team radio</h5><div class="rdl">' + p3rRadL(M, 60) + '</div></section></div></div>';
+    p3rCars(R).filter(pwLive).map(function (f) { return '<h5>' + esc(p3Last(f.d)) + '’s plan' + (M.call && M.call.di === f.di ? '' : '<button data-act="ste-o" data-v="' + f.di + '">Change</button>') + '</h5><div id="p3r-wl' + f.di + '"></div>'; }).join('') + '</div><section class="rad"><h5>Team radio</h5><div class="rdl" id="p3r-wr" tabindex="0"></div></section></div></div>';
 }
 function p3rOver(S, M) {
   var R = M.R; if (!R.done || M.step !== 'race') return ''; var o = trackOrder(R), my = p3rCars(R);
@@ -209,12 +221,14 @@ function p3rPaint(S, M, full) {
   var tw = p3rTower(M, G); put('tw', tw, function () { return tw; }); G.forEach(function (x, j) { var e = el('mwc' + x.f.di), q = e && e.querySelector('text'); if (q && q.textContent !== String(j + 1)) q.textContent = j + 1; });
   put('cld', X.k === 'inc' && X.n <= 5 ? X.n : '', function () { return X.k === 'inc' && X.n <= 5 ? '<div class="cld">' + p3Cloud('#7d89a3', '#66728d', 3) + '<b>' + (X.n < 1 ? 'Here now' : p3Pl(X.n, 'lap') + ' away') + '</b></div>' : ''; });
   var cb = M.pick != null || M.sheet ? '' : p3rCall(S, M, G); put('cb', cb, function () { return cb; }); var id = p3rIdle(M, X); put('idle', id, function () { return id; });
-  var pi = M.pick != null ? p3rPit(M, G) : p3rWall(M, t); put('pit', pi, function () { return pi; }); var ov = p3rOver(S, M); put('ov', ov, function () { return ov; });
+  var pi = M.pick != null ? p3rPit(M, G) : p3rWall(M, t); put('pit', pi, function () { k.wr = null; cars.forEach(function (f) { k['wl' + f.di] = null; }); return pi; }); var ov = p3rOver(S, M); put('ov', ov, function () { return ov; });
   /* where he would come out, on the map */
   var gf = M.pick != null ? mwxCar(R, M.pick) : M.call && M.call.k === 'pit' ? mwxCar(R, M.call.di) : null, gh = '';
   if (gf && !gf.dnf && !gf.fin && !R.done) { var ld = G[0].f, fr = ld.s - p3rAfter(R, G, gf).g / (ld.pA || R.c.base || 90), a = posAt(M._T || (M._T = buildTrack(R.ci)), ((fr % 1) + 1) % 1), n = esc(p3Last(gf.d)) + ' after a stop', w = n.length * 3.7 + 10, sd = a[0] > 200 ? -1 : 1, dy = a[1] > 130 ? -34 : 16; gh = '<circle class="gho" cx="' + a[0].toFixed(1) + '" cy="' + a[1].toFixed(1) + '" r="7.500"/><g class="tag gt"><path d="M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'l' + sd * 16 + ' ' + (dy + 6) + '"/><rect x="' + (a[0] + sd * 16 - (sd < 0 ? w : 0)).toFixed(1) + '" y="' + (a[1] + dy).toFixed(1) + '" width="' + w.toFixed(0) + '" height="12" rx="2.500"/><text x="' + (a[0] + sd * 16 - (sd < 0 ? w : 0) + 5).toFixed(1) + '" y="' + (a[1] + dy + 8.4).toFixed(1) + '">' + n + '</text></g>'; }
   put('gh', gh, function () { return gh; });
-  var sd2 = p3rSide(M, X); put('sd', sd2, function () { return sd2; }); var to = p3rTo(M, X, G); put('to', to, function () { return to; }); var rl = M.radio.length + '|' + (M.radio.length ? M.radio[M.radio.length - 1].t : ''); put('rad', rl, function () { return '<section class="pn rad"><h4>Team radio</h4>' + p3rRadL(M, 12) + '</section>'; });
+  var sd2 = p3rSide(M, X); put('sd', sd2, function () { return sd2; }); var to = p3rTo(M, X, G); put('to', to, function () { return to; }); put('rad', 1, function () { k.rl = null; return '<section class="pn rad"><h4>Team radio</h4><div class="rdl" id="p3r-rl" tabindex="0"></div></section>'; });
+  var rl = p3rRadK(M); ['rl', 'wr'].forEach(function (id) { var e = k[id] !== rl && el('p3r-' + id); if (e) { k[id] = rl; p3rKeep(e, p3rRadL(M, 60)); } });
+  if (M.sheet) cars.filter(pwLive).forEach(function (f) { put('wl' + f.di, p3rLineKey(M, R, f), function () { return p3rLine(M, R, f, 1); }); });
   cars.forEach(function (f, i) {
     var h = p3rHead(R, G, f), ty = p3rTyre(R, f); put('h' + i, h, function () { return h; }); put('t' + i, ty, function () { return ty; }); var s = el('p3r-s' + i); if (s) p3rStrip(s, G, f);
     var md = p3rModes(f); put('m' + i, md, function () { return md; }); var bx = p3rBox(R, f); put('b' + i, bx, function () { return bx; }); put('l' + i, p3rLineKey(M, R, f), function () { return p3rLine(M, R, f); });

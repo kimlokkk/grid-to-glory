@@ -8,7 +8,10 @@ var CHANGELOG = [
     'So a duel only comes when the move is really on: at most three attacks and three defences in a race, with a few laps between them. All the other fights are decided by the race itself.',
     'The start puts you exactly where you saw yourself come out of it.',
     'Practice any of them before you go for real. Marks and difficulty are the same as before.',
-    'Do you want the older, simpler ones? Options, Cockpit view, off.'
+    'Do you want the older, simpler ones? Options, Cockpit view, off.',
+    'Manager race: when your car is damaged you now see it. The radio says what broke, who hit him and what it costs a lap, his card shows it until it is fixed, and the result remembers it.',
+    'Pit options and calls count the extra time for a new front wing.',
+    'Manager race: the team radio can be scrolled, keeps the last 60 messages, and no longer jumps back to the top.'
   ] },
   { v: '3.6.0', d: 'Your face, and a place for every race', date: '26 Dec 2026', l: [
     'Driver career on the phone: every driver now has a face. You see it on the driver cards, next to your team-mate and rival, and on the podium.',

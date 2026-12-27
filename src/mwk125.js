@@ -127,6 +127,8 @@ function mwReadLog(S, M) {
     else if (e.k === 'dnf' && e.p0 <= 6) mwSay(M, name(e.b) + ' retires from P' + e.p0 + '.', 0, '');
     else if (e.k === 'spin' && mine(e.b)) mwSay(M, name(e.b) + ' has spun.', 1, 'bad');
     else if (e.k === 'contact' && (mine(e.b) || mine(e.a))) mwSay(M, 'Contact: ' + name(e.b) + ' and ' + name(e.a) + '.', 1, 'bad');
+    else if (e.k === 'dmg' && mine(e.b)) mwSay(M, name(e.b) + ': ' + (e.part === 'floor' ? 'floor damaged' : e.lv === 3 ? 'front wing lost' : e.lv === 2 ? 'front wing broken' : 'front wing damaged') + ', ' + e.loss.toFixed(1) + 's a lap slower. ' + (e.a != null ? 'Contact with ' + name(e.a) + '. ' : 'From the spin. ') + (e.part === 'floor' ? 'We cannot fix the floor in the race.' : 'A new wing costs ' + DMG.nose + 's more at his next stop.'), 1, 'bad');
+    else if (e.k === 'nose' && mine(e.b)) mwSay(M, 'New front wing for ' + name(e.b) + ', ' + e.sec + 's more in the stop.', 1, '');
     else if (e.k === 'sc') mwSay(M, 'Safety car deployed.', 1, 'sc');
     else if (e.k === 'vsc') mwSay(M, 'Virtual safety car.', 1, 'sc');
     else if (e.k === 'restart') mwSay(M, 'Green flag, racing again.', 0, '');
