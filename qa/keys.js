@@ -10,7 +10,7 @@ const path = require('node:path');
     const pg = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     pg.on('pageerror', e => errors.push(e.message));
     await pg.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await pg.waitForFunction(() => STORE.ready);
-    await pg.evaluate(() => { seedRnd(2); S = newProCareer('Kb', 'pace', 7, 'f1'); if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal(); UI.screen = 'hub'; render(); });
+    await pg.evaluate(() => { seedRnd(2); S = newProCareer('Kb', 'pace', 7, 'f1'); if (A['onb-style']) A['onb-style']({ v: 'casual' }); closeModal(); S.settings.ckp = false; UI.screen = 'hub'; render(); });
     const games = [['lights', 'startGame(cb)', 'tap'], ['clutch', 'clutchStart(cb)', 'clutch'], ['wheels', 'pitGame(cb)', 'tap'], ['torque', 'pitTorque(cb)', 'hold'], ['release', 'pitRelease(cb)', 'tap'],
       ['brake', "brakeGame('Brake','',0.5,cb)", 'tap'], ['timing', "timingGame('T','',0.2,1.2,cb)", 'tap'], ['apex', "apexGame('A','',0.5,cb)", 'hold'], ['read', "readGame('R','atk',0.5,cb)", 'lr'],
       ['traction', "tractionGame('Tr','',2.5,cb)", 'hold'], ['quali', 'qualiGame(cb)', 'tap'], ['lane', 'laneGame(cb)', 'lr'], ['chicane', 'chicaneGame(cb)', 'lr']];

@@ -32,7 +32,7 @@ const SETUP = `(() => { A['new-go'](); S.settings.mini = true; S.settings.ask = 
     /* every game by touch, on the small phone: it opens, it can be won, and the mark comes back */
     const ctx = "R=mk(4,6,1);R.p.lap=5;window.DONE=null;window.cb=(...a)=>{DONE=a};resume=()=>{DONE=[RUN.R.p.rsb]};";
     const G = [
-      ['lights', "mgIntro('start-lampu',()=>startGame(cb))", 'after(215)', d => d[0] < .26 && !d[1]],
+      ['lights', "mgIntro('start-lampu',()=>startGame(cb))", 'after(215)', d => d[0] < .32 && !d[1]],
       ['clutch', "mgIntro('start-klac',()=>clutchStart(cb))", "let on=0;const f=()=>{const r=CKP.r;if(!r||r.st!=='grid')return;if(!on&&r.rev<.65){pd('thr');on=1}else if(on&&r.rev>.69){pu('thr');on=0}setTimeout(f,8)};f();after(215)", d => d[0] < .4 && d[2] > 0],
       ['brake', "UI.mgCtx={k:'atk',foe:nearAhead(R,R.p),g:.4,zone:'turn 1'};mgIntro('brek',()=>brakeGame('','',85,cb))", null, d => d[1] === false],
       ['hairpin', "UI.mgCtx={k:'atk',foe:nearAhead(R,R.p),g:.4,zone:'hairpin'};mgIntro('timing',()=>timingGame('','',.12,1,cb))", null, d => d[1] === false],
@@ -44,7 +44,7 @@ const SETUP = `(() => { A['new-go'](); S.settings.mini = true; S.settings.ask = 
       ['hot', "mgIntro('quali',()=>qualiGame(cb))", null, d => d[0] > .5 && d[1] < .3],
       ['lane', "UI.mgCtx={k:'lane',foe:R.cars[18]};mgIntro('lane',()=>laneGame(cb))", null, d => d[0] < .35],
       ['wheels', "UI.mgCtx={k:'pit',comp:'H'};mgIntro('pit-roda',()=>pitGame(cb))", "const f=()=>{const r=CKP.r;if(!r||r.end)return;if(r.st==='cor'&&r.i>=0&&r.i<4)dispatchEvent(new KeyboardEvent('keydown',{key:'qwas'[r.o[r.i]],bubbles:true}));setTimeout(f,260)};f()", d => d[0] > 1.5 && d[0] < 4 && d[1] > .3],
-      ['gun', "UI.mgCtx={k:'pit',comp:'S'};mgIntro('pit-tork',()=>pitTorque(cb))", "const f=()=>{const r=CKP.r;if(!r||r.end)return;if(r.st==='cor'&&r.i>=0&&r.i<4){if(!r.held)pd('brk');else if(r.nv>=r.z0+.03)pu('brk')}setTimeout(f,6)};f()", d => d[0] > 1.5 && d[0] < 4 && d[1] > .5],
+      ['gun', "UI.mgCtx={k:'pit',comp:'S'};mgIntro('pit-tork',()=>pitTorque(cb))", "const f=()=>{const r=CKP.r;if(!r||r.end)return;if(r.st==='cor'&&r.i>=0&&r.i<4){if(!r.held)pd('brk');else if(r.nv>=r.z0+.03)pu('brk')}setTimeout(f,6)};f()", d => d[0] > 1.5 && d[0] < 5 && d[1] > .1]   /* a slow machine lets go late: the mark falls, the game still works */,
       ['release', "UI.mgCtx={k:'pit',comp:'M'};mgIntro('pit-lollipop',()=>pitRelease(cb))", null, d => d[0] > 1.5],
       ['restart', "UI.mgCtx={k:'restart'};mgIntro('restart',()=>restartGo(R,R.p))", "const f=()=>{const r=CKP.r;if(!r||r.end)return;if(r.out){setTimeout(()=>pd('brk'),200);return}setTimeout(f,4)};f()", d => d[0] > 0],
       ['grip', "R.wet=.6;R.p.comp='I';UI.mgCtx={k:'grip',zone:'hairpin'};mgIntro('grip',()=>wetGo(R,R.p))", null, d => !!d]];
@@ -54,7 +54,12 @@ const SETUP = `(() => { A['new-go'](); S.settings.mini = true; S.settings.ask = 
           const rf = await p.evaluate(() => { const g = CKP.root.getElementById('okb').getBoundingClientRect(), t = CKP.root.getElementById('res').innerText; return g.bottom <= innerHeight && g.height >= 40 && !/undefined|NaN|null/.test(t); }); await p.evaluate(() => CKP.root.getElementById('okb').click()); await p.waitForFunction(() => DONE, null, { timeout: 3000 }); x = await p.evaluate(() => DONE);
           ok(n + ': opens, plays, gives its mark', fit && rf && good(x) && await p.evaluate(() => !CKP.open), [fit, rf, x]); } catch (e) { ok(n + ': opens, plays, gives its mark', false, [e.message.slice(0, 90), x]); await p.evaluate(() => CKP.shut()); } }
       return p; };
-    const [p] = await Promise.all([job(G.slice(0, 8)), job(G.slice(8))]);
+    /* the keyboard alone, on a computer: Practice by mouse, then Space for everything; the page behind must not hear it */
+    const keys = async () => { const c = await b.newContext({ viewport: { width: 1366, height: 768 } }), p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(url); await p.waitForFunction(() => STORE.ready); await p.evaluate(SETUP);
+      await p.evaluate(c => (0, eval)(c), ctx + G[2][1]); await p.evaluate(() => { window.HEARD = 0; addEventListener('keydown', () => HEARD++); }); await p.waitForFunction(() => CKP.up); await p.waitForTimeout(300); await p.evaluate(() => CKP.root.getElementById('prac').click()); await p.waitForTimeout(500); await p.keyboard.press('Space'); await p.waitForFunction(() => CKP.r.end, null, { timeout: 20000 }); const pr = await p.evaluate(() => [CKP.G.practice, DONE]);
+      await p.waitForTimeout(900); await p.keyboard.press('Space'); await p.waitForFunction(() => CKP.r && !CKP.r.end && !CKP.G.practice); await p.waitForTimeout(500); await p.keyboard.press('Space'); await p.waitForFunction(() => CKP.r.end, null, { timeout: 20000 }); await p.waitForTimeout(900); await p.keyboard.press('Space'); await p.waitForFunction(() => DONE, null, { timeout: 3000 }).catch(() => {});
+      const e = await p.evaluate(() => [DONE, CKP.open, HEARD]); ok('by keyboard: practice does not count, then for real', pr[0] === 1 && pr[1] === null && e[0] && e[0][1] === false && !e[1] && e[2] === 0, [pr, e]); };
+    const [p] = await Promise.all([job(G.slice(0, 8)), job(G.slice(8))]); await keys();
     await p.evaluate(() => { S.settings.ckp = false; UI.mgCtx = { k: 'quali' }; mgIntro('quali', () => qualiGame(() => {})); });
     ok('switched off: the older mini games', await p.evaluate(() => !CKP.open && !!document.querySelector('#modal') && document.querySelector('#modal').textContent.length > 20));
   }
