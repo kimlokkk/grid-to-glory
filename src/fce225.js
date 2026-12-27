@@ -43,6 +43,12 @@ function fceFix(S, M, A) {
     var p = fcePick(M, A, k, A[k].d.nat, A[k].d.age); if (p.free) { M['d:' + k] = p.n; seen[p.n] = 1; }
   });
 }
+/* everybody gets his face in one go, known names first and then in grid order: it must not matter which page you open first */
+function fceAll(S, M, A) {
+  var L = Object.keys(A).filter(function (k) { return !M['d:' + k]; });
+  L.forEach(function (k) { var sd = P3_SEED['d:' + A[k].d.name]; if (sd && !fceUsed(M, A, k)[sd]) M['d:' + k] = sd; });
+  L.sort(function (a, b) { return A[a].i - A[b].i; }).forEach(function (k) { if (!M['d:' + k]) M['d:' + k] = fcePick(M, A, k, A[k].d.nat, A[k].d.age).n; });
+}
 function fceTeamC(S, d) { var x = fceAct(S)[d.uid || d.name]; return x ? x.c : '#6b7290'; }
 function fceN(S, d) { if (S.pi >= 0) scnMine(S); return p3FaceNo(d.uid || d.name, d.nat, 'd', '', d.age, d.name); }
 function p3Fc(d) { return d ? p3Disc('driver_' + fceN(S, d) + '|' + fceTeamC(S, d), '#e4ddcf') : ''; }
@@ -50,7 +56,7 @@ function p3Fb(d) { return d ? p3Disc('driver_' + fceN(S, d) + '|' + fceTeamC(S, 
 (function () {
   var f0 = p3FaceNo; p3FaceNo = function (id, nat, kind, sex, age, name) {
     if (kind !== 'd' || !S || !S.teams) return f0.apply(this, arguments);
-    var M = p3FaceMap(), k = 'd:' + id, A = fceAct(S); if (FCE.fix || FCE.M !== M) { FCE.M = M; fceFix(S, M, A); }
+    var M = p3FaceMap(), k = 'd:' + id, A = fceAct(S); if (FCE.fix || FCE.M !== M) { FCE.M = M; FCE.fix = false; if (S.pi >= 0) scnMine(S); fceFix(S, M, A); fceAll(S, M, A); }
     if (M[k]) return M[k]; var sd = name && P3_SEED['d:' + name];
     if (sd && !fceUsed(M, A, id)[sd]) return M[k] = sd;
     return M[k] = fcePick(M, A, id, nat, age || (A[id] ? A[id].d.age : 0)).n;
