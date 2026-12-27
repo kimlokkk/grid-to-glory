@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.7.0', date: '27 Dec 2026', save: 2 };
+var APEX = { ver: '3.8.0', date: '27 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.8.0', d: 'One face, one driver', date: '27 Dec 2026', l: [
+    'There are 42 new driver faces, 102 in all. Everybody in F1, F2 and F3 and every reserve now has his own face, and nobody shares it.',
+    'A driver keeps his face for his whole career. In an older save only the twins change: one of the two keeps the face, the other gets a new one.',
+    'In the car a helmet, out of the car a face: standings, market, academy, history, news, awards, winter and the podium now show the driver himself.',
+    'You can pick from all 102 faces for your own driver.'
+  ] },
   { v: '3.7.0', d: 'Mini games from the cockpit', date: '27 Dec 2026', l: [
     'Driver career: all the mini games are now seen from your own cockpit. Your team colours, the real rival with his helmet, your real position, the weather and your tyres.',
     'The start, the restart, the hot lap, braking, attack, defence, hairpin, apex, chicane, traction, wet grip, a slow car, and the pit stop from above.',

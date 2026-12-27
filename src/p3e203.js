@@ -39,7 +39,7 @@ function p3eTop(S, t, j, l, w, sub, x) {
     (t ? '<div class="wth"><span class="zlg wl">' + p3Logo(t, 34) + '</span><span><b>' + esc(t.name) + '</b><small>' + sub + '</small></span></div>' : '') + (x || '') + '</header>';
 }
 function p3eFoot(b, s, L) { return '<footer class="kac"><div><span><b>' + b + '</b><small>' + s + '</small></span></div>' + L.filter(Boolean).map(function (x) { return '<button class="' + (x[2] || '') + '" data-act="' + x[1] + '" data-v="' + (x[3] == null ? '' : x[3]) + '">' + x[0] + '</button>'; }).join('') + '</footer>'; }
-function p3eHelm(d, s) { return '<span class="zh">' + (d ? helmetSVG(d, s || 120) : p3I('helm')) + '</span>'; }
+function p3eHelm(d, s) { return '<span class="zh">' + (d ? (s && s < 60 ? p3Fc(d) : p3Fb(d)) : p3I('helm')) + '</span>'; }
 function p3eLg(t, s) { return '<span class="zlg">' + p3Logo(t, s || 48) + '</span>'; }
 function p3eLn(ic, b, s, e, c) { return '<div class="zln">' + ic + '<span><b>' + b + '</b><small>' + s + '</small></span><em class="' + (c || '') + '">' + (e == null ? '' : e) + '</em></div>'; }
 function p3eIc(k) { return '<s>' + p3I(k) + '</s>'; }

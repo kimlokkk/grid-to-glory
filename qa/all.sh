@@ -155,6 +155,7 @@ run "Manager pit wall: calls, engines, tyres, modes" mwf 400 'RESULT ([0-9]+)/\1
 run "Season tab on PC: a layout per view" pcs 300 'RESULT ([0-9]+)/\1$'
 run "Manager race: fewer calls, stay out, keys, speed" mwc 400 'RESULT ([0-9]+)/\1$'
 run "Manager race: damage shown, team radio scrolls" rdo 400 'RESULT ([0-9]+)/\1$'
+run "One face, one driver" fce 300 'RESULT ([0-9]+)/\1$'
 run "Manager race on a computer: pit wall layout, Pit Options" mwx 400 'RESULT ([0-9]+)/\1$'
 run "Qualifying on a computer: per-driver columns, Enter" qx 400 'RESULT ([0-9]+)/\1$'
 run "Your parts: one news item, story pack when fitted" prn 300 'RESULT ([0-9]+)/\1$'

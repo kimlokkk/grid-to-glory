@@ -92,8 +92,8 @@ function p3Find(S, q) {
   var nz = function (s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }, k = nz(q), hit = function (s) { s = nz(s); var i = s.indexOf(k); return i < 0 ? -1 : i === 0 || s[i - 1] === ' ' ? 0 : 1; }, out = [];
   S.teams.forEach(function (t) { var h = Math.min.apply(null, [hit(t.name), hit(t.short)].filter(function (x) { return x >= 0; }).concat(9)); if (h < 9) out.push([h, p3Logo(t, 28), t.name, 'F1 team', 'data-act="pd-team" data-v="f1:' + t.id + '"']); });
   ['f1', 'f2', 'f3'].forEach(function (l, li) { var v; try { v = worldView(S, l); } catch (e) { return; } if (!v || !v.drivers) return;
-    v.drivers.forEach(function (d, i) { var h = hit(d.name); if (h >= 0) out.push([h + li * 0.1, helmetSVG(d, 28), d.name, l.toUpperCase() + (v.teams[d.team] ? ', ' + v.teams[d.team].short : ''), 'data-act="pd-driver" data-v="' + l + ':' + i + '"']); });
-    if (l === 'f1') (v.reserves || []).forEach(function (d) { var h = hit(d.name); if (h >= 0) out.push([h + 0.05, helmetSVG(d, 28), d.name, 'Reserve', p3Go('drv', 'market', d.uid)]); }); });
+    v.drivers.forEach(function (d, i) { var h = hit(d.name); if (h >= 0) out.push([h + li * 0.1, p3Fc(d), d.name, l.toUpperCase() + (v.teams[d.team] ? ', ' + v.teams[d.team].short : ''), 'data-act="pd-driver" data-v="' + l + ':' + i + '"']); });
+    if (l === 'f1') (v.reserves || []).forEach(function (d) { var h = hit(d.name); if (h >= 0) out.push([h + 0.05, p3Fc(d), d.name, 'Reserve', p3Go('drv', 'market', d.uid)]); }); });
   (S.cal || []).forEach(function (ci, i) { var c = CIRCUITS[ci], h = Math.min.apply(null, [hit(c.name), hit(c.loc || '')].filter(function (x) { return x >= 0; }).concat(9)); if (h < 9) out.push([h + 0.3, p3Flag(trackNat(ci)), c.name, 'Round ' + (i + 1), p3Go('sea', 'cal', ci)]); });
   P3_FIND.forEach(function (x) { var h = hit(x[0]); if (h >= 0) out.push([h + 0.2, p3I(x[2]), x[0].split(',')[0], 'Page', 'data-act="p3-go" data-v="' + x[1] + '|"']); });
   return out.sort(function (a, b) { return a[0] - b[0]; }).slice(0, 8);

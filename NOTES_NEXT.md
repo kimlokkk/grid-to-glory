@@ -378,6 +378,11 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## Built in 3.8.0 (27 Dec 2026): one face, one driver (src/fce225.js, qa/fce.js)
+- 42 new faces, `driver_111` to `driver_176` (sheet number, then place 1 to 6), 102 in all. `FCE_N` = faces by nation, `FCE_R` adds them to the region lists `P3_DF`, `FCE_NEAR` = neighbour regions.
+- `fceAct(S)` = everybody on a grid now (F1, F2, F3 and reserves, through `worldView`), cached per season, round and line-up. `p3FaceNo` is wrapped for drivers: a face held by an active driver is never handed out; it is free again when he is gone. `fceFix` parts the twins of older saves once per line-up: the player, `P3_SEED` names, your own cars, then grid order keep theirs. Doubles only if every tier is full, and then with F2 or F3.
+- `p3Fc(d)` small round face, `p3Fb(d)` big head and shoulders, both in the colour of his team. Rule: in the car a helmet (race, pit, practice, qualifying, hot lap), out of the car a face. The team principal who used to drive keeps his helmet on the You pages, because an old save never asked for his face.
+
 ## Built in 3.7.0 (27 Dec 2026): mini games from the cockpit, and duels that are real
 - `src/ckp223.js` (CKP): draws and judges 13 games on one canvas in its own shadow root; no game dice, no knowledge of the race. `CKP.play(o, cb)`. Pictures in `src/assets/ck/*.webp`, put into index.html by build.sh as `CKART`.
 - `src/ckg224.js`: gives CKP the real race and replaces the older game functions while `ckOn()` (driver career, `S.settings.ckp !== false`, browser can draw it). Same callbacks and marks, so quali, pit, solo, restart and wet effects are unchanged.

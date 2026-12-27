@@ -73,7 +73,7 @@ function d3Rows(S) {
   h += x ? d3Row(p3I('up'), 'Skills', x.ok ? 'You can raise ' + x.n + ' to ' + (x.v + 1) : (x.cost - S.xp) + ' more XP for ' + x.n + ' ' + (x.v + 1), d3Go('aku|yt|sk'), x.ok ? '<i class="gd">Ready</i>' : S.xp + ' XP') : d3Row(p3I('up'), 'Skills', 'Every skill is at its limit', d3Go('aku|yt|sk'), S.xp + ' XP');
   if (m) h += d3Row(p3I('target'), 'Mission', m.t.replace(/ in the (drivers’ )?championship$/, ''), d3Set('sh|mis'), m.k === 'ok' ? '<i class="gd">' + (S.round >= seasonRounds(S) ? 'Done' : 'On track') + '</i>' : m.k === 'mid' ? (S.round >= seasonRounds(S) ? 'Missed' : 'Close') : m.k === 'bad' ? '<i class="bad">' + (S.round >= seasonRounds(S) ? 'Missed' : 'Behind') + '</i>' : '');
   if (l !== 'f1') { var q = S.market8.license; h += d3Row(p3I('grad'), 'Road to F1', q.earned ? 'You have your F1 licence' : 'F1 licence points', d3Go('kerjaya|kt|co'), q.earned ? '<i class="gd">Done</i>' : clamp(q.points, 0, 40) + ' of 40'); }
-  if (r) h += d3Row('<i class="hh">' + helmetSVG(r.d, 36) + '</i>', 'Rival: ' + esc(p3Last(r.d)), r.w + r.l ? r.w > r.l ? 'You are ahead' : r.w < r.l ? 'He is ahead' : 'It is level' : 'The duel starts at the next race', d3Set('sh|riv'), r.w + '–' + r.l);
+  if (r) h += d3Row('<i class="hh">' + p3Fc(r.d) + '</i>', 'Rival: ' + esc(p3Last(r.d)), r.w + r.l ? r.w > r.l ? 'You are ahead' : r.w < r.l ? 'He is ahead' : 'It is level' : 'The duel starts at the next race', d3Set('sh|riv'), r.w + '–' + r.l);
   return h;
 }
 function d3Home(S, t) {
