@@ -345,7 +345,7 @@ X.lane={n:'Slow car',tip:()=>'A slow car is in your way. Tap the <b>clear side</
 
 /* ---------- pit stop ---------- */
 const TOPS={},WP=[[-.82,1.53],[.82,1.53],[-.82,-1.88],[.82,-1.88]],WN=['Front left','Front right','Rear left','Rear right'];
-function topOf(k){if(TOPS[k])return TOPS[k];const im=IMG['t'+k];if(!im.complete||!im.naturalWidth)return null;return TOPS[k]=can(700,274,x=>{x.drawImage(im,0,0,700,274);for(const X of[67,494])for(const Y of[0,209])x.clearRect(X,Y,97,65);
+function topOf(k){if(TOPS[k])return TOPS[k];const im=IMG['t'+k];if(!im||!im.complete||!im.naturalWidth)return null;return TOPS[k]=can(700,274,x=>{x.drawImage(im,0,0,700,274);for(const X of[67,494])for(const Y of[0,209])x.clearRect(X,Y,97,65);
  x.globalCompositeOperation='source-atop';const l=x.createLinearGradient(0,30,0,244);l.addColorStop(0,'rgba(255,255,255,.2)');l.addColorStop(.34,'rgba(255,255,255,.05)');l.addColorStop(.5,'rgba(255,255,255,.2)');l.addColorStop(.62,'rgba(10,8,30,.06)');l.addColorStop(1,'rgba(10,8,30,.36)');x.fillStyle=l;x.fillRect(0,0,700,274)})}
 const RR=(x,y,w,h,q)=>{g.beginPath();g.roundRect(x,y,w,h,q)};
 function tyreTop(x,y,c,old,rot,z){g.save();g.translate(x,y);if(rot)g.rotate(rot);if(z)g.scale(1+z*.08,1+z*.08);g.fillStyle='rgba(8,8,18,.35)';RR(-.24+.05+(z||0)*.08,-.36-.06-(z||0)*.08,.48,.73,.09);g.fill();const l=g.createLinearGradient(-.245,0,.245,0);l.addColorStop(0,'#0e0f14');l.addColorStop(.18,'#24262e');l.addColorStop(.45,old?'#3b3c42':'#33363f');l.addColorStop(.85,'#1d1f26');l.addColorStop(1,'#0c0d11');g.fillStyle=l;RR(-.245,-.365,.49,.73,.085);g.fill();g.fillStyle=c;for(const s of[-1,1]){RR(s*.216-.012,-.27,.024,.54,.012);g.fill()}
@@ -380,6 +380,7 @@ function pitDraw(){const q=r,U=W/q.zw,L=TM[my],t=q.t;g.setTransform(DPR,0,0,DPR,
  g.fillStyle='#fff';g.fillRect(2.32,B,.09,Tt-B);g.fillStyle='rgba(255,255,255,.85)';for(let y=Math.floor(B/1.6)*1.6;y<Tt;y+=1.6)g.fillRect(5.25,y,.08,.8);g.fillStyle='rgba(15,14,25,.12)';for(const d of[-.82,.82])g.fillRect(3.5+d-.2,B,.4,Tt-B);g.fillStyle='rgba(15,14,25,.2)';for(const d of[-.82,.82])g.fillRect(d-.17,-5.2,.34,3.2);
  if(T.wet){g.fillStyle='rgba(190,214,240,.13)';for(let i=0;i<9;i++){g.beginPath();g.ellipse(-2+(i*41%70)/10,B+(i*31%89)/89*(Tt-B),.9,.35,0,0,TAU);g.fill()}}
  /* traffic in the fast lane */
+ /* always G.alt: the only other car whose picture from above is loaded */
  if(q.tr){g.save();carTop(q.tr.k,q.tr.x,q.tr.y,{c:'#ffd23f',a:q.tr.a||0});g.restore()}
  const cr=q.crew,out=1-cr,inx=q.go&&!q.bad?1:0;
  /* wheels that are off the car, then the crew */
@@ -430,7 +431,7 @@ X.gun={n:'Pit stop',b:'WHEEL GUN',pit:1,two:1,tip:()=>'<b>Hold</b> the wheel gun
 X.release={n:'Pit stop',b:'RELEASE',pit:1,two:1,tip:()=>'The crew works. Tap <b>Release</b> when the light turns <b>green</b>. Red means a car is coming, so hold.',
  fresh(){const q=pitBase({nb:others(2),ow:COL[G.comp],ph:'work',pen:0,th:Math.random()<.55,tw:1100+Math.random()*900,td:700+Math.random()*500,vw:7.7,zw:7.7,vx:1.02,zx:1.02});flag('WORKING','wait','amb');return q},
  begin(){},
- start(q){q.t0=performance.now();[1,0,3,2].forEach((k,i)=>q.w[k].dl=q.t+.1+i*.07);const D=q.tw/1000;q.w.forEach(w=>w.dur=Math.max(.7,D-.45));q.tm.push(setTimeout(()=>{if(r!==q||q.st!=='cor')return;if(q.th){q.ph='red';flag('CAR COMING','hold','red');beep(300);q.edge='r';q.tr={k:foe()[1],x:3.55,y:-9.5,v:17/(q.td/1000)};q.tm.push(setTimeout(()=>this.green(q),q.td))}else this.green(q)},q.tw))},
+ start(q){q.t0=performance.now();[1,0,3,2].forEach((k,i)=>q.w[k].dl=q.t+.1+i*.07);const D=q.tw/1000;q.w.forEach(w=>w.dur=Math.max(.7,D-.45));q.tm.push(setTimeout(()=>{if(r!==q||q.st!=='cor')return;if(q.th){q.ph='red';flag('CAR COMING','hold','red');beep(300);q.edge='r';q.tr={k:G.alt,x:3.55,y:-9.5,v:17/(q.td/1000)};q.tm.push(setTimeout(()=>this.green(q),q.td))}else this.green(q)},q.tw))},
  green(q){if(r!==q||q.st!=='cor')return;requestAnimationFrame(()=>{if(r!==q||q.st!=='cor')return;q.ph='green';q.gt=performance.now();q.edge='g';flag('GREEN','release','grn');beep(990);q.tm.push(setTimeout(()=>{if(r===q&&q.st==='cor')this.go(1.6)},1600))})},
  down(e){const q=r;if(q.st!=='cor'||!q.t0)return;if(q.ph==='work'){q.pen+=.6;q.ny=(q.ny||0)+1;say('NOT YET','+0.6 s','#c81e30',600);buzz([40,30,40]);beep(220);return}if(q.ph==='red'){q.uns=1;q.pen+=3;this.go(0);return}this.go(Math.max(0,(touchT(e)-q.gt)/1000))},
  go(x){const q=r;q.tm.forEach(clearTimeout);q.re=x;q.edge=q.uns?'r':0;q.bad=q.uns;$('brk').classList.add('dn');const s=cl(2.1+Math.max(0,x-.18)*1.6+q.pen,1.9,9);pitGo(q,s);q.go=q.t+.02;q.q=q.uns?0:cl(1-(s-2.1)/1.8,0,1);if(q.uns){flag('STOP','unsafe release','red');say('UNSAFE RELEASE','Nearly hit a car','#c81e30')}else{flag('GO','','grn');say(s.toFixed(1)+' s',s<2.6?'Released right on time':'Okay, safe',s<2.6?'#7a2fc0':'#1f8f63')}},
