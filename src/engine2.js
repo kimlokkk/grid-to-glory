@@ -506,23 +506,19 @@ function passReady(b, a) {
   var k = P2.ready, hot = P2.heat.hot, ov = function (f) { return Math.max(0, tyreHeat(f) - 0.78); }, eh = function (f) { return Math.max(0, (f.engT == null ? 0.5 : f.engT) - hot); };
   return k.base + k.en * ((b.en || 0) - (a.en || 0)) - k.eng * (eh(b) - eh(a)) - k.ty * (ov(b) - ov(a));
 }
-function attemptPass(R, b, a, z) {
+/* 3.7.0: the chance on its own (no dice), so that the duels of the driver career (ui5.js) can ask how real a move is */
+function passChance(R, b, a, z) {
   var c = R.c, adv = a.pF - b.pF;
   var s = adv * P2.advK + (b.a.attack - a.a.defend) / 32 + (b.a.risk - 50) / 55 + (b.lap <= 1 ? (b.a.start - a.a.start) / 25 : 0) + (R.restartT > 0 ? (b.a.restart - a.a.restart) / 22 : 0) + (b.drs ? 0.55 : 0) + (b.atk > 0 ? 0.6 : 0) - (a.atk > 0 ? 0.5 : 0)
     + (R.heat && !P2.ready.off ? passReady(b, a) : (b.en > 0.3 ? 0.15 : 0)) - c.ot * (P2.otK - 1.4 * z.q) - P2.otHi * otHard(c) + ((b.lap <= 1 || R.restartT > 0) ? P2.lap1 : 0) - (a.energyMode === 2 && a.en > 0.2 ? 0.2 : 0)
     + (b.mgAtk || 0) - (a.mgDef || 0) + (b.lap <= 1 ? (b.l1b || 0) - (a.l1b || 0) : 0) + (R.restartT > 0 ? (b.rsb || 0) - (a.rsb || 0) : 0);
+  return 1 / (1 + Math.exp(-s * P2.passK));
+}
+function attemptPass(R, b, a, z) {
+  var c = R.c, p = passChance(R, b, a, z);
   b.mgAtk = 0; a.mgDef = 0;
-  var p = 1 / (1 + Math.exp(-s * P2.passK));
-  var ok = rnd() < p, tags = [];
-  if (adv > 0.3) tags.push('pace'); if (b.drs) tags.push('drs'); if (b.atk > 0) tags.push('attack');
-  if (lossAt(a, R, a.comp, a.eff) - lossAt(b, R, b.comp, b.eff) > 0.35) tags.push('tayar');
-  if (b.a.attack - a.a.defend > 6) tags.push('skil'); if (b.a.risk > 70 && p < 0.5) tags.push('agresif'); if (b.lap <= 1) tags.push('start');
-  var cyc = (b.lap - b.lastPit <= 3) || (a.lap - a.lastPit <= 3); if (cyc) tags.push('kitaran-pit');
-  if (!tags.length) tags.push('peluang');
-  R.log.push({ t: R.t, lap: b.lap, k: ok ? 'pass' : 'fail', b: b.di, a: a.di, p: p, pb: raceOrderPos(R, b), pa: raceOrderPos(R, a), zone: z.n, tags: tags });
-  if (ok) { R.nPass++; if (!cyc && b.lap > 1) R.nClean++; if (b.lap <= 1) R.nStart++; b.passes++; a.passed++; tags.forEach(function (g) { R.tagCount[g] = (R.tagCount[g] || 0) + 1; }); }
-  else {
-    R.nFail++;
+  var ok = rnd() < p; passLog(R, b, a, z, p, ok);
+  if (!ok) {
     var pc = 0.012 * (1 + (b.push === 2 ? 1 : 0)) * (0.6 + c.ot) * (1 + (100 - (b.a.attack + b.a.defend) / 2) / 60) * (1 + (b.a.risk - 50) / 110);
     if (rnd() < pc * (typeof dmgContactK === 'function' ? dmgContactK(R, b, a) : 1)) {
       R.nContact++; b.hold += rr(2, 6); if (rnd() < 0.35) a.hold += rr(1, 3);
@@ -532,6 +528,17 @@ function attemptPass(R, b, a, z) {
     }
   }
   return ok;
+}
+function passLog(R, b, a, z, p, ok) {
+  var adv = a.pF - b.pF, tags = [];
+  if (adv > 0.3) tags.push('pace'); if (b.drs) tags.push('drs'); if (b.atk > 0) tags.push('attack');
+  if (lossAt(a, R, a.comp, a.eff) - lossAt(b, R, b.comp, b.eff) > 0.35) tags.push('tayar');
+  if (b.a.attack - a.a.defend > 6) tags.push('skil'); if (b.a.risk > 70 && p < 0.5) tags.push('agresif'); if (b.lap <= 1) tags.push('start');
+  var cyc = (b.lap - b.lastPit <= 3) || (a.lap - a.lastPit <= 3); if (cyc) tags.push('kitaran-pit');
+  if (!tags.length) tags.push('peluang');
+  R.log.push({ t: R.t, lap: b.lap, k: ok ? 'pass' : 'fail', b: b.di, a: a.di, p: p, pb: raceOrderPos(R, b), pa: raceOrderPos(R, a), zone: z.n, tags: tags });
+  if (ok) { R.nPass++; if (!cyc && b.lap > 1) R.nClean++; if (b.lap <= 1) R.nStart++; b.passes++; a.passed++; tags.forEach(function (g) { R.tagCount[g] = (R.tagCount[g] || 0) + 1; }); }
+  else R.nFail++;
 }
 
 function nextZoneDist(R, f) {

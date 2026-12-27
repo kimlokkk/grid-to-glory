@@ -378,6 +378,14 @@ Design, measurements, targets and every sweep: BALANCE-CHAIN-DESIGN.md. Tools: t
 - Not done: board target rule for AI teams. Their target keeps the principal's ambition on purpose: it drives AI dev gambles, research, mid-season moves and sackings, and the AI sack rate (2.5-4%/team-season) is fine.
 - QA: qa/ot.js (2).
 
+## Built in 3.7.0 (27 Dec 2026): mini games from the cockpit, and duels that are real
+- `src/ckp223.js` (CKP): draws and judges 13 games on one canvas in its own shadow root; no game dice, no knowledge of the race. `CKP.play(o, cb)`. Pictures in `src/assets/ck/*.webp`, put into index.html by build.sh as `CKART`.
+- `src/ckg224.js`: gives CKP the real race and replaces the older game functions while `ckOn()` (driver career, `S.settings.ckp !== false`, browser can draw it). Same callbacks and marks, so quali, pit, solo, restart and wet effects are unchanged.
+- Race rule (`DUEL` in ui5.js): offered only when `passChance` >= 0.45 (attack, gap <= 0.65 s) or >= 0.35 (defence, gap <= 0.55 s), 3 laps apart, 3 + 3 per race. The result is the race: `duelPass` swaps the places as the engine does; `duelHold` blocks the return for 0.6 lap. It holds for the older mini games too (mark 0.6 or more wins).
+- `attemptPass` in engine2.js is split into `passChance` (no dice), the rolls and `passLog`; dice order unchanged.
+- Start: `ckPlaces` puts the player on the place the picture showed.
+- QA: `qa/ckpit.js` (rule, play). Tests that drive the older mini games switch `ckp` off.
+
 ## 3.6.0 (26 Dec 2026): faces and places (driver career, phone)
 - `src/scn222.js`, CSS at the end of `src/p3/d3.css`. Pictures `src/assets/v3/sc_*.webp` (780×1386) go into `art3-scene.js`, loaded by `scnLoad()` only when a driver phone page asks for one. `scnCss(k)` gives `var(--sc-k, var(--p3race))`, so the old track picture stands there until it is in, or if it never comes.
 - `SCN.by`: circuit index to picture (a new circuit needs an entry; `qa/d3fc.js` checks the length). `scnWet(R)`: rain only when the track was wet for over a third of the replay frames. `SCN_G`: ground colours of the replay.

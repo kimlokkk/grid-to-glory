@@ -198,9 +198,7 @@ function stepOne(R) {
   p.bot = p.bot || {}; p.bot.noAttack = p.bot.energyMode != null;
   tick2(R);
   readLog(R);
-  mgWatch(R, p);
   if (p.rsb && R.restartT <= 0) p.rsb = 0;
-  if (p.mgExp != null && p.s > p.mgExp) { p.mgAtk = 0; p.mgDef = 0; p.mgExp = null; }
   if (p.stops !== RUN.stops) { RUN.stops = p.stops; p.pitOk = false; RUN.pitPending = null; }
   if (p.pitReq && !p.pitOk && !p.fin) {
     if (asking()) pitCard(R, p);
@@ -305,33 +303,54 @@ function zoneAhead(R, f) {
   R.zones.forEach(function (z) { var zs = Math.floor(f.s - z.at) + 1 + z.at, d = zs - f.s; if (d < bd) { bd = d; best = z; } });
   return { z: best, d: bd };
 }
+/* 3.7.0: a duel is only offered when the move is really on: the engine's own chance (passChance) has to be good, not more than once every
+   few laps, and only so many in a race. In return its result is the race: win it and you ARE past, win it as the one ahead and he is NOT. */
+var DUEL = { atk: 0.45, def: 0.35, gapA: 0.65, gapB: 0.55, cool: 3, max: 3, solo: 3, wet: 3, keep: 0.6 };
+function duelCount() { return RUN.duel || (RUN.duel = { atk: 0, def: 0, solo: 0, wet: 0, last: -9 }); }
+function duelOn(R, b, a, z, need) { return !!(a && b && !a.fin && !b.fin && !(a.team === b.team && R.toHold && R.toHold[b.team]) && a.pF && b.pF && !duelHeld(R, b, a) && passChance(R, b, a, z) >= need); }
+/* b may not try a again before he has driven to lap position `until` */
+function duelHold(R, b, a, until) { (R.duelK = (R.duelK || []).filter(function (k) { return !(k.b === b.di && k.a === a.di); })).push({ b: b.di, a: a.di, until: until }); }
+function duelHeld(R, b, a) { return !!R.duelK && R.duelK.some(function (k) { return k.b === b.di && k.a === a.di && b.s < k.until; }); }
+/* the pass itself, as the engine does it: into his place, he falls in right behind, and the log gets it */
+function duelPass(R, b, a, z) {
+  passLog(R, b, a, z, passChance(R, b, a, z), true);
+  var s = Math.max(a.s, b.s); b.s = s; a.s = s - 0.0004; if (b.hold > 0) b.hold = 0;
+}
+(function () { var ap = attemptPass; attemptPass = function (R, b, a, z) { return R.duelK && duelHeld(R, b, a) ? false : ap.apply(this, arguments); }; })();
+/* the older mini games give only a mark: from 0.6 up it is won (traction out of the corner: from 0.35 up he stays behind) */
+function duelWon(q, kind) { return q >= (kind === 'def' && MG.last.def === 'traksi' ? 0.35 : 0.6); }
 function miniCheck(R, p) {
   if (R.sc || p.lap < 2 || p.hold > 0 || p.lap <= RUN.mgCd || p.lap >= R.L) return false;
   if (backmarker(R, p)) return true;
-  var za = zoneAhead(R, p); if (za.d < 0.03 || za.d > 0.08) return false;
+  var za = zoneAhead(R, p), n = duelCount(); if (za.d < 0.03 || za.d > 0.08) return false;
   if (RUN.mgZone === Math.floor(p.s + za.d) * 10 + R.zones.indexOf(za.z)) return false;
   RUN.mgZone = Math.floor(p.s + za.d) * 10 + R.zones.indexOf(za.z);
-  if (R.wet > 0.3 && rnd() < 0.3) return wetGrip(R, p);
-  var ah = nearAhead(R, p), atk = ah && !ah.fin && p.gA < 0.8, def = !atk && p.gB < 0.55;
-  if (!atk && !def) return soloCheck(R, p, za);
-  if (rnd() > 0.5) return false;
-  RUN.wait = true; RUN.mgCd = p.lap + 1;
-  var exp = p.s + za.d + 0.02, rv = atk ? ah : behindOf(R, p);
-  function done(q, kind) {
-    var qq = clamp(q, 0, 1); UI.wk.mg.bq.push(qq);
-    if (kind === 'atk') p.mgAtk = (qq - 0.5) * 2.4; else p.mgDef = (qq - 0.5) * 2.4;
-    p.mgExp = exp;
-    if (qq < 0.15) { p.hold += kind === 'atk' ? 0.7 : 0.5; p.eff += 0.5; radio(R, kind === 'atk' ? 'Lock-up! Bit of a flat spot. Don\'t panic.' : 'Ran wide. Door wide open for him.', 'x', 1); }
-    else if (qq > 0.8) radio(R, kind === 'atk' ? 'Great braking! He\'s within reach.' : 'Inside line covered. He\'ll have to find another way.', 'me', 1);
-    else if (qq > 0.45) radio(R, kind === 'atk' ? 'Okay, close. Keep the pressure on, wait for a mistake.' : 'Okay, you\'re still ahead. Nail the exit.', 'e', 1);
-    else radio(R, kind === 'atk' ? 'Not close enough on the brakes. Patience, plenty of laps left.' : 'Left a bit of a gap there. He\'s seen it.', 'e', 1);
-    if (rv) RUN.mgW = { kind: kind, di: rv.di, code: rv.d.code, until: exp + 0.06 };
+  if (R.wet > 0.3 && n.wet < DUEL.wet && rnd() < 0.3) { n.wet++; return wetGrip(R, p); }
+  var ah = nearAhead(R, p), bh = behindOf(R, p);
+  if (!(ah && !ah.fin && p.gA < 0.8) && !(p.gB < DUEL.gapB)) return n.solo < DUEL.solo && soloCheck(R, p, za) ? !!++n.solo : false;
+  if (p.lap - n.last < DUEL.cool) return false;
+  var atk = n.atk < DUEL.max && p.gA < DUEL.gapA && duelOn(R, p, ah, za.z, DUEL.atk), def = !atk && n.def < DUEL.max && p.gB < DUEL.gapB && duelOn(R, bh, p, za.z, DUEL.def);
+  if (!atk && !def) return false;
+  n[atk ? 'atk' : 'def']++; n.last = p.lap;
+  RUN.wait = true; RUN.mgCd = p.lap;
+  var exp = p.s + za.d + 0.02, rv = atk ? ah : bh, code = rv.d.code;
+  function done(q, kind, win, wide) {
+    var qq = clamp(q, 0, 1); UI.wk.mg.bq.push(qq); if (win == null) win = duelWon(qq, kind);
+    if (kind === 'atk') {
+      if (win) { duelPass(R, p, rv, za.z); duelHold(R, rv, p, p.s + DUEL.keep); }
+      else {
+        duelHold(R, p, rv, exp);
+        if (wide || qq < 0.15) { p.hold += 0.7; p.eff += 0.5; radio(R, 'Lock-up! Bit of a flat spot. Don\'t panic.', 'x', 1); }
+        else radio(R, pick(['He held on this time. We go again.', code + ' shut the door. No worries, there will be another chance.', 'Not close enough on the brakes. Patience, plenty of laps left.']), 'e', 1);
+      }
+    } else if (win) { duelHold(R, rv, p, rv.s + DUEL.keep); radio(R, pick(['Door shut! ' + code + ' couldn\'t get by.', 'Great defending. ' + code + ' is still behind.', 'He tried, you held. Keep it up.']), 'me', 1); }
+    else { duelPass(R, rv, p, za.z); duelHold(R, p, rv, exp); }
     RUN.wait = false; resume();
   }
-  UI.mgFoe = atk ? ah : rv;
-  UI.mgCtx = { k: atk ? 'atk' : 'def', foe: atk ? ah : rv, g: atk ? p.gA : p.gB, zone: za.z.n, drs: atk && p.gA < 1 && R.lap >= 3 && R.wet < 0.3 };
-  if (atk) attackGame(za.z.n, p.a.attack, ah.d.code, function (q) { done(q, 'atk'); });
-  else defendGame(rv ? rv.d.code : 'Someone', p.a.defend, function (q) { done(q, 'def'); });
+  UI.mgFoe = rv;
+  UI.mgCtx = { k: atk ? 'atk' : 'def', foe: rv, g: atk ? p.gA : p.gB, zone: za.z.n, drs: atk && p.gA < 1 && R.lap >= 3 && R.wet < 0.3 };
+  if (atk) attackGame(za.z.n, p.a.attack, code, function (q, w, wide) { done(q, 'atk', w, wide); });
+  else defendGame(code, p.a.defend, function (q, w, wide) { done(q, 'def', w, wide); });
   return true;
 }
 /* cabaran solo di hairpin/chicane bila tiada pertarungan: ±0.4 saat */
@@ -339,9 +358,9 @@ function soloCheck(R, p, za) {
   if (RUN.soloCd != null && p.lap <= RUN.soloCd) return false;
   var pz = za.z.n === 'turn 1' ? 0.12 : 0.3; if (rnd() > pz) return false;
   RUN.wait = true; RUN.soloCd = p.lap + 2; RUN.mgCd = p.lap; UI.mgCtx = { k: 'solo', zone: za.z.n };
-  soloGame(za.z.n, p.a.rpace, function (q) {
+  soloGame(za.z.n, p.a.rpace, function (q, w, wide) {
     var qq = clamp(q, 0, 1), dl = (qq - 0.5) * 0.8; UI.wk.mg.bq.push(qq);
-    if (qq < 0.15) { p.hold += 0.5; radio(R, 'Ran wide at ' + za.z.n + '. Lost half a second.', 'x', 1); }
+    if (wide || qq < 0.15) { p.hold += 0.5; radio(R, 'Ran wide at ' + za.z.n + '. Lost half a second.', 'x', 1); }
     else { p.s += dl / p.pA; radio(R, (dl >= 0 ? 'Lovely through ' + za.z.n + '! Gained ' : 'A bit messy through ' + za.z.n + '. Lost ') + Math.abs(dl).toFixed(1) + 's.', dl >= 0.2 ? 'me' : 'e', dl >= 0.25); }
     RUN.wait = false; resume();
   });
@@ -650,6 +669,17 @@ function restartGame(R, p) {
   RUN.wait = true; UI.mgCtx = { k: 'restart' };
   mgIntro('restart', function () { restartGo(R, p); });
 }
+function restartMark(R, p, q, early) {
+  p.rsb = (q - 0.5) * 1.6; UI.wk.mg.bq.push(q);
+  radio(R, early ? 'You went before the line. Nearly a penalty.' : q > 0.7 ? 'Restart power! Off like a rocket.' : 'Standard restart.', early ? 'x' : q > 0.7 ? 'me' : 'e');
+}
+/* back to normal from the wet corner; true when he spun */
+function wetMark(R, p, q) {
+  UI.wk.mg.bq.push(q);
+  if (q < 0.3) { p.evalSpins = (p.evalSpins || 0) + 1; p.hold += 2.5; radio(R, 'Rear end let go. Little spin, but we kissed nothing.', 'x', 1); return true; }
+  if (q > 0.75) { p.s += 0.3 / p.pA; radio(R, 'Throttle like silk. You\'re flying in the rain!', 'me'); }
+  return false;
+}
 function restartGo(R, p) {
   var t0 = 0, done = false, tm = 0, d = 900 + rnd() * 1500;
   showModal('<h2>Restart!</h2><p class="dim">Safety car is in. Tap when the screen turns GREEN. Don\'t jump it.</p><div class="big" id="rsg" style="padding:26px 0;border-radius:6px;background:#fde3e0;color:var(--bad)">WAIT...</div><button class="btn pri hit" data-tap="mg-rs">GO</button>');
@@ -657,9 +687,8 @@ function restartGo(R, p) {
   function fin() {
     if (done) return; done = true; clearTimeout(tm); UI.mkey = null;
     var early = !t0, rt = early ? 1 : (performance.now() - t0) / 1000, q = early ? 0.1 : clamp((0.5 - rt) / 0.3, 0, 1);
-    p.rsb = (q - 0.5) * 1.6; UI.wk.mg.bq.push(q);
+    restartMark(R, p, q, early);
     showModal('<h2 class="' + (early ? 'bad' : q > 0.7 ? 'pur' : 'good') + '">' + (early ? 'Way too early! Hold it.' : Math.round(rt * 1000) + ' ms') + '</h2>');
-    radio(R, early ? 'You went before the line. Nearly a penalty.' : q > 0.7 ? 'Restart power! Off like a rocket.' : 'Standard restart.', early ? 'x' : q > 0.7 ? 'me' : 'e');
     setTimeout(function () { closeModal(); RUN.wait = false; resume(); }, 650);
   }
   A['mg-rs'] = fin; UI.mkey = fin;
@@ -711,10 +740,8 @@ function wetGo(R, p) {
     raf = requestAnimationFrame(lp);
   }
   function fin(q) {
-    done = true; cancelAnimationFrame(raf); UI.mkeyDown = null; UI.mkeyUp = null; UI.wk.mg.bq.push(q);
-    var spin = q < 0.3;
-    if (spin) { p.evalSpins = (p.evalSpins || 0) + 1; p.hold += 2.5; radio(R, 'Rear end let go. Little spin, but we kissed nothing.', 'x', 1); }
-    else if (q > 0.75) { p.s += 0.3 / p.pA; radio(R, 'Throttle like silk. You\'re flying in the rain!', 'me'); }
+    done = true; cancelAnimationFrame(raf); UI.mkeyDown = null; UI.mkeyUp = null;
+    var spin = wetMark(R, p, q);
     showModal('<h2 class="' + (spin ? 'bad' : q > 0.75 ? 'pur' : 'good') + '">' + (spin ? 'Lost the rear!' : q > 0.75 ? 'Smooth as silk' : 'Safe') + '</h2>');
     setTimeout(function () { closeModal(); RUN.wait = false; resume(); }, 650);
   }
@@ -786,18 +813,4 @@ function trainInfo(R, p, a, b) {
 }
 
 /* lepas mini game serang/bertahan: tengok apa jadi betul-betul, jurutera komen */
-function mgWatch(R, p) {
-  var w = RUN.mgW; if (!w) return;
-  var f = R.cars.filter(function (c) { return c.di === w.di; })[0];
-  if (!f || f.dnf || p.dnf || p.fin) { RUN.mgW = null; return; }
-  var ahead = f.s > p.s;
-  if (w.kind === 'atk' && !ahead) { RUN.mgW = null; return; }          /* dah potong: readLog dah umum */
-  if (w.kind === 'def' && ahead) { RUN.mgW = null; return; }           /* dia lepas: readLog dah umum */
-  if (p.s > w.until) {
-    RUN.mgW = null;
-    if (w.kind === 'atk') radio(R, pick(['He held on this time. We go again next lap.', w.code + ' shut the door. No worries, we\'ve got DRS next lap.', 'Didn\'t happen. Save the tyres, try the next zone.']), 'e', 1);
-    else radio(R, pick(['Door shut! ' + w.code + ' couldn\'t get by.', 'Great defending. ' + w.code + ' is still behind.', 'He tried, you held. Keep it up.']), 'me', 1);
-  }
-}
-
 A['cls-all'] = function () { UI.clsAll = !UI.clsAll; render(); };

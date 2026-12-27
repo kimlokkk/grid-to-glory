@@ -226,6 +226,8 @@ run "circuit content tutorial + small phone" content 180 'ERRS \[\]'
 retired "weekend modes + reload checkpoints" "the browser dies mid-race in this container; parked"   # was: run "weekend modes + reload checkpoints" weekend 240 'ERRS \[\]'
 run "press + historical news" press_news 170 'ERRS \[\]'
 run "separate controls + engineer" controls 170 'ERRS \[\]'
+run "cockpit: duels are real"   ckpit 100 'RESULT ([0-9]+)/\1$' "rule"
+run "cockpit: 16 mini games"    ckpit 150 'RESULT ([0-9]+)/\1$' "play"
 run "push boost tyres fuel pit spin" mechanics 170 'ERRS \[\]'
 run "XP nudge + new-career confirm" nudge 90 'ERRS \[\]'
 if [ $QUICK -eq 0 ]; then

@@ -1,6 +1,15 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.6.0', date: '26 Dec 2026', save: 2 };
+var APEX = { ver: '3.7.0', date: '27 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.7.0', d: 'Mini games from the cockpit', date: '27 Dec 2026', l: [
+    'Driver career: all the mini games are now seen from your own cockpit. Your team colours, the real rival with his helmet, your real position, the weather and your tyres.',
+    'The start, the restart, the hot lap, braking, attack, defence, hairpin, apex, chicane, traction, wet grip, a slow car, and the pit stop from above.',
+    'Win a duel and you are past him. Win as the one in front and he stays behind. Lose it and he really keeps or takes the place. He cannot undo it at the next corner.',
+    'So a duel only comes when the move is really on: at most three attacks and three defences in a race, with a few laps between them. All the other fights are decided by the race itself.',
+    'The start puts you exactly where you saw yourself come out of it.',
+    'Practice any of them before you go for real. Marks and difficulty are the same as before.',
+    'Do you want the older, simpler ones? Options, Cockpit view, off.'
+  ] },
   { v: '3.6.0', d: 'Your face, and a place for every race', date: '26 Dec 2026', l: [
     'Driver career on the phone: every driver now has a face. You see it on the driver cards, next to your team-mate and rival, and on the podium.',
     'Pick your own face, from 60, when you start a career. Change it, and your helmet, at any time: You page, Change look.',
