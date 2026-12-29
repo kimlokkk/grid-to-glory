@@ -1083,3 +1083,10 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - Drivers tab rebuilt from drvState/drvMarket (UI.mhqY years); weekend plan kept in a <details> until the race weekend rebuild.
 - Phase 2 (next): race weekend for both cars like the driver weekend (practice, qualifying, race live view, result) to replace the pit wall cards.
 - QA: qa/mui.js rewritten for the HQ (12); qa/mgr.js, wk.js, stp.js read the new screens.
+
+## 3.9.0 (29 Dec 2026): you pick your sponsors (src/spo226.js)
+- From the last race until the winter the principal's team gets 2-3 offers for every deal that ends (contract up, or it walks away over the results): `spoSlots(S,t)`, pure, from `hashS`. Kinds: stay (= the renewal of `spxWinter`), new, res (pay 65%, goal = last place or 2 harder than normal, money a podium/win or points finish set so last season pays 47% of the full deal), bld (pay 70%, goal in the middle, builds every winter, 90% of the money held back at $10M a level), safe (buildings at the top: 85%, goal 2 easier, 4 years).
+- Picks live in `S.mgr.spo = {s,t,p:{oldName:deal}}` and are used by a wrapper round `spxWinter` (`spoPre`/`spoPost`); no pick = the old winter to the last number (tested). Deals carry `k`, `ref`, `pay`, `b`, `add`.
+- Why not simply more money: above the $80M cap only 20% counts (S29 save: +$20M gives +$4M, -$20M costs $25M).
+- S29R22 save, 16 full S30 seasons per option (auto): stay 275 pts, results 287 (+$23M race money), building 305 with simulator 2.6 to 3.8 and factory 3.1 to 4.0, but only $17M cash left instead of $50M. No option is clearly best.
+- QA: qa/spo.js.

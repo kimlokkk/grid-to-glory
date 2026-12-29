@@ -1,6 +1,15 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.8.0', date: '27 Dec 2026', save: 2 };
+var APEX = { ver: '3.9.0', date: '29 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.9.0', d: 'You pick your sponsors', date: '29 Dec 2026', l: [
+    'Manager career: when a sponsor deal ends, you now get two or three offers for it. Go to Team, Money after the last race and sign before the winter.',
+    'They stay: the same sponsor again. Paid by results: less money and a hard goal, but extra for every podium and win, and they leave if you miss it.',
+    'They build with you: less money, but every winter they build on one of your weaker buildings. Miss the goal and the money drops by a fifth.',
+    'The page shows your budget for next season, and what more money is really worth when you are over the cap.',
+    'Leave a deal open and it sorts itself out in the winter, exactly as before.',
+    'The to-do list no longer says that sponsors need you when there is nothing to do yet.',
+    'The engine card and the research card in the team dossier are easy to read again.'
+  ] },
   { v: '3.8.0', d: 'One face, one driver', date: '27 Dec 2026', l: [
     'There are 42 new driver faces, 102 in all. Everybody in F1, F2 and F3 and every reserve now has his own face, and nobody shares it.',
     'A driver keeps his face for his whole career. In an older save only the twins change: one of the two keeps the face, the other gets a new one.',

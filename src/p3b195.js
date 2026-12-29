@@ -9,8 +9,11 @@ function p3Todo(S, t) {
   var pr = prtOn(S) ? prtState(S) : null, cash = prtAvail(t);
   if (pr) pr.ready.forEach(function (it) { a.push([prtPart(it.p).id, prtPart(it.p).n + ' is ready to build', '+' + it.est.toFixed(1) + ', ' + p3M(prtBuildCost(S, t, it, false)) + ' a car', p3Go('car', 'garage', it.p), 1]); });
   var end = t.spxP ? [t.spxP.title].concat(t.spxP.partners || []).filter(function (x) { return x && x.end <= S.season; }) : [];
-  if (end.length) a.push(['coin', p3Pl(end.length, 'sponsor') + ' run' + (end.length === 1 ? 's' : '') + ' out', end.map(function (x) { return x.n.split(' ')[0]; }).join(' and '), p3Go('staff', 'money'), 1]);
+  if (over) end = spoTeam(S) === t ? spoOpenN(S, t).map(function (x) { return x.d; }) : [];   /* after the last race: the deals still to sign */
+  var ens = end.map(function (x) { return x.n.split(' ')[0]; }).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  if (end.length && over) a.push(['coin', p3Pl(end.length, 'sponsor deal') + ' to sign', ens, p3Go('staff', 'money'), 1]);
   if (t.fin && t.fin.cash < 0) a.push(['cash', 'You are in debt', p3M(t.fin.cash) + ' cash', p3Go('staff', 'money'), 1]);
+  if (end.length && !over) b.push(['coin', p3Pl(end.length, 'sponsor') + (end.length === 1 ? ' runs' : ' run') + ' out', 'New deals after the last race', p3Go('staff', 'money')]);
   if (pr) { var q = {}; pr.q.forEach(function (x) { (q[x.id] = q[x.id] || { c: 0, at: x.at }).c++; });
     Object.keys(q).forEach(function (id) { var it = (pr.made || {})[id]; if (it) b.push([it.p, prtPart(it.p).n, (q[id].c === 2 ? 'On both cars' : 'On one car') + ' for R' + (q[id].at + 1), p3Go('car', 'garage', it.p)]); });
     if (pr.des && !over) { var D = prtPart(pr.des.p); b.push([pr.des.p, D.n, 'In the tunnel, ' + Math.round(100 * clamp(pr.des.done / prtNeed(S, pr.des), 0, 1)) + '%', p3Go('car', 'garage', pr.des.p)]); } }
