@@ -35,6 +35,8 @@ const path = require('node:path');
       o.est = Math.abs(est - t.fin.bd.raw); o.clean = !S.mgr.spo; o.news = S.news.filter(n => n.kick === 'SPONSOR' && / signs with /.test(n.head)).length;
       const wf = JSON.parse(winter(false)); /* the same winter without the building sponsor */ back();
       o.built = 0; { const h = pick(['stay', 'bld'].map((k, i) => spoSlots(S, t)[i].of.some(q => q.k === k) ? k : spoSlots(S, t)[i].of[0].k)); seedRnd(77); endSeason(S); const b4 = spoBuild; startNewSeason(S, null, null); const T = offMyTeam(S), x = T.spxP.partners.find(d => d.k === 'bld'), was = facParts(T)[x.b]; o.built = { did: x.did === S.season, news: S.news.some(n => n.kick === 'FACTORY' && / helps /.test(n.head)) }; const v = cl(facParts(T)); spoBuild(S); o.built.once = JSON.stringify(v) === JSON.stringify(facParts(T)); x.did = 0; facParts(T)[x.b] = 2; spoBuild(S); o.built.add = Math.abs(facParts(T)[x.b] - 2 - x.add) < 1e-9; }
+      /* a driver who stays keeps his own sponsors in the estimate, one who leaves takes them along */
+      { back(); const ds = mhqMyDrivers(S, t); ds.forEach(d => { d.back = 0; d.con = Object.assign({}, d.con, { end: S.season + 1 }); }); const z = spoFund(S, t).raw; ds[0].back = 6; const w = spoFund(S, t).raw; o.back = Math.abs(w - z - 6) < 0.01; }
       /* race money */
       const q = { pay: ['pod', 1.5] }, q2 = { pay: ['pts', 0.4] }; o.pays = [1, 3, 4].map(p => spoPays(q, p)).join() === '3,1.5,0' && [2, 9, 11].map(p => +spoPays(q2, p).toFixed(2)).join() === '1.2,0.4,0';
       { const T = offMyTeam(S), x = T.spxP.partners[0]; x.pay = ['pts', 1]; x.k = 'res'; x.from = S.season; x.got = 0; const c0 = T.fin.cash, me = S.drivers.find(d => d.team === T.id); spoRace(S, { cls: [{ car: { d: me }, pos: 7 }] }); o.race = Math.abs(T.fin.cash - c0 - 1) < 1e-9 && x.got === 1; }
@@ -57,6 +59,7 @@ const path = require('node:path');
     ck('a signature can be taken back', r.undo, r.undo);
     ck('signed deals start in the new season exactly as offered, the old sponsors are gone', r.signed && r.count && r.clean && r.news === 2, [r.signed, r.count, r.clean, r.news]);
     ck('the budget before the winter is within $4M of the real one', r.est < 4, r.est);
+    ck('the money a driver brings counts in the budget', r.back, r.back);
     ck('a building sponsor builds once each winter', r.built.did && r.built.news && r.built.once && r.built.add, r.built);
     ck('race money by the rule, into the cash', r.pays && r.race, [r.pays, r.race]);
     ck('goal met: both stay with their money', r.hit.res && r.hit.v === 20 && !r.hit.sl, r.hit);

@@ -122,7 +122,7 @@ function spoRace(S, R) {
 function spoPays(q, pos) { return !q.pay ? 0 : q.pay[1] * (q.pay[0] === 'pod' ? (pos === 1 ? 2 : pos <= 3 ? 1 : 0) : pos <= 3 ? 3 : pos <= 10 ? 1 : 0); }
 /* ---------- next season's budget, before the winter (the sum of finSeason) ---------- */
 function spoFund(S, t) {
-  var f = t.fin, pos = teamStandings(S).indexOf(t), P = spoPicks(S, t), nx = drvNext(S, t), sp = spxSum(S, t) + (nx.length === 2 ? nx.reduce(function (a, d) { return a + spxBack(S, d); }, 0) : spxBackSum(S, t)), ob = golOb(S), cash = f.cash;
+  var f = t.fin, pos = teamStandings(S).indexOf(t), P = spoPicks(S, t), nx = drvNext(S, t).map(function (u) { return S.drivers.filter(function (d) { return d.uid === u; })[0]; }).filter(Boolean), sp = spxSum(S, t) + (nx.length === 2 ? nx.reduce(function (a, d) { return a + spxBack(S, d); }, 0) : spxBackSum(S, t)), ob = golOb(S), cash = f.cash;
   if (ob && golObNow(S, t, ob).ok) cash += GOL.cash;   /* the board pays its goal at the end of the season */
   spoSlots(S, t).forEach(function (sl) { sp += (P[sl.d.n] || sl.of[0].d).v - sl.d.v; });
   var pay = leadOn(S, S.season + 1) ? teamPayroll(S, t).st + leadDriverRef(S) : finPayroll(S, t), wb = 0; S.drivers.forEach(function (d) { var c = d.team === t.id ? conOf(S, d) : null; if (c && c.wb && d.wins) wb += d.wins * c.wb; });
