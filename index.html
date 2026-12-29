@@ -5165,6 +5165,13 @@ div.spn{cursor:default}div.spn:not(.big):hover{background:#f6f2ea}.spn p.wn{colo
 @media(max-width:620px){.modal:has(.p3b){padding:0!important;align-items:flex-end!important;place-items:end stretch!important}.modal .p3b.mbox,.modal .p3b.mbox.pd-box,.p3b.mbox:has(.sctr){width:100%!important;max-width:none!important;border-radius:20px 20px 0 0;max-height:92dvh;margin:0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}.p3b,.p3b *{overflow-wrap:normal}
 .p3b .pd-stats small{letter-spacing:-.4px}
 .sctr-hero{padding:18px 18px 16px 104px}.sctr-hero .hm{left:14px;top:20px;width:76px;height:76px}.p3b .sctr-hero h2{font-size:24px}.sctr>*:not(.sctr-hero){margin-left:14px;margin-right:14px}.sctr-g{grid-template-columns:62px 1fr 1fr;gap:7px}.sctr-g>div{padding:9px 10px;min-width:0}.sctr-g b{font-size:18px;white-space:nowrap}.sctr-g>div:nth-child(2) b{letter-spacing:-2px}.sctr-at{padding:12px;gap:9px 16px}.sctr-at .row{grid-template-columns:minmax(0,1fr) 26px;font-size:13px}.sctr-at .trk{grid-column:1/-1;grid-row:2}.sctr-bt{display:grid;grid-template-columns:1fr 1fr;gap:7px}.p3b .sctr-bt .btn{width:100%;padding:10px 6px}}
+/* the research card and the engine card in the light dossier: readable text (3.9.0) */
+.p3b .pd42 .pu-bay h3{color:#fff}.p3b .pd42 .pu-bay .pu-drow small,.p3b .pd42 .pu-bay .pu-mu small{color:#c4cce0}
+.p3b .pd42 .rdp,.p3b .pd42 .rdp h2,.p3b .pd42 .rdp-num b,.p3b .pd42 .rdp-tiles b,.p3b .pd42 .rdp-link-top b,.p3b .pd42 .rdp-pk b,.p3b .pd42 .rdp-link-top,.p3b .pd42 .rdp-sub span,.p3b .pd42 .rdp-st,.p3b .pd42 .rdp-alert b,.p3b .pd42 .rdp-where b{color:#151a33}
+.p3b .pd42 .rdp small,.p3b .pd42 .rdp h2 i,.p3b .pd42 .rdp-num b u,.p3b .pd42 .rdp-num span,.p3b .pd42 .rdp-bar-key,.p3b .pd42 .rdp-tiles span,.p3b .pd42 .rdp-gauge-key,.p3b .pd42 .rdp-src,.p3b .pd42 .rdp-where{color:#565d78;opacity:1}
+.p3b .pd42 .rdp-num.r b,.p3b .pd42 .rdp-pk b i{color:#5b3a9e;text-shadow:none}.p3b .pd42 .rdp-tiles .ok b,.p3b .pd42 .rdp-inv b,.p3b .pd42 .rdp-chips .ok{color:#0f6d4c}.p3b .pd42 .rdp-tiles .no b{color:#b31d2e}.p3b .pd42 .rdp-alert{color:#8f1a28;background:#fbe1e1;border-color:#e9a3a8}
+.p3b .pd42 .rdp-tiles>div,.p3b .pd42 .rdp-pk{background:#f6f1e8;border-color:#e4ddcf}.p3b .pd42 .rdp-inv>div{background:#e3f3ec;border-color:#bfe3d2}.p3b .pd42 .rdp-bar,.p3b .pd42 .rdp-gauge{background:#e4ddcf;box-shadow:none}.p3b .pd42 .rdp-gauge u,.p3b .pd42 .rdp-gauge-key u,.p3b .pd42 .rdp-bar em{background:#151a33;box-shadow:none}.p3b .pd42 .rdp-plan{border-color:#e4ddcf}.p3b .pd42 .rdp-chart .g{stroke:#e4ddcf}
+.p3b .pd42 .rdp-st,.p3b .pd42 .rdp-chips span{background:#f1ede4;border-color:#d9d0bf}.p3b .pd42 .rdp-link.weak{background:#fff4d6;border-color:#e9c565}.p3b .pd42 .rdp-chips .doubt{color:#8a5a00;background:#fff4d6;border-color:#e9c565}.p3b .pd42 .rdp-chips .hunt{color:#5b3a9e;background:#f0eaf7;border-color:#cdbce6}
 </script>
 <script type="text/plain" id="p3css-drv">
 .dg{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr 326px;gap:14px}
@@ -5919,6 +5926,16 @@ div.spn{cursor:default}div.spn:not(.big):hover{background:#f6f2ea}.spn p.wn{colo
 .ph .rdy{flex:none;display:grid;grid-template-columns:32px minmax(0,1fr) auto;column-gap:11px;align-items:center;background:#e8edfb;border-radius:9px;padding:8px 12px 9px;margin-top:8px;color:#151a33}.ph .rdy s,.ph .rdy s svg{display:block;width:32px;height:32px}.ph .rdy b{display:block;font-size:13.5px;line-height:1.25}.ph .rdy small{display:block;font-size:12.5px;line-height:1.25;font-weight:600;color:#454b66}.ph .rdy strong{font:900 italic 22px/1 var(--disp)}
 .ph .rdy u{grid-column:1/-1;display:flex;height:9px;border-radius:4px;overflow:hidden;background:#fff;margin-top:7px;text-decoration:none}.ph .rdy u i{background:#1b2f66}.ph .rdy u em{background:repeating-linear-gradient(135deg,#8fa3dd 0 4px,#c9d4f5 4px 8px)}.ph .rdy.r-ok{background:#dff3e8}.ph .rdy.r-ok u i{background:#12805a}.ph .rdy.r-ok strong{color:#0d5f42}.ph .rdy.r-no,.ph .rdy.r-short{background:#fde3e5}.ph .rdy.r-no strong,.ph .rdy.r-short strong{color:#a11226}.ph .rdy.r-no u i{background:#c81e30}
 .ph .nyc{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:8px;padding-top:4px}.ph .nyp{display:grid;grid-template-columns:32px 72px 1fr 40px;align-items:center;gap:10px;font-weight:700;font-size:14px;color:#151a33}.ph .nyp>s,.nyp>s svg{display:block;width:30px;height:30px}.ph .nyp>strong{font:900 italic 24px/1 var(--disp);text-align:right}.ph .nyb{position:relative;height:30px;background:#ece7db;border-radius:7px}.ph .nyb i{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font:700 13px/1 var(--disp);font-style:normal;white-space:pre}.ph .nyb .a{left:0;background:#1b2f66;color:#fff;border-radius:7px 0 0 7px}.ph .nyb .a.z{border-radius:7px}.ph .nyb .b{background:#ffd23f;color:#151a33;border-radius:0 7px 7px 0}.ph .nyb q{quotes:none}.ph .nyb .sm{justify-content:flex-start;padding-left:2px}.ph .nyb u{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:#d62839;border-radius:2px}.ph .nyl{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#565d78}.ph .nyl i{width:14px;height:14px;border-radius:3px;margin-left:9px}.ph .nyl .k1{background:#1b2f66}.ph .nyl .k2{background:#ffd23f}.ph .nyl .k3{width:3px;height:16px;background:#d62839}.ph .nyn{flex:none;border-radius:9px;padding:9px 13px;background:#dff3e8;color:#151a33}.ph .nyn b{display:block;font-size:14px;line-height:1.3;color:#151a33}.ph .nyn small{display:block;font-size:12.5px;line-height:1.3;font-weight:600;color:#454b66}.ph .nyn.am{background:#fff1c9}.ph .nyn.r{background:#fde3e5}.ph .nyw{margin:auto;text-align:center;padding:16px;color:#151a33}.ph .nyw b{display:block;font-size:14px}.ph .nyw small{font-size:12.5px;font-weight:600;color:#565d78}.ph .nyc{gap:10px;padding:2px 0 0}.ph .nyb{height:26px}.ph .nyb q{display:none}.ph .nyp{grid-template-columns:30px 66px 1fr 34px;gap:8px}.ph .nyp>strong{font-size:21px}.ph .nyl{margin:9px 0 1px;font-size:12px}.ph .nyl i:first-child{margin-left:0}.ph .nyn{margin-top:2px}.ph .nyh{display:flex;gap:4px;height:92px}.ph .nyh>div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}.ph .nyh>.nyw{flex:1}.ph .nyh i{width:100%;flex:none;background:#b9c5e6;border-radius:4px 4px 0 0}.ph .nyh .on i{background:#1b2f66}.ph .nyh small{font-size:11.5px;font-weight:700;color:#151a33}.ph .nyh b{font:italic 700 12.5px/1.2 var(--disp)}
+/* sponsor offers (spo226.js) */
+.ph .sof{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}.ph .sof .cd{background:#fff;border-radius:12px;box-shadow:0 1px 3px #0002;overflow:hidden}.ph .sfs{flex:none;padding:9px 10px 8px}.ph .sfb{display:none}.ph .sfs>h3{display:flex;justify-content:space-between;align-items:center;font:italic 700 17px/1.1 var(--disp);color:#151a33;margin-bottom:7px}.ph .sfs>h3 button{font:600 13px/1 var(--body);color:#565d78;padding:6px 0 6px 12px}
+.ph .sft{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.ph .sft.n1{grid-template-columns:1fr}.ph .sft.n2{grid-template-columns:1fr 1fr}.ph .sft.n4{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.ph .sftb{border:2px solid transparent;border-radius:10px;background:#f6f1e8;padding:6px 3px;text-align:center;color:#151a33;min-width:0}.ph .sftb.sg{background:#e0f3e8}.ph .sftb.on{border-color:var(--tc);background:#fbe9eb}.sftb.sg.on{background:#e0f3e8}.ph .sftb s,.ph .sftb s svg{display:block;width:34px;height:34px;margin:0 auto}.ph .sftb s{margin-bottom:3px}.ph .sftb b{font-size:12.5px;line-height:1.15}.ph .sftb.on small{color:#b31d2e}.ph .sftb.sg small{color:#0f6d4c}.ph .sfs .sfn{margin:6px 0 0}
+.ph .sfof{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding-bottom:2px;border-radius:12px;-webkit-overflow-scrolling:touch}.ph .sfo{flex:none;--a:#33406e;--b:#26305a;--c:#eaedf6}.ph .sfo.k-res{--a:#a8541a;--b:#8a4212;--c:#fbefe2}.ph .sfo.k-bld{--a:#12705a;--b:#0c5a47;--c:#e3f3ec}.ph .sfo.k-new{--a:#5b3a86;--b:#48296f;--c:#f0eaf7}.ph .sfo.k-safe{--a:#1f6486;--b:#164d69;--c:#e4f0f6}.ph .sof .sfo.on{outline:3px solid #12805a;outline-offset:-3px}
+.ph .sfo header{color:#fff;padding:9px 12px;display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;gap:8px;background:linear-gradient(110deg,var(--a) 66%,var(--b) 66.3%)}.ph .sfo header small{color:#fff}.ph .sfo header b{font:italic 700 19px/1.1 var(--disp)}.ph .sfo header s{width:46px;height:46px;display:grid;place-items:center;background:#fff;border-radius:10px}.ph .sfo header s svg{width:37px;height:37px}
+.ph .sfm{padding:9px 12px 0;display:flex;align-items:baseline;gap:6px}.ph .sfm strong{font:italic 700 31px/1 var(--disp);color:#151a33}.ph .sfx{margin:8px 12px;border-radius:10px;background:var(--c);padding:9px 11px}.ph .sfx>small{color:#33384f}.ph .sfx>b{font:italic 700 18px/1.15 var(--disp);color:var(--a)}.ph .sfx>small b{display:inline;font:italic 700 15px/1 var(--disp);color:var(--a)}.ph .sfpic{display:none}
+.ph .sfrow{display:flex;gap:8px;margin:6px 0}.ph .sfrow span{flex:1;min-width:0;background:#fff;border-radius:9px;padding:7px 9px;font-size:12.5px;font-weight:600;color:#565d78}.ph .sfrow b{font:italic 700 19px/1.1 var(--disp);color:#151a33}.ph .sfbar{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:12.5px;font-weight:600;color:#33384f;margin-top:5px}.ph .sfbar u{grid-column:1/3;height:12px;border-radius:9px;background:#fff;overflow:hidden;display:flex}.ph .sfbar i{background:#8f98b5}.ph .sfbar i+i{background:var(--a)}
+.ph .sff{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 12px}.ph .sff div{background:#f6f1e8;border-radius:9px;padding:7px 11px}.ph .sff b{font:italic 700 18px/1.15 var(--disp);color:#151a33}.ph .sfn{margin:7px 12px 0;font-size:12.5px;font-weight:600;color:#565d78}.ph .sfgo{display:block;width:calc(100% - 24px);margin:8px 12px 11px;border-radius:10px;background:var(--tc);color:#fff;font:italic 700 16px/1 var(--disp);padding:14px;text-align:center}.ph .sfo.on .sfgo{background:#12805a}
+.ph .qh small button{font:700 13px/1 var(--body);color:var(--tc);padding:4px 0}.ph .qh .sflk:after{display:none}
+@media(min-width:700px){.ph .sfo header b{font-size:17px}.ph .sfo{display:flex;flex-direction:column}.ph .sfo .sfx{flex:1}.ph .sfof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}.ph .sfof.n2{grid-template-columns:1fr 1fr}}
 </script>
 <script type="text/plain" id="p3css-race">
 .rq{--b0:#0c1022;--b1:#171d36;--b2:#222a49;--tx:#f3f5fb;--t2:#b3bad2;--li:#2b3355;--ro:#2c3557;--kb:#e9edf8;--gr:#121730;color:var(--tx)!important;background:var(--b0)!important;display:grid!important;grid-template:58px minmax(0,1fr) 282px/262px minmax(0,1fr) 280px!important;gap:10px;height:100vh;padding:0 10px 10px;box-sizing:border-box;font-family:var(--body);overflow:hidden;grid-template-areas:"t t t" "w m s" "w b b"!important}
@@ -6055,7 +6072,23 @@ div.spn{cursor:default}div.spn:not(.big):hover{background:#f6f2ea}.spn p.wn{colo
 .tgt{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none;margin-bottom:8px}.tgt div{background:#f6f2ea;border-radius:10px;padding:8px 14px}.tgt small{font-size:12.5px;font-weight:600;color:#565d78}.tgt b{display:block;font:900 italic 27px/1.05 var(--disp)}.tgt .g{background:#dff3e8}.tgt .g b{color:#0d5f42}
 .wm{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-height:0;max-height:230px;margin-bottom:8px}.wm button{border:2px solid #e4ddcf;background:#fff;border-radius:10px;font:inherit;color:#151a33;display:grid;grid-template-columns:28px 1fr;column-gap:9px;align-content:center;text-align:left;padding:0 9px;cursor:pointer}.wm s{width:28px;height:28px;grid-row:1/3;align-self:center}.wm b{font-size:13.5px;line-height:1.2}.wm small{font-size:12.5px;font-weight:600;color:#565d78}.wm .on{border-color:var(--tc);background:var(--tl)}
 @media(max-height:805px){.lft{gap:10px}.four{gap:10px;flex-basis:34%}.pin{padding:6px 11px}.pin p{height:19px}.pin p+p{display:flex}.h3 .pin h4{font-size:15px;margin-bottom:3px}.rt{font-size:31px}.fab .rt{font-size:25px}.mr{font-size:13px}.mr i{width:27px;height:27px}.rb2{font-size:16px;line-height:24px}.mr.th{flex-basis:24px}.vsf{padding:10px}.vsf i{width:76px;height:76px}.lb{padding:5px 9px 5px 6px}.lb s{width:26px;height:26px}.lb b{font-size:13px;margin-bottom:3px}.gets{margin-top:7px}.gets p{height:27px}.mny{gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 296px}.csh{padding:9px 14px}.csh b{font-size:37px}.csh small{font-size:13px}.gau{width:150px;height:84px}.gh{padding-bottom:6px}.tgt div{padding:5px 12px;display:flex;justify-content:space-between;align-items:center}.tgt b{font-size:21px}.spn.big{grid-template-columns:58px 1fr auto}.big s{width:58px!important;height:58px!important}.big b{font-size:21px}.big em{font-size:29px}.spn s{width:42px;height:42px}.tkt b{font-size:16px}.tkt s{width:34px;height:34px}.g22{margin-top:9px}.g22 i{height:17px}.bigs b{font-size:46px;margin-bottom:5px}.bigs p{font-size:14px}.bigs{top:14px;left:18px}.hbs>div{font-size:12.5px}.hbs>div>i{width:17px;height:17px}.wm{margin-bottom:5px}.tro{margin-bottom:6px}}
-.mr.th span:nth-child(n){justify-content:flex-start;gap:0;font-size:12.5px;white-space:nowrap}@media(max-height:805px){.tkt{flex-basis:50px}.gls>h3{height:30px}}</script>
+.mr.th span:nth-child(n){justify-content:flex-start;gap:0;font-size:12.5px;white-space:nowrap}@media(max-height:805px){.tkt{flex-basis:50px}.gls>h3{height:30px}}/* sponsor offers (spo226.js) */
+.sof{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px}.sof s,.sof i{text-decoration:none;font-style:normal}.sfl{display:flex;flex-direction:column;gap:14px;min-height:0}.sof .sfs,.sof .sfb{padding:14px}.sof .sfs{flex:none}.sof .sfb{flex:1;overflow:auto}
+.h3 .sof .cd>h3{margin:0 0 10px;padding:0;height:auto;min-height:0;border:0;background:none;color:#151a33;display:flex;align-items:center;font:900 italic 17px/1.2 var(--disp)}
+.sft{display:grid;gap:8px}.sftb{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;border:2px solid transparent;border-radius:10px;background:#f6f1e8;padding:9px;font:inherit;color:#151a33;cursor:pointer}.sftb:hover{background:#ede7da}.sftb.sg{background:#e0f3e8}.sftb.on{border-color:var(--tc);background:#fbe9eb}.sftb.sg.on{background:#e0f3e8}.sftb s,.sftb s svg{width:44px;height:44px;display:block}.sftb b{display:block;font-size:14.5px;line-height:1.2}.sftb small{font-size:12.5px;font-weight:600;color:#565d78}.sftb.on small{color:#b31d2e}.sftb.sg small{color:#0f6d4c}.sfs .sfn{margin:9px 0 0}.sfb .sfn{margin:6px 0 0}
+.sfb>p{display:flex;justify-content:space-between;margin:0 0 6px;font-size:13px}.sfb>u{display:block;flex:none;height:12px;border-radius:9px;background:#ece5d6;overflow:hidden}.sfb>u i{display:block;height:100%;background:#12805a}.sfw{margin:11px 0 18px;display:grid;gap:7px;font-size:13px;color:#33384f}.sfw span,.sfw p{display:flex;justify-content:space-between;margin:0}.sfw .n{color:#b31d2e}.sfw .y{color:#0f6d4c}.sfw p span{display:block}.sfw.yr{margin:0;gap:9px}.sfw.yr b{font:900 italic 16px/1.1 var(--disp);color:#151a33}
+.sfof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;min-height:0}.sfof.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.sfof.n1{grid-template-columns:minmax(0,1fr)}
+.sfo{--a:#33406e;--b:#26305a;--c:#eaedf6}.sfo.k-res{--a:#a8541a;--b:#8a4212;--c:#fbefe2}.sfo.k-bld{--a:#12705a;--b:#0c5a47;--c:#e3f3ec}.sfo.k-new{--a:#5b3a86;--b:#48296f;--c:#f0eaf7}.sfo.k-safe{--a:#1f6486;--b:#164d69;--c:#e4f0f6}.sfo.on{box-shadow:0 0 0 3px #12805a,0 8px 26px #141a3a26}
+.sfo header{flex:none;color:#fff;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) 72px;align-items:center;gap:8px;background:linear-gradient(110deg,var(--a) 66%,var(--b) 66.3%)}.sof .sfo header small{font-size:13px;font-weight:600;color:#fff}.sfo header b{display:block;font:900 italic 22px/1.08 var(--disp);margin-top:3px}.sfo header s{width:72px;height:72px;display:grid;place-items:center;background:#fff;border-radius:13px}.sfo header s svg{width:58px;height:58px;display:block}
+.sfm{flex:none;padding:13px 16px 0}.sfm strong{font:900 italic 44px/1 var(--disp);color:#151a33}.sfm small{font-size:13.5px;font-weight:600;color:#565d78;margin-left:6px}
+.sfx{margin:10px 14px;border-radius:12px;background:var(--c);padding:11px 13px;flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}.sfx>small{font-size:13px;font-weight:600;color:#33384f}.sfx>b{font:900 italic 21px/1.12 var(--disp);color:var(--a)}.sfx>small b{font:900 italic 16px/1 var(--disp);color:var(--a)}
+.sfpic{flex:1;min-height:0;display:grid;place-items:center;padding:4px 0}.sfpic>svg{width:auto;height:100%;max-width:150px;max-height:150px;min-height:0}.sfcol{display:flex;gap:26px;align-items:flex-end;justify-content:center;height:100%;max-height:210px;min-height:0}.sfcol div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:13px;font-weight:600;color:#33384f}.sfcol b{font:900 italic 20px/1.2 var(--disp);color:#151a33}.sfcol i{display:block;flex:0 1 auto;width:82px;border-radius:8px 8px 0 0;background:#b9c1da}.sfcol div+div i{background:var(--a)}
+.sfrow{flex:none;display:flex;gap:9px;margin:4px 0}.sfrow span{flex:1;min-width:0;background:#fff;border-radius:9px;padding:8px 10px;font-size:12.5px;font-weight:600;color:#565d78}.sfrow b{display:block;font:900 italic 21px/1.08 var(--disp);color:#151a33}.sfbar{flex:none;display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:12.5px;font-weight:600;color:#33384f}.sfbar u{grid-column:1/3;height:14px;border-radius:9px;background:#fff;overflow:hidden;display:flex}.sfbar i{background:#8f98b5}.sfbar i+i{background:var(--a)}
+.sff{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 14px}.sff div{background:#f6f1e8;border-radius:10px;padding:8px 12px}.sff small{display:block;font-size:12.5px;font-weight:600;color:#565d78}.sff b{font:900 italic 20px/1.12 var(--disp);color:#151a33}.sfn{margin:8px 14px 0;font-size:12.5px;font-weight:600;color:#565d78}.sfo .sfn{flex:none}.sfgo{flex:none;margin:9px 14px 14px;border:0;border-radius:10px;background:var(--tc);color:#fff;font:700 15.5px/1 var(--disp);padding:14px;text-align:center;cursor:pointer}.sfgo:hover{background:var(--td)}.sfo.on .sfgo{background:#12805a}
+@media(max-width:1300px){.sof{grid-template-columns:250px minmax(0,1fr);gap:10px}.sfof{gap:10px}.sfo header{grid-template-columns:minmax(0,1fr) 54px;padding:10px 11px}.sfo header s{width:54px;height:54px}.sfo header s svg{width:44px;height:44px}.sfo header b{font-size:18px}.sfrow{gap:6px}.sfrow span{padding:7px}.sfx{margin:8px 10px}.sff{margin:0 10px}.sfn{margin:7px 10px 0}.sfgo{margin:8px 10px 10px}.sfs .sfn{margin:8px 0 0}}
+@media(max-height:805px){.sfl{gap:10px}.sof .sfs,.sof .sfb{padding:11px}.sftb{padding:6px 8px}.sfo header{padding:8px 12px}.sfo header s{width:52px;height:52px}.sfo header s svg{width:42px;height:42px}.sfm{padding:9px 14px 0}.sfm strong{font-size:34px}.sfx{margin:7px 12px;padding:8px 11px}.sfx>b{font-size:18px}.sfrow b{font-size:18px}.sfcol b{font-size:17px}.sff div{padding:5px 10px}.sfgo{padding:11px;margin:7px 12px 11px}}
+.h3 .cd>h3>button.sflk{margin-left:14px;color:var(--tc);font-weight:700}
+</script>
 <script type="text/plain" id="p3css-vw">
 /* 3.0 the race weekend on a phone, over ph.css */
 .vw .vht .ph1{padding-right:30px;min-width:0;flex:0 1 auto}.vw .vht .ph1 b{white-space:nowrap}.vw .vwx{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;min-width:0}.vw .vwx svg{width:26px;height:26px}.vw .vwx b{font-weight:700;line-height:1.15;max-width:92px}
@@ -13700,8 +13733,17 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.8.0', date: '27 Dec 2026', save: 2 };
+var APEX = { ver: '3.9.0', date: '29 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.9.0', d: 'You pick your sponsors', date: '29 Dec 2026', l: [
+    'Manager career: when a sponsor deal ends, you now get two or three offers for it. Go to Team, Money after the last race and sign before the winter.',
+    'They stay: the same sponsor again. Paid by results: less money and a hard goal, but extra for every podium and win, and they leave if you miss it.',
+    'They build with you: less money, but every winter they build on one of your weaker buildings. Miss the goal and the money drops by a fifth.',
+    'The page shows your budget for next season, and what more money is really worth when you are over the cap.',
+    'Leave a deal open and it sorts itself out in the winter, exactly as before.',
+    'The to-do list no longer says that sponsors need you when there is nothing to do yet.',
+    'The engine card and the research card in the team dossier are easy to read again.'
+  ] },
   { v: '3.8.0', d: 'One face, one driver', date: '27 Dec 2026', l: [
     'There are 42 new driver faces, 102 in all. Everybody in F1, F2 and F3 and every reserve now has his own face, and nobody shares it.',
     'A driver keeps his face for his whole career. In an older save only the twins change: one of the two keeps the face, the other gets a new one.',
@@ -36327,8 +36369,11 @@ function p3Todo(S, t) {
   var pr = prtOn(S) ? prtState(S) : null, cash = prtAvail(t);
   if (pr) pr.ready.forEach(function (it) { a.push([prtPart(it.p).id, prtPart(it.p).n + ' is ready to build', '+' + it.est.toFixed(1) + ', ' + p3M(prtBuildCost(S, t, it, false)) + ' a car', p3Go('car', 'garage', it.p), 1]); });
   var end = t.spxP ? [t.spxP.title].concat(t.spxP.partners || []).filter(function (x) { return x && x.end <= S.season; }) : [];
-  if (end.length) a.push(['coin', p3Pl(end.length, 'sponsor') + ' run' + (end.length === 1 ? 's' : '') + ' out', end.map(function (x) { return x.n.split(' ')[0]; }).join(' and '), p3Go('staff', 'money'), 1]);
+  if (over) end = spoTeam(S) === t ? spoOpenN(S, t).map(function (x) { return x.d; }) : [];   /* after the last race: the deals still to sign */
+  var ens = end.map(function (x) { return x.n.split(' ')[0]; }).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  if (end.length && over) a.push(['coin', p3Pl(end.length, 'sponsor deal') + ' to sign', ens, p3Go('staff', 'money'), 1]);
   if (t.fin && t.fin.cash < 0) a.push(['cash', 'You are in debt', p3M(t.fin.cash) + ' cash', p3Go('staff', 'money'), 1]);
+  if (end.length && !over) b.push(['coin', p3Pl(end.length, 'sponsor') + (end.length === 1 ? ' runs' : ' run') + ' out', 'New deals after the last race', p3Go('staff', 'money')]);
   if (pr) { var q = {}; pr.q.forEach(function (x) { (q[x.id] = q[x.id] || { c: 0, at: x.at }).c++; });
     Object.keys(q).forEach(function (id) { var it = (pr.made || {})[id]; if (it) b.push([it.p, prtPart(it.p).n, (q[id].c === 2 ? 'On both cars' : 'On one car') + ' for R' + (q[id].at + 1), p3Go('car', 'garage', it.p)]); });
     if (pr.des && !over) { var D = prtPart(pr.des.p); b.push([pr.des.p, D.n, 'In the tunnel, ' + Math.round(100 * clamp(pr.des.done / prtNeed(S, pr.des), 0, 1)) + '%', p3Go('car', 'garage', pr.des.p)]); } }
@@ -36792,9 +36837,9 @@ function p3Money(S, t) {
   var cash = '<section class="cd"><div class="csh' + (f.cash < 0 ? ' neg' : '') + '"><small>Cash in the bank</small><b>' + p3M(f.cash) + '</b></div><div class="pd"><div class="bud"><p><b>' + p3M(f.fund) + ' budget</b><span>' + p3M(cap) + ' cap</span></p><u><i style="width:' + clamp(f.fund / cap * 100, 0, 100).toFixed(0) + '%"></i></u></div><div class="sb">Money in this season</div>' +
     p3Row('deal', 'Sponsors', p3Pl(np, 'partner') + (bk > 0.05 ? ', drivers bring ' + p3M(bk) : ''), '<em>' + p3M(sum + bk) + '</em>') + p3Row('cup', 'Prize money', 'From last season\'s place', '<em>' + p3M(f.pz) + '</em>') + p3Row('coin', 'Bonuses', 'Sponsor and board goals', '<em>' + p3M(f.paidSp || 0) + '</em>') +
     '<div class="sb">Left at the end of each season</div>' + (hist.length ? '<div class="csb">' + hist.map(function (x) { var v = x.left; return '<div class="' + (v < 0 ? 'neg' : '') + '"><p><b>' + (v < 0 ? '−' : '') + '$' + Math.round(Math.abs(v)) + 'M' + '</b><i style="height:' + (v > 0 ? v / mx * 80 : 0).toFixed(0) + '%"></i></p><q><i style="height:' + (v < 0 ? clamp(-v / mx * 400, 0, 100) : 0).toFixed(0) + '%"></i></q><small>S' + x.s + '</small></div>'; }).join('') + '</div>' : '<p class="p3p">The first season fills this in.</p>') + '</div></section>';
-  var sp = function (d, big) { var s = spxStatus(S, t, d); return '<div class="spn ' + (big ? 'big' : '') + '"><s>' + p3Spon(d.n) + '</s><span>' + (big ? '<small>Title sponsor</small>' : '') + '<b>' + esc(d.n) + '</b><p class="' + (s[0] === 'warn' ? 'wn' : s[0] === 'bad' ? 'bd' : '') + '">Wants ' + p3Ord(d.tgt) + ' or better</p></span><span class="amt"><em>' + p3M(Math.round(d.v)) + '</em><small>a year, to S' + d.end + '</small></span></div>'; };
+  var sp = function (d, big) { var s = spxStatus(S, t, d); return '<div class="spn ' + (big ? 'big' : '') + '"><s>' + p3Spon(d.n) + '</s><span>' + (big ? '<small>Title sponsor</small>' : '') + '<b>' + esc(d.n) + '</b><p class="' + (s[0] === 'warn' ? 'wn' : s[0] === 'bad' ? 'bd' : '') + '">Wants ' + p3Ord(d.tgt) + ' or better' + spoHow(d) + '</p></span><span class="amt"><em>' + p3M(Math.round(d.v)) + '</em><small>a year, to S' + d.end + '</small></span></div>'; };
   var G = golOn(S) ? golState(S).log : [], met = G.filter(function (x) { return x.met; }), by = {}, dots = '', g = golOn(S) && !over ? golGoals(S)[t.id] : null; G.forEach(function (x) { by[x.r] = x.met ? 'y' : 'n'; }); for (var i = 0; i < n; i++) dots += '<i class="' + (by[i] || (i === S.round ? 'c' : '')) + '"></i>';
-  var spon = '<div class="lft"><section class="cd"><h3><span>' + p3I('deal') + '</span>Sponsors<a>' + p3M(sum) + ' a year</a></h3><div class="pd sps">' + (P.title ? sp(P.title, 1) : '') + ps.map(function (x) { return sp(x); }).join('') + '</div></section><section class="cd gls"><h3><span>' + p3I('flag') + '</span>Sponsor goals<a>' + met.length + ' of ' + G.length + ' met, +' + p3M(Math.round(met.reduce(function (s, x) { return s + (x.v || 0); }, 0) * 10) / 10) + '</a></h3><div class="pd">' + (g ? '<div class="tkt"><s>' + p3Spon(g.sp) + '</s><span><small>Goal this race</small><b>' + esc(golText(S, g)) + '</b></span><em>+' + p3M(golValue(S, t, g)) + '</em></div>' : '') + '<div class="g22">' + dots + '</div><div class="g2l"><span>Round 1</span><span>Round ' + n + '</span></div></div></section></div>';
+  var spon = '<div class="lft"><section class="cd"><h3><span>' + p3I('deal') + '</span>Sponsors<a>' + p3M(sum) + ' a year</a>' + spoLink(S, t) + '</h3><div class="pd sps">' + (P.title ? sp(P.title, 1) : '') + ps.map(function (x) { return sp(x); }).join('') + '</div></section><section class="cd gls"><h3><span>' + p3I('flag') + '</span>Sponsor goals<a>' + met.length + ' of ' + G.length + ' met, +' + p3M(Math.round(met.reduce(function (s, x) { return s + (x.v || 0); }, 0) * 10) / 10) + '</a></h3><div class="pd">' + (g ? '<div class="tkt"><s>' + p3Spon(g.sp) + '</s><span><small>Goal this race</small><b>' + esc(golText(S, g)) + '</b></span><em>+' + p3M(golValue(S, t, g)) + '</em></div>' : '') + '<div class="g22">' + dots + '</div><div class="g2l"><span>Round 1</span><span>Round ' + n + '</span></div></div></section></div>';
   var pat = clamp(m.pat, 0, 100), md = p3Mood(pat), ob = golOb(S), r = ob ? golObNow(S, t, ob) : null, fund = BRD.harder.fund + (brdBg(S) === 'biz' ? BRD.harder.bizFund : 0), wm = function (k, ic, a, d) { return '<button class="' + (o.inv === k ? 'on' : '') + '" data-act="off-inv" data-v="' + k + '"><s>' + p3I(ic) + '</s><b>' + a + '</b><small>' + d + '</small></button>'; };
   var board = '<section class="cd inf"><h3><span>' + p3I('board') + '</span>The board<a>' + (tp && tp.con ? 'Contract to S' + tp.con.end : '') + '</a></h3><div class="pd"><div class="gh">' + p3Gauge(pat, md[1] === 'g' ? '#12805a' : md[1] === 'w' ? '#e39a00' : '#d62839') + '<b>Owner is ' + md[0].toLowerCase() + '</b><small>Under ' + BRD.keep + ' you lose the job when the contract ends</small></div><div class="tgt"><div><small>Target</small><b>' + p3Ord(tg) + '</b></div><div class="' + (rk <= tg ? 'g' : 'r') + '"><small>Now</small><b>' + p3Ord(rk) + '</b></div></div>' +
     (S.round === 0 && b.s !== S.season ? '<div class="p3two">' + (tg > 1 ? '<button data-act="brd-ask" data-v="-1"><b>Promise ' + p3Ord(tg - 1) + '</b><small>+' + p3M(fund) + ' now</small></button>' : '') + (tg < S.teams.length ? '<button data-act="brd-ask" data-v="1"><b>Ask for ' + p3Ord(tg + 1) + '</b><small>−' + p3M(-BRD.easier.fund) + ', owner ' + String(BRD.easier.pat).replace('-', '−') + '</small></button>' : '') + '</div>' : '') +
@@ -36803,7 +36848,7 @@ function p3Money(S, t) {
   return '<div class="mny">' + cash + spon + board + '</div>';
 }
 P3.pages.staff = { subs: [['staff', 'Staff'], ['fac', 'Factory'], ['crew', 'Pit crew'], ['money', 'Money']], css: ['home', 'car', 'cartabs', 'team'],
-  html: function (S, t, s) { return '<div class="cg">' + p3Tabs('staff') + (s === 'fac' ? p3Factory(S, t) : s === 'crew' ? p3PitCrew(S, t) : s === 'money' ? p3Money(S, t) : p3StaffPg(S, t)) + '</div>'; }, after: function (m, s) { if (s === 'fac') p3CampusLay(); } };
+  html: function (S, t, s) { return '<div class="cg">' + p3Tabs('staff') + (s === 'fac' ? p3Factory(S, t) : s === 'crew' ? p3PitCrew(S, t) : s === 'money' ? (spoOn(S, t) ? spoPage(S, t) : p3Money(S, t)) : p3StaffPg(S, t)) + '</div>'; }, after: function (m, s) { if (s === 'fac') p3CampusLay(); } };
 if (typeof window !== 'undefined') window.addEventListener('resize', p3CampusLay);
 'use strict';
 /* ===== 3.0 Season: calendar, standings, news, history ===== */
@@ -37653,7 +37698,7 @@ function p3eAwards(S, t) {
   var cards = L.map(function (x) { var team = AW_TEAM[x.k], T1 = p3TeamBy(S, x.t), d = team ? null : S.drivers.filter(function (q) { return q.name === x.w; })[0], my = x.t === t.short; return '<section class="zc ya ' + (my ? 'me' : '') + '" data-l="' + (my ? team ? 'Your team' : 'Your driver' : '') + '"><div class="ymd"><i>' + p3eWreath(9) + '</i>' + (team ? T1 ? p3eLg(T1, 90) : '' : p3eHelm(d, 130)) + '</div><div class="ypq"><small>' + P3_AWL[x.k] + '</small></div><h3>' + esc(team && T1 ? p3Short(T1) : p3SurN(x.w)) + '</h3><p>' + p3eStat(x) + '</p></section>'; }).join('');
   var need = p3Todo(S, t).need.filter(function (x) { return x[4]; }).length, un = get('under'), bad = un && un.t === t.short;
   return p3eGrad() + p3eTop(S, t, 1, 'Season ' + N, 'Awards', mine ? 'Champions in S' + N : p3Ord(rk) + ' in S' + N, p3eStory(S, 1)) + '<div class="zm ys" style="grid-template-columns:repeat(' + Math.max(1, L.length) + ',minmax(0,1fr))">' + stage + cards + '</div>' +
-    p3eFoot(need ? 'Before the winter: ' + p3Pl(need, 'thing') + (need === 1 ? ' needs' : ' need') + ' you' : 'Next: the winter', need ? 'Contracts that end now are gone once the winter starts. Go Home to sort them out.' : bad ? 'Your car was better than your place. The board will ask why.' : 'Drivers and staff move, and your money for S' + (N + 1) + ' comes in.', [need ? ['Home', 'p3-end', '', ''] : null, ['All awards', 'p3-awall', ''], ['To the winter', 'mgr-winter', 'yes']]);
+    p3eFoot(need ? 'Before the winter: ' + p3Pl(need, 'thing') + (need === 1 ? ' needs' : ' need') + ' you' : 'Next: the winter', need ? (p3Todo(S, t).need.some(function (x) { return x[4] && !/sponsor deal/.test(x[1]); }) ? 'Contracts that end now are gone once the winter starts. Go Home to sort them out.' : 'Pick your sponsors before the winter, or they sort themselves out. Go Home to see the offers.') : bad ? 'Your car was better than your place. The board will ask why.' : 'Drivers and staff move, and your money for S' + (N + 1) + ' comes in.', [need ? ['Home', 'p3-end', '', ''] : null, ['All awards', 'p3-awall', ''], ['To the winter', 'mgr-winter', 'yes']]);
 }
 /* ---------- 3. the winter: what it changed ---------- */
 function p3eSnap(S, t) {
@@ -38145,14 +38190,14 @@ function p3qCrew(S, t) {
 }
 /* ---------- money and the board ---------- */
 function p3qMoney(S, t) {
-  var f = t.fin || {}, P = t.spxP || {}, ps = (P.title ? [P.title] : []).concat(P.partners || []), sum = spxSum(S, t), bk = spxBackSum(S, t), n = seasonRounds(S), pat = clamp(brdState(S).pat, 0, 100), md = p3Mood(pat), gc = md[1] === 'g' ? 'g' : md[1] === 'b' ? 'r' : '', sp = function (d) { var s = spxStatus(S, t, d), end = d.end <= S.season; return '<button class="qsx ' + (end ? 'bad' : '') + '" ' + p3qSet('sh|fin') + '><s>' + p3Spon(d.n) + '</s><span><b>' + esc(d.n) + '</b><small class="' + (s[0] === 'bad' ? 'red' : s[0] === 'warn' ? 'amb' : '') + '">Wants ' + p3Ord(d.tgt) + ' or better</small></span><span class="r"><b>' + p3M(Math.round(d.v)) + '</b><small>' + (end ? 'Ends S' : 'To S') + d.end + '</small></span></button>'; };
+  var f = t.fin || {}, P = t.spxP || {}, ps = (P.title ? [P.title] : []).concat(P.partners || []), sum = spxSum(S, t), bk = spxBackSum(S, t), n = seasonRounds(S), pat = clamp(brdState(S).pat, 0, 100), md = p3Mood(pat), gc = md[1] === 'g' ? 'g' : md[1] === 'b' ? 'r' : '', sp = function (d) { var s = spxStatus(S, t, d), end = d.end <= S.season; return '<button class="qsx ' + (end ? 'bad' : '') + '" ' + p3qSet('sh|fin') + '><s>' + p3Spon(d.n) + '</s><span><b>' + esc(d.n) + '</b><small class="' + (s[0] === 'bad' ? 'red' : s[0] === 'warn' ? 'amb' : '') + '">Wants ' + p3Ord(d.tgt) + ' or better' + spoHow(d) + '</small></span><span class="r"><b>' + p3M(Math.round(d.v)) + '</b><small>' + (end ? 'Ends S' : 'To S') + d.end + '</small></span></button>'; };
   var G = golOn(S) ? golState(S).log : [], by = {}, dots = '', g = golOn(S) && S.round < n ? golGoals(S)[t.id] : null; G.forEach(function (x) { by[x.r] = x.met ? 'y' : 'n'; }); for (var i = 0; i < n; i++) dots += '<i class="' + (by[i] || (i === S.round ? 'c' : '')) + '"></i>';
-  var h = '<section class="qcs' + (f.cash < 0 ? ' neg' : '') + '" role="button" tabindex="0" ' + p3qSet('sh|fin') + '><div><small>Cash in the bank</small><b>' + p3M(f.cash) + '</b></div><div class="r"><small>Budget, ' + p3M(FIN.cap) + ' cap</small><b>' + p3M(f.fund) + '</b></div></section><div class="q3f in">' + [['deal', sum + bk, 'Sponsors'], ['cup', f.pz, 'Prize money'], ['coin', f.paidSp || 0, 'Bonuses']].map(function (x) { return '<div><s>' + p3I(x[0]) + '</s><b>' + p3M(x[1]) + '</b><small>' + x[2] + '</small></div>'; }).join('') + '</div><section class="qc gr1 qp0 qfl">' + p3qH('Sponsors', 'A year') + (ps.length ? ps.map(sp).join('') : '<p class="p3p">No sponsors yet.</p>') + '</section>' +
+  var h = '<section class="qcs' + (f.cash < 0 ? ' neg' : '') + '" role="button" tabindex="0" ' + p3qSet('sh|fin') + '><div><small>Cash in the bank</small><b>' + p3M(f.cash) + '</b></div><div class="r"><small>Budget, ' + p3M(FIN.cap) + ' cap</small><b>' + p3M(f.fund) + '</b></div></section><div class="q3f in">' + [['deal', sum + bk, 'Sponsors'], ['cup', f.pz, 'Prize money'], ['coin', f.paidSp || 0, 'Bonuses']].map(function (x) { return '<div><s>' + p3I(x[0]) + '</s><b>' + p3M(x[1]) + '</b><small>' + x[2] + '</small></div>'; }).join('') + '</div><section class="qc gr1 qp0 qfl">' + p3qH('Sponsors', spoLink(S, t) || 'A year') + (ps.length ? ps.map(sp).join('') : '<p class="p3p">No sponsors yet.</p>') + '</section>' +
     (g ? '<section class="qtk"><s>' + p3Spon(g.sp) + '</s><span><small>Goal this race</small><b>' + esc(golText(S, g)) + '</b><u class="g22">' + dots + '</u></span><em>+' + p3M(golValue(S, t, g)) + '</em></section>' : '') + '<button class="qc qcw" ' + p3qSet('sh|brd') + '><b class="n ' + gc + '">' + Math.round(pat) + '</b><span><b>The board is ' + md[0].toLowerCase() + '</b><u class="' + gc + '"><i style="width:' + pat + '%"></i></u><small>Target ' + p3Ord(t.dev.target) + ', you are ' + p3Ord(mhqRank(S, t)) + '</small></span></button>';
   if (P3.st.sh === 'fin') { var m = p3Money(S, t); m = m.slice(m.indexOf('<section'), m.indexOf('</section>') + 10).replace('<section class="cd"', '<section class="cd inf"'); return [h, p3qPanel(m)]; }
   return [h, P3.st.sh === 'brd' ? p3qPanel(p3Money(S, t)) : ''];
 }
-P3.ph.staff = { subs: [['staff', 'Staff'], ['fac', 'Factory'], ['crew', 'Pit crew'], ['money', 'Money']], html: function (S, t, s) { return s === 'fac' ? p3qFac(S, t) : s === 'crew' ? p3qCrew(S, t) : s === 'money' ? p3qMoney(S, t) : p3qStaff(S, t); } };
+P3.ph.staff = { subs: [['staff', 'Staff'], ['fac', 'Factory'], ['crew', 'Pit crew'], ['money', 'Money']], html: function (S, t, s) { return s === 'fac' ? p3qFac(S, t) : s === 'crew' ? p3qCrew(S, t) : s === 'money' ? (spoOn(S, t) ? [spoPage(S, t), ''] : p3qMoney(S, t)) : p3qStaff(S, t); } };
 /* ---------- actions that open a dialog on a computer and a sheet here ---------- */
 if (typeof A !== 'undefined') (function () {
   A['p3-drvp'] = function (d) { var v = worldView(S, 'f1').drivers, i = -1; v.some(function (x, j) { if (x.uid === d.v) { i = j; return true; } return false; }); if (i >= 0) A['pd-driver']({ v: 'f1:' + i }); };
@@ -41414,5 +41459,178 @@ function p3Fb(d) { return d ? p3Disc('driver_' + fceN(S, d) + '|' + fceTeamC(S, 
     return M[k] = fcePick(M, A, id, nat, age || (A[id] ? A[id].d.age : 0)).n;
   };
   scnRg = function (nat) { nat = String(nat || '').toUpperCase(); var N = FCE_N[nat] || []; return N.concat(P3_DF[P3_RG[nat] || 'W'].filter(function (n) { return N.indexOf(n) < 0; })); };
+})();
+'use strict';
+/* ===== You pick your sponsors (3.9.0) =====
+   Until now a sponsor whose contract ended renewed or left on its own. Now the principal's team gets two or three offers for every
+   deal that ends, from the last race until the winter starts, on Team, Money:
+     stay  the same sponsor again, exactly as the winter would renew it (only if it wants to stay)
+     new   a new sponsor with the same kind of deal (when the old one goes)
+     res   SPO.res.pay of that money and a hard goal, plus money for every podium and win (or points finish, for a team without
+           podiums). The rate is set so that last season's results would pay SPO.res.bonus of the full deal. Miss the goal: it leaves
+     bld   SPO.bld.pay of the money and a goal in the middle; every winter of the deal it builds on one of the weaker buildings, worth
+           SPO.bld.back of the money it holds back (10M a level, as FBL). Miss the goal: a fifth less money
+     safe  when the buildings are at the top: less money, an easier goal, four years
+   Money above the cost cap hardly counts, so the offers differ in kind and not only in size.
+   No pick: the winter does what it always did. Other teams: unchanged. Everything comes from hashS, never from the game's dice. */
+var SPO = { v: 1, off: false, res: { pay: 0.65, bonus: 0.47, yrs: 2, min: 8, pods: 6 }, bld: { pay: 0.7, yrs: 3, back: 0.9, top: 4.45, cut: 0.8 }, safe: { pay: 0.85, yrs: 4, ease: 2 } };
+var SPO_SEC = ['tech', 'industry', 'energy', 'auto', 'telecom'], SPO_GONE = null;
+function spoR(v) { return Math.round(v * 10) / 10; }
+function spoM(v) { v = spoR(v); return v >= 10 ? p3M(Math.round(v)) : '$' + String(v) + 'M'; }
+function spoTeam(S) { return !SPO.off && S && S.mgr && S.mgr.stage === 'tp' && spxOn(S) && S.round >= seasonRounds(S) ? offMyTeam(S) : null; }
+/* does this deal end now? 'end' its contract is up, 'left' it walks away over the results */
+function spoEnds(S, d, pos) {
+  if (!d) return ''; if (d.end <= S.season) return 'end'; if (d.from > S.season) return '';
+  if (d.k === 'res') return pos > d.tgt ? 'left' : ''; if (d.k === 'bld') return '';
+  return pos - d.tgt >= 3 && hashS(d.n + ':' + S.season) < 0.5 ? 'left' : '';
+}
+function spoSeason(S, t) {
+  var o = { pods: 0, wins: 0, pts: 0 }; p3Races(S).forEach(function (r) { r.c.forEach(function (x) { if (x[1] !== t.id || !x[2]) return; if (x[2] <= 10) o.pts++; if (x[2] <= 3) o.pods++; if (x[2] === 1) o.wins++; }); }); return o;
+}
+/* the renewal of spxWinter, for one deal */
+function spoRenew(S, t, d, met, N) {
+  var nd = spxDeal(S, t, [d.n, d.sec, d.tier], d.title ? SPX.title : (d.ref || d.v) / spxTotal(t), !!d.title, 2 + Math.floor(hashS(d.n + N) * 2), N);
+  nd.v = spoR(nd.v * (met ? 1.08 : 0.92)); if (d.naming) { nd.naming = d.naming; nd.v = spoR(nd.v * (1 + SPX.naming)); } return nd;
+}
+/* every deal that ends now with its offers: [{ d, i, why, met, of: [{ k, d }] }] */
+function spoSlots(S, t) {
+  var p = t && t.spxP; if (!p) return []; var N = S.season + 1, pos = teamStandings(S).indexOf(t) + 1, L = [];
+  if (p.title) { var w = spoEnds(S, p.title, pos); if (w) L.push({ d: p.title, i: -1, why: w }); }
+  (p.partners || []).forEach(function (d, i) { var w = spoEnds(S, d, pos); if (w) L.push({ d: d, i: i, why: w }); });
+  if (!L.length) return L;
+  var used = spxUsed(S), sea = spoSeason(S, t), F = t.fac && fac4On(S) ? facParts(t) : null, nb = 0;
+  var low = F ? ['wt', 'sim', 'fab'].filter(function (k) { return F[k] < SPO.bld.top; }).sort(function (a, b) { return F[a] - F[b]; }) : [];
+  var brand = function (sl, k) {
+    var pr = t.prestige || 5, want = sl.i < 0 ? (pr >= 7 ? 1 : pr >= 4 ? 2 : 3) : pr >= 7 ? 2 : 3, best = null, bv = 9;
+    SPX_BRANDS.forEach(function (b) { if (used[b[0]]) return; var v = Math.abs(b[2] - want) + (k === 'bld' && SPO_SEC.indexOf(b[1]) < 0 ? 0.6 : 0) + 0.5 * hashS(S.season + ':' + t.id + ':' + k + ':' + b[0]); if (v < bv) { bv = v; best = b; } });
+    if (best) used[best[0]] = 1; return best;
+  };
+  var make = function (sl, k, b, v, tgt, yrs) { return { n: b[0], sec: b[1], tier: b[2], v: spoR(v), end: N + yrs - 1, tgt: clamp(tgt, 1, S.teams.length), from: N, title: sl.i < 0 ? 1 : 0, met: 0, naming: sl.d.naming, k: k, ref: sl.ref }; };
+  /* first the sponsor itself, or a new one in its place */
+  L.forEach(function (sl) {
+    var d = sl.d; sl.of = []; sl.met = pos <= d.tgt;
+    if (sl.why === 'end' && (sl.met || hashS(d.n + ':' + S.season + ':r') < 0.55)) sl.of.push({ k: 'stay', d: spoRenew(S, t, d, sl.met, N) });
+    else { var b = brand(sl, 'new'); if (b) { var nd = spxDeal(S, t, b, sl.i < 0 ? SPX.title : SPX.parts[sl.i] || SPX.parts[2], sl.i < 0, 2, N); if (d.naming) { nd.naming = d.naming; nd.v = spoR(nd.v * (1 + SPX.naming)); } sl.of.push({ k: 'new', d: nd }); } }
+    if (sl.of[0]) { sl.ref = sl.of[0].d.v; sl.tg = sl.of[0].d.tgt; }
+  });
+  L = L.filter(function (sl) { return sl.of.length; });
+  var hard = function (sl) { return clamp(Math.min(sl.tg - 2, pos), 1, 10); };
+  L.forEach(function (sl) {
+    var b = brand(sl, 'res'); if (!b) return; var pod = sea.pods >= SPO.res.pods, u = pod ? sea.pods + sea.wins : sea.pts + 2 * sea.pods, d = make(sl, 'res', b, sl.ref * SPO.res.pay, hard(sl), SPO.res.yrs);
+    d.pay = [pod ? 'pod' : 'pts', Math.max(0.1, spoR(SPO.res.bonus * sl.ref / Math.max(SPO.res.min, u)))]; sl.of.push({ k: 'res', d: d, last: spoR(u * d.pay[1]) });
+  });
+  L.forEach(function (sl) {
+    if (low.length) { var b = brand(sl, 'bld'); if (!b) return; var d = make(sl, 'bld', b, sl.ref * SPO.bld.pay, Math.round((hard(sl) + sl.tg) / 2), SPO.bld.yrs); d.b = low[nb++ % low.length]; d.add = clamp(spoR(sl.ref * (1 - SPO.bld.pay) * SPO.bld.back / 10), 0.3, 1); sl.of.push({ k: 'bld', d: d, lv: F[d.b] }); }
+    else { var b2 = brand(sl, 'safe'); if (b2) sl.of.push({ k: 'safe', d: make(sl, 'safe', b2, sl.ref * SPO.safe.pay, sl.tg + SPO.safe.ease, SPO.safe.yrs) }); }
+  });
+  return L;
+}
+/* what was signed this season: { name of the old sponsor: the new deal } */
+function spoPicks(S, t) { var m = S.mgr && S.mgr.spo; return m && t && m.s === S.season && m.t === t.id && m.p ? m.p : {}; }
+function spoOpenN(S, t) { var P = spoPicks(S, t); return spoSlots(S, t).filter(function (x) { return !P[x.d.n]; }); }
+function spoSign(S, i, j) {
+  var t = spoTeam(S); if (!t) return ''; var sl = spoSlots(S, t)[i], o = sl && sl.of[j]; if (!o) return '';
+  if (Object.keys(spoPicks(S, t)).length === 0) S.mgr.spo = { s: S.season, t: t.id, p: {} };
+  var P = S.mgr.spo.p, k = sl.d.n; if (P[k] && P[k].n === o.d.n) { delete P[k]; return 'off'; } P[k] = JSON.parse(JSON.stringify(o.d)); return 'on';
+}
+/* ---------- the winter ---------- */
+function spoPre(S) {
+  var N = S.season + 1, T = teamStandings(S), o = { gone: {}, fix: [], news: [] };
+  var bye = function (t, d) { (o.gone[t.id] = o.gone[t.id] || {})[d.n] = 1; }, hold = function (d, met) { o.fix.push([d, d.tgt, met]); d.tgt = 99; };   /* judged here already: the old rule must not judge it again */
+  S.teams.forEach(function (t) {
+    var p = t.spxP; if (!p) return; var pos = T.indexOf(t) + 1, P = spoPicks(S, t);
+    var one = function (d) {
+      if (!d) return d; var nd = P[d.n];
+      if (nd) { nd = JSON.parse(JSON.stringify(nd)); if (nd.n !== d.n) bye(t, d); hold(nd, 0); o.news.push([t, nd, d]); return nd; }
+      if (!d.k || d.from > S.season) return d;
+      if (d.end < N) { if (d.ref) d.v = d.ref; return d; }
+      if (pos > d.tgt && d.k === 'res') { spxNews(S, t, d, 'leave'); bye(t, d); return null; }
+      if (pos > d.tgt && d.k === 'bld') { d.v = spoR(d.v * SPO.bld.cut); hold(d, 0); o.news.push([t, d, null]); return d; }
+      hold(d, pos <= d.tgt ? 1 : 0); return d;
+    };
+    p.title = one(p.title); p.partners = (p.partners || []).map(one).filter(Boolean);
+  });
+  return o;
+}
+function spoPost(S, o) {
+  o.fix.forEach(function (x) { x[0].tgt = x[1]; x[0].met = x[2]; });
+  o.news.forEach(function (x) {
+    var t = x[0], d = x[1], w = x[2], head = !w ? d.n + ' pays ' + t.name + ' less' : w.n === d.n ? d.n + ' stays with ' + t.name : d.n + ' signs with ' + t.name, sub = !w ? 'The team missed the goal in the deal, so the money drops by a fifth.' : 'A deal to S' + d.end + ' worth about $' + Math.round(d.v) + 'M a year. ' + (d.k === 'res' ? 'It pays extra for good results, and it wants P' + d.tgt + '.' : d.k === 'bld' ? 'It also builds the ' + P3_BLD[d.b][1].toLowerCase() + ' every winter.' : 'It wants P' + d.tgt + ' or better.') + (w.n !== d.n ? ' It takes the place of ' + w.n + '.' : '');
+    pushNews(S, { k: 'garage', kick: 'SPONSOR', t: t.id, s: S.season + 1, r: 0, head: head, sub: sub });
+  });
+  if (S.mgr && S.mgr.spo) S.mgr.spo = null;
+}
+/* the building work: every winter of the deal, after the winter's ageing; a building near the top gives its turn to the weakest one */
+function spoBuild(S) {
+  if (!spxOn(S)) return;
+  S.teams.forEach(function (t) {
+    var p = t.fac && fac4On(S) ? facParts(t) : null; if (!p || !t.spxP) return;
+    [t.spxP.title].concat(t.spxP.partners || []).forEach(function (d) {
+      if (!d || d.k !== 'bld' || d.from > S.season || d.end < S.season || d.did === S.season) return; d.did = S.season;
+      var k = p[d.b] < SPO.bld.top ? d.b : ['wt', 'sim', 'fab'].sort(function (a, b) { return p[a] - p[b]; })[0], a = Math.min(d.add, 5 - p[k]); if (a < 0.05) return;
+      p[k] += a; t.fac.lvl = (p.wt + p.sim + p.fab) / 3;
+      pushNews(S, { k: 'garage', kick: 'FACTORY', t: t.id, s: S.season, r: 0, head: d.n + ' helps ' + t.name + ' build', sub: P3_BLD[k][1] + ' +' + a.toFixed(1) + ', now ' + p[k].toFixed(1) + ' of 5.' });
+    });
+  });
+}
+/* race money of a results deal */
+function spoRace(S, R) {
+  if (!spxOn(S) || !R || !R.cls) return;
+  R.cls.forEach(function (x) {
+    var d = (x.car || x).d, t = d ? S.teams[d.team] : null, p = t && t.spxP; if (!p || !t.fin || x.dnf || x.pos > 10) return;
+    [p.title].concat(p.partners || []).forEach(function (q) { if (!q || !q.pay || q.from > S.season) return; var a = spoPays(q, x.pos); if (!a) return; t.fin.cash += a; t.fin.spxBonus = (t.fin.spxBonus || 0) + a; t.fin.paidSp = (t.fin.paidSp || 0) + a; q.got = spoR((q.got || 0) + a); });
+  });
+}
+function spoPays(q, pos) { return !q.pay ? 0 : q.pay[1] * (q.pay[0] === 'pod' ? (pos === 1 ? 2 : pos <= 3 ? 1 : 0) : pos <= 3 ? 3 : pos <= 10 ? 1 : 0); }
+/* ---------- next season's budget, before the winter (the sum of finSeason) ---------- */
+function spoFund(S, t) {
+  var f = t.fin, pos = teamStandings(S).indexOf(t), P = spoPicks(S, t), nx = drvNext(S, t).map(function (u) { return S.drivers.filter(function (d) { return d.uid === u; })[0]; }).filter(Boolean), sp = spxSum(S, t) + (nx.length === 2 ? nx.reduce(function (a, d) { return a + spxBack(S, d); }, 0) : spxBackSum(S, t)), ob = golOb(S), cash = f.cash;
+  if (ob && golObNow(S, t, ob).ok) cash += GOL.cash;   /* the board pays its goal at the end of the season */
+  spoSlots(S, t).forEach(function (sl) { sp += (P[sl.d.n] || sl.of[0].d).v - sl.d.v; });
+  var pay = leadOn(S, S.season + 1) ? teamPayroll(S, t).st + leadDriverRef(S) : finPayroll(S, t), wb = 0; S.drivers.forEach(function (d) { var c = d.team === t.id ? conOf(S, d) : null; if (c && c.wb && d.wins) wb += d.wins * c.wb; });
+  var raw = FIN.prize[pos] + sp - FIN.ops - pay - finAcad(S, t) + clamp(cash, 0, 0.25 * FIN.cap) * 0.7 - Math.max(0, -cash) * 1.25 - (f.debt || 0) - (f.bonus || 0) - wb - (f.paidPz || 0);
+  return { raw: raw, fund: finEff(Math.max(finFloor(S, S.season + 1), raw)) };
+}
+/* ---------- the page ---------- */
+function spoOn(S, t) { return P3.st.spov !== 'all' && spoTeam(S) === t && spoSlots(S, t).length > 0; }
+function spoHow(d) { return d.k === 'bld' ? ', builds with you' : !d.pay ? '' : ', ' + (d.pay[0] === 'pod' ? spoM(d.pay[1]) + ' a podium' : spoM(d.pay[1]) + ' a points finish'); }
+var SPO_K = { stay: 'They stay', 'new': 'A new name', res: 'Paid by results', bld: 'They build with you', safe: 'Long and calm' };
+function spoCard(S, t, sl, si, o, j, cap, pick) {
+  var d = o.d, ex, note, on = pick && pick.n === d.n, now = Math.round(sl.d.v), v = Math.round(d.v), N = S.season + 1;
+  var cols = '<div class="sfpic"><div class="sfcol"><div><b>' + p3M(now) + '</b><i style="height:' + (now / Math.max(now, v) * 76).toFixed(0) + '%"></i>S' + S.season + '</div><div><b>' + p3M(v) + '</b><i style="height:' + (v / Math.max(now, v) * 76).toFixed(0) + '%"></i>S' + N + '</div></div></div>';
+  if (o.k === 'stay') { ex = '<small>' + (sl.met ? 'You met their goal' : 'You missed their goal') + '</small><b>' + (v === now ? 'Same money as now' : spoM(Math.abs(v - now)) + (v > now ? ' more' : ' less') + ' than now') + '</b>' + cols; note = d.tgt > teamStandings(S).indexOf(t) + 1 ? 'Easy goal' + (cap && v > now ? ', but the extra money is over your cap.' : ', and the same people as before.') : 'The same people as before.'; }
+  else if (o.k === 'new') { ex = '<small>' + esc(sl.d.n) + (sl.why === 'left' ? ' walks away' : ' does not sign again') + '</small><b>The same kind of deal</b>' + cols; note = 'Nothing extra to win, nothing extra to lose.'; }
+  else if (o.k === 'res') { var pod = d.pay[0] === 'pod'; ex = '<small>On top, during the season</small><div class="sfpic">' + p3I('podium') + '</div><div class="sfrow"><span><b>+' + spoM(d.pay[1]) + '</b>' + (pod ? 'each podium' : 'each car in the points') + '</span><span><b>+' + spoM(d.pay[1] * (pod ? 2 : 3)) + '</b>' + (pod ? 'each win' : 'each podium') + '</span></div><small>Your S' + S.season + ' results would pay <b>' + spoM(o.last) + '</b></small>'; note = 'Miss the goal and they leave after the season.'; }
+  else if (o.k === 'bld') { var B = P3_BLD[d.b], a = Math.min(d.add, 5 - o.lv); ex = '<small>Every winter, ready for round 1</small><b>' + B[1] + ' +' + a.toFixed(1) + '</b><div class="sfpic">' + p3I(B[0]) + '</div><div class="sfbar"><span>Now ' + o.lv.toFixed(1) + ' of 5</span><span>+' + a.toFixed(1) + '</span><u><i style="width:' + (o.lv * 20).toFixed(0) + '%"></i><i style="width:' + (a * 20).toFixed(0) + '%"></i></u></div>'; note = 'Miss the goal and the money drops by a fifth.'; }
+  else { ex = '<small>Signed once, then peace</small><b>Four seasons</b><div class="sfpic">' + p3I('shield') + '</div>'; note = 'Less money, but the easiest goal.'; }
+  return '<section class="cd sfo k-' + o.k + (on ? ' on' : '') + '"><header><div><small>' + SPO_K[o.k] + '</small><b>' + esc(d.n) + '</b></div><s>' + p3Spon(d.n) + '</s></header><div class="sfm"><strong>' + p3M(v) + '</strong><small>a year</small></div><div class="sfx">' + ex + '</div><div class="sff"><div><small>Wants</small><b>' + (d.tgt === 1 ? 'The title' : 'Top ' + d.tgt) + '</b></div><div><small>Deal to</small><b>S' + d.end + '</b></div></div><p class="sfn">' + note + '</p>' +
+    '<button class="sfgo" data-act="spo-sign" data-v="' + si + '|' + j + '" aria-pressed="' + !!on + '">' + (on ? 'Signed' : 'Sign ' + esc(d.n.split(' ')[0])) + '</button></section>';
+}
+function spoPage(S, t) {
+  var L = spoSlots(S, t), P = spoPicks(S, t), i = +P3.st.spoi || 0, nx = -1; L.some(function (x, k) { if (!P[x.d.n]) { nx = k; return true; } return false; }); if (!L[i]) i = Math.max(0, nx);
+  var F = spoFund(S, t), cap = F.raw > FIN.cap, sl = L[i], left = L.filter(function (x) { return !P[x.d.n]; }).length, N = S.season + 1, plus = finEff(Math.max(0, F.raw) + 10) - finEff(Math.max(0, F.raw));
+  var tabs = L.map(function (x, k) { var q = P[x.d.n]; return '<button class="sftb ' + (k === i ? 'on ' : '') + (q ? 'sg' : '') + '" data-act="spo-slot" data-v="' + k + '" aria-pressed="' + (k === i) + '"><s>' + p3Spon((q || x.d).n) + '</s><span><b>' + esc((q || x.d).n) + '</b><small>' + (q ? 'Signed to S' + q.end : k === i ? 'Pick one offer' : p3Pl(x.of.length, 'offer')) + '</small></span></button>'; }).join('');
+  var rows = [t.spxP.title].concat(t.spxP.partners || []).filter(Boolean).map(function (d) { var q = P[d.n], e = L.some(function (x) { return x.d === d; }); return '<p><span>' + esc((q || d).n) + '</span><b>' + (q ? 'S' + q.end : e ? '?' : 'S' + d.end) + '</b></p>'; }).join('');
+  return '<div class="sof"><div class="sfl"><section class="cd sfs"><h3>' + (left ? p3Pl(left, 'deal') + ' to sign' : 'All signed') + '<button data-act="p3-set" data-v="spov|all">All money</button></h3><div class="sft n' + L.length + '">' + tabs + '</div><p class="sfn">' + (left ? 'Leave one open and it sorts itself out in the winter.' : 'You can still change your mind until the winter.') + '</p></section>' +
+    '<section class="cd sfb"><h3>Budget for S' + N + '</h3><p><b>About ' + p3M(Math.round(F.fund)) + '</b><span>' + p3M(FIN.cap) + ' cap</span></p><u><i style="width:' + clamp(F.fund / FIN.cap * 100, 0, 100).toFixed(0) + '%"></i></u>' + (cap ? '' : '<p class="sfn">A tenth of it can go to staff.</p>') + '<div class="sfw"><span>$10M more a year<b class="' + (plus < 9 ? 'n' : 'y') + '">+' + spoM(plus) + '</b></span><span>$10M in race money<b class="y">+$10M</b></span></div><h3>Your partners</h3><div class="sfw yr">' + rows + '</div></section></div><div class="sfof n' + sl.of.length + '" data-k="spo">' + sl.of.map(function (o, j) { return spoCard(S, t, sl, i, o, j, cap, P[sl.d.n]); }).join('') + '</div></div>';
+}
+/* the link back from the money page */
+function spoLink(S, t) { if (spoTeam(S) !== t) return ''; var n = spoSlots(S, t).length, o = n ? spoOpenN(S, t).length : 0; return n ? '<button data-act="p3-set" data-v="spov|" class="sflk">' + (o ? p3Pl(o, 'deal') + ' to sign' : 'Your new deals') + '</button>' : ''; }
+(function () {
+  if (typeof spxUsed === 'function') { var u0 = spxUsed; spxUsed = function (S) { var u = u0.apply(this, arguments); if (SPO_GONE) Object.keys(SPO_GONE).forEach(function (id) { u['~' + id] = Object.assign({}, SPO_GONE[id]); }); return u; }; }
+  if (typeof spxWinter === 'function') { var w0 = spxWinter; spxWinter = function (S, first) {
+    if (first || SPO.off || !S.spx) return w0.apply(this, arguments); var o = null; try { o = spoPre(S); SPO_GONE = o.gone; } catch (e) { p3Fail('sponsors', e); }
+    try { return w0.apply(this, arguments); } finally { SPO_GONE = null; if (o) spoPost(S, o); }
+  }; }
+  if (typeof startNewSeason === 'function') { var s0 = startNewSeason; startNewSeason = function (S) { var r = s0.apply(this, arguments); try { if (r !== false) spoBuild(S); } catch (e) { p3Fail('sponsor building', e); } return r; }; }
+  if (typeof finishRace === 'function') { var f0 = finishRace; finishRace = function (S, R) { try { spoRace(S, R); } catch (e) { } return f0.apply(this, arguments); }; }
+  /* a goal you chose is not made easier when the new car is slow */
+  if (typeof sprReal === 'function') { var r0 = sprReal; sprReal = function (S, t, d) { return d && (d.k === 'res' || d.k === 'bld') ? 1 : r0.apply(this, arguments); }; }
+  if (typeof spxPackLine === 'function') { var l0 = spxPackLine; spxPackLine = function (S, t) { var p = t.spxP, x = [p.title].concat(p.partners || []).filter(function (d) { return d && (d.k === 'res' || d.k === 'bld'); }).map(function (d) { return d.n + (d.k === 'res' ? ' pays by results (' + spoHow(d).slice(2) + ', ' + spoM(d.got || 0) + ' paid so far) and leaves if the target is missed' : ' builds the ' + P3_BLD[d.b][1].toLowerCase() + ' every winter (+' + d.add + ' a level) and pays a fifth less if the target is missed'); }); return l0.apply(this, arguments) + (x.length ? '; ' + x.join('; ') : ''); }; }
+  if (typeof A !== 'undefined') {
+    A['spo-slot'] = function (d) { P3.st.spoi = d.v; render(); };
+    A['spo-sign'] = function (d) { var p = String(d.v).split('|'), t = spoTeam(S), r = spoSign(S, +p[0], +p[1]); if (!r) return; save(); if (r === 'on') { var P = spoPicks(S, t), L = spoSlots(S, t), k = -1; L.some(function (x, q) { if (!P[x.d.n]) { k = q; return true; } return false; }); if (k >= 0) P3.st.spoi = k; } render(); var e = document.querySelector('.sfof'); if (e && r === 'on') e.scrollTop = 0; };
+    var g0 = A['p3-go']; if (g0) A['p3-go'] = function () { P3.st.spov = ''; P3.st.spoi = ''; return g0.apply(this, arguments); };
+  }
 })();
 </script>
