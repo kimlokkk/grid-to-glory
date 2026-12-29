@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.9.0', date: '29 Dec 2026', save: 2 };
+var APEX = { ver: '3.9.1', date: '29 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.9.1', d: 'Awards in the story pack', date: '29 Dec 2026', l: [
+    'Manager career: the story pack of the last race now has the awards of the season that just ended, not the ones of the year before.'
+  ] },
   { v: '3.9.0', d: 'You pick your sponsors', date: '29 Dec 2026', l: [
     'Manager career: when a sponsor deal ends, you now get two or three offers for it. Go to Team, Money after the last race and sign before the winter.',
     'They stay: the same sponsor again. Paid by results: less money and a hard goal, but extra for every podium and win, and they leave if you miss it.',

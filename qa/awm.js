@@ -25,6 +25,9 @@ const path = require('node:path');
         const a = (S.awards || []).filter(x => x.s === s0)[0], mine = a ? a.list.filter(x => x.t === t.short && x.k !== 'under').length : -1;
         o.winter = { season: S.season, granted: !!a, mine, news: (S.news || []).filter(n => n.kick === 'ANNUAL AWARDS' && n.s === S.season).length };
         UI.mtab = 'sea'; A['hub-section']({ v: 'awards' }); o.next = { title: (document.querySelector('.awm-gala small') || {}).textContent || '', cab: (document.querySelector('.awm-cab .tg-tag') || {}).textContent || '' };
+        /* 3.9.1: the story pack after the last race has this season's awards, also with an old season summary in the save */
+        o.pack0 = awPackText(S); S.lastSummary = S.lastSummary || { rec: {} }; while (S.round < seasonRounds(S)) { S.mgr.hh = null; mgrRace(S); }
+        o.pack = awPackText(S); o.packN = 'Annual awards S' + S.season + ' '; o.page = (p3AwOf(S, S.season) || { list: [] }).list.every(x => o.pack.indexOf(x.n + ' ' + x.w) >= 0);
         return o;
       });
       ck(tag + ': no gala before the season is over', !r.early, r);
@@ -32,6 +35,7 @@ const path = require('node:path');
       ck(tag + ': Season > Awards shows the gala and the trophy cabinet, the page fits', r.view.tab === 'sea' && /Awards\*/.test(r.view.nav) && r.view.gala && r.view.cab && r.view.wide && r.back, r.view);
       ck(tag + ': the winter gives the awards and puts them in the news (one item per team award, or one line)', r.winter.season > 0 && r.winter.granted && r.winter.news === Math.max(1, r.winter.mine), r.winter);
       ck(tag + ': next season, Awards shows last season\'s gala', /Season \d+/.test(r.next.title) && /awards/.test(r.next.cab), r.next);
+      ck(tag + ': the story pack has the awards of the season that just ended, the same as the page', /^Annual awards S/.test(r.pack0) && r.pack.indexOf(r.packN) === 0 && r.page, [r.pack0.slice(0, 40), r.pack.slice(0, 60), r.page]);
       await pg.close();
     }
   } catch (e) { errors.push(String(e && e.stack || e)); }
