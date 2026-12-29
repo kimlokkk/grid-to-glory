@@ -1,6 +1,14 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.9.2', date: '29 Dec 2026', save: 2 };
+var APEX = { ver: '3.10.0', date: '29 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.10.0', d: 'Pages for drivers and teams, and a real scouting file', date: '29 Dec 2026', l: [
+    'Manager career, computer and phone: a tap on a driver or a team now opens a full page, with a Back button, instead of the old popup.',
+    'A driver of the F1 grid shows everything: his season race by race, his career, his team-mate, his awards, and if he would sign for you.',
+    'A driver of F2 or F3, or a reserve, has a scouting file. Black bars cover what nobody has seen yet. A scout sees his level after 2 races, his strengths after 5 and everything after 9.',
+    'Scouts no longer follow the F1 grid, because you can see those drivers already. A scout comes home when a file is complete, and you get a message.',
+    'A complete file gives a closer estimate of how good a young driver can get.',
+    'A season starts with one story about the three best F1 drivers whose contracts end.'
+  ] },
   { v: '3.9.2', d: 'Fix: an empty to-do list', date: '29 Dec 2026', l: [
     'Manager career on a computer: when nothing needs you, the to-do list on Home shows its one line again, not a huge medal.'
   ] },

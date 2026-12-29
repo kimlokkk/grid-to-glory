@@ -50,7 +50,8 @@ function p3Set(key, url) {
 }
 function p3Pump() {
   if (P3.busy) return;
-  for (var i = 0; i < P3.queue.length; i++) if (P3.art[P3.queue[i].split('|')[0].split('@')[0]]) break;
+  /* the pictures on the page you look at first, then the ones left over from the page before (3.10.0) */
+  for (var i = P3.queue.length, j = 0; j < P3.queue.length; j++) if (P3.art[P3.queue[j].split('|')[0].split('@')[0]]) { if (i > j) i = j; if (document.querySelector('[data-p3="' + P3.queue[j] + '"]')) { i = j; break; } }
   if (i >= P3.queue.length) return;
   var key = P3.queue.splice(i, 1)[0], p = key.split('|'), nm = p[0].split('@'), b64 = P3.art[nm[0]];
   if (p.length === 1 && !nm[1]) { p3Set(key, URL.createObjectURL(new Blob([p3Bytes(b64)], { type: 'image/webp' }))); p3Pump(); return; }

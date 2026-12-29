@@ -7,8 +7,8 @@
       rail of cards, a few at first with "more" at the end. A tap opens the scout report.
    2. What you know of a driver comes in four levels. Unknown: a rating band, no potential. Seen: the rating, a range of stars
       and his type. Scouted: every attribute, the stars, his contract. Full file: the ceiling as a number and the Paddock file.
-      A driver on the F1 grid starts as Seen (he is on television every week); one you raced against starts as Scouted; your
-      own drivers are a full file. Watching a driver (SCT.slots scouts) adds a point each race your team runs: SCT.need points
+      A driver on the F1 grid is a full file (since 3.10.0: he is on television every week); one who raced there before starts as
+      Scouted; your own drivers are a full file. Watching a driver (SCT.slots scouts) adds a point each race your team runs: SCT.need points
       lift him one level. What a scout learns stays learned.
    3. Rumours (the player's choice "B"): an offer to another team's driver makes the news once a season (the approach, then
       his answer). No effect on the answer. At the start of a season, a watched driver whose contract ends that year is flagged.
@@ -30,10 +30,10 @@ function sctMine(S, d) { var t = drvTeam(S); return !!(t && d.team === t.id && w
 /* what he is known for before any scouting */
 function sctBase(S, d) {
   if (sctMine(S, d)) return 3;
-  var w = sctWhere(S, d), m = S.mgr, last = (m.since || S.season) - 1;
+  var w = sctWhere(S, d); if (w && w.l === 'f1' && !w.res) return 3;   /* 3.10.0: he races on television every week, nothing to scout */
+  var m = S.mgr, last = (m.since || S.season) - 1;
   var raced = (d.worldHistory || []).some(function (h) { return h.league === 'f1' && h.starts > 0 && h.season <= last && h.season >= last - 8; });
-  if (raced) return 2;
-  return w && w.l === 'f1' && !w.res ? 1 : 0;
+  return raced ? 2 : 0;
 }
 function sctSteps(p) { var n = 0; SCT.need.forEach(function (x) { if ((p || 0) >= x) n++; }); return n; }
 function sctLevel(S, d) { var st = sctState(S); return Math.min(3, sctBase(S, d) + sctSteps(st.p[d.uid])); }
@@ -42,6 +42,8 @@ function sctToNext(S, d) {
   var st = sctState(S), b = sctBase(S, d), p = st.p[d.uid] || 0; if (b + sctSteps(p) >= 3) return null;
   var nx = SCT.need.filter(function (x) { return x > p; })[0]; return nx == null ? null : nx - p;
 }
+/* 3.10.0: a scout comes home when the file is full (or the driver races in F1, or stopped); gives the drivers he left */
+function sctTidy(S) { if (!sctOn(S)) return []; var st = sctState(S), out = []; st.w = st.w.filter(function (u) { var d = sctFind(S, u); if (d && sctLevel(S, d) < 3) return true; if (d) out.push(d); return false; }); return out; }
 function sctWatched(S, uid) { return sctState(S).w.indexOf(uid) >= 0; }
 /* a rating band for an unknown driver: 6 wide, placed by a fixed hash so it never gives the number away */
 function sctBand(d) { var o = ovr(d), off = 1 + Math.floor(hashS(d.uid + '|sctb') * 5); return [o - off, o - off + 6]; }
@@ -184,6 +186,7 @@ function sctReport(S, d) {
 function sctRace(S) {
   if (!sctOn(S)) return; var st = sctState(S), k = S.season + ':' + S.round; if (st.last === k) return; st.last = k;
   st.w.forEach(function (u) { st.p[u] = (st.p[u] || 0) + 1; });
+  sctTidy(S).forEach(function (d) { var w = sctWhere(S, d); if (w && w.l === 'f1' && !w.res) return; pushNews(S, { k: 'garage', kick: 'SCOUTING', t: drvTeam(S).id, head: 'Your scouts know ' + d.name + ' now', sub: 'His file is complete. The scout is free for another driver.' }); });
 }
 /* rumours: an offer to another team's driver, once a season (the approach, then his answer) */
 function sctRumour(S, uid, a) {
@@ -194,9 +197,10 @@ function sctRumour(S, uid, a) {
 }
 /* the start of a season: watched drivers whose contracts end this year are on the market now */
 function sctSeason(S) {
-  if (!sctOn(S)) return; var st = sctState(S), t = drvTeam(S);
-  st.w.forEach(function (u) { var d = sctFind(S, u); if (!d || !d.con || d.con.end !== S.season || d.team === t.id || st.fl[S.season + ':' + u]) return; var w = sctWhere(S, d); if (!w || w.l !== 'f1' || w.res) return;
-    st.fl[S.season + ':' + u] = 1; pushNews(S, { k: 'garage', kick: 'SCOUTING', t: t.id, r: 0, head: d.name + '\u2019s contract ends this season', sub: 'Your scouts flag it: he is on your market from now until the winter.' }); });
+  if (!sctOn(S)) return; var st = sctState(S), t = drvTeam(S); sctTidy(S);
+  /* the best race drivers whose contracts end this year, in one story (3.10.0: no scout needed for them) */
+  var L = worldView(S, 'f1').drivers.filter(function (d) { return d && d.con && d.con.end === S.season && d.team !== t.id; }).sort(function (a, b) { return ovr(b) - ovr(a); }).slice(0, 3).map(function (d) { return d.name; });
+  if (L.length && !st.fl[S.season + ':mk']) { st.fl[S.season + ':mk'] = 1; pushNews(S, { k: 'garage', kick: 'SCOUTING', t: t.id, r: 0, head: 'On the market this season: ' + (L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' : '') + L[L.length - 1], sub: 'Their contracts end in the winter. You can talk to them all season.' }); }
   Object.keys(st.fl).forEach(function (k) { if (+k.split(':')[0] < S.season - 2) delete st.fl[k]; });
   Object.keys(st.n).forEach(function (k) { if (+k.split(':')[0] < S.season - 2) delete st.n[k]; });
 }
@@ -217,8 +221,8 @@ function sctSeason(S) {
   A['sct-more'] = function () { UI.sctN = (UI.sctN || SCT.first) + SCT.more; render(); };
   A['sct-open'] = function (d) { var x = sctFind(S, d.v); if (!x) return; showModal(sctReport(S, x)); };
   A['sct-watch'] = function (d) {
-    var p = String(d.v).split('|'), u = p[0], st = sctState(S), i = st.w.indexOf(u);
-    if (i >= 0) st.w.splice(i, 1); else if (st.w.length >= SCT.slots) { toast('All ' + SCT.slots + ' scouts are busy. Stop watching someone first.'); return; } else st.w.push(u);
+    var p = String(d.v).split('|'), u = p[0], st = sctState(S), i, y = sctFind(S, u); sctTidy(S); i = st.w.indexOf(u);
+    if (i >= 0) st.w.splice(i, 1); else if (!y || sctLevel(S, y) >= 3) { toast(y ? 'You already know all about ' + y.name + '.' : 'He is gone.'); return; } else if (st.w.length >= SCT.slots) { toast('All ' + SCT.slots + ' scouts are busy. Stop watching someone first.'); return; } else st.w.push(u);
     save(); if (p[1] === 'm') { var x = sctFind(S, u); if (x) showModal(sctReport(S, x)); render(); return; } render();
   };
   /* offer / undo from the report: the same actions as the cards, then the report again */

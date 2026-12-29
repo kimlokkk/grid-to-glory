@@ -1090,3 +1090,10 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - Why not simply more money: above the $80M cap only 20% counts (S29 save: +$20M gives +$4M, -$20M costs $25M).
 - S29R22 save, 16 full S30 seasons per option (auto): stay 275 pts, results 287 (+$23M race money), building 305 with simulator 2.6 to 3.8 and factory 3.1 to 4.0, but only $17M cash left instead of $50M. No option is clearly best.
 - QA: qa/spo.js.
+
+## 3.10.0 (29 Dec 2026): pages for drivers, teams and scouting files (src/pg227.js, src/p3/pg.css, prefix q7)
+- Manager career with the 3.1 screens only (`pgOn()`), computer and phone. `P3.st.pg` is the trail ({k:'d',u} / {k:'t',l,i}); the page is drawn instead of the tab while the trail has entries. Every old way in (`pd-driver`, `prof`, `pd-team`, `tprof`, `season-team`, `world-driver`, `sct-open`) is redirected; menu and tab actions clear the trail. The driver career and `P3.on = false` keep the popups. Staff still use `pd-staff`.
+- F1 race drivers: `sctBase` is 3 (known). Everybody else has a file: level 0 bands and black bars, 1 rating and one note, 2 attributes, 3 all. "Drives like" (`pgLike`) = nearest F1 driver by the shape of the six attributes; notes come from the best and worst attributes.
+- `sctTidy` frees scouts from drivers who are known, on the F1 grid or gone. `sctRace` tells you when a file is complete. A full file narrows `p3Reach` to about one point for drivers up to 25. `sctSeason` = one market story with the best three F1 drivers whose contracts end.
+- `p3Pump` paints the pictures of the open page first.
+- QA: qa/pg.js; qa/sct.js follows the new season story.

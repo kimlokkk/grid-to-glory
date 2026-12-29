@@ -38,10 +38,11 @@ const path = require('node:path');
       if (tgt) { a1 = drvOffer(S, tgt.uid, 'sign', 1, 'fair'); a2 = drvOffer(S, tgt.uid, 'sign', 1, 'fair'); }
       const rum = (S.news || []).slice(0, (S.news || []).length - n0).filter(n => n.kick === 'RUMOUR' || n.kick === 'TRANSFER');
       o.rumour = { have: !!tgt, a1: a1 && a1.yes, n: rum.length, kinds: rum.map(n => n.kick) };
-      /* the season flag: a watched driver whose contract ends next season */
+      /* the season story: who is on the market, the best three of the F1 grid (3.10.0; before: one story for each watched driver) */
       const run = worldView(S, 'f1').drivers.find(d => d.team !== t.id && d.con && d.con.end === S.season + 1);
       if (run) { sctState(S).w = [run.uid]; while (S.round < seasonRounds(S)) mgrRace(S); endSeason(S); startNewSeason(S, null, null); if (S.mgr.offer) mgrAccept(S); }
-      o.flag = { have: !!run, news: (S.news || []).some(n => n.kick === 'SCOUTING' && run && n.head.indexOf(run.name) === 0 && n.s === S.season) };
+const me = drvTeam(S), top = worldView(S, 'f1').drivers.filter(d => d.team !== me.id && d.con && d.con.end === S.season).sort((a, b) => ovr(b) - ovr(a)).slice(0, 3), st = (S.news || []).filter(n => n.kick === 'SCOUTING' && n.s === S.season && /^On the market this season: /.test(n.head));
+      o.flag = { have: top.length > 0, n: st.length, all: st.length === 1 && top.every(d => st[0].head.includes(d.name)), head: st[0] && st[0].head, top: top.map(d => d.name) };
       /* switched off: the old market strip */
       SCT.off = true; UI.mtab = 'drv'; render(); o.off = /Driver market/.test(document.getElementById('app').innerHTML) && !/data-act="sct-open"/.test(document.getElementById('app').innerHTML); SCT.off = false;
       const T = migrate(JSON.parse(JSON.stringify(S))); o.reload = !!(T.mgr.sct && T.mgr.sct.v === 1);
@@ -58,7 +59,7 @@ const path = require('node:path');
     ck('the report hides what is not known (stars, attributes) and shows the ceiling only at Full file', r.rep[0].q && r.rep[0].lock && !r.rep[0].ceil && r.rep[3].ceil && !r.rep[3].lock, JSON.stringify(r.rep));
     ck('what a scout learned stays learned after unwatching', r.keep, r.keep);
     ck('an offer makes one rumour a season (approach or deal)', r.rumour.have && (r.rumour.n >= 1 && r.rumour.n <= 2 && !(r.rumour.n === 2 && r.rumour.kinds[0] === r.rumour.kinds[1])), JSON.stringify(r.rumour));
-    ck('a watched driver whose contract ends this season is flagged at the start of it', r.flag.have && r.flag.news, JSON.stringify(r.flag));
+    ck('the season starts with one story: the best three of the F1 grid whose contracts end', r.flag.have && r.flag.all, JSON.stringify(r.flag));
     ck('switched off: the old market strip', r.off, r.off);
     ck('the scouting record survives a save and reload', r.reload, r.reload);
   } catch (e) { errors.push(String(e && e.stack || e)); }
