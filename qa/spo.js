@@ -66,6 +66,11 @@ const path = require('node:path');
     ck('goal missed: paid by results leaves, building pays a fifth less, the goal is not eased', !r.miss.res && r.miss.v === 16 && r.miss.sl && r.miss.tgt === r.missT, [r.miss, r.missT]);
     ck('computer page: offers, sign, next deal, all signed, all money and back', r.page.cards >= 2 && r.page.tabs === 2 && r.page.next && r.page.done && r.page.home && r.page.all && r.page.back, r.page);
     ck('nothing is cut off on the page, no page errors', r.fit && !r.err.length, [r.fit, r.err]);
+    /* 3.9.2: with nothing to do, Home says so on one line beside a small medal */
+    const em = await pg.evaluate(() => {
+      const T0 = p3Todo; p3Todo = function () { const x = T0.apply(this, arguments); x.need = []; return x; }; A['p3-go']({ v: 'hq||' });
+      const e = document.querySelector('.p3ok'), i = e && e.firstElementChild.getBoundingClientRect(), t = e && e.lastElementChild.getBoundingClientRect(), o = e ? { i: i.width, w: t.width, h: t.height } : null; p3Todo = T0; return o; });
+    ck('nothing to do: a small medal and one line of text', em && em.i > 20 && em.i <= 40 && em.w > 120 && em.h < 40, em);
     for (const [w, h] of [[390, 844], [360, 640]]) {
       const p2 = await browser.newPage({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true }); p2.on('pageerror', e => errors.push(e.message));
       await p2.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href); await p2.waitForFunction(() => STORE.ready);

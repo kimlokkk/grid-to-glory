@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.9.1', date: '29 Dec 2026', save: 2 };
+var APEX = { ver: '3.9.2', date: '29 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.9.2', d: 'Fix: an empty to-do list', date: '29 Dec 2026', l: [
+    'Manager career on a computer: when nothing needs you, the to-do list on Home shows its one line again, not a huge medal.'
+  ] },
   { v: '3.9.1', d: 'Awards in the story pack', date: '29 Dec 2026', l: [
     'Manager career: the story pack of the last race now has the awards of the season that just ended, not the ones of the year before.'
   ] },
