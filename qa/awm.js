@@ -25,8 +25,8 @@ const path = require('node:path');
         const a = (S.awards || []).filter(x => x.s === s0)[0], mine = a ? a.list.filter(x => x.t === t.short && x.k !== 'under').length : -1;
         o.winter = { season: S.season, granted: !!a, mine, news: (S.news || []).filter(n => n.kick === 'ANNUAL AWARDS' && n.s === S.season).length };
         UI.mtab = 'sea'; A['hub-section']({ v: 'awards' }); o.next = { title: (document.querySelector('.awm-gala small') || {}).textContent || '', cab: (document.querySelector('.awm-cab .tg-tag') || {}).textContent || '' };
-        /* 3.9.1: the story pack after the last race has this season's awards, also with an old season summary in the save */
-        o.pack0 = awPackText(S); S.lastSummary = S.lastSummary || { rec: {} }; while (S.round < seasonRounds(S)) { S.mgr.hh = null; mgrRace(S); }
+        /* 3.9.1: the story pack after the last race has this season's awards */
+        o.pack0 = awPackText(S); while (S.round < seasonRounds(S)) { S.mgr.hh = null; mgrRace(S); }
         o.pack = awPackText(S); o.packN = 'Annual awards S' + S.season + ' '; o.page = (p3AwOf(S, S.season) || { list: [] }).list.every(x => o.pack.indexOf(x.n + ' ' + x.w) >= 0);
         return o;
       });

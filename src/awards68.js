@@ -85,9 +85,9 @@ function awGalaHTML() {
 }
 function awPackText(S) {
   var a = (S.awards || []).filter(function (x) { return x.l === leagueOf(S); }).slice(-1)[0];
-  /* 3.9.1: a manager career keeps the last summary of the driver days, so it is not asked there */
+  /* 3.9.1: a manager career is stored as a year out for the driver (S.sit), but its season has awards all the same */
   /* 2.7.5: the season is over but not closed yet (the review, before Start season): the awards as the review shows them */
-  if (S.mode === 'pro' && !S.sit && S.round >= seasonRounds(S) && (S.mgr || !S.lastSummary) && !(a && a.s === S.season)) {
+  if (S.mode === 'pro' && (S.mgr || !S.sit) && S.round >= seasonRounds(S) && !S.lastSummary && !(a && a.s === S.season)) {
     var live = awList(S); if (live.length) a = { s: S.season, list: live.map(function (x) { return { n: x.name, w: x.who, t: x.team, v: x.stat, m: x.mine ? 1 : 0 }; }), open: 1 };
   }
   if (!a) return '';
