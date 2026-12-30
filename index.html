@@ -13963,13 +13963,14 @@ function xpNudgeHTML(cls) {
   return '<div class="' + (cls || '') + ' card spon-b"><div><b>' + S.xp + ' XP to spend</b><span>Spend earned XP on skill training in the Driver tab.</span></div><button class="btn sm pri" data-act="tab" data-v="aku">Train</button></div>';
 }
 /* ===== Sejarah litar: pemenang, pole, lap terpantas dan keputusan pemain di setiap litar, musim demi musim. ===== */
+var TH_KEEP = 200;   /* seasons kept at each circuit */
 function thRecord(S, R, P) {
   if (!R || R.ci == null) return;
   var w = R.cls.filter(function (x) { return x.pos === 1 && !x.dnf; })[0], pl = R.cls.filter(function (x) { return x.car.grid === 1; })[0], fd = R.fl && R.fl.di >= 0 ? S.drivers[R.fl.di] : null;
   var pk = function (x) { var d = x.car.d, t = S.teams[d.team]; return { n: d.name, c: d.code, t: t ? t.short : '', tc: t ? t.color : '#888' }; };
   var rec = { s: S.season, lg: S.mode === 'pro' ? leagueOf(S) : undefined, w: w ? pk(w) : null, pl: pl ? pk(pl) : null, fl: fd ? { n: fd.name, c: fd.code, tc: S.teams[fd.team] ? S.teams[fd.team].color : '#888', t: R.fl.t > 0 ? R.fl.t : 0 } : null, me: P ? { p: P.dnf ? 0 : P.pos, g: P.car.grid, d: P.dnf ? 1 : 0 } : null };
   S.th = S.th || {}; var a = S.th[R.ci] = S.th[R.ci] || [];
-  a = a.filter(function (r) { return !(r.s === S.season && thLg(r) === thLg(rec)); }); a.push(rec); S.th[R.ci] = a.slice(-25);
+  a = a.filter(function (r) { return !(r.s === S.season && thLg(r) === thLg(rec)); }); a.push(rec); S.th[R.ci] = a.slice(-TH_KEEP);   /* 3.10.1: was 25 seasons (thk228.js) */
 }
 /* which league a circuit record belongs to: the record itself, else the player's league that season (older saves) */
 function thLg(r) { if (r.lg) return r.lg; if (S.mode !== 'pro') return leagueOf(S); var h = (S.hist || []).filter(function (x) { return x.season === r.s; })[0]; return h ? (h.league || 'f1') : leagueOf(S); }
@@ -14003,8 +14004,12 @@ function thStrip(ci) {
 }
 if (typeof A !== 'undefined') A['th'] = function (d) { showModal(thHTML(+d.v)); };
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.10.0', date: '29 Dec 2026', save: 2 };
+var APEX = { ver: '3.10.1', date: '30 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.10.1', d: 'Fix: your record at every track', date: '30 Dec 2026', l: [
+    'Your record at a track no longer shrinks in a long career. The game kept only the last 25 seasons of each track, so every race wiped an old one, with its win or podium.',
+    'A save that already lost some races gets your results back when you load it: races, wins and podiums at each track. The winner and the pole of a very old race can stay unknown.'
+  ] },
   { v: '3.10.0', d: 'Pages for drivers and teams, and a real scouting file', date: '29 Dec 2026', l: [
     'Manager career, computer and phone: a tap on a driver or a team now opens a full page, with a Back button, instead of the old popup.',
     'A driver of the F1 grid shows everything: his season race by race, his career, his team-mate, his awards, and if he would sign for you.',
@@ -19322,7 +19327,7 @@ function spTrack(S, ci, beforeSeason) {
     if (past.length) L.push('  History here (' + leagueOf(S).toUpperCase() + '): ' + past.map(function (r) { return 'S' + r.s + ' won by ' + (r.w ? r.w.n + ' (' + r.w.t + ')' : '?') + (r.pl ? ', pole ' + r.pl.n : ''); }).join('; ') + (st.top && st.top.n > 1 ? ' · most wins here: ' + st.top.name + ' x' + st.top.n : '') + (st.lap ? ' · lap record ' + fmtT(st.lap.t) + ' by ' + st.lap.n + ' (S' + st.lap.s + ')' : ''));
     else L.push('  History here (' + leagueOf(S).toUpperCase() + '): ' + (beforeSeason != null ? 'first race here on record.' : 'first visit on record.') + '');
     var mine = st.a.filter(function (r) { return r.me; });
-    if (mine.length) L.push('  Your record here: ' + mine.length + (mine.length === 1 ? ' race' : ' races') + ', best ' + (st.best ? 'P' + st.best : 'no finish') + ', ' + st.wins + (st.wins === 1 ? ' win' : ' wins') + ', ' + st.pods + (st.pods === 1 ? ' podium' : ' podiums') + ' · ' + mine.slice(-3).map(function (r) { return 'S' + r.s + ' ' + (r.me.d ? 'DNF' : 'P' + r.me.p) + ' from P' + r.me.g; }).join(', '));
+    if (mine.length) L.push('  Your record here: ' + mine.length + (mine.length === 1 ? ' race' : ' races') + ', best ' + (st.best ? 'P' + st.best : 'no finish') + ', ' + st.wins + (st.wins === 1 ? ' win' : ' wins') + ', ' + st.pods + (st.pods === 1 ? ' podium' : ' podiums') + ' · ' + mine.slice(-3).map(function (r) { return 'S' + r.s + ' ' + (r.me.d ? 'DNF' : 'P' + r.me.p) + (r.me.g ? ' from P' + r.me.g : ''); }).join(', '));
   }
   var p = typeof progressionPlayer === 'function' ? progressionPlayer(S) : null, ms = p && p.abilities && p.abilities.mastery && c.key ? p.abilities.mastery[c.key] || 0 : null;
   if (ms != null && typeof masteryLevel === 'function') L.push('  Your mastery here: level ' + masteryLevel(ms) + ' of ' + ABILITY_RULES.visits.length + ' (' + ms + (ms === 1 ? ' visit' : ' visits') + ')');
@@ -42149,5 +42154,36 @@ function pgView() {
   /* leaving by the menu, a tab or a link closes the page */
   ['p3-go', 'mhq-tab', 'p3-qt', 'p3-end', 'p3-report'].forEach(function (k) { var a0 = A[k]; if (a0) A[k] = function () { P3.st.pg = []; return a0.apply(this, arguments); }; });
   if (typeof document !== 'undefined') document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.querySelector('.q7m') && !document.querySelector('#modal > *,.ph .qov')) pgBack(); });
+})();
+'use strict';
+/* ===== 3.10.1 (thk228.js): your record at a track keeps every race =====
+   Before: each circuit kept its last 25 seasons (th13.js), so from the 26th season on every race wiped the oldest one there and
+   "Your record here", your wins and "most wins here" shrank by the week.
+     1. th13.js now keeps TH_KEEP seasons.
+     2. A save that already lost some gets them back once, on load: your finish comes from the season reports of the driver
+        (evaluation.races, which holds every start with its circuit), the winner, pole and grid from the full results where the
+        save still has them (S.rr and the races kept at retirement). What no record holds stays unknown; nothing is invented. */
+function thkFix(g) {
+  if (!g || g.thFix || g.mode !== 'pro' || !g.th) return 0; g.thFix = 1;
+  var end = g.career9 && g.career9.retirement, p = end && end.driver || (typeof progressionPlayer === 'function' ? progressionPlayer(g) : null), n = 0, full = {}, team = {};
+  var L = p && p.evaluation && p.evaluation.races; if (!L || !L.length) return 0;
+  (g.teams || []).forEach(function (t) { team[t.id] = t; });
+  (end && end.races || []).concat(g.rr || []).forEach(function (r) { full[(r.league || 'f1') + ':' + r.s + ':' + r.r] = r; });
+  /* a retirement has no circuit in its report: the full result, else the circuit that round had the season before or after */
+  var key = function (e, d) { return (e.league || 'f1') + ':' + (e.season + (d || 0)) + ':' + e.round; }, at = {}, used = {};
+  L.forEach(function (e) { var ci = e.snapshot ? e.snapshot.ci : (full[key(e)] || {}).ci; if (ci != null && CIRCUITS[ci]) { at[key(e)] = ci; used[e.season + ':' + ci] = 1; } });
+  L.forEach(function (e) {
+    var ci = at[key(e)]; if (ci == null) { ci = at[key(e, -1)] != null ? at[key(e, -1)] : at[key(e, 1)]; if (ci == null || used[e.season + ':' + ci]) return; }
+    var a = g.th[ci] = g.th[ci] || []; if (a.some(function (r) { return r.s === e.season; })) return;
+    var lg = e.league || 'f1', R = full[key(e)], pk = function (x) { var t = x && lg === 'f1' ? team[x[1]] : null; return x ? { n: x[0], c: x[0].split(' ').slice(-1)[0].slice(0, 3).toUpperCase(), t: t ? t.short : '', tc: t ? t.color : '#888' } : null; };
+    var by = function (i, v) { return R ? (R.c || []).filter(function (x) { return x[i] === v; })[0] : null; }, me = R ? (R.c || []).filter(function (x) { return x[7] === p.uid || !x[7] && x[5] === 1; })[0] : null, won = !e.dnf && e.pos === 1;
+    a.push({ s: e.season, lg: lg, w: pk(by(2, 1)) || (won ? { n: p.name, c: p.code, t: '', tc: '#888' } : null), pl: pk(by(4, 1)), fl: null, me: { p: e.dnf ? 0 : e.pos, g: me ? me[4] : null, d: e.dnf ? 1 : 0 }, bk: 1 });
+    a.sort(function (x, y) { return x.s - y.s; }); n++;
+  });
+  return n;
+}
+(function () {
+  if (typeof migrate !== 'function') return;
+  var m0 = migrate; migrate = function () { var g = m0.apply(this, arguments); try { thkFix(g); } catch (e) { } return g; };
 })();
 </script>
