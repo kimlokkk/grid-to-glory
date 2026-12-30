@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.10.0', date: '29 Dec 2026', save: 2 };
+var APEX = { ver: '3.10.1', date: '30 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.10.1', d: 'Fix: your record at every track', date: '30 Dec 2026', l: [
+    'Your record at a track no longer shrinks in a long career. The game kept only the last 25 seasons of each track, so every race wiped an old one, with its win or podium.',
+    'A save that already lost some races gets your results back when you load it: races, wins and podiums at each track. The winner and the pole of a very old race can stay unknown.'
+  ] },
   { v: '3.10.0', d: 'Pages for drivers and teams, and a real scouting file', date: '29 Dec 2026', l: [
     'Manager career, computer and phone: a tap on a driver or a team now opens a full page, with a Back button, instead of the old popup.',
     'A driver of the F1 grid shows everything: his season race by race, his career, his team-mate, his awards, and if he would sign for you.',

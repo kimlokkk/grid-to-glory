@@ -1097,3 +1097,9 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - `sctTidy` frees scouts from drivers who are known, on the F1 grid or gone. `sctRace` tells you when a file is complete. A full file narrows `p3Reach` to about one point for drivers up to 25. `sctSeason` = one market story with the best three F1 drivers whose contracts end.
 - `p3Pump` paints the pictures of the open page first.
 - QA: qa/pg.js; qa/sct.js follows the new season story.
+
+## 3.10.1 (30 Dec 2026): your record at every track (src/thk228.js, src/th13.js)
+- `S.th[ci]` was cut to the last 25 seasons, so from S26 on "Your record here" lost a race every week. Now `TH_KEEP` (200).
+- `thkFix(g)` runs once per save (`g.thFix`): missing seasons come back from the driver's season reports (`evaluation.races`: circuit, finish, retirement), winner, pole and grid from `S.rr` and the races kept at retirement. A retirement has no circuit in its report: full result, else the same round a season before or after. Unknown stays null (`bk: 1` marks a restored entry).
+- Checked on a real 20-season career: the tracks add up to the archive's F1 starts, wins and podiums, and match an older save of the same career race by race.
+- QA: qa/thk.js.
