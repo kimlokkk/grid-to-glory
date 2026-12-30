@@ -24,7 +24,7 @@ const path = require('node:path');
       UI.screen = 'hub'; A['p3-go']({ v: 'staff|staff|' }); o.side = !!$('.inf .tdk') && /Ends this year/.test($('.ppl:nth-child(2)').textContent) && !$('.mkl .sel');
       A['p3-set']({ v: 'tdq|' + leadPool(S).td[0].name }); o.vs = !!$('.vsf') && $a('.inf .cta').some(b => /new deal/.test(b.textContent)); A['p3-set']({ v: 'tdq|' });
       o.todo = p3Todo(S, t).run.some(x => /contract ends/.test(x[1])); $a('.tdk .fcs')[1].children[2].click(); $a('.tdk .fcs')[0].children[1].click(); const st = tdkState(S); o.set = st.y === 3 && st.lvl === 'plus';
-      const want = tdkPay(S, p, 'plus'); $('.inf .p3ft .cta').click(); const d = tdkDeal(S, t); o.go = !!d && d.y === 3 && d.pay === want && /Signed to S/.test($('.inf').textContent) && !p3Todo(S, t).run.some(x => x[1] === p3Last(p) + "'s contract ends");
+      const want = tdkPay(S, p, 'plus'); $('.inf .p3ft .cta').click(); const d = tdkDeal(S, t); o.go = !!d && d.y === 3 && d.pay === want && /Signed to S/.test($('.inf').textContent) && !p3Todo(S, t).run.some(x => x[1] === p3Last(p) + "'s contract ends"); o.pack = /new deal signed to S\d+, \$/.test([].concat(spTeams(S)).join('\n'));
       A['off-td']({ v: leadPool(S).td[0].name }); o.swap = !tdkDeal(S, t) && !!offState(S).td; A['off-td']({ v: '' }); A['tdk-go']({}); o.back = !!tdkDeal(S, t) && !offState(S).td; A['tdk-undo']({}); o.undo = !tdkDeal(S, t);
       /* winters: no offer is the old winter to the last number; a signed deal is always honoured */
       while (S.round < seasonRounds(S)) mgrRace(S); endSeason(S); const base = JSON.stringify(S), y0 = S.season, nm = p.name;
@@ -35,7 +35,7 @@ const path = require('node:path');
     });
     ck('closed before the last year', r.closed); ck('open in the last year', r.open); ck('a good team keeps him, a bad one does not, loyalty helps', r.rule, r.ruleD); ck('more pay, better answer', r.pay); ck('no dice', r.dice);
     ck('overruled too often says no', r.over); ck('no long deal near retirement', r.age); ck('fair pay is never a pay cut', r.cut); ck('pay budget', r.block); ck('a no signs nothing', r.no);
-    ck('the panel on the Staff page', r.side); ck('compare and back', r.vs); ck('Home reminds you', r.todo); ck('pay and years', r.set); ck('the deal is signed', r.go); ck('approaching another ends it', r.swap); ck('and the other way round', r.back); ck('undo', r.undo);
+    ck('the panel on the Staff page', r.side); ck('compare and back', r.vs); ck('Home reminds you', r.todo); ck('pay and years', r.set); ck('the deal is signed', r.go); ck('approaching another ends it', r.swap); ck('and the other way round', r.back); ck('undo', r.undo); ck('story pack says it', r.pack);
     ck('no offer, the same winter', r.same); ck('a signed deal is honoured in 25 winters', r.win.every(x => x === 25), r.win);
     await pg.close();
     for (const [w, h] of [[390, 844], [360, 640], [820, 1100]]) {
