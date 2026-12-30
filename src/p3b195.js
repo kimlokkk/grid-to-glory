@@ -6,6 +6,7 @@ function p3Todo(S, t) {
   if (typeof hhOn === 'function' && S.mgr.hh) { var B = S.teams[S.mgr.hh.b]; if (B) a.push(['horn', B.name + ' want you', 'They offer you the job', 'data-act="p3-hh"', 1]); }
   mhqMyDrivers(S, t).forEach(function (d) { if (d.con && d.con.end <= S.season && !st.deal[d.uid]) a.push(['deal', p3Last(d) + '\'s contract ends', st.out[d.uid] ? 'He leaves' : 'No deal for S' + N, p3Go('drv', 'my'), 1]); });
   var free = 2 - drvNext(S, t).length, out = mhqMyDrivers(S, t).filter(function (d) { return st.out[d.uid]; }).length; if (free > 0 && out) a.push(['helm', p3Pl(free, 'seat') + ' free in S' + N, 'Sign a driver', p3Go('drv', 'market'), 1]);
+  if (typeof tdkOpen === 'function' && tdkOpen(S) === t && !tdkDeal(S, t) && !(offState(S).td && offState(S).td.target)) (over ? a : b).push(['brain', p3Last(t.dev.tdp) + '\'s contract ends', 'No deal for S' + N, p3Go('staff', 'staff'), 1]);
   var pr = prtOn(S) ? prtState(S) : null, cash = prtAvail(t);
   if (pr) pr.ready.forEach(function (it) { a.push([prtPart(it.p).id, prtPart(it.p).n + ' is ready to build', '+' + it.est.toFixed(1) + ', ' + p3M(prtBuildCost(S, t, it, false)) + ' a car', p3Go('car', 'garage', it.p), 1]); });
   var end = t.spxP ? [t.spxP.title].concat(t.spxP.partners || []).filter(function (x) { return x && x.end <= S.season; }) : [];

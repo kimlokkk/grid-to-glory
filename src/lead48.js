@@ -344,6 +344,7 @@ function leadMarket(S, N, ord) {
     var p = t.dev.tdp; if (!p) return;
     p.skill = t.dev.td; var r = leadAgeP(p, 'td', N); t.dev.td = p.skill;
     if (p.loy == null) p.loy = rnd();
+    if (p.keepS === N) return;   /* 3.11: he has just signed a new deal with the player (tdk229.js) */
     var quits = (p.over || 0) >= LEAD.quitOver && r >= 55 && rnd() < 0.5, retires = p.age >= LEADP.retire.td && rnd() < 0.5;
     if (retires) { leave(p, 'td', t, 'retires'); p.con = Object.assign({}, p.con || {}, { end: N - 1 }); tdOpen[t.id] = 1; st.push({ k: 'tdout', n: p.name, t: t.id, why: 'retires' }); return; }
     if (quits) { leadRelease(S, p, N, false); p.con = Object.assign({}, p.con || {}, { end: N - 1 }); tdPool.push({ p: p, from: t.id }); tdOpen[t.id] = 1; st.push({ k: 'tdout', n: p.name, t: t.id, why: 'overruled' }); pushNews(S, { k: 'garage', kick: 'GARAGE', t: t.id, s: N, r: 0, head: p.name + ' leaves ' + t.name, sub: 'The technical director has had enough of being overruled and walks out. The seat is open on the market.' }); p.over = 0; return; }
@@ -353,7 +354,7 @@ function leadMarket(S, N, ord) {
   /* a principal who thinks a free agent is clearly better than his director can let him go (pays half the rest of the contract) */
   var nFire = 0;
   shuffle(S.teams.slice()).forEach(function (t) {
-    var p = t.dev.tdp; if (nFire >= LEADP.maxFire || !p || tdOpen[t.id] || !t.dev.tp || !p.con || p.con.end < N || !t.fin) return;
+    var p = t.dev.tdp; if (nFire >= LEADP.maxFire || !p || tdOpen[t.id] || !t.dev.tp || !p.con || p.con.end < N || p.keepS === N || !t.fin) return;
     var sd = LEAD.judgeRating * leadOdds(S, t).sTP, cur = leadRating('td', p.skill) + gauss() * sd, best = null, bv = -1, fee = Math.round(LEADP.fireShare * p.con.pay * (p.con.end - N + 1) * 10) / 10;
     tdPool.forEach(function (c) { if (c.from !== -1) return; var v = leadRating('td', c.p.skill) + gauss() * sd; if (v > bv) { bv = v; best = c; } });
     if (!best || bv < cur + (typeof tpdFireGap === 'function' ? tpdFireGap(S, t) : LEADP.fireGap) || t.fin.cash < fee * 2 || rnd() >= 0.5) return;
@@ -364,7 +365,7 @@ function leadMarket(S, N, ord) {
   if (rnd() < LEAD.poach) {
     var buyers = S.teams.filter(function (t) { return t.dev.tdp && !tdOpen[t.id] && leadRating('td', t.dev.td) < 50 && leadRoom(S, t, 'td') > 5; }); buyers = typeof pplHunterOrder === 'function' ? pplHunterOrder(S, buyers) : buyers.sort(function (a, b) { return b.prestige - a.prestige; });   /* 2.17: the principal hunts (people105.js) */
     var b = buyers[0], target = null;
-    if (b) S.teams.forEach(function (t) { var p = t.dev.tdp; if (!p || t.id === b.id || tdOpen[t.id] || !p.con || p.con.end < N + 1) return; if (leadRating('td', t.dev.td) >= leadRating('td', b.dev.td) + 20 && (!target || t.dev.td > target.dev.td)) target = t; });
+    if (b) S.teams.forEach(function (t) { var p = t.dev.tdp; if (!p || t.id === b.id || tdOpen[t.id] || !p.con || p.con.end < N + 1 || p.keepS === N) return; if (leadRating('td', t.dev.td) >= leadRating('td', b.dev.td) + 20 && (!target || t.dev.td > target.dev.td)) target = t; });
     if (b && target) {
       var tp0 = target.dev.tdp, c0 = { p: tp0, from: target.id }, ask = leadAsk(leadRating('td', target.dev.td)), offer = Math.min(ask * (typeof tpdPrem === 'function' ? tpdPrem(S, b, 'td') : 1.1), leadRoom(S, b, 'td'));
       var sB = leadScore(S, b, { p: tp0, from: -1 }, offer, ask, rankP[b.id], n, N), sT = leadScore(S, target, c0, tp0.con.pay, ask, rankP[target.id], n, N);

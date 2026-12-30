@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.10.1', date: '30 Dec 2026', save: 2 };
+var APEX = { ver: '3.11.0', date: '30 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.11.0', d: 'A new deal for your technical director', date: '30 Dec 2026', l: [
+    'You can now offer your technical director a new contract in the last year of the old one: Team, Staff. Pick the pay and the years and see the answer before you ask.',
+    'The answer depends on your team, the pay, loyalty and who else has a job to offer. A good team keeps a good director for fair pay; a weak team has to pay more.',
+    'A signed deal is safe: no winter market and no buy-out that winter. Without one, the winter market decides as before.',
+    'Home tells you when the contract ends.'
+  ] },
   { v: '3.10.1', d: 'Fix: your record at every track', date: '30 Dec 2026', l: [
     'Your record at a track no longer shrinks in a long career. The game kept only the last 25 seasons of each track, so every race wiped an old one, with its win or podium.',
     'A save that already lost some races gets your results back when you load it: races, wins and podiums at each track. The winner and the pole of a very old race can stay unknown.'

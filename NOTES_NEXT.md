@@ -1103,3 +1103,9 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - `thkFix(g)` runs once per save (`g.thFix`): missing seasons come back from the driver's season reports (`evaluation.races`: circuit, finish, retirement), winner, pole and grid from `S.rr` and the races kept at retirement. A retirement has no circuit in its report: full result, else the same round a season before or after. Unknown stays null (`bk: 1` marks a restored entry).
 - Checked on a real 20-season career: the tracks add up to the archive's F1 starts, wins and podiums, and match an older save of the same career race by race.
 - QA: qa/thk.js.
+
+## 3.11.0 (30 Dec 2026): a new deal for the technical director (src/tdk229.js, prefix tdk)
+- Why: a principal could buy a director out but not keep one. S30R6 save: the director stayed in 17 of 100 winters, and "Winter money" on Director changed nothing.
+- In the last year of the contract (`tdkOpen(S)`) the side panel of Team > Staff (phone: the sheet) offers pay (fair, +20%, +40%) and 1-3 years. `tdkAnswer` scores the offer with the market's own `leadScore` against the best offer from the teams whose director's contract also ends, no dice. Fair pay is never below what he has.
+- State `S.mgr.off.tdk`; the deal goes in just before `leadMarket`, and `p.keepS === N` keeps that person out of retirement, walking out, dismissal and buy-outs for that winter (three guards in lead48.js). No deal = the old winter to the last number (tested).
+- QA: qa/tdk.js.
