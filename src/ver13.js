@@ -1,6 +1,16 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.15.0', date: '31 Dec 2026', save: 2 };
+var APEX = { ver: '3.16.0', date: '31 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.16.0', d: 'The owner\u2019s year: shares, decisions, big projects', date: '31 Dec 2026', l: [
+    'Your team now has three tabs: Money, Shares and Project.',
+    'Sell a part of your team, once a season. The money goes into the bank. Three investors, each with one wish: a profit, a place, or a better place every time. They get their part of every profit.',
+    'With half of the shares or more nobody can sack you. With less, the unhappy ones can vote you out after the last race. Then they pay you your part, and you look for a job. You can buy shares back with your own money.',
+    'Five decisions a season come up between the races: your title sponsor wants the car in its colour, a storm hits the factory, your lead driver asks for a bonus, and more. You see every effect before you answer. You have three races; no answer means the second one.',
+    'Four big projects, one at a time, paid over two to four seasons: a new wind tunnel, a driver centre, a race school, or your own engine. Stop halfway and what you paid is gone.',
+    'When more than $150M a season comes in, the people in your team want their part: 60% of what is above it goes to bonuses.',
+    'Running to the end of the season stops at each decision.',
+    'Fixed: after you sold your team, your time as principal could end by age in the same winter. You now stay for the two years you were promised.'
+  ] },
   { v: '3.15.0', d: 'Buy a team', date: '31 Dec 2026', l: [
     'Manager career: after the last race you can buy a team that is for sale. You become its owner and its principal, and nobody can sack you.',
     'You choose how much of your own money goes in, $150M at most, and what the bank lends you. The rest stays at home and is never touched. The page shows the price, what you get, a normal season and the risk.',

@@ -1151,3 +1151,14 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - The user's save (S30, round 12): the rest of the season and the winter are the same byte by byte as in 3.14.
 - Next, 3b: sell shares (below 50% the investors can vote you out), four or five hard owner decisions a season, one big project at a time. Money above the car cap has no use yet; the project is meant for it.
 - QA: qa/buy.js.
+
+## 3.16.0 (31 Dec 2026): the owner's year (rules src/own235.js, pages src/own236.js, styles at the end of src/p3/by.css)
+- Step 3b of the plan. `S.mgr.own` got `sh` (investors {k, p, m, w, paid, got}), `dq` (the season's questions), `rec` (yearly income), `pj` (the project), `paint`, `engpre`, `agm`, `voted`. `own3(S)` adds the fields to a 3.15 save; a season under way gets no questions.
+- Shares: `own3Worth` = what the team would sell for (60% of its worth in the bottom three, else 85%), so buying cheap and selling a part at once brings nothing. A sale goes into the bank, buying back is paid from home. `own3Div` in the winter; your own way out stays `ownbOut`, now half of YOUR part of the profit.
+- The vote: `own3Agm` after the last race (moods first, `own3Move`), `voted` is only a mark; `own3Oust` runs when Home is drawn, or before the winter. The team keeps name and colours, `t.tko.inv`.
+- Questions: `OWN3_Q[k]` = can / w (words) / fx (effects of both answers). `own3Do` carries fx out, `own3Line` writes the page from the same list; qa/own3.js checks that nothing else changes. A new question needs only an entry there. Which one comes is a hash, not the game's dice.
+- Projects: `OWN3_PJ`. `t.fac.big` stays with the team. Own engine: a maker in `S.mfr.m` with `home`, pinned so it never leaves; it starts at the team's present engine. The race school works through getters on `ACD.slots` and `ACD.grow`.
+- `OWNB.bonus` [150, 0.6]: 60% of the income above $150M goes to bonuses. Without it a top team piled up $70 to 210M a year.
+- Simulated, 8 seasons each: a team in the middle makes -5 to +50M a year with a project always running; a back team that sold 60% was voted out in 3 of 4 runs with random answers. A team that starts at the top still saves $50 to 100M a year.
+- Next, step 4: hire your own principal. Agreed with the user: an owner who is not the principal does not control the race (no pit wall, setup, drivers); watching is possible but not needed; the season jumps from decision to decision; the owner can sack the principal or take over again.
+- QA: qa/own3.js; qa/buy.js runs without questions.
