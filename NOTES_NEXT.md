@@ -1109,3 +1109,11 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - In the last year of the contract (`tdkOpen(S)`) the side panel of Team > Staff (phone: the sheet) offers pay (fair, +20%, +40%) and 1-3 years. `tdkAnswer` scores the offer with the market's own `leadScore` against the best offer from the teams whose director's contract also ends, no dice. Fair pay is never below what he has.
 - State `S.mgr.off.tdk`; the deal goes in just before `leadMarket`, and `p.keepS === N` keeps that person out of retirement, walking out, dismissal and buy-outs for that winter (three guards in lead48.js). No deal = the old winter to the last number (tested).
 - QA: qa/tdk.js.
+
+## 3.12.0 (31 Dec 2026): a page for every technical director and team principal (src/stp230.js, styles in src/p3/pg.css)
+- Same trail as 3.10.0: `P3.st.pg` also takes `{k:'s', r:'td'|'tp', n:name}`; `pgGo`/`pgView` in pg227.js know it. `pd-staff` and `sprof` go there when `pgOn()`; the driver career and `P3.on = false` keep the popup.
+- `stpPage`: hero, `stpGrid` (the ten on the grid, a free person stands between them), `stpRate` (from `p.rh`), places of the teams (`stpYears`, from `t.sh`), former driver (`p.exd`), `stpDo` (approach, new deal), `stpVs`, jobs (`stpJobs` joins contracts with the same team).
+- `exd.w` also counts F2 and F3 wins; `stpWins` takes them off when the driver record is known. `exd.st` is not reliable (0 for some), so seasons are shown instead of starts.
+- A retired driver who is a principal has a way to the new page from the driver page.
+- Words are neutral on purpose (staff can be women or men); qa/stp.js checks for he and she.
+- QA: qa/stp.js.

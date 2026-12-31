@@ -1,6 +1,12 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.11.0', date: '30 Dec 2026', save: 2 };
+var APEX = { ver: '3.12.0', date: '31 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.12.0', d: 'A page for every director and principal', date: '31 Dec 2026', l: [
+    'Technical directors and team principals now have a page like the drivers and teams, on the computer and the phone. The old popup is gone from the manager career.',
+    'See how good somebody is next to the ten on the grid, the rating year by year, where the teams finished, and every job in F1. A former driver also shows the racing career.',
+    'Approach a free director or open the new deal for your own from the page. Tap anybody in the chart to go there, and Back takes you the same way home.',
+    'The page of a driver who became a team principal says so, and leads to the new job.'
+  ] },
   { v: '3.11.0', d: 'A new deal for your technical director', date: '30 Dec 2026', l: [
     'You can now offer your technical director a new contract in the last year of the old one: Team, Staff. Pick the pay and the years and see the answer before you ask.',
     'The answer depends on your team, the pay, loyalty and who else has a job to offer. A good team keeps a good director for fair pay; a weak team has to pay more.',

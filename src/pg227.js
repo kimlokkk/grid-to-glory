@@ -3,7 +3,7 @@
    Before: a tap on a driver or team opened an old popup, and that popup showed every number of every driver, so scouting had no use.
    Now: a race driver of F1 has an open page (he is on television every week) that also says if you can sign him. A driver of F2 or F3,
    or a reserve, has a scouting file: black bars cover what nobody has seen, and scouts take them away (SCT.need races a step).
-   P3.st.pg is the way back: a list of { k: 'd', u: uid } or { k: 't', l: league, i: team id }. The popups stay for the driver career.
+   P3.st.pg is the way back: a list of { k: 'd', u: uid }, { k: 't', l: league, i: team id } or { k: 's' ... } (stp230.js). The popups stay for the driver career.
    Nothing here touches the game's dice. Styles: src/p3/pg.css, prefix q7. ===== */
 function pgOn() { return !!(typeof S !== 'undefined' && S && S.mgr && S.world && S.mode === 'pro' && (offMyTeam(S) || typeof mgrOn === 'function' && mgrOn(S)) && (p3On() || p3qOn()) && ['hub', 'wk', 'season', 'review'].indexOf(UI.screen) >= 0); }
 function pgTrail() { return P3.st.pg || (P3.st.pg = []); }
@@ -12,7 +12,7 @@ function pgWho(u) { var d = sctFind(S, u), r; if (d) return d; r = pdFind(u); re
 /* is his page the open one, or the scouting file */
 function pgOpenBook(S, d) { var w = sctWhere(S, d); return !w || (w.l === 'f1' && !w.res) || !sctOn(S); }
 function pgGo(r) {
-  if (r.k === 'd' && !pgWho(r.u) || r.k === 't' && !(worldView(S, r.l).teams || [])[r.i]) return;
+  if (r.k === 's' && !stpFind(S, r.r, r.n) || r.k === 'd' && !pgWho(r.u) || r.k === 't' && !(worldView(S, r.l).teams || [])[r.i]) return;
   var T = pgTrail(), a = T[T.length - 1];
   if (!T.length) { P3.pgK = {}; [].forEach.call(document.querySelectorAll('[data-k]'), function (e) { if (e.scrollTop) P3.pgK[e.dataset.k] = e.scrollTop; }); }
   if (!a || JSON.stringify(a) !== JSON.stringify(r)) T.push(r); if (T.length > 30) T.shift();
@@ -56,7 +56,7 @@ function pgSeason(S, d) {
 }
 function pgSeaCard(S, d) {
   var o = pgSeason(S, d), C = [['#c98a00', 'Win'], ['#8a93ad', 'Podium'], ['#12805a', 'Points'], ['#6b7085', 'No points'], ['#d62839', 'Out']], n = seasonRounds(S), box = function (v, t, c) { return '<div class="' + (c || '') + '"><b>' + v + '</b><small>' + t + '</small></div>'; };
-  if (!o.R.length) return pgCard('flex:1.25', 'cup', 'Season ' + S.season, '', pgNo('His F1 results stand here after the first race.'));
+  if (!o.R.length) return pgCard('flex:1.25', 'cup', 'Season ' + S.season, '', pgNo(S.drivers.indexOf(d) < 0 ? 'He does not race in F1 this season.' : 'His F1 results stand here after the first race.'));
   var L = [], by = {}; o.R.forEach(function (x) { by[x.r] = x; });
   for (var i = 0; i < Math.max(n, o.R[o.R.length - 1].r + 1); i++) { var x = by[i]; L.push(x ? { r: i, v: x.c[2] || 0, c: !x.c[2] ? C[4][0] : x.c[2] === 1 ? C[0][0] : x.c[2] <= 3 ? C[1][0] : x.c[3] > 0 ? C[2][0] : C[3][0] } : { r: i, e: 1 }); }
   var W = 740, X = function (k) { return 32 + k * (W - 52) / Math.max(1, L.length - 1); }, Y = function (p) { return 14 + (p - 1) * 9.4; }, D = L.filter(function (x) { return !x.e; }), last = L.length - 1;
@@ -92,6 +92,7 @@ function pgSign(S, me, d) {
     var out = st.out && st.out[d.uid]; h = deal ? pgSay('ok', 'He stays', p3Pl(deal.y, 'more year') + ' at ' + p3M1(deal.pay)) : out ? pgSay('no', 'He leaves', 'You let him go after this season') : d.con && d.con.end <= S.season ? pgSay('wt', 'His contract ends', 'Renew it before the winter') : pgSay('ok', 'He is yours', 'Contract to S' + (d.con ? d.con.end : N));
     return pgCard('flex:none', 'deal', 'His contract', '', h + '<button class="q7bn" ' + p3Go('drv', 'my') + '>My drivers</button>');
   }
+  if (S.drivers.indexOf(d) < 0 && (h = exTPOf(d)) && stpFind(S, 'tp', h.p.name)) return pgCard('flex:none', 'deal', 'After racing', '', pgSay('ok', 'Team principal', h.t ? 'Runs ' + esc(h.t.name) : 'Looking for a team') + '<button class="q7bn" ' + stpA('tp', h.p) + '>As team principal</button>');
   if (S.drivers.indexOf(d) < 0) return pgCard('flex:none', 'deal', 'Not racing', '', pgSay('no', 'He is not in F1', esc(S.retired && S.retired.indexOf(d) >= 0 ? d.exitReason === 'Retired' || !d.exitReason ? 'He retired' + (d.exitSeason ? ' after S' + d.exitSeason : '') : 'He left' + (d.exitSeason ? ' after S' + d.exitSeason : '') : 'He has no race seat')));
   var can = drvMarket(S).indexOf(d) >= 0, left = 2 - drvNext(S, me).length, pay = 'fair';
   if (deal) h = pgSay('ok', 'Signed for S' + N, p3Pl(deal.y, 'year') + ' at ' + p3M1(deal.pay) + ' a year');
@@ -185,7 +186,7 @@ function pgFile(S, me, d) {
 /* ---------- the shell ---------- */
 function pgView() {
   var T = pgTrail(), r = T[T.length - 1], me = offMyTeam(S), o, d, ph = p3qOn(); if (typeof mgrGhost === 'function') mgrGhost(S);
-  if (r.k === 't') o = pgTeam(S, me, r.l, worldView(S, r.l).teams[r.i]); else { d = pgWho(r.u); if (!d) { P3.st.pg = []; return null; } o = pgOpenBook(S, d) ? pgDriver(S, me, d) : pgFile(S, me, d); }
+  if (r.k === 's') { d = stpFind(S, r.r, r.n); if (!d) { P3.st.pg = []; return null; } o = stpPage(S, me, r.r, d.p, d.t); } else if (r.k === 't') o = pgTeam(S, me, r.l, worldView(S, r.l).teams[r.i]); else { d = pgWho(r.u); if (!d) { P3.st.pg = []; return null; } o = pgOpenBook(S, d) ? pgDriver(S, me, d) : pgFile(S, me, d); }
   p3Load(); p3Url('bg_track'); p3Url('bg_soft');
   var t = me || p3eVT(S), c = '<div class="cg' + (ph ? ' mb h3' : '') + '"><div class="q7b" tabindex="-1"><button data-act="pg-back">&#8249;&nbsp; Back</button><span>' + o.bar + '</span></div>' + o.body + '</div>';
   if (ph) { p3Style(['dlg', 'ph', 'pg']); return '<div class="ph" style="' + p3Vars(t) + '">' + (me ? p3qTop(S, t) : '') + '<main class="qm q7m">' + c + '</main>' + (me ? p3qNav(S, t, o.tab) + (P3.st.sh === 'menu' ? p3qMenu(S, t) : '') : '') + '</div>'; }
