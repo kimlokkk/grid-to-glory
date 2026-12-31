@@ -42,7 +42,7 @@ function saveSlim() {
     if (S.events && S.events.length > 300) S.events = S.events.slice(-300);
   } catch (e) { }
 }
-function saveStore(json) {
+function saveStore(json, key) {
   var plain = UI.noZip, z = null;
   if (!plain) {
     try {
@@ -51,7 +51,7 @@ function saveStore(json) {
       if ((UI.zipN <= 2 || UI.zipN % 8 === 0) && lzUnpack(z) !== json.replace(/[\u0080-\uffff]/g, function (c) { return '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4); })) { UI.noZip = plain = true; z = null; }
     } catch (e) { UI.noZip = plain = true; z = null; }
   }
-  localStorage.setItem(KEY, plain ? json : z);
+  localStorage.setItem(key || (typeof storeKey === 'function' ? storeKey() : KEY), plain ? json : z);
 }
 function save() {
   try {
@@ -196,7 +196,8 @@ A['import-go'] = function () {
   expUnzip(v).then(function (json) {
     var o = JSON.parse(json);
     if (!o.drivers || !o.teams) throw 0;
-    S = migrate(o); save(); closeModal(); UI.screen = 'hub'; UI.tab = 'utama'; render(); toast('Save imported.');
+    if (P3.on) { p3mLoad(v); return; }   /* 3.13.0: the slots decide where it goes */
+    o = migrate(o); slotNew(); S = o; save(); closeModal(); UI.screen = 'hub'; UI.tab = 'utama'; render(); toast('Save imported.');
   }).catch(function (e) { toast(e && e.message && /browser/.test(e.message) ? e.message : 'Invalid code.'); });
 };
 A['mclose'] = function () { closeModal(); };
@@ -220,7 +221,7 @@ A['d-arch'] = function (d) { UI.draft.arch = d.v; render(); };
 A['d-team'] = function (d) { UI.draft.team = +d.v; render(); };
 A['new-go'] = function () {
   var nm = (UI.draft.name || '').trim() || 'Driver';
-  S = newCareer(nm, UI.draft.arch, UI.draft.team);
+  slotNew(); S = newCareer(nm, UI.draft.arch, UI.draft.team);
   save(); UI.screen = 'hub'; UI.tab = 'utama'; render();
 };
 
@@ -345,5 +346,5 @@ A['copy'] = function () {
   try { navigator.clipboard.writeText(ta.value).then(function () { toast('Copied.'); }, function () { toast('Code selected, press Copy on your keyboard.'); }); } catch (e) { toast('Code selected, copy it manually.'); }
 };
 A['wipe'] = function () { UI.wipe = true; render(); };
-A['wipe-go'] = function () { try { localStorage.removeItem(KEY); } catch (e) { } if (typeof storeWipe === 'function') storeWipe(); S = null; UI.wipe = false; UI.screen = 'menu'; render(); };
+A['wipe-go'] = function () { storeWipe(); S = null; UI.wipe = false; UI.screen = 'menu'; render(); };
 A['retire'] = function () { if (S.mode === 'pro') { S.playerRetired = true; save(); } UI.screen = 'retire'; render(); };

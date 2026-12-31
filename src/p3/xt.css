@@ -64,3 +64,39 @@
 .zz .zcr img{position:absolute;left:50%;top:7%;height:86%;width:auto;transform:translateX(-50%);max-height:none}
 
 .zwho .zh.fz{position:absolute!important;left:0!important;right:0!important;margin:0 auto!important;top:auto!important;bottom:114px!important;width:290px!important;height:290px!important;border-radius:0}.zwho .zh.fz svg{width:100%;height:100%;display:block}.zwho .zfc{position:absolute;left:0;right:0;bottom:0;background:#141a3c;padding:4px 20px 14px;height:114px;box-sizing:border-box;align-content:center}.zwho .zfc p:first-child{border:0}.zwho>b,.zwho .f,.zwho h2,.zwho>small{position:relative;z-index:1}@media(max-height:805px){.zwho .zh.fz{width:246px!important;height:246px!important}}
+/* ---------- Career slots (3.13.0): the menu and the Saves page ---------- */
+.pcx.zz .zlf.zsl{width:470px;gap:9px}
+.zsn{display:flex;flex-direction:column;gap:9px}
+.zsl1{position:relative;flex:none}
+.zcb{display:flex;gap:8px;align-items:center}
+.zsl .zcb .zbt{height:42px;padding:0 22px;border:0}
+.pcx.zz .zsl .zcb .go2{min-width:0}
+.sldt{width:42px;height:42px;border:0;border-radius:10px;background:#f1ede4;display:grid;place-items:center;flex:none;padding:0}
+.sldt:hover{background:#e4ddcf}
+.sldt i{width:4px;height:4px;border-radius:50%;background:#151a33;box-shadow:-7px 0 #151a33,7px 0 #151a33;display:block}
+.slw{border-radius:12px;background:#fff;height:66px;display:flex;align-items:center;padding-right:12px;box-shadow:0 6px 18px #0b113022;position:relative;overflow:hidden;color:#151a33}
+.slw:before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--tc)}
+.slw .rwb{flex:1;min-width:0;height:100%;border:0;background:none;color:inherit;display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:13px;align-items:center;padding:0 12px 0 20px;text-align:left}
+.slw button.rwb:hover{background:#f6f2ea}
+.slw .zh{width:46px;height:46px;border-radius:50%;overflow:hidden;display:block}
+.slw .zh>*{width:100%;height:100%;display:block}
+.pcx.zz .slw b{font:900 italic 18px/1.15 var(--disp);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcx.zz .slw small{font-size:13px;color:#565d78;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slw em{font:900 italic 20px/1 var(--disp);color:var(--tc)}
+.zhl{display:flex;justify-content:space-between;align-items:baseline;font:900 italic 17px/1 var(--disp);color:#151a33;margin:3px 2px 0}
+.pcx.zz .zhl small{font:600 13px/1 var(--body);color:#454b66}
+.pcx.zz .zlf.zsl .zmb button{height:70px}
+.zpb{position:fixed;inset:0;border:0;background:none;z-index:4;cursor:default}
+.slo{position:absolute;right:12px;top:calc(100% - 8px);width:290px;background:#fff;border-radius:13px;box-shadow:0 18px 44px #0b113066;padding:7px;z-index:5}
+.slo.up{top:auto;bottom:calc(100% - 8px)}
+.slo button{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;width:100%;height:56px;border:0;background:none;border-radius:9px;padding:0 10px;text-align:left}
+.slo button:hover{background:#f6f2ea}
+.slo s,.slo s>*{width:32px;height:32px;display:block}
+.slo b{display:block;font-size:15px}
+.slo small{display:block;font-size:12.5px;color:#565d78}
+.slo .rd b{color:#c81e30}
+.sld .slw{background:#f6f2ea;box-shadow:none;margin:0 22px 16px}
+.zst9t{display:flex;background:#f1ede4;border-radius:10px;padding:4px;margin:0 20px 12px;flex:none}
+.zst9t button{flex:1;min-width:0;border:0;background:none;height:36px;padding:0 10px;border-radius:7px;font-size:14px;font-weight:700;color:#565d78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zst9t .on{background:#151a33;color:#fff}
+@media(max-height:760px){.pcx.zz .zlf.zsl,.zsn{gap:8px}.pcx.zz .zlf.zsl h1{font-size:56px;margin-bottom:6px}}

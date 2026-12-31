@@ -1,6 +1,13 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.12.0', date: '31 Dec 2026', save: 2 };
+var APEX = { ver: '3.13.0', date: '31 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.13.0', d: 'Four careers side by side', date: '31 Dec 2026', l: [
+    'You can now keep four careers in the game at once, drivers and managers. The opening menu shows them all: pick one, then Continue.',
+    'Your career from before is in the first slot, exactly as it was. A new career no longer replaces it: it goes into a free slot.',
+    'The dots on a career save it to a file, copy it as a code or delete it. Delete asks first, and only that career goes.',
+    'A loaded file goes into a free slot too. If you have that career already, the game shows how far each one is and asks if you want to replace it or keep both.',
+    'Saves and settings has a tab for each career. The Hall of Fame is still one for all of them.'
+  ] },
   { v: '3.12.0', d: 'A page for every director and principal', date: '31 Dec 2026', l: [
     'Technical directors and team principals now have a page like the drivers and teams, on the computer and the phone. The old popup is gone from the manager career.',
     'See how good somebody is next to the ten on the grid, the rating year by year, where the teams finished, and every job in F1. A former driver also shows the racing career.',

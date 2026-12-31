@@ -243,7 +243,7 @@ function mgrNewCareer(name, bg, nat) {
   var g = newProCareer(name, 'pace', 7, 'f1'); if (!mgrFresh(g, bg, nat)) return null; return g;
 }
 function vMgrNew() {
-  var bg = UI.mgrBg || 'eng', sv = typeof loadSave === 'function' ? loadSave() : null;
+  var bg = UI.mgrBg || 'eng', sv = slotClash();
   var h = '<div class="top"><div class="brand">Grid to <b>Glory</b></div><div class="meta"><button class="btn sm" data-act="menu">Menu</button></div></div><div class="stack">';
   h += '<div class="card stack"><h2>Manager career</h2><p class="dim" style="margin:0">Run a Formula 1 team. You start as a rookie principal; two teams at the back of the grid want to talk.</p>';
   h += '<input type="text" id="mgr-name" maxlength="36" placeholder="Your name" aria-label="Your name" value="' + esc(UI.mgrName || '') + '"></div>';
@@ -257,9 +257,9 @@ function vMgrNew() {
   A['mgr-bg'] = function (d) { var el = document.getElementById('mgr-name'); if (el) UI.mgrName = el.value; if (MGRBG[d.v]) UI.mgrBg = d.v; render(); };
   A['mgr-new-go'] = function () {
     var el = document.getElementById('mgr-name'), name = el && el.value.trim(); if (!name || name.length < 2) { toast('Enter your name.'); return; }
-    UI.mgrName = name; if (loadSave() && !UI.mgrSure) { UI.mgrSure = true; render(); return; }
+    UI.mgrName = name; if (slotClash() && !UI.mgrSure) { UI.mgrSure = true; render(); return; }
     seedRnd(Math.floor(Math.random() * 1e9)); var g = mgrNewCareer(name, UI.mgrBg || 'eng'); if (!g) { toast('Could not start the career.'); return; }
-    S = g; UI.mgrSure = false; save(); if (typeof closeModal === 'function') closeModal(); UI.screen = 'hub'; render();
+    slotNew(); S = g; UI.mgrSure = false; save(); if (typeof closeModal === 'function') closeModal(); UI.screen = 'hub'; render();
   };
   A['mgr-take'] = function (d) { if (mgrTakeOpen(S, +d.v)) { save(); render(); } };
   A['mgr-wait'] = function () { if (mgrWaitOpen(S)) { save(); render(); } };

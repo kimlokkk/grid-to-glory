@@ -140,3 +140,27 @@
 .en .wdu p{height:29px}.en .zdr{grid-template-columns:28px 1fr;font-size:13px}.en .zdr .zh{width:28px;height:28px}.en .wvs{min-height:92px}.en .wtm h2{font-size:18px}.en .wtm>i{width:30px;height:30px;padding:3px}.en .wtm>i svg{width:24px;height:24px}
 .en .wmu h1{font-size:40px}.en .zmb button{height:58px}}
 @media(min-width:600px){.en .qm,.en .wmu,.en .vft>*{width:100%;max-width:620px;margin-left:auto;margin-right:auto}}
+/* ---------- Career slots (3.13.0) ---------- */
+.en .zsn{flex:none;display:flex;flex-direction:column;gap:8px}
+.en .zsl1{flex:none}
+.en .zcb{display:flex;gap:8px;flex:none}
+.en .sldt{width:42px;height:44px;border-radius:10px;background:#f1ede4;display:grid;place-items:center;flex:none}
+.en .zcb .sldt{height:46px}
+.en .sldt i{width:4px;height:4px;border-radius:50%;background:#151a33;box-shadow:-7px 0 #151a33,7px 0 #151a33;display:block}
+.en .slw{position:relative;overflow:hidden;height:58px;border-radius:13px;background:#fff;display:flex;align-items:center;padding-right:8px;color:#151a33}
+.en .slw:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--tc)}
+.en .slw .rwb{flex:1;min-width:0;height:100%;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:11px;align-items:center;padding:0 10px 0 16px;text-align:left}
+.en .slw .zh{width:40px;height:40px;border-radius:50%;overflow:hidden;display:block}
+.en .slw .zh>*{width:100%;height:100%;display:block}
+.en .slw b{display:block;font:italic 700 16.5px/1.15 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.en .slw small{display:block;font-size:12.5px;color:#565d78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.en .slw em{font:italic 700 18px/1 var(--disp);color:var(--tc)}
+.en .zhl{display:flex;justify-content:space-between;align-items:baseline;font:italic 700 16px/1 var(--disp);color:#151a33;margin:2px 2px 0}
+.en .zhl small{font:600 12.5px/1 var(--body);color:#454b66}
+.en .sld .slw{background:#f3efe6}
+.en .sld .qft{display:flex;gap:8px;padding-top:12px}
+.en .sld .qft button{flex:1;height:50px;border-radius:12px;background:#ece7dc;text-align:center;font-weight:700;font-size:15px}
+.en .sld .qft .yes{background:#e10600;color:#fff;font:italic 700 18px/1 var(--disp)}
+.en .zst9t{display:flex;gap:3px;background:#ece7dc;border-radius:10px;padding:3px;margin-bottom:10px}
+.en .zst9t button{flex:1;min-width:0;height:34px;border-radius:8px;text-align:center;font-size:13px;color:#565d78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.en .zst9t .on{background:#151a33;color:#fff}

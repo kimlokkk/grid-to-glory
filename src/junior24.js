@@ -63,10 +63,10 @@ A['d-team']=function(x){var d=draft();if(d.careerMode!=='pro')return juniorOldTe
 var juniorOldGo=A['new-go'];
 A['new-go']=function(){var d=draft();if(d.careerMode!=='pro')return juniorOldGo();
  if(d.step!==4||!d.first.trim()||!PROGRESSION.caps[d.arch]||!NATS.some(function(n){return n[0]===d.nat;})||!Number.isInteger(d.num)||d.num<2||d.num>99){toast('Complete your driver details and contract first.');return false;}
- if(loadSave()&&!d.sure){toast('Review and confirm replacing your saved career first.');return false;}
+ if(slotClash(d)&&!d.sure){toast('Review and confirm replacing your saved career first.');return false;}
  var g=juniorPreview(d);if(!g){toast('Choose a unique driver name.');return false;}
  if(!juniorEntry(g,d.background,d.team,d.entryAcademy)){toast('This package needs valid funding and academy terms.');return false;}
- S=g;seedRnd(S.meta.rng);S.news=S.news||[];marketNews(S,me().name+' joins '+myTeam().name+' in '+leagueOf(S).toUpperCase(),'A funded junior entry package is confirmed. F2 promotion and an F1 licence must be earned on track.');S.hallOfFame=careerHallRead();save();UI.draft.v8=0;UI.wk=null;closeModal();UI.screen='hub';UI.tab='utama';render();return true;
+ slotNew(d);S=g;seedRnd(S.meta.rng);S.news=S.news||[];marketNews(S,me().name+' joins '+myTeam().name+' in '+leagueOf(S).toUpperCase(),'A funded junior entry package is confirmed. F2 promotion and an F1 licence must be earned on track.');S.hallOfFame=careerHallRead();save();UI.draft.v8=0;UI.wk=null;closeModal();UI.screen='hub';UI.tab='utama';render();return true;
 };
 function juniorPromotionPackage(g,l,t,guaranteed,base){
  if(!g.junior10||!g.junior10.public||l!=='f2'||leagueOf(g)!=='f3'||guaranteed)return base;

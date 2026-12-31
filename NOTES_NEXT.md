@@ -1117,3 +1117,15 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - A retired driver who is a principal has a way to the new page from the driver page.
 - Words are neutral on purpose (staff can be women or men); qa/stfpage.js checks for he and she.
 - QA: qa/stfpage.js.
+
+## 3.13.0 (31 Dec 2026): career slots (src/store60.js, src/slt231.js; styles "Career slots" in xt.css and en.css)
+- Slot 1 is the old key (`apex-karier-v1`), so nothing is converted and an older build still reads it; slots 2 to 4 are KEY + ':2' to ':4', in IndexedDB and in the localStorage fallback. "A localStorage save wins at start" and the emergency copy (`storeFlush`, `STORE.fly`) hold per slot.
+- `STORE.cur` = the selected slot; `loadSave()` and `save()` always mean that one. Index in localStorage `gtg-slots` {cur, t: {slot: last played}}, checked against the database at start and by `storeScan` (other tabs). Slots the index knows count as used when the database cannot be opened, so nothing is written over them.
+- A page that starts or loads a career calls `slotNew(draft)` just before `S = ...; save()`. It points at a free slot; with none free, or for a retired driver who goes on in the same world (`draft.source`), it stays on the selected one, and `slotClash(draft)` gives the career that would go, for the warning.
+- `save()` with no career loaded writes nothing (it used to write "null").
+- Continue on another career than the one this page has played reloads the page (`sessionStorage gtg-go`), so no page state or cache leaks between careers. Picking a slot sets S = null.
+- `SLT.mini` keeps only what a card needs of the other careers. Same career = same `career9.worldId` + `playerUid` (`sltSame`).
+- Fixed on the way: on a PC, loading a file straight from the menu before Continue failed with "not a save" (p3eModal needed S).
+- Class names: check them before use (`zrw`, `zpo`, `zsd` were taken).
+- Next in the plan: a new driver from the manager's world. The mockups are approved: a button on Home after the last race, a page with "a new driver, 16" or a young F2/F3 driver (ratings as the scouts know them), into a new slot.
+- QA: qa/slots.js; qa/nudge.js now expects a question only when all four slots are used.
