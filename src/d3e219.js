@@ -33,8 +33,8 @@ function d3Settings(S) {
     var p = me(), n = seasonRounds(S);
     h = '<section class="d9c">' + '<i>' + helmetSVG(p, 88) + '</i><span><small>Saved on this phone</small><b>' + esc(p.name) + '</b><p>Season ' + S.season + ', ' + (S.round >= n ? 'all ' + n + ' races done' : 'round ' + (S.round + 1) + ' of ' + n) + '</p></span></section>' +
       p3qNote('warn', 'Your browser can lose this save', 'Keep a copy as a file, in Drive or in Files.', 'am') +
-      '<section class="drl">' + d3Row(P3_BOX, 'Save to a file', 'Keep it safe, or move it to another phone', 'data-act="p3-file"') + d3Row(p3I('deal'), 'Copy as a code', 'To paste somewhere else', 'data-act="p3-code"') + d3Row(p3I('up'), 'Load a save', 'It replaces this career', 'data-act="import"') + d3Row(p3I('news'), 'Story pack', 'Your last race and season as text', 'data-act="sp-open"') + '</section>' +
-      '<section class="drl">' + d3Row(p3I('rflag'), 'Retire from racing', 'Ends this driver\'s career', d3Set('sh|ret')) + d3Row(p3I('warn'), 'Delete this career', 'Start again from nothing', d3Set('sh|del')) + '</section>';
+      '<section class="drl">' + d3Row(P3_BOX, 'Save to a file', 'Keep it safe, or move it to another phone', 'data-act="p3-file"') + d3Row(p3I('deal'), 'Copy as a code', 'To paste somewhere else', 'data-act="p3-code"') + d3Row(p3I('up'), 'Load a save', slotFree() ? 'It goes into a free slot' : 'It replaces this career', 'data-act="import"') + d3Row(p3I('news'), 'Story pack', 'Your last race and season as text', 'data-act="sp-open"') + '</section>' +
+      '<section class="drl">' + d3Row(p3I('rflag'), 'Retire from racing', 'Ends this driver\'s career', d3Set('sh|ret')) + d3Row(p3I('warn'), 'Delete this career', slotN() > 1 ? 'Your other careers stay' : 'Start again from nothing', d3Set('sh|del')) + '</section>';
     if (k === 'ret') sh = d3Ask('Retire?', 'rflag', 'Your driving career ends here', 'You go to the Hall of Fame. You cannot race again with this driver.', 'Retire from racing', 'data-act="retire"');
     if (k === 'del') sh = d3Ask('Delete this career?', 'warn', 'You cannot get it back', 'Save it to a file first if you may want it later.', 'Delete it', 'data-act="wipe-go"', 'data-act="d3-qx"');
   }
@@ -167,7 +167,7 @@ function d3eHelm(d) {
   return h;
 }
 function d3eNew() {
-  var d = draft(), n = d.step, pro = d.careerMode === 'pro', q = null, h = '', sh = '', k = D3.st.sh, can = true, sv = n === 4 ? loadSave() : null, tc = d.helm.c1 && _con(d.helm.c1, '#ffffff') > 2 ? d.helm.c1 : '#33416e', t = { color: tc };
+  var d = draft(), n = d.step, pro = d.careerMode === 'pro', q = null, h = '', sh = '', k = D3.st.sh, can = true, sv = n === 4 ? slotClash(d) : null, tc = d.helm.c1 && _con(d.helm.c1, '#ffffff') > 2 ? d.helm.c1 : '#33416e', t = { color: tc };
   if (n === 1) {
     h = (d.source ? '' : '<div class="d9m">' + [['pro', 'From F3 to F1', 'Start at 16 and climb'], ['classic', 'Classic', 'Start near the top']].map(function (x) { var on = d.careerMode === x[0]; return '<button class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '" data-act="career-mode" data-v="' + x[0] + '"><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join('') + '</div>') +
       '<section class="qc d9i2"><div class="g2"><label class="d9i">First name<input id="w8f" type="text" maxlength="14" autocomplete="off" value="' + esc(d.first) + '" ' + (d.protege ? 'readonly' : '') + ' aria-invalid="' + C43.nameError + '"></label><label class="d9i">Last name<input id="w8l" type="text" maxlength="16" autocomplete="off" placeholder="If you want" value="' + esc(d.last) + '" ' + (d.protege ? 'readonly' : '') + '></label></div>' + (C43.nameError ? '<p class="d9x" id="c43-name-error">Your driver needs a first name.</p>' : '') +

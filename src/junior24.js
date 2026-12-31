@@ -24,7 +24,7 @@ function juniorEntry(g,background,team,academy){
  d.contract=1;p.con={len:1,end:d.season,pay:leagueOf(d)==='f2'?.15:.05};d.target=null;ensureDev(d);worldJuniorFinanceInit(d);objAssign(d,d.season);foundationInit(d);worldValidate(d);careerCommit(g,d);return true;
 }
 function juniorPreview(d){
- if(!d.proWorld){var prior=_s;try{seedRnd(d.source?d.source.meta.rng:d.proSeed);if(d.source){d.proWorld=careerCopy(d.source);if(!careerSuccessor(d.proWorld,d.protege||null,d.protege?null:draftName(d),d.arch))return null;if(d.protege)d.proWorld.junior10.protegeAcademy=progressionPlayer(d.proWorld).acad;}else d.proWorld=newProCareer(draftName(d),d.arch,7,'f3');d.proWorld.meta.rng=_s;d.ownNames=[draftName(d)];}finally{seedRnd(prior);}}
+ if(!d.proWorld){var prior=_s;try{seedRnd(d.source?d.source.meta.rng:d.proSeed);if(d.source){if(d.source.mgr){d.proWorld=nwdMake(d.source,d.protege||null,d.protege?null:draftName(d),d.arch);if(!d.proWorld)return null;}else{d.proWorld=careerCopy(d.source);if(!careerSuccessor(d.proWorld,d.protege||null,d.protege?null:draftName(d),d.arch)){delete d.proWorld;return null;}}if(d.protege)d.proWorld.junior10.protegeAcademy=progressionPlayer(d.proWorld).acad;}else d.proWorld=newProCareer(draftName(d),d.arch,7,'f3');d.proWorld.meta.rng=_s;d.ownNames=[draftName(d)];}finally{seedRnd(prior);}}
  var g=d.proWorld,p=progressionPlayer(g),name=d.protege?p.name:draftName(d);
  if(g.drivers.concat(g.reserves,worldPeople(g),g.retired||[]).some(function(x){return x.uid!==p.uid&&x.name===name;}))return null;
  if(name!==p.name&&allNames(g)[name]&&d.ownNames.indexOf(name)<0)return null;
@@ -63,10 +63,10 @@ A['d-team']=function(x){var d=draft();if(d.careerMode!=='pro')return juniorOldTe
 var juniorOldGo=A['new-go'];
 A['new-go']=function(){var d=draft();if(d.careerMode!=='pro')return juniorOldGo();
  if(d.step!==4||!d.first.trim()||!PROGRESSION.caps[d.arch]||!NATS.some(function(n){return n[0]===d.nat;})||!Number.isInteger(d.num)||d.num<2||d.num>99){toast('Complete your driver details and contract first.');return false;}
- if(loadSave()&&!d.sure){toast('Review and confirm replacing your saved career first.');return false;}
+ if(slotClash(d)&&!d.sure){toast('Review and confirm replacing your saved career first.');return false;}
  var g=juniorPreview(d);if(!g){toast('Choose a unique driver name.');return false;}
  if(!juniorEntry(g,d.background,d.team,d.entryAcademy)){toast('This package needs valid funding and academy terms.');return false;}
- S=g;seedRnd(S.meta.rng);S.news=S.news||[];marketNews(S,me().name+' joins '+myTeam().name+' in '+leagueOf(S).toUpperCase(),'A funded junior entry package is confirmed. F2 promotion and an F1 licence must be earned on track.');S.hallOfFame=careerHallRead();save();UI.draft.v8=0;UI.wk=null;closeModal();UI.screen='hub';UI.tab='utama';render();return true;
+ slotNew(d);S=g;seedRnd(S.meta.rng);S.news=S.news||[];marketNews(S,me().name+' joins '+myTeam().name+' in '+leagueOf(S).toUpperCase(),'A funded junior entry package is confirmed. F2 promotion and an F1 licence must be earned on track.');S.hallOfFame=careerHallRead();save();UI.draft.v8=0;UI.wk=null;closeModal();UI.screen='hub';UI.tab='utama';render();return true;
 };
 function juniorPromotionPackage(g,l,t,guaranteed,base){
  if(!g.junior10||!g.junior10.public||l!=='f2'||leagueOf(g)!=='f3'||guaranteed)return base;

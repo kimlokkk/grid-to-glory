@@ -77,3 +77,9 @@
 .zln2{background:radial-gradient(50% 75% at 56% 62%,#fff 0,#e6ebf6 45%,#c3cbe0 100%)!important}.zln2 .zkr{width:66%!important;margin-left:-29%!important;bottom:10%!important}.zfl{position:absolute;left:18%;right:4%;bottom:5%;height:30%;border-radius:50%;background:radial-gradient(#151a3355,#151a3300 68%)}
 
 .zln2 .bg2{right:auto!important;left:26px!important;top:auto!important;bottom:22px!important}@media(max-height:805px){.tr img,.tr3 img{width:74px!important}.im .fcw{height:86%}}
+/* the season is over: a new driver in this world (3.14.0) */
+.nr .ft .nwdb{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;border:0;border-radius:11px;background:#fff;color:#151a33;padding:0 18px 0 11px;text-align:left;height:48px;cursor:pointer}
+.nr .ft .nwdb:hover{background:#f6f2ea}
+.nr .ft .nwdb s,.nr .ft .nwdb s>*{width:36px;height:36px;display:block}
+.nr .ft .nwdb b{display:block;font:900 italic 16px/1.1 var(--disp)}
+.nr .ft .nwdb small{display:block;font-size:12.5px;color:#565d78;font-weight:600}

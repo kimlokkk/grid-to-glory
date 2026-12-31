@@ -37,7 +37,7 @@ function vNew() {
   var d = draft(), h = '<div class="top"><div class="brand">Grid to <b>Glory</b></div><button class="btn sm" data-act="menu">Exit</button></div>';
   h += '<div class="w8-steps">' + STEPS8.map(function (s, i) { return '<div class="' + (i + 1 === d.step ? 'on' : i + 1 < d.step ? 'done' : '') + '"><i>' + (i + 1 < d.step ? '✓' : i + 1) + '</i><span>' + s + '</span></div>'; }).join('') + '</div><div class="stack w8">';
   h += ({ 1: w8Driver, 2: w8Helmet, 3: w8Team, 4: w8Contract })[d.step](d);
-  var sv8 = d.step === 4 ? loadSave() : null;
+  var sv8 = d.step === 4 ? slotClash(d) : null;
   if (sv8) h += '<p class="warn" style="margin:10px 0 0">You already have a saved career (' + esc(sv8.drivers[sv8.pi].name) + ', season ' + sv8.season + '). Starting a new one replaces it.</p>';
   h += '<div class="w8-nav">' + (d.step > 1 ? '<button class="btn" data-act="w8-back">← Back</button>' : '<span></span>') +
     (d.step < 4 ? '<button class="btn pri" data-act="w8-next">Next: ' + STEPS8[d.step] + ' →</button>' : '<button class="btn pri" data-act="' + (sv8 && !d.sure ? 'w8-sure' : 'new-go') + '">' + (sv8 && !d.sure ? 'Replace saved career' : 'Sign & start career') + '</button>') + '</div></div>';
@@ -103,7 +103,7 @@ document.addEventListener('input', function (e) {
 document.addEventListener('change', function (e) { if (e.target.id === 'w8n') { draft().nat = e.target.value; } });
 A['new-go'] = function () {
   var d = draft(), nm = draftName(d);
-  S = newCareer(nm, d.arch, d.team);
+  slotNew(d); S = newCareer(nm, d.arch, d.team);
   var p = S.drivers[S.pi]; p.nat = d.nat; p.age = d.age; p.num = d.num; p.helm = Object.assign({}, d.helm);
   UI.draft.v8 = 0;
   save(); UI.screen = 'hub'; UI.tab = 'utama'; render();

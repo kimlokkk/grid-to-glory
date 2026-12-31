@@ -87,7 +87,7 @@ function p3wWait(S) {
 /* ---------- the opening menu, a new manager, saves and settings ---------- */
 function p3wHome() {
   var q = p3wQ(p3mMenu()), t = p3mTeam(p3mCar(loadSave())); p3Load(); p3Url('bg_track'); p3Style(['dlg', 'ph', 'vw', 'en']);
-  return '<div class="ph vw en e-m" style="' + p3Vars(t) + '"><div class="wmu"><h1>Grid to<br><span>Glory</span></h1><i class="kr1">' + q.o('.zkr') + '</i>' + q.o('.zlf>.zco') + q.o('.zmb') + q.o('.zmm') + '<p>' + q.i('.zve') + '</p></div></div>';
+  return '<div class="ph vw en e-m" style="' + p3Vars(t) + '"><div class="wmu zsl"><h1>Grid to<br><span>Glory</span></h1><i class="kr1">' + q.o('.zkr') + '</i>' + '<div class="zsn">' + q.i('.zsn') + '</div><p>' + q.i('.zve') + '</p></div>' + sltSheet() + '</div>';
 }
 function p3wNew() {
   var q = p3wQ(p3mNew()), t = p3mTeam(p3mCar(loadSave())), wn = q.o('.zps .zwn');

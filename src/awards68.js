@@ -71,7 +71,7 @@ function awGrant(S) {
     if (a.k === 'giant' || a.k === 'dev') { var t = typeof tkoTeamBy === 'function' ? tkoTeamBy(S, a.team) : S.teams.filter(function (x) { return x.short === a.team; })[0]; if (t && t.prestige != null) { if (!(t.presPrev && t.presPrev.s === S.season + 1)) t.presPrev = { s: S.season + 1, v: +t.prestige.toFixed(2) }; } if (t && t.prestige != null) t.prestige = clamp(t.prestige + (a.k === 'giant' ? AWD.giant : AWD.dev), PRES.lo, PRES.hi); }
   });
   S.awards.push({ s: S.season, l: leagueOf(S), list: list.map(function (a) { return { k: a.k, n: a.name, w: a.who, t: a.team, v: a.stat, m: a.mine ? 1 : 0 }; }) });
-  if (S.awards.length > 30) S.awards = S.awards.slice(-30);
+  if (S.awards.length > 100) S.awards = S.awards.slice(-100);
 }
 (function () { if (typeof endSeason !== 'function') return; var e0 = endSeason; endSeason = function (S) { try { awGrant(S); } catch (e) { } return e0.apply(this, arguments); }; })();
 /* the gala on the season review */

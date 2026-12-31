@@ -21,6 +21,9 @@ const { assert, chooseStyle } = require('./flow');
   await pg.click('[data-act=new]'); await pg.waitForTimeout(200);
   await pg.fill('#w8l', 'Baru'); await pg.click('[data-act=w8-next]'); await pg.click('[data-act=w8-next]'); await pg.click('[data-act=d-team][data-v="8"]'); await pg.click('[data-act=w8-next]');
   console.log('has go:', await pg.evaluate("!!document.querySelector('[data-act=new-go]')"), 'sure:', await pg.evaluate("!!document.querySelector('[data-act=w8-sure]')"));
+  /* 3.13.0: with a free slot a new career replaces nothing, so it does not ask; with all four used it still does */
+  assert.equal(await pg.locator('[data-act=w8-sure]').count(), 0, 'a free slot: nothing to confirm');
+  await pg.evaluate("STORE.have = { 1: 1, 2: 1, 3: 1, 4: 1 }; render()");
   assert.equal(await pg.locator('[data-act=new-go]').count(), 0, 'replacement requires confirmation');
   assert.equal(await pg.locator('[data-act=w8-sure]').count(), 1);
   console.log('ERRS', JSON.stringify(errs)); await b.close();

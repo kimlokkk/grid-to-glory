@@ -544,3 +544,11 @@
 .ph .tdkb .cta{border:0;border-radius:9px;height:46px;background:#f1ede4;color:#a11226;font:900 italic 15px/1 var(--disp)}
 .ph .qft .tdkl{margin-top:6px}
 .ph .qsb .tdk .wr.tdkg{background:#dff3e8;margin-top:12px}.ph .qsb .tdk .fcs .no em{color:#c81e30}.ph .qsb .tdkh small{white-space:nowrap}@media(max-height:760px){.ph .qsb .tdkx{display:none}.ph .qsb .tdkh{padding:8px 14px}.ph .qsb .tdkh i{width:64px;height:64px}.ph .qsb .tdkh{grid-template-columns:auto 64px 1fr}.ph .qsb .tdkh>b{font-size:34px}.ph .qsb .tdk .sb{margin:9px 0 6px}.ph .qsb .tdk .fcs button{padding:7px 3px}}
+/* the season is over: a new driver in this world (3.14.0) */
+.ph .nwdp{grid-column:1/-1;display:grid;grid-template-columns:36px minmax(0,1fr) 24px;gap:11px;align-items:center;background:#fff;border-radius:14px;padding:0 12px;text-align:left}
+.ph .pgr:has(.nwdp){grid-template-rows:minmax(0,2.25fr) 60px repeat(3,minmax(0,1fr))}
+.nwdp s,.nwdp s>*{width:36px;height:36px;display:block}
+.ph .nwdp b{font:italic 700 16px/1.15 var(--disp)}
+.nwdp small{font-size:12.5px;color:#565d78}
+.nwdp u{width:24px;height:24px;border-radius:7px;background:#151a33;position:relative}
+.nwdp u:after{content:"";position:absolute;left:7px;top:8px;width:7px;height:7px;border:solid #fff;border-width:2.2px 2.2px 0 0;transform:rotate(45deg)}

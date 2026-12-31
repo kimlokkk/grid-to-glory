@@ -2,7 +2,7 @@
 /* ===== Archive (2.5.0): season archive, records and driver rating history =====
    Stored once per finished season in S.arcv (final standings, poles, fastest laps, race winners, every driver's OVR).
    Older seasons are rebuilt on the fly from S.rr (race results), driver/team season history and S.hist, and are labelled partial. */
-var AR = { keep: 30 };
+var AR = { keep: 100 };   /* 3.14.0: was 30, so a long world lost its first seasons */
 
 function arLg() { return leagueOf(S); }
 /* the league shown in the archive: the player's own by default; with the world ladder every league can be opened (never mixed) */
