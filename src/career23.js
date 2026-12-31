@@ -135,11 +135,18 @@ function careerSeat(d,uid,from){
 /* 3.14.0: everything the world remembers goes along: staff and their contracts, takeovers, makers, rules, the season archive, races, awards, tracks.
    Only what belonged to the old player stays behind (CAREER_OWN); marks of his own results are cleared, the results stay. */
 var CAREER_OWN='mgr bench sit playerRetired target contract offers fired live stewSwap stewRun puRun puLast golx lastSummary paddock rep relLog fame spons sponOffers tm hp pre clinch jr rival cpt sfBackup progression market8 junior10 wk pbuy lk'.split(' ');
+/* Seasons older than the archive were rebuilt from the player's own history every time; that history stays behind, so write them down once. */
+function careerOldYears(n,d){
+ if(typeof arBack!=='function')return;n.arcv=n.arcv||[];
+ (d.hist||[]).forEach(function(r){var l=r.league||'f1';if(r.inactive||r.reserve||!r.champ||n.arcv.some(function(e){return e.s===r.season&&(e.lg||'f1')===l;}))return;
+  var e=arBack(d,r);if(e.src==='hist'&&typeof arFromWH==='function')e=arFromWH(d,r.season,l)||e;n.arcv.push(e);});
+ n.arcv.sort(function(a,b){return a.s-b.s;});
+}
 function careerCarry(n,d){
  Object.keys(d).forEach(function(k){if(!(k in n)&&CAREER_OWN.indexOf(k)<0)n[k]=d[k];});
  n.rr=d.rr||[];n.rr.forEach(function(r){(r.c||[]).forEach(function(x){if(x[5])x[5]=0;});});
  Object.keys(n.th||{}).forEach(function(c){n.th[c].forEach(function(r){r.me=null;});});
- (n.arcv||[]).forEach(function(e){delete e.me;});(n.awards||[]).forEach(function(a){(a.list||[]).forEach(function(x){if(x.m)x.m=0;});});
+ careerOldYears(n,d);(n.arcv||[]).forEach(function(e){delete e.me;});(n.awards||[]).forEach(function(a){(a.list||[]).forEach(function(x){if(x.m)x.m=0;});});
  if(d.mgr&&d.mgr.p3f)n.p3f=Object.assign({},d.p3f||{},d.mgr.p3f);
  n.nwd={v:1,s:n.season};
 }
