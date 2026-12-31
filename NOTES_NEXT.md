@@ -1129,3 +1129,13 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - Class names: check them before use (`zrw`, `zpo`, `zsd` were taken).
 - Next in the plan: a new driver from the manager's world. The mockups are approved: a button on Home after the last race, a page with "a new driver, 16" or a young F2/F3 driver (ratings as the scouts know them), into a new slot.
 - QA: qa/slots.js; qa/nudge.js now expects a question only when all four slots are used.
+
+## 3.14.0 (31 Dec 2026): a new driver in the manager's world (src/nwd232.js, src/career23.js; styles in xt.css, en.css, home.css, ph.css)
+- `nwdMake(G, uid, name, arch)` copies the manager save, runs the principal's own winter on the copy (`endSeason`, `startNewSeason`) with its own dice (`nwdSeed`, so it does not tell what the real winter brings), turns the old player into an AI principal (`me` goes, `you: 1` stays) and calls `careerBegin`. The manager save is only read (tested letter by letter).
+- `careerBegin` is the second half of the old `careerSuccessor`, now shared by both ways. `careerCarry` takes EVERY field of the world along except `CAREER_OWN` (what belongs to the player), so a new world field survives without work; a new PLAYER field must be added to `CAREER_OWN`. Before, the retired driver's successor lost staff, archive, awards, track history, makers and rules.
+- `careerSeat`: the driver you picked always has an F2 or F3 seat after the winter, also when that winter took him to F1, to the reserves or out.
+- `S.nwd = {v, s, in}`: in F2 and F3 the F1 staff market does not run (as in every career), so on arrival in F1 `nwdArrive` adds the years to their age (contracts that ran out were already renewed by the old code); `nwdPlaces` writes the F1 team places each season.
+- The page (`UI.screen = 'nwd'`) is step 1 of the creator and works on `UI.draft` with `source = S`; helmet, team and contract are the old steps. Signing takes a free slot or refuses, then starts a fresh page.
+- Simulated: 4 careers of 8 seasons (S4 and S30 worlds, new and taken over): the world stays valid; the old self kept the job, moved to other teams or went back to the pool.
+- Not there: a way in from the page between jobs (no team). On a PC the driver career still has the older look.
+- QA: qa/nwd.js.

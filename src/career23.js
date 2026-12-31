@@ -114,29 +114,65 @@ function careerCloseSeason(g){
  if(g.rival&&!c.rivals.some(function(r){return r.season===g.season;})){var d=g.drivers[g.rival.di];if(d)c.rivals.push({season:g.season,uid:d.uid,name:d.name,w:g.rival.w,l:g.rival.l});}
  if(p.age>=38)c.veteran=true;
 }
+/* The league a junior races in today. */
+function careerJuniorOf(g,uid){return ['f2','f3'].filter(function(l){var v=worldView(g,l);return v&&v.drivers.some(function(x){return x.uid===uid;});})[0]||null;}
+/* 3.14.0: the driver you chose has a seat in F2 or F3 after the winter, also when that winter took him to F1, made him a reserve or left him without a seat. */
+function careerSeat(d,uid,from){
+ var l=careerJuniorOf(d,uid),is=function(x){return x.uid===uid;},p=null;if(l)return worldView(d,l).drivers.filter(is)[0];
+ var f1=worldView(d,'f1'),i=f1.drivers.findIndex(is);
+ if(i>=0){
+  p=f1.drivers[i];var sub=f1.reserves.slice().sort(function(a,b){return worldRankCandidate(b)-worldRankCandidate(a);})[0];
+  if(sub)f1.reserves.splice(f1.reserves.indexOf(sub),1);else{var v2=worldView(d,'f2');sub=v2.drivers.filter(worldQualifiesF1).sort(function(a,b){return worldRankCandidate(b)-worldRankCandidate(a);})[0];if(!sub)return null;var j=v2.drivers.indexOf(sub),rk=worldRookie(d,'f2',true);personId(d,rk);rk.id=j;rk.team=sub.team;rk.teamKey=sub.teamKey;rk.num=sub.num;rk.fp=[];v2.drivers[j]=rk;}
+  sub.id=i;sub.team=p.team;sub.teamKey=p.teamKey;sub.num=p.num;sub.fp=[];sub.con={len:1,end:d.season,pay:p.con&&p.con.pay||1};f1.drivers[i]=sub;
+  if(d.mkt&&d.mkt.moves)d.mkt.moves=d.mkt.moves.filter(function(m){return m.n!==p.name;});
+ }else{
+  ['f1','f2','f3'].forEach(function(k){var v=worldView(d,k),q=v.reserves.findIndex(is);if(q>=0)p=v.reserves.splice(q,1)[0];});
+  if(!p){var r=(d.retired||[]).filter(is)[0];if(!r)return null;d.retired=d.retired.filter(function(x){return x!==r;});p=r;delete p.exitReason;delete p.exitSeason;delete p.league;}
+ }
+ var v=worldView(d,from),last=v.drivers.slice().sort(function(a,b){return worldRankCandidate(a)-worldRankCandidate(b);})[0],n=v.drivers.indexOf(last);
+ p.id=n;p.team=last.team;p.teamKey=last.teamKey;p.num=last.num;p.fp=[];v.drivers[n]=p;last.team=-1;last.id=-1;v.reserves.push(last);return p;
+}
+/* 3.14.0: everything the world remembers goes along: staff and their contracts, takeovers, makers, rules, the season archive, races, awards, tracks.
+   Only what belonged to the old player stays behind (CAREER_OWN); marks of his own results are cleared, the results stay. */
+var CAREER_OWN='mgr bench sit playerRetired target contract offers fired live stewSwap stewRun puRun puLast golx lastSummary paddock rep relLog fame spons sponOffers tm hp pre clinch jr rival cpt sfBackup progression market8 junior10 wk pbuy lk'.split(' ');
+function careerCarry(n,d){
+ Object.keys(d).forEach(function(k){if(!(k in n)&&CAREER_OWN.indexOf(k)<0)n[k]=d[k];});
+ n.rr=d.rr||[];n.rr.forEach(function(r){(r.c||[]).forEach(function(x){if(x[5])x[5]=0;});});
+ Object.keys(n.th||{}).forEach(function(c){n.th[c].forEach(function(r){r.me=null;});});
+ (n.arcv||[]).forEach(function(e){delete e.me;});(n.awards||[]).forEach(function(a){(a.list||[]).forEach(function(x){if(x.m)x.m=0;});});
+ if(d.mgr&&d.mgr.p3f)n.p3f=Object.assign({},d.p3f||{},d.mgr.p3f);
+ n.nwd={v:1,s:n.season};
+}
+/* A new career in this world: d is a copy of it, after the winter. Gives the new save, or null when the driver is not there. */
+function careerBegin(d,uid,name,arch,nat,from){
+  var targetLeague='f3',target=worldView(d,'f3'),p;
+  if(uid){p=careerSeat(d,uid,from);if(!p)return null;targetLeague=careerJuniorOf(d,uid);target=worldView(d,targetLeague);}
+  else{
+   p=target.drivers.filter(function(x){return x.age===16&&!x.worldHistory.length;})[0];
+   if(!p){p=worldRookie(d,'f3',false);var displaced=target.drivers[target.drivers.length-1];p.team=displaced.team;displaced.team=-1;displaced.id=-1;target.reserves.push(displaced);target.drivers[target.drivers.length-1]=p;}
+   p.name=name.trim();d.world.names[p.name]=true;p.pot=90;p.pk=28;p.nat=nat;
+   PROGRESSION.stats.forEach(function(k){p[k]=66+(ARCHS[arch].b[k]||0);});
+  }
+  delete d.world.leagues[targetLeague];
+  var bonus=careerLegacyBonus(d.hallOfFame||[]);
+  var n={v:2,mode:'pro',league:targetLeague,meta:d.meta,season:d.season,round:0,pi:target.drivers.indexOf(p),playerUid:p.uid,contract:1,xp:8+bonus,rd:'aero',results:[],rdLog:[],hist:[],career:{starts:0,wins:0,pods:0,poles:0,pts:0,fl:0,titles:0,dnf:0},arch:arch,teams:target.teams,drivers:target.drivers,reserves:target.reserves,retired:d.retired,world:d.world,people:d.people,events:d.events,wallet:{balance:0,ledger:[]},settings:d.settings,tips:d.tips,tut:d.tut,news:[],rr:[],hallOfFame:d.hallOfFame,regYear:d.world.era.next,career9:{version:1,worldId:d.career9.worldId,comeback:{used:false},receipts:{},totals:{},rivals:[],mentorSeason:null,legacyPackage:bonus}};
+  careerCarry(n,d);
+  p.id=n.pi;p.con={len:1,end:n.season,pay:targetLeague==='f2'?.15:.05};p.obj=null;p.miss=0;
+  if(uid){var T={};['f1','f2','f3'].forEach(function(l){worldView(n,l).teams.forEach(function(t){T[t.key]=t;});});n.hist=(p.worldHistory||[]).map(function(r){return {season:r.season,league:r.league,pos:r.pos,pts:r.points,wins:r.wins,pods:0,team:(T[r.teamKey]||{}).short||r.teamKey,tcol:(T[r.teamKey]||{}).color,champ:'',champTeam:'',age:null};});n.career.starts=p.starts||0;n.career.wins=(p.worldHistory||[]).reduce(function(s,r){return s+(r.wins||0);},0);n.career.juniorTitles=n.hist.filter(function(r){return r.pos===1;}).length;}
+  n.cal=seasonCalendar(n);foundationInit(n);worldAssign(n,targetLeague,n.drivers,n.teams,n.season);objAssign(n,n.season);foundationInit(n);worldValidate(n);marketNews(n,p.name+' begins a new career','A new chapter in the same racing world. One bounded legacy package applies; the retired driver’s money and skills are not inherited.');return n;
+}
 /* Continue the same world at the next season; never reroll existing people or teams. */
 function careerSuccessor(g,uid,name,arch){
  if(g.mode!=='pro'||!g.playerRetired||!g.career9.retirement||!PROGRESSION.caps[arch])return false;
  if(!uid&&(!name||name.trim().length<2||allNames(g)[name.trim()]))return false;
- var d=careerCopy(g),prior=_s,retiree=progressionPlayer(d),oldLeague=leagueOf(d),oldSlot=d.pi;
+ var d=careerCopy(g),prior=_s,retiree=progressionPlayer(d),oldLeague=leagueOf(d),oldSlot=d.pi,from=uid?careerJuniorOf(d,uid):null;
+ if(uid&&!from)return false;
  try{
   if(!d.bench){var stand=careerStandIn(d,retiree.team);stand.id=oldSlot;stand.stand=true;stand.con={len:1,end:d.season,pay:.5};d.drivers[oldSlot]=stand;d.bench=retiree;d.sit={s:d.season,team:retiree.team,focus:'pace'};}
   if(d.world.prepared!==d.season){worldSimulate(d,oldLeague,d.round);['f1','f2','f3'].forEach(function(l){if(l!==oldLeague)worldSimulate(d,l);});d.world.prepared=d.season;}
   careerWorldWinter(d);d.world.leagues[oldLeague]=worldView(d,oldLeague);
-  var targetLeague='f3',target=worldView(d,'f3'),p;
-  if(uid){['f3','f2'].some(function(l){var v=worldView(d,l),found=v.drivers.filter(function(x){return x.uid===uid;})[0];if(found){p=found;target=v;targetLeague=l;return true;}return false;});if(!p){seedRnd(prior);return false;}}
-  else{
-   p=target.drivers.filter(function(x){return x.age===16&&!x.worldHistory.length;})[0];
-   if(!p){p=worldRookie(d,'f3',false);var displaced=target.drivers[target.drivers.length-1];p.team=displaced.team;displaced.team=-1;displaced.id=-1;target.reserves.push(displaced);target.drivers[target.drivers.length-1]=p;}
-   p.name=name.trim();d.world.names[p.name]=true;p.pot=90;p.pk=28;p.nat=retiree.nat;
-   PROGRESSION.stats.forEach(function(k){p[k]=66+(ARCHS[arch].b[k]||0);});
-  }
-  worldArchive(d,retiree,'Retired',oldLeague);delete d.world.leagues[targetLeague];
-  var bonus=careerLegacyBonus(d.hallOfFame||[]);
-  var n={v:2,mode:'pro',league:targetLeague,meta:d.meta,season:d.season,round:0,pi:target.drivers.indexOf(p),playerUid:p.uid,contract:1,xp:8+bonus,rd:'aero',results:[],rdLog:[],hist:[],career:{starts:0,wins:0,pods:0,poles:0,pts:0,fl:0,titles:0,dnf:0},arch:arch,teams:target.teams,drivers:target.drivers,reserves:target.reserves,retired:d.retired,world:d.world,people:d.people,events:d.events,wallet:{balance:0,ledger:[]},settings:d.settings,tips:d.tips,tut:d.tut,news:[],rr:[],hallOfFame:d.hallOfFame,regYear:d.world.era.next,career9:{version:1,worldId:d.career9.worldId,comeback:{used:false},receipts:{},totals:{},rivals:[],mentorSeason:null,legacyPackage:bonus}};
-  p.id=n.pi;p.con={len:1,end:n.season,pay:targetLeague==='f2'?.15:.05};p.obj=null;p.miss=0;
-  if(uid){n.hist=(p.worldHistory||[]).map(function(r){return {season:r.season,league:r.league,pos:r.pos,pts:r.points,wins:r.wins,pods:0,team:r.teamKey,champ:'',champTeam:'',age:null};});n.career.starts=p.starts||0;n.career.wins=(p.worldHistory||[]).reduce(function(s,r){return s+(r.wins||0);},0);n.career.juniorTitles=n.hist.filter(function(r){return r.pos===1;}).length;}
-  n.cal=seasonCalendar(n);foundationInit(n);worldAssign(n,targetLeague,n.drivers,n.teams,n.season);objAssign(n,n.season);foundationInit(n);worldValidate(n);marketNews(n,p.name+' begins a new career','A new chapter in the same racing world. One bounded legacy package applies; the retired driver’s money and skills are not inherited.');careerCommit(g,n);return true;
+  worldArchive(d,retiree,'Retired',oldLeague);
+  var n=careerBegin(d,uid,name,arch,retiree.nat,from);if(!n){seedRnd(prior);return false;}careerCommit(g,n);return true;
  }catch(e){seedRnd(prior);throw e;}
 }
 function comebackHTML(){

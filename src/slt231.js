@@ -8,8 +8,10 @@
 var SLT = { mini: {}, open: '', busy: null };
 function slotFree() { for (var n = 1; n <= STORE_N; n++) if (!STORE.have[n]) return n; return 0; }
 function slotN() { return Object.keys(STORE.have).length; }
-function slotClash(d) { return d && d.source || !slotFree() ? loadSave() : null; }
-function slotNew(d) { var n = slotFree(); if (n && !(d && d.source)) storeTake(n); }
+/* a retired driver who goes on in the same world keeps the slot; a new driver from a manager's world (nwd232.js) is a career of its own */
+function slotSame(d) { return !!(d && d.source && !d.source.mgr); }
+function slotClash(d) { return slotSame(d) || !slotFree() ? loadSave() : null; }
+function slotNew(d) { var n = slotFree(); if (n && !slotSame(d)) storeTake(n); }
 
 /* ---------- what a card needs from the other careers: read once, the big text is not kept ---------- */
 function sltAt(sv) { var n = seasonRounds(sv); return 'season ' + sv.season + ', ' + (sv.round >= n ? 'season over' : 'round ' + (sv.round + 1) + ' of ' + n); }
@@ -93,9 +95,11 @@ function sltSheet() {
   var w0 = A['wipe-go']; A['wipe-go'] = function () { delete SLT.mini[STORE.cur]; w0.apply(this, arguments); after(); };
   /* Continue on another career than the one this page has played: a fresh page, which goes straight in */
   var c0 = A['continue']; A['continue'] = function () {
-    if (STORE.mix || STORE.played && STORE.played !== STORE.cur) { storeFlush(); try { sessionStorage.setItem('gtg-go', '1'); location.reload(); return; } catch (e) { } }
+    if (STORE.mix || STORE.played && STORE.played !== STORE.cur) { sltReload(0); return; }
     return c0.apply(this, arguments);
   };
+  /* wait until the last save is in the database: a big career may not fit in the emergency copy */
+  var sltReload = function (n) { if (STORE.pend && STORE.mode === 'idb' && n < 200) { setTimeout(function () { sltReload(n + 1); }, 25); return; } storeFlush(); try { sessionStorage.setItem('gtg-go', '1'); location.reload(); } catch (e) { c0(); } };
   ['new', 'mgr-new'].forEach(function (k) { var a0 = A[k]; A[k] = function () { storeScan(); return a0.apply(this, arguments); }; });
   storeReady(function () { var go = null; try { go = sessionStorage.getItem('gtg-go'); sessionStorage.removeItem('gtg-go'); } catch (e) { } if (go && loadSave()) A['continue'](); else if (home()) { last = ''; render(); } });
 })();

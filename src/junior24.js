@@ -24,7 +24,7 @@ function juniorEntry(g,background,team,academy){
  d.contract=1;p.con={len:1,end:d.season,pay:leagueOf(d)==='f2'?.15:.05};d.target=null;ensureDev(d);worldJuniorFinanceInit(d);objAssign(d,d.season);foundationInit(d);worldValidate(d);careerCommit(g,d);return true;
 }
 function juniorPreview(d){
- if(!d.proWorld){var prior=_s;try{seedRnd(d.source?d.source.meta.rng:d.proSeed);if(d.source){d.proWorld=careerCopy(d.source);if(!careerSuccessor(d.proWorld,d.protege||null,d.protege?null:draftName(d),d.arch))return null;if(d.protege)d.proWorld.junior10.protegeAcademy=progressionPlayer(d.proWorld).acad;}else d.proWorld=newProCareer(draftName(d),d.arch,7,'f3');d.proWorld.meta.rng=_s;d.ownNames=[draftName(d)];}finally{seedRnd(prior);}}
+ if(!d.proWorld){var prior=_s;try{seedRnd(d.source?d.source.meta.rng:d.proSeed);if(d.source){if(d.source.mgr){d.proWorld=nwdMake(d.source,d.protege||null,d.protege?null:draftName(d),d.arch);if(!d.proWorld)return null;}else{d.proWorld=careerCopy(d.source);if(!careerSuccessor(d.proWorld,d.protege||null,d.protege?null:draftName(d),d.arch)){delete d.proWorld;return null;}}if(d.protege)d.proWorld.junior10.protegeAcademy=progressionPlayer(d.proWorld).acad;}else d.proWorld=newProCareer(draftName(d),d.arch,7,'f3');d.proWorld.meta.rng=_s;d.ownNames=[draftName(d)];}finally{seedRnd(prior);}}
  var g=d.proWorld,p=progressionPlayer(g),name=d.protege?p.name:draftName(d);
  if(g.drivers.concat(g.reserves,worldPeople(g),g.retired||[]).some(function(x){return x.uid!==p.uid&&x.name===name;}))return null;
  if(name!==p.name&&allNames(g)[name]&&d.ownNames.indexOf(name)<0)return null;
