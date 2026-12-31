@@ -17,7 +17,7 @@ function p3qBar(v, lo, hi, c) { return '<u><i style="width:' + clamp(12 + (v - l
 /* ---------- shell ---------- */
 function p3qTop(S, t) {
   var f = t.fin || {}, over = S.round >= seasonRounds(S);
-  return '<header class="pht"><button class="ph1" ' + p3Go('hq') + '><i>' + p3Logo(t, 27) + '</i><span><b>' + esc(p3Short(t)) + '</b><small>' + p3Ord(mhqRank(S, t)) + (over ? ' in S' + S.season : '') + ', ' + p3Pl(t.pts || 0, 'point') + '</small></span></button><button class="ph2" ' + p3Go('staff', 'money') + ' aria-label="Cash"><s>' + p3I('coin') + '</s><b>' + (Number.isFinite(f.cash) ? p3M(f.cash) : '–') + '</b></button><button class="phm" ' + p3qSet('sh|menu') + ' aria-label="Menu"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>';
+  return '<header class="pht"><button class="ph1" ' + p3Go('hq') + '><i>' + p3Logo(t, 27) + '</i><span><b>' + esc(p3Short(t)) + '</b><small>' + p3Ord(mhqRank(S, t)) + (over ? ' in S' + S.season : '') + ', ' + p3Pl(t.pts || 0, 'point') + '</small></span></button><button class="ph2" ' + p3Go('staff', 'money') + ' aria-label="Cash"><s>' + p3I('coin') + '</s><b>' + (Number.isFinite(f.cash) ? p3M(ownbIs(S, t) ? S.mgr.own.bank : f.cash) : '–') + '</b></button><button class="phm" ' + p3qSet('sh|menu') + ' aria-label="Menu"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>';
 }
 function p3qNav(S, t, tab) {
   var n = {}; p3Todo(S, t).need.forEach(function (x) { var m = /data-v="(\w+)\|/.exec(x[3]), k = m ? m[1] : 'hq'; n[k] = (n[k] || 0) + 1; });
@@ -56,7 +56,7 @@ function p3qHome(S, t) {
     tile(a ? 't1' : '', p3qSet('sh|todo'), 'To do', a ? mid(p3I(a[0]), esc(a[1]), esc(b ? T.need.length > 2 ? 'and ' + (T.need.length - 1) + ' more' : b[1] : a[2])) : mid(p3I('medal'), 'All done', r ? esc(r[1]) + ', ' + esc(r[2].charAt(0).toLowerCase() + r[2].slice(1)) : 'Nothing is waiting'), T.need.length) +
     tile('t2', p3Go('drv', 'my'), 'Drivers', '<div class="qhd">' + mhqMyDrivers(S, t).slice(0, 2).map(function (d) { return '<span>' + p3Face(d, t) + '<b>' + p3Ord(ds.indexOf(d) + 1) + '</b></span>'; }).join('') + '</div>') +
     tile('t3', p3Go('car', 'garage'), 'Car', '<p><b>' + (pn === 1 ? 'Fastest' : p3Ord(pn) + '</b> fastest<b>') + '</b></p>' + p3Car(t, 'angle', '')) +
-    (g ? tile('t4', p3qSet('sh|obj'), 'Goal', mid(p3I('coin'), esc(p3qGoal(S, g)), '+' + p3M(golValue(S, t, g)))) : tile('t4', p3qSet('sh|obj'), 'Board', mid(p3I('board'), p3Mood(pat)[0], Math.round(pat) + ' of 100'))) +
+    (g ? tile('t4', p3qSet('sh|obj'), 'Goal', mid(p3I('coin'), esc(p3qGoal(S, g)), '+' + p3M(golValue(S, t, g)))) : ownbIs(S, t) ? tile('t4', 'data-act="ownb-go"', 'Your team', mid(p3I('coin'), p3M(S.mgr.own.bank), 'In the bank')) : tile('t4', p3qSet('sh|obj'), 'Board', mid(p3I('board'), p3Mood(pat)[0], Math.round(pat) + ' of 100'))) +
     tile('t5', p3Go('sea', 'stand'), 'Teams', '<div class="pst m">' + ts.slice(from, from + 3).map(function (x, j) { return '<div class="' + (x === t ? 'me' : '') + '"><span>' + (from + j + 1) + '</span>' + p3Logo(x, 18) + '<b>' + esc(p3Short(x)) + '</b><em>' + (x.pts || 0) + '</em></div>'; }).join('') + '</div>') +
     tile('t6', p3Go('sea', 'news'), 'News', st ? '<div class="mid">' + (nt ? p3Logo(nt, 34) : '<s>' + p3I('horn') + '</s>') + '<span><b class="c3">' + esc(p3Names(S, st.head)) + '</b></span></div>' : mid(p3I('horn'), 'No news yet', '')) + '</div>';
 }

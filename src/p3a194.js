@@ -160,7 +160,7 @@ function p3Top(S, t) {
   return '<header class="pcx-top"><div class="pcx-team"><i class="p3lg">' + p3Logo(t, 30) + '</i><div><b>' + esc(t.name) + '</b><small>Team principal, ' + esc(S.mgr.name || '') + '</small></div></div>' +
     '<div class="pcx-rd"><small>Season ' + S.season + (over ? '' : ', round ' + (S.round + 1) + ' of ' + n) + '</small><b>' + (c ? esc(c.name) : 'Season over') + '</b></div>' +
     '<div class="p3sr"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg><input id="p3q" type="search" placeholder="Search drivers, teams, races" aria-label="Search" autocomplete="off"><div id="p3qr"></div></div>' +
-    '<div class="pcx-kpis"><div class="pcx-kpi"><small>Cash</small><b>' + (Number.isFinite(f.cash) ? p3M(f.cash) : '–') + '</b></div></div><div class="pcx-act"><button class="pcx-btn gh" data-act="menu">Menu</button></div></header>';
+    '<div class="pcx-kpis"><div class="pcx-kpi"><small>' + (ownbIs(S, t) ? 'Bank' : 'Cash') + '</small><b>' + (Number.isFinite(f.cash) ? p3M(ownbIs(S, t) ? S.mgr.own.bank : f.cash) : '–') + '</b></div></div><div class="pcx-act"><button class="pcx-btn gh" data-act="menu">Menu</button></div></header>';
 }
 function p3Rail(tab) {
   return '<nav class="pcx-rail">' + P3_NAV.map(function (x) { return '<button class="' + (tab === x[0] ? 'on' : '') + '" data-act="mhq-tab" data-v="' + x[0] + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + x[2] + '</svg><span>' + x[1] + '</span></button>'; }).join('') + '</nav>';
