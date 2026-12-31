@@ -1115,5 +1115,5 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - `stpPage`: hero, `stpGrid` (the ten on the grid, a free person stands between them), `stpRate` (from `p.rh`), places of the teams (`stpYears`, from `t.sh`), former driver (`p.exd`), `stpDo` (approach, new deal), `stpVs`, jobs (`stpJobs` joins contracts with the same team).
 - `exd.w` also counts F2 and F3 wins; `stpWins` takes them off when the driver record is known. `exd.st` is not reliable (0 for some), so seasons are shown instead of starts.
 - A retired driver who is a principal has a way to the new page from the driver page.
-- Words are neutral on purpose (staff can be women or men); qa/stp.js checks for he and she.
-- QA: qa/stp.js.
+- Words are neutral on purpose (staff can be women or men); qa/stfpage.js checks for he and she.
+- QA: qa/stfpage.js.
