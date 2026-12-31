@@ -70,7 +70,7 @@ function sltSheet() {
 (function () {
   if (typeof A === 'undefined' || typeof render !== 'function') return;
   var home = function () { return UI.screen === 'menu' || UI.screen === 'p3set'; }, last = '';
-  var fill = function () { var k = Object.keys(SLT.mini).map(function (n) { return n + ':' + SLT.mini[n].at0; }).join(); sltPeek(function () { var j = Object.keys(SLT.mini).map(function (n) { return n + ':' + SLT.mini[n].at0; }).join(); if (j !== k && home()) render(); }); };
+  var fill = function () { var k = Object.keys(SLT.mini).map(function (n) { return n + ':' + SLT.mini[n].at0; }).join(); sltPeek(function () { var j = Object.keys(SLT.mini).map(function (n) { return n + ':' + SLT.mini[n].at0; }).join(); if (j === k || !home()) return; if (UI.screen === 'menu') { render(); return; } var e = document.querySelector('.zst9t'); if (e) e.outerHTML = sltTabs(); }); };   /* the Saves page: only the tabs, so a file being picked or a code being pasted stays */
   var r0 = render; render = function () {
     if (UI.screen !== last) { if (UI.screen !== 'menu') SLT.open = ''; last = UI.screen; if (STORE.ready && home()) storeScan(function () { fill(); }); }
     return r0.apply(this, arguments);
