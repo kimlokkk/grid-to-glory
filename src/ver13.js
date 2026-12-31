@@ -1,6 +1,16 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.14.0', date: '31 Dec 2026', save: 2 };
+var APEX = { ver: '3.15.0', date: '31 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.15.0', d: 'Buy a team', date: '31 Dec 2026', l: [
+    'Manager career: after the last race you can buy a team that is for sale. You become its owner and its principal, and nobody can sack you.',
+    'You choose how much of your own money goes in, $150M at most, and what the bank lends you. The rest stays at home and is never touched. The page shows the price, what you get, a normal season and the risk.',
+    'Give the team your own name, three letters, colours and badge, or keep the old name and all its sponsors. The history stays. The two oldest teams always keep their name.',
+    'Your team page shows the bank, what the season brings and costs, how much goes into the car, what the team is worth and what each place brings next season.',
+    'Your moves: put in your own money, borrow, take half of a profit home, or sell the team from the third season.',
+    'An empty bank costs you the team. You get a warning at least three races before, and running to the end of the season stops there. If it goes wrong you look for a job again, with 7 points less rating.',
+    'A principal now saves part of the wages, so a manager who never raced can buy a team one day too. In a running season this starts with the next one.',
+    'Fixed: after a move to another team, the season review compared your place with the place of your old team.'
+  ] },
   { v: '3.14.0', d: 'A new driver in your manager world', date: '31 Dec 2026', l: [
     'Manager career: when the last race of a season is done, Home has a new button. Start a second career as a driver in the same world.',
     'Begin with a new driver of 16 in F3, or take over somebody who races in F2 or F3 today, your own academy too. Ratings show what your scouts know.',

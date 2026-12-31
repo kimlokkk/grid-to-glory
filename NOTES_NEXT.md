@@ -1139,3 +1139,15 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - Simulated: 4 careers of 8 seasons (S4 and S30 worlds, new and taken over): the world stays valid; the old self kept the job, moved to other teams or went back to the pool.
 - Not there: a way in from the page between jobs (no team). On a PC the driver career still has the older look.
 - QA: qa/nwd.js.
+
+## 3.15.0 (31 Dec 2026): buy a team (rules src/own233.js, pages src/own234.js, styles src/p3/by.css)
+- Step 3a of the plan. Who is for sale is the takeover rule itself (`ownbSale`: tk2 rule with this season's table, or owners who quit), so buying takes the place of a sale that would have happened. `ownbBuy` after the last race takes the money (`S.wallet`) and leaves `S.mgr.buy`; `ownbTake` at the end of `startNewSeason` makes it yours, like `hhTake`. Undo until the winter.
+- `S.mgr.own` = {t, s, price, put, bank, loan, pay, car, inS, out, hist, y, warn, bust}. `y` is the season: `tot` (what it brings and costs) and `got` (done so far); `ownbRace` moves 1/n after every race. `t.fin.cash` is only the car money of this season (`own.car`); in the winter what is left goes back to the bank, and `finSeason` gives exactly `own.car`, without the floor and the cap curve. The prize money the game pays into the fund during a season is taken out again (`paidPz`), so it is not paid twice.
+- `t.tko = {kind: 'me', me: 1}` marks the team; `hide` keeps it out of the takeover rule. A sold or bankrupt team gets `t.tko.quit`, so the old rule finds the next owner in the winter. `t.liv.own` goes when they rename it. Badges are kept by name in `S.bdg` (also for former names, and in a new driver's world).
+- An owner: contract `con.own` (pay 0, never ends), no board patience, no goals (`golOb` null), no calls (`tprWatch`, `hhTarget`), no retirement by dice.
+- Going bankrupt in the middle of a race weekend: `own.bust` is only a mark; `ownbBust` runs when Home is drawn, or before the next race.
+- `mgr.sal`: from which season a principal saves wages (`OWNB.net`), one ledger line a season.
+- Simulated with an average principal and $50M a year for the car, three different teams, two runs each, five seasons: bankrupt 4 of 6 with $60M, 3 of 6 with $100M, 0 of 6 with $150M (bank between 0 and 90 by then).
+- The user's save (S30, round 12): the rest of the season and the winter are the same byte by byte as in 3.14.
+- Next, 3b: sell shares (below 50% the investors can vote you out), four or five hard owner decisions a season, one big project at a time. Money above the car cap has no use yet; the project is meant for it.
+- QA: qa/buy.js.

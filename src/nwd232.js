@@ -16,7 +16,7 @@ function nwdMake(G, uid, name, arch) {
   var S0 = S, rng = _s, d = careerCopy(G), me;
   try {
     S = d; seedRnd(nwdSeed(G)); mgrGhost(d); if (d.mgr.endDone !== d.season) endSeason(d); startNewSeason(d, null, null);
-    me = mgrPerson(d); if (me) { delete me.me; me.you = 1; }
+    me = mgrPerson(d); if (me) { delete me.me; me.you = 1; if (me.con && me.con.own) me.con = Object.assign(staffCon(d, me.skill, false), { end: d.season + 4 }); }   /* an owner stays, on a normal contract */
     d.drivers = d.drivers.slice(); d.world.leagues.f1 = { teams: d.teams, drivers: d.drivers, reserves: d.reserves, championUid: d.world.champions && d.world.champions.f1 };
     d.bench = null; d.sit = null;
     var n = careerBegin(d, uid, name, arch, G.mgr.nat, from); if (n) n.meta.rng = _s; return n;
