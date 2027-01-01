@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.16.1', date: '31 Dec 2026', save: 2 };
+var APEX = { ver: '3.16.2', date: '31 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.16.2', d: 'Faces stay', date: '1 Jan 2027', l: [
+    'Fixed: now and then a driver had another face after the winter. It happened when somebody came back to the grid after a season away and took the old face back.',
+    'The face of a driver who is away is now kept for four seasons, and whoever has a face keeps it. Only a look: ratings and results were never touched.'
+  ] },
   { v: '3.16.1', d: 'Champions before the last race', date: '1 Jan 2027', l: [
     'Manager career: when a title is decided before the last race, the game now says so, on Home, in the news and in the story pack. It never did, only driver careers had it.',
     'A lead of exactly the points that are left is a title too, if the rival cannot reach your number of wins. This also holds for driver careers.',
