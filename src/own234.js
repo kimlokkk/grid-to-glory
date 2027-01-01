@@ -78,8 +78,8 @@ function ownbMoves(S) {
   var o = ownb(S), t = ownbTeam(S), k = UI.ownm || '', back = ownbBt('Cancel', 'ownb-m', ''), am = function (mx, act) { var L = [5, 10, 15, 25].filter(function (v) { return v < mx; }).slice(0, 3); L.push(mx); return '<div class="am9">' + L.map(function (v) { return ownbBt(ownbM(v), act, v, 'k'); }).join('') + '</div>'; };
   if (k === 'in' && ownbInLeft(S) >= 1) return '<h3>Put in your own money</h3>' + am(ownbInLeft(S), 'ownb-in') + '<small style="margin-bottom:12px">You have ' + ownbM(ownbCash(S)) + ' at home. If the team fails, what you put in is gone.</small>' + back;
   if (k === 'loan' && ownbLoanLeft(S) >= 1) return '<h3>Borrow from the bank</h3>' + am(ownbLoanLeft(S), 'ownb-bor') + '<small style="margin-bottom:12px">Every $10M costs ' + p3M1(ownbPay(10)) + ' a year for ' + OWNB.years + ' years.</small>' + back;
-  if (k === 'out' && ownbOutMax(S) >= 1) return '<h3>Take money out</h3>' + am(ownbOutMax(S), 'ownb-out') + '<small style="margin-bottom:12px">Half of last season\'s profit at most, once a season. It goes home and is safe there.</small>' + back;
-  if (k === 'sell' && !ownbSellWhy(S)) { var x = ownbSellSum(S); return '<h3>Sell the team?</h3>' + ownbLn(p3I('cup'), 'The team', Math.round(x.k * 100) + '% of its worth' + (x.low ? ', bottom three' : ''), ownbM(x.team), 'g') + ownbLn(p3I('coin'), 'The bank', 'What is in it', ownbM(x.bank), x.bank < 0 ? 'r' : 'g') + (x.loan ? ownbLn(p3I('deal'), 'The loan', 'Paid back', ownbM(-x.loan), 'r') : '') + '<div class="tt9" style="margin-bottom:12px"><b>You get</b><em class="g">' + ownbM(x.sum) + '</em></div><small style="margin-bottom:12px">You stay as team principal for two years. The new owners pick the name.</small><div style="display:flex;gap:8px">' + back + ownbBt('Sell the team', 'ownb-sell', '', 'rd') + '</div>'; }
+  if (k === 'out' && ownbOutMax(S) >= 1) return '<h3>Take money out</h3>' + am(ownbOutMax(S), 'ownb-out') + '<small style="margin-bottom:12px">Half of ' + (own3Me(S) < 100 ? 'your part of ' : '') + 'last season\'s profit at most, once a season. It goes home and is safe there.</small>' + back;
+  if (k === 'sell' && !ownbSellWhy(S)) { var x = ownbSellSum(S); return '<h3>Sell the team?</h3>' + ownbLn(p3I('cup'), 'The team', Math.round(x.k * 100) + '% of its worth' + (x.low ? ', bottom three' : ''), ownbM(x.team), 'g') + ownbLn(p3I('coin'), 'The bank', 'What is in it', ownbM(x.bank), x.bank < 0 ? 'r' : 'g') + (x.loan ? ownbLn(p3I('deal'), 'The loan', 'Paid back', ownbM(-x.loan), 'r') : '') + '<div class="tt9" style="margin-bottom:12px"><b>' + (x.me < 100 ? 'Your ' + x.me + '%' : 'You get') + '</b><em class="g">' + ownbM(x.sum) + '</em></div><small style="margin-bottom:12px">You stay as team principal for two years. The new owners pick the name.</small><div style="display:flex;gap:8px">' + back + ownbBt('Sell the team', 'ownb-sell', '', 'rd') + '</div>'; }
   var il = ownbInLeft(S), ll = ownbLoanLeft(S), om = ownbOutMax(S), sw = ownbSellWhy(S), h = o.hist[o.hist.length - 1], w = ownbState(S), warn = '';
   if (w.low && !ownbOver(S)) warn = '<div class="rsk hi9" style="margin-bottom:6px"><s>' + p3I('warn') + '</s><span><b>The bank is ' + (w.bank < 0 ? 'empty' : 'almost empty') + '</b><small>Find ' + ownbM(w.need) + ' before the end of round ' + (o.warn ? o.warn.by : S.round + 1) + ' or you lose the team.</small></span></div>';
   return (warn || '<h3 style="margin-bottom:6px">Your moves</h3>') + ownbLn(p3I('coin'), 'Put in your own money', ownbM(ownbCash(S)) + ' at home' + (ownbCash(S) >= 1 ? ', ' + ownbM(il) + ' more this season' : ''), ownbBt('Pay in', 'ownb-m', 'in', '', il < 1)) + ownbLn(p3I('deal'), 'Borrow from the bank', ll >= 1 ? 'Up to ' + ownbM(ll) + (o.loan ? ' more' : '') : 'You owe ' + ownbM(o.loan) + ' already', ownbBt('Borrow', 'ownb-m', 'loan', '', ll < 1)) +
@@ -123,20 +123,20 @@ function ownbBox(S, small) {
   if (typeof A === 'undefined' || typeof render !== 'function' || typeof document === 'undefined') return;
   var top = function () { try { window.scrollTo(0, 0); } catch (e) { } }, open = function (p) { UI.p3pg = p; UI.p3sure = ''; UI.ownm = ''; P3.st.sh = ''; render(); top(); };
   var page = function () {
-    var g = UI.p3pg, m = S.mgr; if (m.bust) return ownbGone;
+    var g = UI.p3pg, m = S.mgr; if (m.bust) return ownbGone; if (m.vote) return own3Vote; if (g === 'dec' && own3Open(S)) return own3Dec;
     if (g === 'own' && ownbTeam(S)) return ownbOwn; if (g === 'buy' && ownbList(S).length) return ownbDeal; if (g === 'buyn' && ownbList(S).length && UI.buy) return ownbName;
-    if (g === 'own' || g === 'buy' || g === 'buyn') UI.p3pg = ''; return null;
+    if (g === 'own' || g === 'buy' || g === 'buyn' || g === 'dec') UI.p3pg = ''; return null;
   };
   var r0 = render; render = function () {
     if (S && UI.screen === 'hub' && p3eOn(S) && !UI.mw) try {
-      if (S.mgr.own && S.mgr.own.bust) { ownbBust(S); UI.p3pg = ''; save(); }
+      if (S.mgr.own && S.mgr.own.bust) { ownbBust(S); UI.p3pg = ''; save(); } else if (S.mgr.own && S.mgr.own.voted) { own3Oust(S); UI.p3pg = ''; save(); }
       var o = ownb(S); if (o && !o.seen && UI.p3pg !== 'e3' && UI.p3pg !== 'e4') { o.seen = 1; UI.p3pg = 'own'; save(); }
       var f = page(); if (f) { var q = document.querySelector('.qm'), k = q && q.dataset.k, y = q ? q.scrollTop : 0; mgrGhost(S); applyTheme(); var h = f(S); $app.innerHTML = '<div class="app">' + h + '</div>'; q = document.querySelector('.qm'); if (q && q.dataset.k === k) q.scrollTop = y; return; }
-    } catch (e) { p3Fail('your team', e); UI.p3pg = ''; if (S.mgr.bust) delete S.mgr.bust; }
+    } catch (e) { p3Fail('your team', e); UI.p3pg = ''; if (S.mgr.bust) delete S.mgr.bust; if (S.mgr.vote) delete S.mgr.vote; }
     return r0.apply(this, arguments);
   };
-  A['ownb-go'] = function () { if (ownbTeam(S)) open('own'); }; A['ownb-deal'] = function () { open('buy'); }; A['ownb-next'] = function () { var U = ownbU(S); if (U && U.ok) open('buyn'); };
-  A['ownb-x'] = function () { var g = UI.p3pg; if (S.mgr.bust) { delete S.mgr.bust; save(); } UI.ownm = ''; UI.p3pg = ''; if (g === 'buyn') { open('buy'); return; } if (!g || g === 'own') UI.mtab = 'hq'; render(); top(); };
+  A['ownb-go'] = function (d) { if (ownbTeam(S)) { UI.ownt = d && d.v || 'money'; open('own'); } }; A['own3-dec'] = function () { if (own3Open(S)) open('dec'); }; A['ownb-deal'] = function () { open('buy'); }; A['ownb-next'] = function () { var U = ownbU(S); if (U && U.ok) open('buyn'); };
+  A['ownb-x'] = function () { var g = UI.p3pg; if (S.mgr.bust || S.mgr.vote) { delete S.mgr.bust; delete S.mgr.vote; save(); } UI.ownm = ''; UI.p3pg = ''; if (g === 'buyn') { open('buy'); return; } if (g === 'dec') { UI.ownt = 'money'; open('own'); return; } if (!g || g === 'own') UI.mtab = 'hq'; render(); top(); };
   A['ownb-t'] = function (d) { UI.buy = { id: +d.v, season: -1 }; render(); }; A['ownb-loan'] = function (d) { UI.buy.loan = clamp(+d.v, 0, UI.buy.lm); render(); };
   A['ownb-c'] = function (d) { var v = d.v.split('|'); UI.buy[v[0]] = v[1]; render(); }; A['ownb-keep'] = function () { UI.buy.keep = !UI.buy.keep; render(); };
   A['ownb-buy'] = function () { var U = ownbU(S); if (!U || !ownbBuy(S, U.id, U)) { toast('This deal is not possible.'); render(); return; } UI.buy = null; UI.p3pg = ''; UI.mtab = 'you'; P3.st.sub.you = 'job'; save(); render(); top(); toast('You buy the team. It is yours when the new season starts.'); };
@@ -147,8 +147,8 @@ function ownbBox(S, small) {
   A['ownb-sell'] = function () { if (UI.ownm === 'sell' && ownbSell(S)) { UI.ownm = ''; UI.p3pg = ''; UI.mtab = 'hq'; save(); render(); top(); toast('Sold. The money is yours.'); } };
   /* running to the end of the season stops when the bank needs you */
   var f0 = A['mgr-ff']; if (f0) A['mgr-ff'] = function () {
-    if (!ownbTeam(S) || S.mgr.offer) return f0.apply(this, arguments); UI.p3sure = ''; var w0 = S.mgr.own.warn;
-    while (S.round < seasonRounds(S)) { mgrRace(S); var o = ownb(S); if (!o || o.bust || o.warn && !w0) break; w0 = o.warn; } save(); var o1 = ownb(S); if (o1 && !o1.bust && o1.warn && !ownbOver(S)) UI.p3pg = 'own'; render(); top();
+    if (!ownbTeam(S) || S.mgr.offer) return f0.apply(this, arguments); UI.p3sure = ''; var w0 = S.mgr.own.warn, q0 = own3Open(S);
+    while (S.round < seasonRounds(S)) { mgrRace(S); var o = ownb(S); var q = o && own3Open(S); if (!o || o.bust || o.voted || o.warn && !w0 || q && q !== q0) break; w0 = o.warn; } save(); var o1 = ownb(S); UI.ownt = 'money'; if (ownbTeam(S) && !ownbOver(S)) UI.p3pg = o1.warn && !w0 ? 'own' : own3Open(S) ? 'dec' : o1.warn ? 'own' : ''; render(); top();
   };
   document.addEventListener('input', function (e) {
     var U = UI.buy, i = e.target.id; if (!U || !/^b9(put|name|short)$/.test(i || '')) return; var set = function (id, h) { var x = document.getElementById(id); if (x) x.innerHTML = h; }, g = document.getElementById('b9go');
@@ -161,7 +161,7 @@ function ownbBox(S, small) {
   /* ---------- the ways here ---------- */
   var td0 = p3Todo; p3Todo = function (S, t) {
     var r = td0.apply(this, arguments);
-    try { if (ownbIs(S, t)) { r.need = r.need.filter(function (x) { return x[0] !== 'cash'; }); var w = ownbState(S), o = ownb(S); if (w.low && !ownbOver(S)) r.need.unshift(['cash', 'The bank is running out', 'Find ' + ownbM(w.need) + ' before the end of R' + (o.warn ? o.warn.by : S.round + 1), 'data-act="ownb-go"', 1]); }
+    try { if (ownbIs(S, t)) { r.need = r.need.filter(function (x) { return x[0] !== 'cash'; }); var w = ownbState(S), o = ownb(S); if (w.low && !ownbOver(S)) r.need.unshift(['cash', 'The bank is running out', 'Find ' + ownbM(w.need) + ' before the end of R' + (o.warn ? o.warn.by : S.round + 1), 'data-act="ownb-go"', 1]); var q3 = own3Open(S); if (q3) r.need.push(['horn', 'An owner\'s decision', OWN3_Q[q3.k].w(S, t, q3.x)[0], 'data-act="own3-dec"', 1]); }
       else { var L = ownbList(S)[0]; if (L && ownbCash(S) + ownbLoanMax(S, L.t) >= ownbPrice(S, L.t) + OWNB.pot) r.need.push(['deal', p3Short(L.t) + ' is for sale', ownbM(ownbPrice(S, L.t)) + ', you have ' + ownbM(ownbCash(S)), 'data-act="ownb-deal"', 0]); } } catch (e) { p3Fail('your team', e); }
     return r;
   };

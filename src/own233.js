@@ -15,12 +15,12 @@
              OWNB.keep must stay), sell after the last race (from the third season).
    Wages     a principal now keeps OWNB.net of the salary: the way for somebody who never drove to save for a team.
    Heritage teams keep their name and colours (her159). No dice anywhere in this file. */
-var OWNB = { v: 1, on: true, price: 0.6, maxIn: 150, pot: 20, debt: 0.35, rate: 0.05, years: 12, topUp: 25, keep: 20, minCar: 30, maxCar: 80, step: 5, sell: 0.85, sellLow: 0.6, sellFrom: 3, fall: 7, net: 0.55, low: 4, grace: 3, ops: [40, 5], shock: 10 };
+var OWNB = { v: 1, on: true, price: 0.6, maxIn: 150, pot: 20, debt: 0.35, rate: 0.05, years: 12, topUp: 25, keep: 20, minCar: 30, maxCar: 80, step: 5, sell: 0.85, sellLow: 0.6, sellFrom: 3, fall: 7, net: 0.55, low: 4, grace: 3, ops: [40, 5], shock: 10, bonus: [150, 0.6] };
 /* factory and travel: more for a better factory */
 function ownbOps(t) { return Math.round(OWNB.ops[0] + OWNB.ops[1] * (t.fac ? t.fac.lvl : 3)); }
 function ownb(S) { var o = S && S.mgr && S.mgr.own; return o && S.mode === 'pro' ? o : null; }
 /* the team you own (null while you do not run one) */
-function ownbTeam(S) { var o = ownb(S); return o && !o.bust ? S.teams[o.t] || null : null; }
+function ownbTeam(S) { var o = ownb(S); return o && !o.bust && !o.voted ? S.teams[o.t] || null : null; }
 function ownbIs(S, t) { return !!(t && ownbTeam(S) === t); }
 function ownbR(v) { return Math.round(v * 10) / 10; }
 function ownbVal(S, t) { return Math.round(0.7 * ((t.fin && t.fin.rev) || 140) + 12 * (t.prestige || 5) + 8 * (t.fac ? t.fac.lvl : 3)); }
@@ -55,11 +55,13 @@ function ownbSale(S) {
 function ownbCan(S) { var m = S && S.mgr; return !!(OWNB.on && m && mgrOn(S) && !m.own && !m.buy && !m.offer && !m.open && (m.stage === 'tp' || m.stage === 'pool') && ownbOver(S) && mgrPerson(S)); }
 function ownbList(S) { return ownbCan(S) ? ownbSale(S) : []; }
 
+/* when a lot of money comes in, the people who earn it want their part */
+function ownbExtra(inc) { return Math.max(0, inc - OWNB.bonus[0]) * OWNB.bonus[1]; }
 /* ---------- what a season costs and brings, at place p ---------- */
 function ownbYear(S, t, p) {
   var f = t.fin, py = teamPayroll(S, t), tp = t.dev.tp, st = py.st - (tp && tp.con ? tp.con.pay : 0), eng = t.eng && !t.eng.works ? MFR.fee : 0, pz = FIN.prize[clamp(p, 1, FIN.prize.length) - 1];
   var car = ((f.bd && f.bd.fund) || f.fund) + ((f.bd && f.bd.fac) || 0) + LEAD.prizeIn * (f.pz || 22);   /* what the team spends in a year: its fund and the prize money paid during the season */
-  return { spon: f.spon, pz: pz, pay: py.dr + st + finAcad(S, t), eng: eng, ops: ownbOps(t), car: clamp(Math.round(car / 5) * 5, OWNB.minCar, OWNB.maxCar) };
+  return { spon: f.spon, pz: pz, pay: py.dr + st + finAcad(S, t) + ownbExtra(f.spon + pz), eng: eng, ops: ownbOps(t), car: clamp(Math.round(car / 5) * 5, OWNB.minCar, OWNB.maxCar) };
 }
 function ownbNet(y, loan) { return y.spon + y.pz - y.pay - y.eng - y.ops - y.car - ownbPay(loan || 0); }
 /* how long the pot lasts at 9th place when a sponsor worth OWNB.shock leaves */
@@ -130,15 +132,15 @@ function ownbBdg(S) { if (typeof OWNB_LG === 'undefined') return; var B = S && S
 var OWNB_LG = {};
 
 /* ---------- the season's money ---------- */
-var OWNB_IN = ['spon', 'pz'], OWNB_OUT = ['pay', 'eng', 'ops', 'loan', 'car'];
+var OWNB_IN = ['spon', 'pz'], OWNB_OUT = ['pay', 'eng', 'ops', 'loan', 'car', 'proj'];
 function ownbOpen(S) {   /* round 0: what this season brings and costs, as the contracts stand */
   var o = ownb(S), t = ownbTeam(S); if (!t) return; var f = t.fin, py = teamPayroll(S, t), eng = f.bd && f.bd.s === S.season ? f.bd.eng || 0 : 0;
   if (o.ask != null && o.ask !== eng) { f.fund += eng - o.ask; f.cash += eng - o.ask; } delete o.ask;
-  o.y = { s: S.season, tot: { spon: ownbR(f.spon), pz: ownbR(f.pz), pay: ownbR(py.dr + py.st + finAcad(S, t) + (o.wb || 0)), eng: ownbR(eng), ops: ownbOps(t), loan: ownbR(o.pay), car: o.car }, got: {}, bon: 0, seen: f.paidSp || 0 };
+  o.y = { s: S.season, tot: { spon: ownbR(f.spon + own3Rec(S)), pz: ownbR(f.pz), pay: ownbR(py.dr + py.st + finAcad(S, t) + (o.wb || 0) + ownbExtra(f.spon + f.pz + own3Rec(S))), eng: o.engpre === S.season || o.engnew === S.season ? 0 : ownbR(eng), ops: ownbOps(t), loan: ownbR(o.pay), car: o.car, proj: own3PjYear(S) }, got: {}, bon: 0, seen: f.paidSp || 0 };
   OWNB_IN.concat(OWNB_OUT).forEach(function (k) { o.y.got[k] = 0; }); o.wb = 0; delete o.warn; ownbWarn(S);
 }
 function ownbLeft(S) { var o = ownb(S), y = o.y, v = 0; if (!y || y.s !== S.season) return 0; OWNB_IN.forEach(function (k) { v += y.tot[k] - y.got[k]; }); OWNB_OUT.forEach(function (k) { v -= y.tot[k] - y.got[k]; }); return v; }
-function ownbSeason(S) { var y = ownb(S).y, v = y ? y.bon : 0; if (!y) return 0; OWNB_IN.forEach(function (k) { v += y.tot[k]; }); OWNB_OUT.forEach(function (k) { v -= y.tot[k]; }); return v; }
+function ownbSeason(S) { var y = ownb(S).y, v = y ? y.bon + (y.fx || 0) : 0; if (!y) return 0; OWNB_IN.forEach(function (k) { v += y.tot[k]; }); OWNB_OUT.forEach(function (k) { v -= y.tot[k]; }); return v; }
 /* how the bank stands: the race it runs dry, and what is missing to the end of the season */
 function ownbState(S) {
   var o = ownb(S), n = seasonRounds(S), left = n - S.round, rem = ownbLeft(S), per = left > 0 ? rem / left : 0, end = o.bank + rem, races = per < 0 ? Math.max(0, Math.floor(o.bank / -per + 1e-9)) : 99;
@@ -159,6 +161,7 @@ function ownbRace(S) {   /* after every race: 1/n of everything, and the sponsor
   if (b > 0) { y.bon += b; y.seen = f.paidSp; f.cash -= b; o.bank += b; }
   if (f.paidPz) { f.cash -= f.paidPz; f.paidPz = 0; }   /* the prize comes with next season's money, not twice */
   o.hist[0] && (o.val = ownbVal(S, t)); ownbWarn(S);
+  own3Race(S);
   if (o.bank < 0 && o.warn && S.round >= o.warn.by) o.bust = { s: S.season, r: S.round };
 }
 /* ---------- your moves ---------- */
@@ -169,7 +172,7 @@ function ownbBorrow(S, v) {
   var o = ownb(S), y = o && o.y; if (!ownbTeam(S) || !(v > 0) || v > ownbLoanLeft(S)) return false;
   o.loan += v; o.bank += v; var p = ownbPay(v), n = seasonRounds(S); o.pay += p; if (y && y.s === S.season && !ownbOver(S)) y.tot.loan = ownbR(y.tot.loan + p * (n - S.round) / n); ownbCheck(S); return true;
 }
-function ownbOutMax(S) { var o = ownb(S), h = o.hist[o.hist.length - 1]; if (!h || !(h.net > 0) || o.tookS === S.season || h.s !== S.season - 1) return 0; return Math.max(0, Math.floor(Math.min(h.net / 2, Math.min(o.bank, ownbState(S).end) - OWNB.keep))); }
+function ownbOutMax(S) { var o = ownb(S), h = o.hist[o.hist.length - 1]; if (!h || !(h.net > 0) || o.tookS === S.season || h.s !== S.season - 1) return 0; return Math.max(0, Math.floor(Math.min(h.net / 2 * own3Me(S) / 100, Math.min(o.bank, ownbState(S).end) - OWNB.keep))); }
 function ownbOut(S, v) { var o = ownb(S); if (!ownbTeam(S) || !(v > 0) || v > ownbOutMax(S)) return false; o.bank -= v; o.out += v; o.tookS = S.season; ownbPost(S, 'out', v, 'Out of your team'); ownbWarn(S); return true; }
 /* money for the car: this season's until the last race, then next season's */
 function ownbCarOk(S, d) { var o = ownb(S), t = ownbTeam(S), v = o ? o.car + d : 0; if (!t || v < OWNB.minCar || v > OWNB.maxCar) return false; return ownbOver(S) || d > 0 || t.fin.cash >= -d; }
@@ -177,14 +180,14 @@ function ownbCar(S, d) { var o = ownb(S), t = ownbTeam(S); if (!ownbCarOk(S, d))
 function ownbCheck(S) { var o = ownb(S); if (o.warn && !ownbState(S).low) delete o.warn; else ownbWarn(S); }
 /* selling: after the last race, from the third season */
 function ownbSellWhy(S) { var o = ownb(S); return S.season - o.s + 1 < OWNB.sellFrom ? 'From S' + (o.s + OWNB.sellFrom - 1) : !ownbOver(S) ? 'After the last race' : ''; }
-function ownbSellSum(S) { var o = ownb(S), t = ownbTeam(S), low = teamStandings(S).indexOf(t) >= S.teams.length - TK2.bot, k = low ? OWNB.sellLow : OWNB.sell, v = Math.round(ownbVal(S, t) * k); return { k: k, low: low, team: v, bank: o.bank, loan: o.loan, sum: ownbR(Math.max(0, v + o.bank - o.loan)) }; }
+function ownbSellSum(S) { var o = ownb(S), t = ownbTeam(S), low = teamStandings(S).indexOf(t) >= S.teams.length - TK2.bot, k = low ? OWNB.sellLow : OWNB.sell, v = Math.round(ownbVal(S, t) * k), me = own3Me(S); return { k: k, low: low, team: v, bank: o.bank, loan: o.loan, me: me, sum: ownbR(Math.max(0, v + o.bank - o.loan) * me / 100) }; }
 function ownbEnd(S, k) {   /* the books of your time as an owner */
-  var m = S.mgr, o = m.own, t = S.teams[o.t]; (m.ownLog = m.ownLog || []).push({ t: o.t, n: t.name, c: t.color, s: o.s, e: S.season, k: k, put: ownbR(o.put), out: ownbR(o.out), h: o.hist.filter(function (x) { return x.pos; }).map(function (x) { return x.pos; }) }); delete m.own;
+  var m = S.mgr, o = m.own, t = S.teams[o.t]; own3Unpaint(S, t, o, 1); (m.ownLog = m.ownLog || []).push({ t: o.t, n: t.name, c: t.color, s: o.s, e: S.season, k: k, put: ownbR(o.put), out: ownbR(o.out), h: o.hist.filter(function (x) { return x.pos; }).map(function (x) { return x.pos; }) }); delete m.own;
 }
 function ownbSell(S) {
   if (!ownbTeam(S) || ownbSellWhy(S)) return false; var m = S.mgr, o = m.own, t = S.teams[o.t], x = ownbSellSum(S), me = mgrPerson(S);
   o.out += x.sum; ownbPost(S, 'sell', x.sum, 'You sold ' + t.name); ownbEnd(S, 'sold'); t.tko.quit = S.season; t.tko.sold = 1; t.fin.cash = Math.max(0, t.fin.cash);
-  me.con = staffCon(S, me.skill, false); me.con.end = S.season + 2; me.con.len = 2; m.pat = null; m.bd = null; brdState(S);
+  me.con = staffCon(S, me.skill, false); me.con.end = S.season + 2; me.con.len = 2; m.keep = S.season + 1; m.pat = null; m.bd = null; brdState(S);
   pushNews(S, { k: 'garage', kick: 'OWNERS', t: t.id, head: m.name + ' sells ' + t.name, sub: 'New owners take over in the winter. ' + m.name + ' stays as team principal, with a contract to S' + me.con.end + '.' }); return true;
 }
 /* the bank takes the team */
@@ -201,7 +204,7 @@ function ownbBust(S) {
   if (typeof startNewSeason !== 'function' || typeof tkoCandidate !== 'function' || typeof mgrOn !== 'function') return;
   /* a team you own, or have just bought, is not sold over your head */
   var hide = function (f0) { return function (S) {
-    var id = S && S.mgr ? S.mgr.buy ? S.mgr.buy.t : ownbTeam(S) ? S.mgr.own.t : null : null, t = id == null ? null : S.teams[id]; if (!t) return f0.apply(this, arguments);
+    var id = S && S.mgr ? S.mgr.buy ? S.mgr.buy.t : S.mgr.own ? S.mgr.own.t : null : null, t = id == null ? null : S.teams[id]; if (!t) return f0.apply(this, arguments);
     var k = t.tko; t.tko = { s: 1e6 }; try { return f0.apply(this, arguments); } finally { if (k) t.tko = k; else delete t.tko; }
   }; };
   tkoCandidate = hide(tkoCandidate); if (typeof tk2Watch === 'function') tk2Watch = hide(tk2Watch);
@@ -213,8 +216,8 @@ function ownbBust(S) {
   };
   /* the winter: the market first (an owner's job is safe), then the money */
   var lm0 = leadMarket; leadMarket = function (S, N) {
-    var t = ownbTeam(S), me = (t || S.mgr && S.mgr.buy) && mgrPerson(S), g = me && me.age; if (me) { if (t) ownbCon(S, me); me.age = 40; } var r; try { r = lm0.apply(this, arguments); } finally { if (me) me.age = g + me.age - 40; }   /* an owner decides when to stop */
-    if (t) { S.mgr.pat = 100; if (mgrTeam(S) !== t) { var o = S.mgr.own, x = Math.max(0, ownbVal(S, t) * OWNB.sell + o.bank - o.loan); o.out += x; ownbPost(S, 'end', x, 'You retired and sold ' + t.name); ownbEnd(S, 'retired'); t.tko.quit = S.season; t.tko.sold = 1; } }
+    var t = ownbTeam(S), me = (t || S.mgr && (S.mgr.buy || S.mgr.keep >= S.season)) && mgrPerson(S), g = me && me.age; if (me) { if (t) ownbCon(S, me); me.age = 40; } var r; try { r = lm0.apply(this, arguments); } finally { if (me) me.age = g + me.age - 40; }   /* an owner decides when to stop */
+    if (t) { S.mgr.pat = 100; if (mgrTeam(S) !== t) { var o = S.mgr.own, x = Math.max(0, ownbVal(S, t) * OWNB.sell + o.bank - o.loan) * own3Me(S) / 100; o.out += x; ownbPost(S, 'end', x, 'You retired and sold ' + t.name); ownbEnd(S, 'retired'); t.tko.quit = S.season; t.tko.sold = 1; } }
     return r;
   };
   var fs0 = finSeason; finSeason = function (S) {
@@ -222,14 +225,15 @@ function ownbBust(S) {
     left = f.cash - (f.paidPz || 0); wb = f.bonus || 0; f.cash = 0; f.debt = 0; f.bonus = 0; f.paidPz = 0; f.loan = 0; var r = fs0.apply(this, arguments);
     o.bank += left; var pos = teamStandings(S).indexOf(t) + 1; o.wb = wb;
     var it = o.loan * OWNB.rate, pr = Math.min(o.loan, Math.max(0, o.y ? o.y.got.loan - it : 0)); o.loan = o.loan - pr < 0.5 ? 0 : o.loan - pr; if (!o.loan) o.pay = 0;
-    o.hist.push({ s: S.season, pos: pos, net: ownbR(ownbSeason(S) + left), left: ownbR(left), bank: ownbR(o.bank), val: ownbVal(S, t) }); if (o.hist.length > 12) o.hist.splice(1, 1);
+    var net = ownbSeason(S) + left, div = own3Div(S, net); o.bank -= div;
+    o.hist.push({ s: S.season, pos: pos, net: ownbR(net), div: ownbR(div), left: ownbR(left), bank: ownbR(o.bank), val: ownbVal(S, t) }); if (o.hist.length > 12) o.hist.splice(1, 1);
     o.ask = t.eng && !t.eng.works ? MFR.fee : 0; f.fund = f.cash = o.car + o.ask; f.lrep = 0; if (f.bd) { f.bd.fund = f.fund; f.bd.debt = 0; f.bd.carry = 0; f.bd.raw = f.fund; } var h = f.hist && f.hist[f.hist.length - 1]; if (h) h.fund = f.fund;
     return r;
   };
   var sn0 = startNewSeason; startNewSeason = function (S) {
-    if (S && S.mgr && S.mgr.own && S.mgr.own.bust) ownbBust(S);
+    if (S && S.mgr && S.mgr.own) { if (S.mgr.own.bust) ownbBust(S); else if (S.mgr.own.voted) own3Oust(S); }
     var n0 = S && S.season, r = sn0.apply(this, arguments); if (!S || !S.mgr || S.season === n0) return r;
-    if (S.mgr.buy) ownbTake(S); else if (ownbTeam(S)) { var t = ownbTeam(S); ownbCon(S, mgrPerson(S)); S.mgr.pat = 100; S.mgr.bd = { s: S.season, adj: 0, hist: [] }; S.mgr.hh = null; ownbOpen(S); if (t.tko) t.tko.left = 0; }
+    if (S.mgr.buy) ownbTake(S); else if (ownbTeam(S)) { var t = ownbTeam(S); ownbCon(S, mgrPerson(S)); S.mgr.pat = 100; S.mgr.bd = { s: S.season, adj: 0, hist: [] }; S.mgr.hh = null; own3Winter(S); ownbOpen(S); if (t.tko) t.tko.left = 0; }
     (S.news || []).forEach(function (x) { if (x && x.why9) { x.sub = x.sub.replace('its investors walked away', x.why9).replace(/after \d+ seasons in the bottom two/, 'after ' + x.why9); delete x.why9; } });
     return r;
   };
@@ -238,13 +242,13 @@ function ownbBust(S) {
     if (q != null && S.round > q) { if (ownb(S)) ownbRace(S); else if (S.mgr.stage === 'tp' && S.round >= seasonRounds(S) && S.season >= (S.mgr.sal || 0)) { var me = mgrPerson(S), p = me && me.con ? me.con.pay * OWNB.net : 0; if (p > 0 && S.wallet) walletPost(S, 'tp-pay:' + S.season, ownbR(p), 'Team principal, after tax and living'); } }
     return r;
   };
-  if (typeof mgrRace === 'function') { var mr0 = mgrRace; mgrRace = function (S) { if (S.mgr && S.mgr.own && S.mgr.own.bust) ownbBust(S); return mr0.apply(this, arguments); }; }
+  if (typeof mgrRace === 'function') { var mr0 = mgrRace; mgrRace = function (S) { if (S.mgr && S.mgr.own) { if (S.mgr.own.bust) ownbBust(S); else if (S.mgr.own.voted) own3Oust(S); } return mr0.apply(this, arguments); }; }
   /* an owner has no board, no goals from it, and no calls from other teams */
   var ba0 = brdAsk; brdAsk = function (S) { return ownbTeam(S) ? false : ba0.apply(this, arguments); };
   var go0 = golOb; golOb = function (S) { return ownbTeam(S) ? null : go0.apply(this, arguments); };
   var tw0 = tprWatch; tprWatch = function (S) { return ownbTeam(S) ? [] : tw0.apply(this, arguments); };
   var ht0 = hhTarget; hhTarget = function (S) { var me = ownbTeam(S) && mgrPerson(S), c = me && me.con; if (!me) return ht0.apply(this, arguments); me.con = null; try { return ht0.apply(this, arguments); } finally { me.con = c; } };
-  if (typeof opfOf === 'function') { var op0 = opfOf; opfOf = function (t) { return t && t.tko && t.tko.me ? null : op0.apply(this, arguments); }; }
+  if (typeof opfOf === 'function') { var op0 = opfOf; opfOf = function (t) { return t && t.tko && (t.tko.me || t.tko.inv) ? null : op0.apply(this, arguments); }; }
   if (typeof ownStyle === 'function') { var os0 = ownStyle; ownStyle = function (k) { return k === 'me' ? 'The owner runs the team from the pit wall.' : os0.apply(this, arguments); }; }
   if (typeof spoFund === 'function') { var sf0 = spoFund; spoFund = function (S, t) { return ownbIs(S, t) ? { raw: S.mgr.own.car, fund: S.mgr.own.car } : sf0.apply(this, arguments); }; }
   /* a running season stays as it is: wages are saved from the next one */
