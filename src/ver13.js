@@ -1,6 +1,11 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.16.0', date: '31 Dec 2026', save: 2 };
+var APEX = { ver: '3.16.1', date: '31 Dec 2026', save: 2 };
 var CHANGELOG = [
+  { v: '3.16.1', d: 'Champions before the last race', date: '1 Jan 2027', l: [
+    'Manager career: when a title is decided before the last race, the game now says so, on Home, in the news and in the story pack. It never did, only driver careers had it.',
+    'A lead of exactly the points that are left is a title too, if the rival cannot reach your number of wins. This also holds for driver careers.',
+    'If your team is champion already in the season you are in, Home shows it as soon as you load the game. The races are not touched.'
+  ] },
   { v: '3.16.0', d: 'The owner\u2019s year: shares, decisions, big projects', date: '31 Dec 2026', l: [
     'Your team now has three tabs: Money, Shares and Project.',
     'Sell a part of your team, once a season. The money goes into the bank. Three investors, each with one wish: a profit, a place, or a better place every time. They get their part of every profit.',

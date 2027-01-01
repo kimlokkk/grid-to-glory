@@ -1162,3 +1162,10 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - Simulated, 8 seasons each: a team in the middle makes -5 to +50M a year with a project always running; a back team that sold 60% was voted out in 3 of 4 runs with random answers. A team that starts at the top still saves $50 to 100M a year.
 - Next, step 4: hire your own principal. Agreed with the user: an owner who is not the principal does not control the race (no pit wall, setup, drivers); watching is possible but not needed; the season jumps from decision to decision; the owner can sack the principal or take over again.
 - QA: qa/own3.js; qa/buy.js runs without questions.
+
+## 3.16.1 (1 Jan 2027): champions before the last race (src/clinch53.js, src/cln237.js; styles `.chp9` in home.css and ph.css)
+- `clinchDone(list, max, left)`: a lead of exactly what is left counts when every rival who wins all races left still has fewer wins; after the last race the table is final.
+- The check never ran in a manager career (`S.sit` is always set there). It now keeps the result in `S.mgr.clinch`. The team orders (to71) read `S.clinch`, so a season under way keeps that empty and races as before; from `S.mgr.clFrom` (the next season of an old save) both are the same object.
+- `migrate` checks once for a save in the middle of a season (`late`: no count of races in the words).
+- Home: `clinchPill`. News and story pack as in the driver career.
+- QA: qa/champ.js.

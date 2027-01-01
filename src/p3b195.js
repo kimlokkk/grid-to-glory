@@ -41,7 +41,7 @@ function p3HomeRace(S, t) {
   var ci = S.cal[S.round], c = circuitFor(S, ci) || CIRCUITS[ci], nat = typeof trackNat === 'function' ? trackNat(ci) : '';
   var prev = (S.rr || []).filter(function (r) { return r.s === S.season - 1 && r.ci === ci && (r.league || 'f1') === 'f1'; }).pop(), py = 'You have not raced here';
   if (prev) { var L = (prev.c || []).filter(function (x) { return x[1] === t.id; }).map(function (x) { return x[2]; }), ok = L.filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; }); if (L.length) py = ok.length ? p3Ord(ok[0]) + ' here last year' : 'No finish here last year'; }
-  return '<section class="cd nr"><h3><span>' + p3I('flag') + '</span>Next race<button ' + p3Go('sea', 'cal', ci) + '>Circuit guide</button></h3><div class="in"><div class="fl">' + p3Flag(nat) + 'Round ' + (S.round + 1) + ' of ' + n + '</div><h2>' + esc(c.name) + '</h2><p>' + py + '</p></div>' +
+  return '<section class="cd nr"><h3><span>' + p3I('flag') + '</span>Next race<button ' + p3Go('sea', 'cal', ci) + '>Circuit guide</button></h3><div class="in"><div class="fl">' + p3Flag(nat) + 'Round ' + (S.round + 1) + ' of ' + n + '</div><h2>' + esc(c.name) + '</h2><p>' + py + '</p>' + clinchPill(S) + '</div>' +
     '<div class="mp"><svg viewBox="20 20 360 200" aria-hidden="true"><path d="' + buildTrack(ci).d + '"/></svg></div>' +
     '<div class="ft"><div><small>Laps</small><b>' + laps2(c) + '</b></div><div><small>Rain</small><b>' + Math.round(c.rain * 100) + '%</b></div><div><small>Overtaking</small><b>' + p3Ot(c) + '</b></div><button class="sm" data-act="mgr-race">Simulate</button><button class="rb" data-act="mw-go0">Race weekend</button></div></section>';
 }
