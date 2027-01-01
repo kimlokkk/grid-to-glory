@@ -1184,3 +1184,11 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - Pictures `car_kart` (red, green, blue like the cars) and `bg_kart` were made by the player.
 - Story pack: `## MY KART CLUB` (`krtPack`), only when there is or was a club; the coach's range, never the real potential.
 - 3.17.1: on a phone `.krx` must not shrink (`flex:none`), or its cards run over the bottom space of `.qm`. qa/kart.js checks the gap.
+
+## Built in 3.18.0 (2 Jan 2027): only the owner (src/own240.js rules, src/own241.js pages, src/p3/o4.css, qa/own4.js)
+- `S.mgr.own.tp` and `S.mgr.own.me` (you as a person) exist while somebody else is the principal; `S.mgr.stage` is 'owner'. `mgrTeam` and `offMyTeam` are null then, so the team is run by the AI code of every other team. `own4(S)` is the question to ask. `mgrPerson` gives `own.me`.
+- `OWN4.view` is on only inside `render`: then `offMyTeam` gives your team, so the shell, Season and the kart club draw. Actions run with it off.
+- First hire waits for the new season (`own.next`, `own4Start`), a change after that is immediate. Nobody sacks or buys your principal (target 99 during `leadMarket`, `hhTarget`), they only stop by age.
+- Limits: `own.car` as before, `own.dcap` replaces `leadDriverBudget`. Questions about a driver's mood and the race school are off.
+- Watching: `own4Watch` makes a weekend with `M.watch`, `R.pw.eng = 1`; the `wt4` class hides the controls and the actions do nothing.
+- `wn4` on <html>: three parts in the menu, no ways to Car and Drivers.

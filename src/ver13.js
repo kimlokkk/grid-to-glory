@@ -1,6 +1,15 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.17.1', date: '1 Jan 2027', save: 2 };
+var APEX = { ver: '3.18.0', date: '1 Jan 2027', save: 2 };
 var CHANGELOG = [
+  { v: '3.18.0', d: 'Only the owner', date: '2 Jan 2027', l: [
+    'Manager career: if you own a team, you can hire a principal after the last race. You become only the owner. Three people to choose from, each with a rating, a style and a pay.',
+    'They do the races, the drivers and the car. You keep the money, the goal, your decisions, shares and projects.',
+    'Home changes: one button takes you to your next decision, and then you see what happened since, race by race, and what your principal did.',
+    'You can still watch a race, with the full race screen, but there is nothing to decide. Only the speed is yours.',
+    'You set how much goes into the car and how much the drivers may cost at most. If a driver from your kart club is good enough, your principal looks there first.',
+    'After every season: keep them with an easy, normal or hard goal, look for somebody else, or do it yourself again. The end of it costs one season of pay, and nothing if they missed two goals in a row. A goal they reach makes their pay 10% higher.',
+    'The story pack has a part about the team you own. And when a child joins your kart club, it is in the news.'
+  ] },
   { v: '3.17.1', d: 'Kart club, tidy on a phone', date: '1 Jan 2027', l: [
     'Fixed: on a phone the last card of the kart club stuck to the menu at the bottom. It now has the same space as every other card.'
   ] },

@@ -40,7 +40,7 @@ function spManager(S) {
   (m.off && m.off.dlog || []).slice(-6).forEach(function (x) { L.push('Driver market, season ' + x.s + ': ' + ({ out: 'released ', renew: 'renewed ', sign: 'signed ' }[x.k] || x.k + ' ') + x.n + (x.y ? ' for ' + x.y + ' year' + (x.y > 1 ? 's' : '') + ' at $' + x.pay + 'M' : '') + (x.fee ? ' (paid off $' + x.fee + 'M)' : '') + (x.ok === false ? ' (did not arrive)' : '')); });
   (m.pwLog || []).filter(function (x) { return x.s === S.season; }).slice(-8).forEach(function (x) { L.push('Pit wall, round ' + x.r + ': ' + x.t); });
   var lg = stpLegacy(S); if (lg && lg.seasons) L.push('Record as principal: ' + stpLine(lg));
-  (m.hist || []).forEach(function (r) { L.push('Season ' + r.s + ': ' + (r.t != null ? r.tn + ' P' + r.wcc + ', ' + r.pts + ' pts' + (r.w ? ', ' + r.w + ' wins' : '') + (r.wdc ? ', drivers\' title for ' + r.wdcN : '') : r.stage === 'gap' ? 'a year away' : 'without a team') + ' · champion ' + (r.champ || '-') + ' (' + (r.champT || '-') + ')'); });
+  (m.hist || []).forEach(function (r) { L.push('Season ' + r.s + ': ' + (r.t != null ? r.tn + ' P' + r.wcc + ', ' + r.pts + ' pts' + (r.w ? ', ' + r.w + ' wins' : '') + (r.wdc ? ', drivers\' title for ' + r.wdcN : '') : r.stage === 'gap' ? 'a year away' : r.stage === 'owner' ? 'only the owner' : 'without a team') + ' · champion ' + (r.champ || '-') + ' (' + (r.champT || '-') + ')'); });
   return L.join('\n');
 }
 (function () {
