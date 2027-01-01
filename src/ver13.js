@@ -6,7 +6,7 @@ var CHANGELOG = [
     'They do the races, the drivers and the car. You keep the money, the goal, your decisions, shares and projects.',
     'Home changes: one button takes you to your next decision, and then you see what happened since, race by race, and what your principal did.',
     'You can still watch a race, with the full race screen, but there is nothing to decide. Only the speed is yours.',
-    'You set how much goes into the car and how much the drivers may cost at most. If a driver from your kart club is good enough, your principal looks there first.',
+    'You set how much goes into the car, into the factory and its people every winter, and how much the drivers may cost at most. As only the owner you may put in $60M of your own a season. That can lift a small team, but it takes years. If a driver from your kart club is good enough, your principal looks there first.',
     'After every season: keep them with an easy, normal or hard goal, look for somebody else, or do it yourself again. The end of it costs one season of pay, and nothing if they missed two goals in a row. A goal they reach makes their pay 10% higher.',
     'The story pack has a part about the team you own. And when a child joins your kart club, it is in the news.'
   ] },

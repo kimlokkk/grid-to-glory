@@ -8,9 +8,13 @@
    Hire      after the last race. If you are the principal now, you still do this winter; they start with the new season (o.next).
    Goal      the place the game expects from the team (t.dev.target), two places easier or two harder. Reached: their pay goes up by OWN4.rise.
              Missed twice in a row: they go for free. Else the end of it costs one season of pay, from the team's bank.
+   Factory   a team builds only as high as its name asks (fac3Target), and its engineers follow its name too. The owner may pay for more: o.fm, every
+             winter. Half goes into the building (FAC3.partCost a level, always the lowest part), half to the engineers (dev.staff, OWN4.eng a
+             million above what the name brings, 1.2 at most); what one cannot use goes to the other. Paid over the season with factory and travel (o.fy).
+             Measured over nine seasons: money for the car alone moves nothing (everybody spends $40-85M on it), both together lift a team.
    Nobody takes them away and they do not leave by themselves, but at LEADP.retire they may stop; then the market sends somebody.
    A driver from your kart club is OWN4.kid points better in their eyes: you ask them to look there first. */
-var OWN4 = { v: 1, rise: 0.1, goals: [2, 0, -2], gn: ['Easy', 'Normal', 'Hard'], dmin: 10, dmax: 70, step: 5, kid: 5, view: 0, no: { star: 1, film: 1, cheap: 1 } };
+var OWN4 = { v: 1, rise: 0.1, goals: [2, 0, -2], gn: ['Easy', 'Normal', 'Hard'], dmin: 10, dmax: 70, step: 5, fmax: 60, top: 60, eng: 0.008, kid: 5, view: 0, no: { star: 1, film: 1, cheap: 1 } };
 function own4(S) { var o = ownb(S); return o && o.tp && o.me && ownbTeam(S) ? o : null; }
 function own4P(S) { var o = own4(S); return o ? S.teams[o.t].dev.tp : null; }
 function own4Pay(p) { return Math.round(staffPay(p.skill) * 10) / 10; }
@@ -20,7 +24,7 @@ function own4List(S) {
   var o = ownb(S); if (!o || !ownbTeam(S) || !ownbOver(S) || o.next) return []; var L = leadPool(S).tp.filter(function (q) { return !q.me && q.status !== 'retired' && q.age < LEADP.retire.tp - 2 && q.fired !== S.season; }).sort(function (a, b) { return b.skill - a.skill; }), out = L.splice(0, 1);
   if (L.length) { var y = L.slice().sort(function (a, b) { return ((b.pot || 0) - b.age) - ((a.pot || 0) - a.age); })[0]; out.push(y); L = L.filter(function (q) { return q !== y; }); } if (L.length) out.push(L[Math.floor(L.length / 2)]); return out;
 }
-function own4Put(S, p, N) { var o = ownb(S), t = S.teams[o.t]; p.con = { len: 50, end: N + 50, pay: own4Pay(p), own4: 1 }; p.status = 'employed'; p.idle = 0; t.dev.tp = p; leadHire(S, p, t, N, 'tp'); o.tp = { n: p.name, s: N, pay: p.con.pay, gm: 1, miss: 0, rs: [] }; if (o.dcap == null) o.dcap = clamp(Math.ceil((teamPayroll(S, t).dr + 5) / OWN4.step) * OWN4.step, 20, OWN4.dmax); }
+function own4Put(S, p, N) { var o = ownb(S), t = S.teams[o.t]; p.con = { len: 50, end: N + 50, pay: own4Pay(p), own4: 1 }; p.status = 'employed'; p.idle = 0; t.dev.tp = p; leadHire(S, p, t, N, 'tp'); o.tp = { n: p.name, s: N, pay: p.con.pay, gm: 1, miss: 0, rs: [] }; o.fm = o.fm || 0; if (o.dcap == null) o.dcap = clamp(Math.ceil((teamPayroll(S, t).dr + 5) / OWN4.step) * OWN4.step, 20, OWN4.dmax); }
 function own4Fee(S) { var o = own4(S); return o ? o.tp.miss >= 2 ? 0 : o.tp.pay : 0; }
 function own4PayFee(S, v) { var o = ownb(S); if (!v) return; o.bank -= v; if (o.y) o.y.fx = (o.y.fx || 0) - v; ownbCheck(S); }
 function own4Free(S, p) { var o = ownb(S), t = S.teams[o.t]; leadRelease(S, p, S.season + 1, true); p.status = 'free'; p.fired = S.season; leadPool(S).tp.push(p); if (t.dev.tp === p) t.dev.tp = null; }
@@ -50,6 +54,14 @@ function own4Back(S) {   /* you do it yourself again, from this winter on */
 function own4Keep(S) { var o = own4(S); if (!o || !ownbOver(S)) return false; o.tp.done = S.season; return true; }
 function own4Mode(S, gm) { var o = own4(S); if (!o || !OWN4.gn[gm] || !ownbOver(S) && S.round > 0) return false; o.tp.gm = gm; if (!ownbOver(S)) o.tp.goal = own4Goal(S, S.teams[o.t], gm); return true; }
 function own4Cap(S, d) { var o = own4(S), v = o ? o.dcap + d : 0; if (!o || v < OWN4.dmin || v > OWN4.dmax) return false; o.dcap = v; return true; }
+function own4Fm(S, d) { var o = own4(S), v = o ? (o.fm || 0) + d : -1; if (!o || v < 0 || v > OWN4.fmax) return false; o.fm = v; return true; }
+function own4Fac(S) {   /* round 0: the owner's money for the factory and its people */
+  var o = own4(S), t = S.teams[o.t], p = facParts(t), K = ['wt', 'sim', 'fab'], m = o.fm || 0, a = t.fac.lvl, used = 0, st0 = t.dev.staff || 1, base = Math.max(0.8, 0.86 + 0.028 * (t.prestige || 5));
+  var build = function (left) { var u = 0; while (left - u > 0.01) { var k = K.slice().sort(function (x, y) { return p[x] - p[y]; })[0], st = Math.min(0.05, (left - u) / FAC3.partCost, 5 - p[k]); if (st <= 1e-6) break; p[k] += st; u += st * FAC3.partCost; } return u; };
+  var b = build(m / 2), e = Math.min(m - b, Math.max(0, (1.2 - base) / OWN4.eng)); used = b + e; if (m - used > 0.01) used += build(m - used);
+  if (e > 0) t.dev.staff = clamp(Math.max(st0, base + e * OWN4.eng), 0.8, 1.2);
+  t.fac.p = p; t.fac.lvl = (p.wt + p.sim + p.fab) / 3; o.fy = ownbR(used); if (used > 0.5) pushNews(S, { k: 'garage', kick: 'FACTORY', t: t.id, s: S.season, r: 0, head: t.name + ' builds: factory level ' + t.fac.lvl.toFixed(1) + ', engineers ' + p3StaffV(t), sub: 'It was level ' + a.toFixed(1) + '. The owner pays $' + o.fy + 'M for it this season.' });
+}
 /* after the last race: the goal */
 function own4Judge(S) {
   var o = own4(S), q = o && o.tp; if (!q || !ownbOver(S) || q.js === S.season) return; q.js = S.season; var pos = teamStandings(S).indexOf(S.teams[o.t]) + 1, ok = q.goal == null || pos <= q.goal; q.miss = ok ? 0 : q.miss + 1; q.rs.push({ s: S.season, pos: pos, goal: q.goal, ok: ok }); if (q.rs.length > 12) q.rs.shift();
@@ -58,7 +70,7 @@ function own4Judge(S) {
 function own4Winter(S) {   /* round 0, before the season's sums */
   var o = own4(S), t = o && S.teams[o.t], p = t && t.dev.tp; if (!o) return; if (!p) { p = leadPool(S).tp.filter(function (q) { return !q.me; })[0] || leadNewPerson(S, 'tp', {}, false); leadPool(S).tp = leadPool(S).tp.filter(function (q) { return q !== p; }); }
   if (p.name !== o.tp.n) { var old = o.tp.n; own4Put(S, p, S.season); o.tp.from = old; } else if (o.tp.rise) { o.tp.pay = Math.round((o.tp.pay + o.tp.rise) * 10) / 10; p.con = Object.assign({}, p.con, { pay: o.tp.pay, end: S.season + 50 }); }
-  o.tp.rise = 0; o.tp.goal = own4Goal(S, t, o.tp.gm); S.mgr.stage = 'owner';
+  own4Fac(S); o.tp.rise = 0; o.tp.goal = own4Goal(S, t, o.tp.gm); S.mgr.stage = 'owner';
 }
 /* the story pack */
 function own4Pack(S) {

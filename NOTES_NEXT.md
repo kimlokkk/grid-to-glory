@@ -1192,3 +1192,4 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - Limits: `own.car` as before, `own.dcap` replaces `leadDriverBudget`. Questions about a driver's mood and the race school are off.
 - Watching: `own4Watch` makes a weekend with `M.watch`, `R.pw.eng = 1`; the `wt4` class hides the controls and the actions do nothing.
 - `wn4` on <html>: three parts in the menu, no ways to Car and Drivers.
+- Balance, 12 seasons each: a passive owner keeps the team where the same team stands without you (8th to 10th). `OWN4.top` $60M a season of your own into factory and engineers (`o.fm`) brings a 9th team to 3rd to 7th in five to seven seasons, never a sure title. More than $80M for the car changes nothing.
