@@ -1182,3 +1182,4 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - `d.krt` stays on the driver: 1 on their own (always yes to you), 2 through the academy (yes only while `d.acad` is your team). `drvPay` x `KRT.pay` for both. Scouts know them fully.
 - Measured, 12 careers of 18 seasons: of the children five seasons after F3, about a third had raced in F1.
 - Pictures `car_kart` (red, green, blue like the cars) and `bg_kart` were made by the player.
+- Story pack: `## MY KART CLUB` (`krtPack`), only when there is or was a club; the coach's range, never the real potential.

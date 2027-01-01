@@ -39,6 +39,9 @@ let n = 0, ok = 0; const T = (s, p, d) => { n++; if (p) ok++; console.log((p ? '
     }); T('with no free seat the slowest one makes room', r.in, r);
     r = await p.evaluate(() => { const run = f => { go(); seedRnd(5); if (f) S.mgr.krt = undefined; winter(); for (let i = 0; i < 2; i++) mgrRace(S); return JSON.stringify([_s, S.drivers.map(d => [d.name, d.pts, ovr(d)])]); }; return run(0) === run(1) && !S.mgr.krt; }); T('without a club the winter is as before', r);
     r = await p.evaluate(() => { go(); krtOpen(S, 1); winter(); S.mgr.stage = 'done'; krtAfter(S); return !krt(S); }); T('the club ends when you stop', r);
+    r = await p.evaluate(() => {
+      const o = {}, sec = t => (t.split('## MY KART CLUB\n')[1] || '').split('\n## ')[0]; go(); o.none = !/MY KART CLUB/.test(storyPackText('latest')); krtOpen(S, 1); const L = krtL(S); let x = sec(storyPackText('latest')); o.three = L.every(d => x.indexOf(d.name) > 0); krtTake(S, 1); const d = krt(S).kids[0]; d.age = 15; d.in = S.season; x = sec(storyPackText('season')); o.kid = x.indexOf(d.name) > 0 && /works on speed/.test(x) && !/undefined|NaN|potential/.test(x); winter(); x = sec(storyPackText('latest')); o.old = /Left my club for F3/.test(x) && x.indexOf(d.name) > 0; o.rev = /MY KART CLUB/.test(storyPackText('review')); krtShut(S); o.shut = /closed since/.test(storyPackText('latest')); o.x = x; return o;
+    }); T('the story pack tells about the club, only if there is one', r.none && r.three && r.kid && r.old && r.rev && r.shut, r);
     /* 4. the pages */
     for (const [w, h] of [[1440, 900], [1280, 720], [390, 844], [360, 640]]) {
       const q = w === 1440 ? p : await open(w, h); if (q !== p) await q.evaluate(lib, j);

@@ -43,7 +43,23 @@ function krtReady(S) {
   var y = bx('On their own', 'You only watch', [['coin', 'Costs nothing', 'The F3 team pays'], ['up', 'They learn as usual', 'No simulator'], ['deal', 'They say yes to you', 'At any team, 30% under the normal pay'], ['warn', 'Others may take them first', 'Ask as soon as they are free']], p3Img('car_side|' + o + '|#ffffff|#151a33', ''), o, ownbBt('On their own', 'krt-f3', d.k + '|1', 'k'));
   return krtPg(S, esc(k.name), 'Ready for F3', 'kr8', a + x + y, esc(d.name) + ' starts in F3 next season', 'At 16 years. You decide how.', [['Later', 'krt-later', '']]);
 }
+/* the story pack: what you see on the page, nothing more (potential only as the coach's range) */
+function krtPack(S) {
+  var k = S.mgr && S.mgr.krt, L = []; if (!k) return ''; var C = KRT.coach[k.c], star = function (d) { var r = krtStars(S, d); return 'the coach sees ' + r[0] + ' to ' + r[1] + ' stars of 5'; }, kd = function (d) { var l = krtLateT(S, d); return d.name + ' (' + d.nat + ', ' + d.age + '): ' + KRT_TY[d.ty][1].toLowerCase() + ', ' + KRT_TY[d.ty][2].toLowerCase() + '; ' + star(d) + '; ' + l[0].toLowerCase() + (/\?/.test(l[0]) ? ' ' : ', ') + l[1].toLowerCase(); };
+  if (k.shut) L.push('My kart club ' + k.name + ' is closed since S' + k.shut + '.');
+  else {
+    L.push(k.name + ', my own kart club since S' + k.s + ', paid with my own money, not by the team. Children of 13 to 15 from ' + natName(krtNat(S)) + '. Coach: ' + C.n.toLowerCase() + ', $' + C.c + 'M a season.');
+    L.push(k.kids.length ? 'Training there now:' : 'Nobody trains there now.'); k.kids.forEach(function (d) { L.push('- ' + kd(d) + '; ' + (d.in > S.season ? 'starts in S' + d.in : 'here since S' + d.in) + '; works on ' + KRT.work[d.f][1].toLowerCase() + (d.age >= 15 ? '; 16 and in F3 in S' + (d.in > S.season ? d.in + 1 : S.season + 1) + (d.go ? ', ' + (d.go === 2 ? 'in the academy of ' + S.teams[d.to].name : 'on their own') : '') : '')); });
+    var W = krtL(S); if (W.length) { L.push('This winter the coach shows me three, I can take one:'); W.forEach(function (d) { L.push('- ' + kd(d)); }); }
+  }
+  if (k.out.length) { L.push('Left my club for F3:'); k.out.slice(-12).reverse().forEach(function (x) { var w = krtWhere(S, x); L.push('- ' + x.n + ', F3 from S' + x.s + '; now: ' + w.t + (w.r ? ', rating ' + w.r : '')); }); }
+  return L.join('\n');
+}
 (function () {
+  if (typeof storyPackText === 'function') { var t0 = storyPackText; storyPackText = function (scope) {
+    var t = t0.apply(this, arguments), x = ''; if (scope === 'hof' || typeof mgrOn !== 'function' || !mgrOn(S)) return t; try { x = krtPack(S); } catch (e) { p3Fail('kart club pack', e); } if (!x) return t;
+    var at = t.indexOf(scope === 'review' ? '## HEADLINES' : '## NEWS'), c = '## MY KART CLUB\n' + x + '\n\n'; return at >= 0 ? t.slice(0, at) + c + t.slice(at) : t + '\n' + c;
+  }; }
   if (typeof A === 'undefined' || typeof P3 === 'undefined') return;
   var top = function () { try { window.scrollTo(0, 0); } catch (e) { } }, tab = function () { UI.p3pg = ''; UI.krw = 0; UI.screen = 'hub'; UI.mtab = 'you'; P3.st.sub.you = 'kart'; P3.st.sh = ''; };
   P3.pages.you.subs.push(['kart', 'Kart club']); P3.ph.you.subs.push(['kart', 'Kart club']); P3.pages.you.css.push('kt');
