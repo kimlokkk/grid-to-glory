@@ -4,7 +4,7 @@ var CHANGELOG = [
   { v: '3.16.1', d: 'Champions before the last race', date: '1 Jan 2027', l: [
     'Manager career: when a title is decided before the last race, the game now says so, on Home, in the news and in the story pack. It never did, only driver careers had it.',
     'A lead of exactly the points that are left is a title too, if the rival cannot reach your number of wins. This also holds for driver careers.',
-    'If your team is champion already in the season you are in, Home shows it as soon as you load the game. The races are not touched.'
+    'If your team is champion already in the season you are in, Home shows it as soon as you load the game. No race is touched.'
   ] },
   { v: '3.16.0', d: 'The owner\u2019s year: shares, decisions, big projects', date: '31 Dec 2026', l: [
     'Your team now has three tabs: Money, Shares and Project.',

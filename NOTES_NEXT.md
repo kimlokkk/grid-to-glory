@@ -1165,7 +1165,7 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 
 ## 3.16.1 (1 Jan 2027): champions before the last race (src/clinch53.js, src/cln237.js; styles `.chp9` in home.css and ph.css)
 - `clinchDone(list, max, left)`: a lead of exactly what is left counts when every rival who wins all races left still has fewer wins; after the last race the table is final.
-- The check never ran in a manager career (`S.sit` is always set there). It now keeps the result in `S.mgr.clinch`. The team orders (to71) read `S.clinch`, so a season under way keeps that empty and races as before; from `S.mgr.clFrom` (the next season of an old save) both are the same object.
+- The check never ran in a manager career (`S.sit` is always set there). It now keeps the result in `S.mgr.clinch`. The team orders (to71) read `S.clinch`, which stays empty in a manager career, so no race changes. Filling it too was tried and taken out again: it gives other races (and qa/mgr.js and qa/fce.js then meet another world).
 - `migrate` checks once for a save in the middle of a season (`late`: no count of races in the words).
 - Home: `clinchPill`. News and story pack as in the driver career.
 - QA: qa/champ.js.

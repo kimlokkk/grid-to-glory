@@ -10,14 +10,14 @@ function clinchDone(L, max, left) {
   var a = L[0]; if (!a || L.length < 2) return false; if (!left) return true;
   return L.slice(1).every(function (b) { var g = a.pts - b.pts; return g > max * left || g === max * left && (b.wins || 0) + left < (a.wins || 0); });
 }
-/* where it is kept. A manager career never had the check (S.sit is always set there): its own place S.mgr.clinch, because the team orders read
-   S.clinch and a season under way must race as before; from S.mgr.clFrom both are the same */
+/* where it is kept. A manager career never had the check (S.sit is always set there): its own place S.mgr.clinch, for the
+   screen only. The team orders (to71) read S.clinch, which stays empty there, so no race changes */
 function clinchOf(S) { var c = S && S.mgr && S.mgr.clinch; return c && c.s === S.season ? c : S && S.clinch; }
 function clinchCheck(S, late) {
   var n = seasonRounds(S), left = n - S.round; if (left < 0) return;
   var mgr = typeof mgrOn === 'function' && mgrOn(S), old = mgr ? S.mgr.clinch : S.clinch;
   var ds = driverStandings(S), ts = teamStandings(S), c = old && old.s === S.season && old.lg === leagueOf(S) ? old : { s: S.season, lg: leagueOf(S) };
-  if (mgr) { S.mgr.clinch = c; if (S.season >= (S.mgr.clFrom || 0)) S.clinch = c; } else S.clinch = c;
+  if (mgr) S.mgr.clinch = c; else S.clinch = c;
   var me = mgr ? null : S.drivers[S.pi], myT = mgr ? mgrTeam(S) : me ? S.teams[me.team] : null;
   if (!c.d && clinchDone(ds, CL.drv, left)) {
     c.d = { n: ds[0].name, me: ds[0] === me ? 1 : 0, r: S.round, left: left, pts: ds[0].pts, by: ds[0].pts - ds[1].pts, t: S.teams[ds[0].team] ? S.teams[ds[0].team].name : '' }; if (mgr) { c.d.my = myT && ds[0].team === myT.id ? 1 : 0; if (late) c.d.late = 1; }

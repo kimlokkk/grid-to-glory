@@ -8,7 +8,7 @@ function clinchMine(S) {   /* the titles of your team this season, for Home */
 function clinchPill(S) { var L = clinchMine(S); return L.length ? '<div class="chp9"><s>' + p3Cup('gold') + '</s><span>' + L.map(function (x) { return '<b>' + esc(x[0]) + '</b>'; }).join('') + '<small>' + esc(L[0][1]) + '</small></span></div>' : ''; }
 (function () {
   if (typeof migrate === 'function') { var m0 = migrate; migrate = function () {
-    var g = m0.apply(this, arguments); try { if (g && g.mgr && mgrOn(g) && leagueOf(g) === 'f1') { if (g.mgr.clFrom == null) g.mgr.clFrom = g.round > 0 ? g.season + 1 : g.season; var c = g.mgr.clinch; if (g.round > 0 && g.round < seasonRounds(g) && !(c && c.s === g.season)) clinchCheck(g, 1); } } catch (e) { } return g;
+    var g = m0.apply(this, arguments); try { if (g && g.mgr && mgrOn(g) && leagueOf(g) === 'f1') { var c = g.mgr.clinch; if (g.round > 0 && g.round < seasonRounds(g) && !(c && c.s === g.season)) clinchCheck(g, 1); } } catch (e) { } return g;
   }; }
   if (typeof spManager === 'function') { var s0 = spManager; spManager = function (S) { var t = s0.apply(this, arguments), x = ''; try { x = clinchPackText(S); } catch (e) { } return x ? t + '\n' + x : t; }; }
 })();
