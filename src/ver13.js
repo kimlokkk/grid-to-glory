@@ -1,6 +1,15 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.16.2', date: '31 Dec 2026', save: 2 };
+var APEX = { ver: '3.17.0', date: '1 Jan 2027', save: 2 };
 var CHANGELOG = [
+  { v: '3.17.0', d: 'Your kart club', date: '1 Jan 2027', l: [
+    'Manager career: open a kart club with your own money, $12M once. It is the third part of You, and it stays yours when you change team.',
+    'After the last race the coach shows you three children of 13 to 15 from your own country. Take one, or nobody. You see what they could become as a range of stars, and it gets narrower with every year in the club.',
+    'Three coaches, $2M, $5M or $9M a season. A better one guesses better and teaches more, but money never buys talent: about one child in three gets to F1.',
+    'Choose what each child works on: speed, rain, tyres or calm.',
+    'At 16 they start in F3, in your team\u2019s academy or on their own. A child from your club says yes to you and drives for 30% less. One who went to the academy belongs to that team when you leave.',
+    'If you have no team, the coach takes the child. If your own money runs out, a cheaper coach comes, and in the end the club closes.',
+    'The story pack has your kart club too: who trains there, what the coach sees, and where the old ones race now.'
+  ] },
   { v: '3.16.2', d: 'Faces stay', date: '1 Jan 2027', l: [
     'Fixed: now and then a driver had another face after the winter. It happened when somebody came back to the grid after a season away and took the old face back.',
     'The face of a driver who is away is now kept for four seasons, and whoever has a face keeps it. Only a look: ratings and results were never touched.'
