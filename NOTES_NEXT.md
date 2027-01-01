@@ -1183,3 +1183,4 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - Measured, 12 careers of 18 seasons: of the children five seasons after F3, about a third had raced in F1.
 - Pictures `car_kart` (red, green, blue like the cars) and `bg_kart` were made by the player.
 - Story pack: `## MY KART CLUB` (`krtPack`), only when there is or was a club; the coach's range, never the real potential.
+- 3.17.1: on a phone `.krx` must not shrink (`flex:none`), or its cards run over the bottom space of `.qm`. qa/kart.js checks the gap.
