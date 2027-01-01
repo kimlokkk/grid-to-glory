@@ -93,7 +93,7 @@ function own4Look() { return typeof UI !== 'undefined' && !!(UI.mw && UI.mw.watc
   var tp0 = p3Top; p3Top = function (S) { var h = tp0.apply(this, arguments); return own4(S) ? h.replace('Team principal, ', 'Owner, ') : h; };
   var mv0 = ownbMoves; ownbMoves = function (S) {
     var h = mv0.apply(this, arguments), o = ownb(S), p = o && o.next; if (own4(S)) return h.replace('You stay as team principal for two years.', 'After that you look for a job as principal.'); if (UI.ownm) return h; if (p) return h + '<div class="nw4">' + ownbLn(p3I('people'), esc(p.name), 'Your principal from the new season', ownbBt('Undo', 'o4-undo', '')) + '</div>';
-    return h + '<div class="nw4">' + ownbBt('Hire a principal', 'o4-pg', 'hire', '', !ownbOver(S)) + (ownbOver(S) ? '' : '<small>After the last race</small>') + '</div>';
+    return h + '<div class="nw4">' + ownbBt(ownbOver(S) ? 'Hire a principal' : 'Hire a principal after the last race', 'o4-pg', 'hire', '', !ownbOver(S)) + '</div>';
   };
   var m1 = own3Money; own3Money = function (S) { var h = m1.apply(this, arguments), p = own4P(S); return p ? h.replace('You are the owner and the principal', 'You are the owner').replace(/(You own \d+%) and you are the principal/, '$1').replace('Nobody can sack you. An empty bank can.', esc(p.name) + ' is the principal.') : h; };
   var r0 = render; render = function () {
