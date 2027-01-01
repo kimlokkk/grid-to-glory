@@ -1,6 +1,9 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.17.0', date: '1 Jan 2027', save: 2 };
+var APEX = { ver: '3.17.1', date: '1 Jan 2027', save: 2 };
 var CHANGELOG = [
+  { v: '3.17.1', d: 'Kart club, tidy on a phone', date: '1 Jan 2027', l: [
+    'Fixed: on a phone the last card of the kart club stuck to the menu at the bottom. It now has the same space as every other card.'
+  ] },
   { v: '3.17.0', d: 'Your kart club', date: '1 Jan 2027', l: [
     'Manager career: open a kart club with your own money, $12M once. It is the third part of You, and it stays yours when you change team.',
     'After the last race the coach shows you three children of 13 to 15 from your own country. Take one, or nobody. You see what they could become as a range of stars, and it gets narrower with every year in the club.',
