@@ -1174,3 +1174,11 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - A driver who left the grids freed his face, a junior got it, and when he came back the junior (lower in the line) had to change. In `fceN`'s map there is now `g:<id>` (last season on a grid; the face is the last choice for others for `FCE_KEEP` seasons) and `h:<face>` (who has it; he wins against a twin). Faces of region L are the third choice for W.
 - 9 careers of 4 seasons: 8 changes of an active driver and one pair of twins before, none after. A driver who came back had another face 2 times in 14 (102 faces for about 76 drivers plus those who are away): more faces would be the only cure.
 - QA: qa/fce.js.
+
+## Built in 3.17.0 (1 Jan 2027): the kart club (src/krt238.js rules, src/krt239.js pages, src/p3/kt.css, qa/kart.js)
+- Paid from `S.wallet`, state in `S.mgr.krt` (`kids`, `L` the three of this winter, `out` who went to F3, `pick` season answered, `c` coach 0 to 2, `shut`). Separate from the team academy (acd166) and from the big project "Race school" (own235).
+- The three children come from a hash of the career and season (`krtDice` puts the game's dice back). Potential is the draw of `newJunior`. The range of stars is `KRT.coach[].sp` wide, one narrower each winter, at least one star wide; the truth is inside and a narrower range lies in the wider one.
+- At 16: `krtBefore` fills `krt.q` before the winter, `worldRookie` (F3, not first) gives those out first, `krtAfter` puts in anybody left and pays the coach. Without a club nothing is drawn and nothing changes.
+- `d.krt` stays on the driver: 1 on their own (always yes to you), 2 through the academy (yes only while `d.acad` is your team). `drvPay` x `KRT.pay` for both. Scouts know them fully.
+- Measured, 12 careers of 18 seasons: of the children five seasons after F3, about a third had raced in F1.
+- Pictures `car_kart` (red, green, blue like the cars) and `bg_kart` were made by the player.
