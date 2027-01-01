@@ -1169,3 +1169,8 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - `migrate` checks once for a save in the middle of a season (`late`: no count of races in the words).
 - Home: `clinchPill`. News and story pack as in the driver career.
 - QA: qa/champ.js.
+
+## 3.16.2 (1 Jan 2027): faces stay (src/fce225.js)
+- A driver who left the grids freed his face, a junior got it, and when he came back the junior (lower in the line) had to change. In `fceN`'s map there is now `g:<id>` (last season on a grid; the face is the last choice for others for `FCE_KEEP` seasons) and `h:<face>` (who has it; he wins against a twin). Faces of region L are the third choice for W.
+- 9 careers of 4 seasons: 8 changes of an active driver and one pair of twins before, none after. A driver who came back had another face 2 times in 14 (102 faces for about 76 drivers plus those who are away): more faces would be the only cure.
+- QA: qa/fce.js.
