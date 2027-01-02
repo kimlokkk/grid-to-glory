@@ -1,6 +1,10 @@
 /* App version and release notes; save format version is independent. */
-var APEX = { ver: '3.18.0', date: '1 Jan 2027', save: 2 };
+var APEX = { ver: '3.18.1', date: '1 Jan 2027', save: 2 };
 var CHANGELOG = [
+  { v: '3.18.1', d: 'The flag and the title', date: '2 Jan 2027', l: [
+    'Fixed: on a few tracks the race log could show a pass in turn 1 just behind the finishing line, after the race. Results were always right. Such passes do not happen any more.',
+    'Fixed: a title decided before the last race could show the wrong round and the wrong number of races to go. The game now works it out from the results, and corrects a save that has it wrong.'
+  ] },
   { v: '3.18.0', d: 'Only the owner', date: '2 Jan 2027', l: [
     'Manager career: if you own a team, you can hire a principal after the last race. You become only the owner. Three people to choose from, each with a rating, a style and a pay.',
     'They do the races, the drivers and the car. You keep the money, the goal, your decisions, shares and projects.',
