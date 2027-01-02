@@ -119,7 +119,7 @@ function hofHTML(S) {
   if (S.mgr && (S.mgr.hist || []).length) {
     h += '<section><h2>The pit wall</h2><div class="tw"><table><thead><tr><th>Season</th><th>Role</th><th>Team</th><th class="n">WCC</th><th class="n">Pts</th><th>World champion</th></tr></thead><tbody>';
     S.mgr.hist.slice().reverse().forEach(function (m) {
-      h += '<tr><td class="mono">S' + m.s + '</td><td>' + (m.t != null ? 'Team principal' : m.stage === 'gap' ? 'A year away' : 'Waiting for a team') + '</td><td>' + (m.tn ? esc(m.tn) : '<span class="nil">–</span>') + '</td><td class="n">' + (m.wcc ? 'P' + m.wcc : '–') + '</td><td class="n">' + (m.t != null ? m.pts : '–') + '</td><td>' + esc(m.champ || '') + (m.champT ? ' <span class="r">' + esc(m.champT) + '</span>' : '') + '</td></tr>';
+      h += '<tr><td class="mono">S' + m.s + '</td><td>' + (m.t != null ? 'Team principal' : m.stage === 'gap' ? 'A year away' : m.stage === 'owner' ? 'Only the owner' : 'Waiting for a team') + '</td><td>' + (m.tn ? esc(m.tn) : '<span class="nil">–</span>') + '</td><td class="n">' + (m.wcc ? 'P' + m.wcc : '–') + '</td><td class="n">' + (m.t != null ? m.pts : '–') + '</td><td>' + esc(m.champ || '') + (m.champT ? ' <span class="r">' + esc(m.champT) + '</span>' : '') + '</td></tr>';
     });
     h += '</tbody></table></div></section>';
   }
@@ -218,7 +218,7 @@ function hofText(S) {
   }
   if (S.mgr && (S.mgr.hist || []).length) {
     out.push('## THE PIT WALL');
-    S.mgr.hist.forEach(function (m) { out.push('S' + m.s + ': ' + (m.t != null ? 'team principal of ' + m.tn + ', constructors P' + m.wcc + ', ' + m.pts + ' pts' : m.stage === 'gap' ? 'a year away' : 'waiting for a team') + '; world champion ' + (m.champ || '?') + (m.champT ? ' (' + m.champT + ')' : '')); });
+    S.mgr.hist.forEach(function (m) { out.push('S' + m.s + ': ' + (m.t != null ? 'team principal of ' + m.tn + ', constructors P' + m.wcc + ', ' + m.pts + ' pts' : m.stage === 'gap' ? 'a year away' : m.stage === 'owner' ? 'only the owner' : 'waiting for a team') + '; world champion ' + (m.champ || '?') + (m.champT ? ' (' + m.champT + ')' : '')); });
     out.push('');
   }
   out.push('## WORLD CHAMPIONS (newest first)');

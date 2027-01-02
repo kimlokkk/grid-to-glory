@@ -76,7 +76,7 @@ function krtPack(S) {
   };
   /* the winter button comes here first when something is open, and goes on after the last answer */
   var next = function () { save(); var n = krtNeed(S); if (n) { UI.p3pg = n; render(); top(); return; } if (UI.krw) { UI.krw = 0; UI.p3pg = ''; A['mgr-winter']({}); return; } tab(); render(); top(); };
-  var w0 = A['mgr-winter']; if (w0) A['mgr-winter'] = function () { try { var n = S && p3eOn(S) && offMyTeam(S) && krtNeed(S); if (n) { UI.krw = 1; UI.p3pg = n; UI.screen = 'hub'; render(); top(); return; } } catch (e) { p3Fail('kart club', e); } return w0.apply(this, arguments); };
+  var w0 = A['mgr-winter']; if (w0) A['mgr-winter'] = function () { try { var n = S && p3eOn(S) && (offMyTeam(S) || own4(S)) && krtNeed(S); if (n) { UI.krw = 1; UI.p3pg = n; UI.screen = 'hub'; render(); top(); return; } } catch (e) { p3Fail('kart club', e); } return w0.apply(this, arguments); };
   A['krt-go'] = function () { UI.krw = 0; UI.p3pg = krtNeed(S); render(); top(); };
   A['krt-take'] = function (d) { if (krtTake(S, +d.v)) next(); }; A['krt-f3'] = function (d) { var v = d.v.split('|'); if (krtGo(S, v[0], +v[1])) next(); };
   A['krt-later'] = function () { tab(); render(); top(); };

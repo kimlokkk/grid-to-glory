@@ -1184,3 +1184,16 @@ Player: ex-drivers as principals had become a trend, with no room for technical 
 - Pictures `car_kart` (red, green, blue like the cars) and `bg_kart` were made by the player.
 - Story pack: `## MY KART CLUB` (`krtPack`), only when there is or was a club; the coach's range, never the real potential.
 - 3.17.1: on a phone `.krx` must not shrink (`flex:none`), or its cards run over the bottom space of `.qm`. qa/kart.js checks the gap.
+
+## Built in 3.18.0 (2 Jan 2027): only the owner (src/own240.js rules, src/own241.js pages, src/p3/o4.css, qa/own4.js)
+- `S.mgr.own.tp` and `S.mgr.own.me` (you as a person) exist while somebody else is the principal; `S.mgr.stage` is 'owner'. `mgrTeam` and `offMyTeam` are null then, so the team is run by the AI code of every other team. `own4(S)` is the question to ask. `mgrPerson` gives `own.me`.
+- `OWN4.view` is on only inside `render`: then `offMyTeam` gives your team, so the shell, Season and the kart club draw. Actions run with it off.
+- First hire waits for the new season (`own.next`, `own4Start`), a change after that is immediate. Nobody sacks or buys your principal (target 99 during `leadMarket`, `hhTarget`), they only stop by age.
+- Limits: `own.car` as before, `own.dcap` replaces `leadDriverBudget`. Questions about a driver's mood and the race school are off.
+- Watching: `own4Watch` makes a weekend with `M.watch`, `R.pw.eng = 1`; the `wt4` class hides the controls and the actions do nothing.
+- `wn4` on <html>: three parts in the menu, no ways to Car and Drivers.
+- Balance, 12 seasons each: a passive owner keeps the team where the same team stands without you (8th to 10th). `OWN4.top` $60M a season of your own into factory and engineers (`o.fm`) brings a 9th team to 3rd to 7th in five to seven seasons, never a sure title. More than $80M for the car changes nothing.
+
+## Built in 3.18.1 (2 Jan 2027): two small fixes (engine2.js, cln237.js, qa/champ.js)
+- `tick2`: a zone crossing at or behind s = L starts no pass (turn 1 stands just behind the line on four tracks; about one race in five had such a line in the log). Over 2700 races before and after: passes, retirements and places won are the same. `raceOrderPos` compares `tFin` for two finished cars.
+- `clinchWhen` finds the round a title was decided in from `S.rr`, `clinchFix` corrects `S.mgr.clinch` and its news after a race and on load; if the results do not add up to the table nothing is touched.

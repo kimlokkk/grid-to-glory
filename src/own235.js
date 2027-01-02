@@ -53,9 +53,10 @@ function own3Agm(S) {   /* after the last race: the moods, then the vote */
 function own3Oust(S) {
   var m = S.mgr, o = m && m.own; if (!o || !o.voted) return false; var t = S.teams[o.t], me = mgrPerson(S), N = S.season, st = tprState(S), r0 = st ? st.r : 0, x = Math.max(0, own3Worth(S) + o.bank - o.loan) * o.agm.me / 100, top = o.sh.slice().sort(function (a, b) { return b.p - a.p; })[0];
   var page = Object.assign({ out: 1, t: t.id, n: t.name, sum: ownbR(x), seasons: N - o.s + 1, best: Math.min.apply(null, [teamStandings(S).indexOf(t) + 1].concat(o.hist.filter(function (h) { return h.pos; }).map(function (h) { return h.pos; }))) }, o.agm);
+  var only = !!o.me; if (o.next) own4Undo(S); if (only) own4Out(S);
   o.out += x; ownbPost(S, 'vote', x, 'Your ' + o.agm.me + '% of ' + t.name); own3Unpaint(S, t, o, 1); ownbEnd(S, 'vote'); t.tko = { s: N, owner: OWN3_INV[top.k].n, kind: 'fund', left: 0, paid: N, own: 1, inv: 1 }; t.fin.cash = Math.max(5, t.fin.cash); t.fin.fund = Math.max(RD2.floor, t.fin.fund);
   if (st) { st.r = +clamp(st.r - OWN3.fall, TPR.lo, TPR.hi).toFixed(1); st.log.push({ s: N, rank: teamStandings(S).indexOf(t) + 1, tg: t.dev.target, pace: null, d: +(st.r - r0).toFixed(1), r: st.r, vote: 1 }); }
-  var alt = me ? ownbLeave(S, t, me) : null; if (me) { leadPool(S).tp.push(me); tprSync(S); } m.stage = 'pool'; m.since = N; m.log.push({ s: N, k: 'voted', t: t.id }); ownbFresh(S); m.pat = null; m.bd = null; page.r0 = Math.round(r0); page.r1 = st ? Math.round(st.r) : 0; m.vote = page; mgrGhost(S);
+  var alt = me && !only ? ownbLeave(S, t, me) : null; if (only && t.dev.tp) t.dev.tp.con = Object.assign(t.dev.tp.con, { end: N + 1 }); if (me) { if (!only) leadPool(S).tp.push(me); tprSync(S); } m.stage = 'pool'; m.since = N; m.log.push({ s: N, k: 'voted', t: t.id }); ownbFresh(S); m.pat = null; m.bd = null; page.r0 = Math.round(r0); page.r1 = st ? Math.round(st.r) : 0; m.vote = page; mgrGhost(S);
   pushNews(S, { k: 'garage', kick: 'OWNERS', t: t.id, head: 'The investors of ' + t.name + ' vote ' + m.name + ' out', sub: page.no + '% of the shares are against.' + (alt ? ' ' + alt.name + ' is the new team principal.' : '') }); return true;
 }
 

@@ -41,11 +41,11 @@ function krtStars(S, d) { var s = potStars(d.pot), w = krtSee(S, d), b = Math.fl
 function krtLate(S, d) { return krtSee(S, d) > 2 ? 0 : d.pk <= 26 ? -1 : d.pk >= 29 ? 1 : 2; }   /* 0: nobody knows yet */
 /* after the last race */
 function krtL(S) { var k = krt(S); if (!k || !krtOver(S) || k.pick === S.season) return []; if (!k.L || k.ls !== S.season) { var no = k.kids.map(function (d) { return d.name; }); k.L = [0, 1, 2].map(function (i) { var d = krtKid(S, i, no); no.push(d.name); return d; }); k.ls = S.season; } return k.L; }
-function krtTake(S, i) { var k = krt(S), L = krtL(S), d = L[i]; if (!L.length || i !== -1 && !d) return false; k.pick = S.season; delete k.L; if (d) { d.in = S.season + 1; k.kids.push(d); } return true; }
+function krtTake(S, i) { var k = krt(S), L = krtL(S), d = L[i]; if (!L.length || i !== -1 && !d) return false; k.pick = S.season; delete k.L; if (d) { d.in = S.season + 1; k.kids.push(d); pushNews(S, { k: 'garage', kick: 'KART CLUB', head: d.name + ', ' + d.age + ', joins ' + k.name, sub: 'The coach of ' + S.mgr.name + ' looked at three children from ' + natName(d.nat) + '. Training starts in season ' + d.in + '.' }); } return true; }
 function krtBest(S) { var b = 0, L = krtL(S); L.forEach(function (d, i) { var x = krtStars(S, d), y = krtStars(S, L[b]); if (x[0] + x[1] > y[0] + y[1]) b = i; }); return b; }
 function krtGrads(S) { var k = krt(S); return k && krtOver(S) ? k.kids.filter(function (d) { return d.age >= 15 && d.in <= S.season && !d.go; }) : []; }
 function krtAcad(S) {   /* why not, or '' */
-  var t = acdTeam(S), k = krt(S); if (!t) return 'You have no team'; var n = acdJuniors(S, t).length + k.kids.filter(function (d) { return d.go === 2; }).length; return n >= ACD.slots ? 'The academy is full, ' + ACD.slots + ' places' : '';
+  if (own4(S)) return 'Only as principal'; var t = acdTeam(S), k = krt(S); if (!t) return 'You have no team'; var n = acdJuniors(S, t).length + k.kids.filter(function (d) { return d.go === 2; }).length; return n >= ACD.slots ? 'The academy is full, ' + ACD.slots + ' places' : '';
 }
 function krtGo(S, id, go) { var d = krtGrads(S).filter(function (x) { return x.k === id; })[0]; if (!d || go !== 1 && go !== 2 || go === 2 && krtAcad(S)) return false; d.go = go; if (go === 2) d.to = acdTeam(S).id; return true; }
 function krtWork(S, id, f) { var k = krt(S), d = k && k.kids.filter(function (x) { return x.k === id; })[0]; if (!d || !KRT.work[f]) return false; d.f = f; return true; }

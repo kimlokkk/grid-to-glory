@@ -460,7 +460,7 @@ function maybeSC(R, pFull, pVsc) {
   if (r < pFull) startSC(R, 'SC'); else if (r < pFull + pVsc) startSC(R, 'VSC');
 }
 /* running order at this instant (no random numbers): 1 + running cars further round the lap than f */
-function raceOrderPos(R, f) { var p = 1; for (var i = 0; i < R.cars.length; i++) { var c = R.cars[i]; if (c !== f && !c.dnf && c.s > f.s) p++; } return p; }
+function raceOrderPos(R, f) { var p = 1; for (var i = 0; i < R.cars.length; i++) { var c = R.cars[i]; if (c !== f && !c.dnf && (c.fin && f.fin && !f.dnf ? c.tFin < f.tFin : c.s > f.s)) p++; } return p; }   /* behind the line the time counts, not how far a car rolled on */
 /* a car that lost time (spin, pit stop) gets its rejoin position written to its log entry once it is moving again */
 function resolvePend(R) {
   var keep = [];
@@ -638,7 +638,7 @@ function tick2(R) {
       if (b.s > lim) {
         b.s = Math.max(Math.min(b.s, lim), b.sPrev);
         var cross = null;
-        R.zones.forEach(function (z) { if (Math.floor(b.s - z.at) > Math.floor(b.sPrev - z.at)) cross = z; });
+        R.zones.forEach(function (z) { var k = Math.floor(b.s - z.at); if (k > Math.floor(b.sPrev - z.at) && k + z.at < L) cross = z; });   /* 3.18.1: turn 1 behind the finishing line is not raced any more */
         if (cross && !R.sc && (prev.s - b.s) * prev.pA <= 0.9 && attemptPass(R, b, prev, cross)) {
           var aOld = prev.s;
           b.s = aOld; prev.s = aOld - 0.0004;
